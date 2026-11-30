@@ -91,7 +91,16 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ received: true, ignored: 'no email' });
     }
     const buyer = email.toLowerCase().trim();
+    const customerName = session.customer_details && session.customer_details.name;
     try {
+      // Once per Stripe session: if the purchase is already recorded, this event was handled before (a resend).
+      // Nothing is recorded, alerted or emailed again.
+      const seen = await fetch(`${SUPABASE_URL}/rest/v1/purchases?select=id&stripe_session_id=eq.${encodeURIComponent(session.id)}&limit=1`, {
+        headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+      }).then(r => (r.ok ? r.json() : [])).catch(() => []);
+      if (Array.isArray(seen) && seen.length) {
+        return res.status(200).json({ received: true, duplicate: true });
+      }
       // The purchase row. Only product 'discipline-path' unlocks the course; a donation row unlocks nothing.
       const resp = await fetch(`${SUPABASE_URL}/rest/v1/purchases`, {
         method: 'POST',
@@ -120,6 +129,10 @@ module.exports = async function handler(req, res) {
           date: new Date().toLocaleDateString('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'long', year: 'numeric' }),
           reference: session.id + (session.payment_intent ? ' / ' + session.payment_intent : '')
         });
+        // The buyer's thank-you or welcome. Sent once, because the duplicate check above returns early on a resend.
+        // A failed send is logged by sendEmailSafe; the sale is never affected.
+        const kind = product === 'discipline-path' ? 'discipline_welcome' : 'donation_thanks';
+        await sendEmailSafe(kind, buyer, { name: customerName, email: buyer });
       }
     } catch (err) {
       console.error('Error writing purchase to Supabase:', err);

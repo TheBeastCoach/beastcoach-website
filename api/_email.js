@@ -7,7 +7,7 @@ const FROM = 'Stefan at Beast Coach <stefan@beastcoach.fit>';
 const REPLY_TO = 'stefan@stefanbotha.com';
 const OWNER = 'stefan@stefanbotha.com';
 // Messages to clients.
-const CLIENT_KINDS = ['welcome', 'receipt', 'spot_filled', 'basic_renewed', 'basic_failed', 'basic_cancelled', 'already_open'];
+const CLIENT_KINDS = ['welcome', 'receipt', 'spot_filled', 'basic_renewed', 'basic_failed', 'basic_cancelled', 'already_open', 'donation_thanks', 'discipline_welcome'];
 // Alerts to the owner (Stefan). Always sent to OWNER, whatever address the caller passes.
 const OWNER_KINDS = ['owner_purchase', 'owner_duplicate', 'owner_refund', 'owner_basic_failed', 'owner_basic_cancelled', 'owner_discipline'];
 const KINDS = CLIENT_KINDS.concat(OWNER_KINDS);
@@ -259,8 +259,66 @@ function ownerDiscipline({ item, email, amountCents, date, reference }) {
   return { subject: SALE_TITLE, html: layout(SALE_TITLE, ownerBox(SALE_TITLE, rows)), text: ownerText(SALE_TITLE, rows) };
 }
 
+
+// ---------- customer emails after a Stripe purchase (sent from api/stripe-webhook.js, once per Stripe session)
+// The greeting uses the first name from the Stripe session, or "there" when Stripe has no name.
+function firstNameOf(name) { return String(name || '').trim().split(/\s+/)[0] || ''; }
+function greetingName(name) { return firstNameOf(name) || 'there'; }
+
+function donationThanks({ name }) {
+  const hi = 'Hi ' + greetingName(name) + ',';
+  const insta = 'https://www.instagram.com/stefanhealth_/';
+  const text = `${hi}
+
+Thank you so much for the donation. It genuinely helps.
+
+Everything on Beast Coach that's free stays free because of people like you. Your support keeps the lights on, helps me buy the ingredients I test my recipes with, and gives me time to keep building tools that actually help.
+
+If you've got an idea for a recipe or a tool you'd like to see, just reply to this email. I read every one, and plenty of what's on the site came from feedback.
+
+Thanks again,
+Stefan
+
+Beast Coach | @stefanhealth_ (${insta})`;
+  const html = layout('Thank you for the support',
+    P(esc(hi))
+    + P('Thank you so much for the donation. It genuinely helps.')
+    + P("Everything on Beast Coach that's free stays free because of people like you. Your support keeps the lights on, helps me buy the ingredients I test my recipes with, and gives me time to keep building tools that actually help.")
+    + P("If you've got an idea for a recipe or a tool you'd like to see, just reply to this email. I read every one, and plenty of what's on the site came from feedback.")
+    + P('Thanks again,<br>Stefan')
+    + `<p style="margin:24px 0 0;font-family:${FONT};font-size:14px;line-height:1.5;color:${MUTED};">Beast Coach | ${A(insta, '@stefanhealth_')}</p>`);
+  return { subject: 'Thank you for the support', html, text };
+}
+
+function disciplineWelcome({ name, email }) {
+  const hi = 'Hi ' + greetingName(name) + ',';
+  const link = siteUrl() + '/program';
+  const text = `${hi}
+
+Thanks for buying The Discipline Path. You're in.
+
+Open The Discipline Path: ${link}
+
+One thing that matters: sign in with the same email you paid with (${email}). That's how the site knows the course is yours. If you don't have a Beast Coach account yet, create one with that email and it unlocks straight away.
+
+Work through it one step at a time. It's built to change how you think about food and training, not just what you eat.
+
+If you get stuck or something isn't working, reply to this email and I'll sort it out.
+
+Stefan`;
+  const html = layout("You're in: The Discipline Path",
+    P(esc(hi))
+    + P('Thanks for buying The Discipline Path. ' + B("You're in.") )
+    + button(link, 'Open The Discipline Path')
+    + P('One thing that matters: sign in with the same email you paid with (' + B(esc(email)) + '). That\'s how the site knows the course is yours. If you don\'t have a Beast Coach account yet, create one with that email and it unlocks straight away.', 'margin-top:22px;')
+    + P("Work through it one step at a time. It's built to change how you think about food and training, not just what you eat.")
+    + P("If you get stuck or something isn't working, reply to this email and I'll sort it out.")
+    + P('Stefan'));
+  return { subject: "You're in: The Discipline Path", html, text };
+}
+
 const BUILDERS = { welcome, receipt, spot_filled: spotFilled, basic_renewed: basicRenewed, basic_failed: basicFailed, basic_cancelled: basicCancelled,
-  already_open: alreadyOpen, owner_purchase: ownerPurchase, owner_duplicate: ownerDuplicate, owner_refund: ownerRefund,
+  already_open: alreadyOpen, donation_thanks: donationThanks, discipline_welcome: disciplineWelcome, owner_purchase: ownerPurchase, owner_duplicate: ownerDuplicate, owner_refund: ownerRefund,
   owner_basic_failed: ownerBasicFailed, owner_basic_cancelled: ownerBasicCancelled, owner_discipline: ownerDiscipline };
 
 // Sends one transactional email. kind must be one of KINDS. Returns true when Resend accepted it.

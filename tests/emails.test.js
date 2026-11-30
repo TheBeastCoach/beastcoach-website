@@ -27,10 +27,12 @@ const SAMPLE = {
   owner_refund: { name: 'Sam Lee', email: 'sam@example.com', plan: 'core', amountCents: 29900, full: true, outcome: 'Refunded after a duplicate checkout.' },
   owner_basic_failed: { name: 'Sam Lee', email: 'sam@example.com' },
   owner_basic_cancelled: { name: 'Sam Lee', email: 'sam@example.com' },
-  owner_discipline: { email: 'sam@example.com', amountCents: 9900, date: '1 December 2026', reference: 'pi_test_123' }
+  owner_discipline: { email: 'sam@example.com', amountCents: 9900, date: '1 December 2026', reference: 'pi_test_123' },
+  donation_thanks: { name: 'Sam Lee', email: 'sam@example.com' },
+  discipline_welcome: { name: 'Sam Lee', email: 'sam@example.com' }
 };
 // Templates with a primary (lime) button. Owner alerts use a plain link instead.
-const WITH_BUTTON = ['welcome', 'basic_renewed', 'basic_failed', 'already_open'];
+const WITH_BUTTON = ['welcome', 'basic_renewed', 'basic_failed', 'already_open', 'discipline_welcome'];
 
 // Visible text: the HTML with tags, style and script blocks removed.
 function visibleText(html) {

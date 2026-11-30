@@ -47,7 +47,7 @@ function mock(routes) {
     if (u.includes('/rest/v1/rpc/coaching_apply_refund')) return r.refund ? r.refund(body) : json(200, { found: true, email: 'sam@example.com', name: 'Sam', tier: 'core', cancelled: true });
     if (u.includes('/rest/v1/coaching_settings')) return json(200, [r.settings || { gst_registered: false, abn: null }]);
     if (u.includes('/rest/v1/coaching_clients')) return r.clients ? r.clients(u, body) : json(200, []);
-    if (u.includes('/rest/v1/purchases')) return json(201, []);
+    if (u.includes('/rest/v1/purchases')) return (!opts || !opts.method || opts.method === 'GET') ? json(200, r.existingPurchase || []) : json(201, []);
     if (u.includes('/rest/v1/coaching_clients') && opts && opts.method === 'PATCH') return json(204, null);
     throw new Error('unexpected fetch ' + u);
   };
@@ -56,6 +56,8 @@ function mock(routes) {
 const resendTo = calls => calls.filter(c => c.url.includes('api.resend.com')).map(c => c.body.to[0]);
 const resendKinds = calls => calls.filter(c => c.url.includes('api.resend.com')).map(c => c.body.subject);
 const called = (calls, part) => calls.filter(c => c.url.includes(part));
+// Writes to the purchases table only (the duplicate check reads it with a GET).
+const purchaseWrites = calls => calls.filter(c => c.url.includes('/rest/v1/purchases') && c.method === 'POST');
 
 // ---------------------------------------------------------------- a fake request and response
 function fakeReq(raw, headers) {
@@ -236,7 +238,7 @@ test('Core paid: creates the client and the customer, sends the welcome and the 
   assert.ok(subjects.some(x => /receipt/i.test(x)), 'receipt sent');
   assert.equal(resendTo(calls).filter(t => t === 'sam@example.com').length, 2, 'welcome and receipt to the client');
   assert.equal(resendTo(calls).filter(t => t === 'stefan@stefanbotha.com').length, 1, 'and one purchase alert to Stefan');
-  const purchase = called(calls, '/rest/v1/purchases');
+  const purchase = purchaseWrites(calls);
   assert.equal(purchase.length, 1, 'Core unlocks the Discipline Path');
   assert.equal(purchase[0].body.product, 'discipline-path');
   assert.equal(purchase[0].body.email, 'sam@example.com', 'the purchases row is keyed by email');
@@ -245,14 +247,14 @@ test('Core paid: creates the client and the customer, sends the welcome and the 
 test('Essential paid: no Discipline Path purchase (only Core and The Beast unlock it)', async () => {
   env(); const calls = mock({});
   await hook(checkoutEvent({ metadata: { plan: 'essential', name: 'Erin', email: 'erin@example.com', news: 'yes' } }));
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0);
+  assert.equal(purchaseWrites(calls).length, 0);
   assert.equal(called(calls, 'coaching_create_from_purchase').length, 1);
 });
 
 test('The Beast paid: the Discipline Path unlocks too', async () => {
   env(); const calls = mock({});
   await hook(checkoutEvent({ metadata: { plan: 'beast', name: 'Bo', email: 'bo@example.com', news: 'no' } }));
-  assert.equal(called(calls, '/rest/v1/purchases').length, 1);
+  assert.equal(purchaseWrites(calls).length, 1);
 });
 
 test('a full plan at payment time: the payment is refunded in full, the sorry email is sent, and no client is made', async () => {
@@ -264,14 +266,14 @@ test('a full plan at payment time: the payment is refunded in full, the sorry em
   assert.match(refund[0].body, /payment_intent=pi_full_1/);
   assert.match(resendKinds(calls).join(' | '), /just filled/);
   assert.ok(resendTo(calls).includes('stefan@stefanbotha.com'), 'Stefan is told of the refund');
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0, 'no Discipline Path for a refunded payment');
+  assert.equal(purchaseWrites(calls).length, 0, 'no Discipline Path for a refunded payment');
 });
 
 test('a repeated create (the session was already handled) sends no second welcome or receipt', async () => {
   env(); const calls = mock({ create: () => json(200, { ok: true, client_id: 9, repeat: true }) });
   await hook(checkoutEvent());
   assert.equal(resendTo(calls).length, 0);
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0);
+  assert.equal(purchaseWrites(calls).length, 0);
 });
 
 // ================================================================ webhook: Basic subscription
@@ -349,7 +351,7 @@ test('every transactional email has a subject, an HTML and a plain text version,
     assert.doesNotMatch(built.html + built.text, /\u2014|\u2013/, kind + ' has no em or en dashes');
     assert.doesNotMatch(built.html + built.text, /unsubscribe/i, kind + ' carries no marketing unsubscribe');
   }
-  assert.equal(email.KINDS.length, 13);
+  assert.equal(email.KINDS.length, 15, 'two customer emails were added to the thirteen transactional kinds');
 });
 
 test('sending: from Stefan at Beast Coach, reply-to Stefan, and only the transactional kinds', async () => {
@@ -387,7 +389,7 @@ test('a second purchase while a plan is open: refunded, the client is told how t
   assert.match(toOwner.body.text, /Paid for: Essential/);
   assert.match(toOwner.body.text, /Already has an open plan: Core/);
   assert.match(toOwner.body.text, /\$299 AUD/, 'the refunded amount (the amount the customer paid)');
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0, 'no Discipline Path for a refunded payment');
+  assert.equal(purchaseWrites(calls).length, 0, 'no Discipline Path for a refunded payment');
 });
 
 test('a purchase alert goes to Stefan: name, email, plan, amount, marketing ticked, and the link to /coach', async () => {
@@ -495,7 +497,7 @@ test('Discipline Path purchase: the purchase is recorded as before, and Stefan i
   const calls = mock({});
   const res = await discipline_hook(disciplineEvent());
   assert.equal(res.statusCode, 200);
-  const rec = called(calls, '/rest/v1/purchases')[0];
+  const rec = purchaseWrites(calls)[0];
   assert.equal(rec.body.email, 'buyer@example.com');
   assert.equal(rec.body.product, 'discipline-path');
   const alert = findEmail(calls, OWNER);
@@ -513,7 +515,7 @@ test('Discipline Path: a failed alert email does not break the purchase, and Str
   global.fetch = async (url, opts) => (String(url).includes('api.resend.com') ? json(500, { message: 'down' }) : real(url, opts));
   const res = await discipline_hook(disciplineEvent());
   assert.equal(res.statusCode, 200);
-  assert.equal(called(calls, '/rest/v1/purchases').length, 1, 'the purchase was recorded');
+  assert.equal(purchaseWrites(calls).length, 1, 'the purchase was recorded');
 });
 
 test('site URLs: with SITE_URL unset (or empty) the links go to https://www.beastcoach.fit, the production site', () => {
@@ -545,7 +547,7 @@ test('a coaching checkout does not unlock the Discipline Path and sends no Disci
   const calls = mock({});
   const res = await discipline_hook(sessionEvent({ plan: 'basic', name: 'Sam', email: 'buyer@example.com' }));
   assert.equal(res.statusCode, 200, 'Stripe gets 200 so it does not retry');
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0, 'no purchases row for a coaching checkout');
+  assert.equal(purchaseWrites(calls).length, 0, 'no purchases row for a coaching checkout');
   const sales = saleAlerts(calls);
   assert.equal(sales.length, 0, 'no sale alert from this webhook for a coaching checkout');
 });
@@ -554,7 +556,7 @@ test('a Discipline Path checkout unlocks once and sends exactly one sale alert',
   const calls = mock({});
   const res = await discipline_hook(sessionEvent({ product: 'discipline-path' }));
   assert.equal(res.statusCode, 200);
-  const rows = called(calls, '/rest/v1/purchases');
+  const rows = purchaseWrites(calls);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].body.product, 'discipline-path');
   const sales = saleAlerts(calls);
@@ -567,7 +569,7 @@ test('a donation is recorded as challenge support, never unlocks the course, and
   const calls = mock({});
   const res = await discipline_hook(sessionEvent({ product: 'challenge-support' }));
   assert.equal(res.statusCode, 200);
-  const rows = called(calls, '/rest/v1/purchases');
+  const rows = purchaseWrites(calls);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].body.product, 'challenge-support');
   assert.notEqual(rows[0].body.product, 'discipline-path', 'a donation never unlocks the Discipline Path');
@@ -581,7 +583,7 @@ test('a checkout with no product is ignored: no default to the Discipline Path',
   const calls = mock({});
   const res = await discipline_hook(sessionEvent({}));
   assert.equal(res.statusCode, 200);
-  assert.equal(called(calls, '/rest/v1/purchases').length, 0);
+  assert.equal(purchaseWrites(calls).length, 0);
   assert.equal(saleAlerts(calls).length, 0);
 });
 
@@ -597,4 +599,61 @@ test('every owner sale alert has the generic subject and heading', () => {
     assert.match(m.html, />You&#39;ve received a sale</, kind + ' heading');
     assert.match(m.text, /^You've received a sale/, kind + ' text heading');
   }
+});
+
+// ================================================================ customer emails after a Discipline Path or donation sale
+const buyerMails = calls => calls.filter(c => c.url.includes('api.resend.com') && c.body && c.body.to && c.body.to[0] !== OWNER);
+test('a donation sends exactly one thank-you to the buyer and one sale alert to Stefan', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ product: 'challenge-support' }, { customer_details: { email: 'Buyer@Example.com', name: 'Erin Lee' } }));
+  assert.equal(res.statusCode, 200);
+  const buyer = buyerMails(calls);
+  assert.equal(buyer.length, 1, 'one thank-you');
+  assert.equal(buyer[0].body.to[0], 'buyer@example.com');
+  assert.equal(buyer[0].body.subject, 'Thank you for the support');
+  assert.match(buyer[0].body.text, /^Hi Erin,/);
+  assert.equal(buyer[0].body.reply_to, 'stefan@stefanbotha.com');
+  assert.equal(buyer[0].body.from, 'Stefan at Beast Coach <stefan@beastcoach.fit>');
+  assert.equal(saleAlerts(calls).length, 1, 'one sale alert');
+});
+
+test("a Discipline Path sale sends exactly one \"You're in\" email with the buyer's email and the course link, and one sale alert", async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ product: 'discipline-path' }, { customer_details: { email: 'Buyer@Example.com', name: 'Sam Lee' } }));
+  assert.equal(res.statusCode, 200);
+  const buyer = buyerMails(calls);
+  assert.equal(buyer.length, 1, "one \"You're in\" email");
+  assert.equal(buyer[0].body.subject, "You're in: The Discipline Path");
+  assert.equal(buyer[0].body.to[0], 'buyer@example.com');
+  assert.match(buyer[0].body.text, /^Hi Sam,/);
+  assert.match(buyer[0].body.text, /sign in with the same email you paid with \(buyer@example\.com\)/);
+  assert.match(buyer[0].body.html, /href="[^"]*\/program"/, 'the button links to the course page');
+  assert.equal(saleAlerts(calls).length, 1, 'one sale alert');
+});
+
+test('a resent Stripe event for a sale already recorded sends nothing again', async () => {
+  const calls = mock({ existingPurchase: [{ id: 7 }] });
+  const res = await discipline_hook(sessionEvent({ product: 'discipline-path' }));
+  assert.equal(res.statusCode, 200);
+  assert.equal(purchaseWrites(calls).length, 0, 'not recorded twice');
+  assert.equal(buyerMails(calls).length, 0, 'no buyer email again');
+  assert.equal(saleAlerts(calls).length, 0, 'no owner alert again');
+});
+
+test('a failed buyer email does not affect the sale: the purchase is recorded and Stripe still gets 200', async () => {
+  const calls = mock({});
+  const real = global.fetch;
+  global.fetch = async (url, opts) => (String(url).includes('api.resend.com') && opts && opts.body && JSON.parse(opts.body).to[0] !== OWNER
+    ? json(500, { message: 'down' }) : real(url, opts));
+  const res = await discipline_hook(sessionEvent({ product: 'discipline-path' }));
+  assert.equal(res.statusCode, 200);
+  assert.equal(purchaseWrites(calls).length, 1, 'the purchase was recorded');
+});
+
+test('coaching sessions send no customer email from the Discipline Path webhook', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ plan: 'core', email: 'buyer@example.com' }));
+  assert.equal(res.statusCode, 200);
+  assert.equal(buyerMails(calls).length, 0);
+  assert.equal(purchaseWrites(calls).length, 0);
 });
