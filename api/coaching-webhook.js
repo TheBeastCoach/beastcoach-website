@@ -76,7 +76,8 @@ async function onCheckoutCompleted(s) {
   // Stefan is told about every purchase: new, renewal (20% off), or Drop to Basic.
   const meta = s.metadata || {};
   const kind = meta.renewal === 'discount' ? 'renewal' : meta.renewal === 'basic_return' ? 'drop_to_basic' : 'new';
-  await sendEmailSafe('owner_purchase', null, { name, email, plan, amountCents: cents, marketing: news, kind });
+  await sendEmailSafe('owner_purchase', null, { name, email, plan, amountCents: cents, marketing: news, kind,
+    date: niceDate(melbToday()), reference: s.id + (s.payment_intent ? ' / ' + s.payment_intent : '') });
 }
 
 async function clientForSubscription(subId) {

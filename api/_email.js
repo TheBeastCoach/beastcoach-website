@@ -218,14 +218,17 @@ function ownerBox(title, rows, extra) {
 function ownerText(title, rows, tail) {
   return title + '\n\n' + rows.map(([k, v]) => k + ': ' + v).join('\n') + (tail ? '\n\n' + tail : '');
 }
-function ownerPurchase({ name, email, plan, amountCents, marketing, kind }) {
-  const what = kind === 'renewal' ? 'Renewal (20% off)' : kind === 'drop_to_basic' ? 'Drop to Basic' : 'New purchase';
-  const rows = [['Type', what], ['Name', name || '-'], ['Email', email], ['Plan', planName(plan)], ['Amount', money(amountCents)],
-    ['Marketing emails ticked', marketing ? 'Yes' : 'No']];
+// Every sale to Stefan (coaching, renewal, Drop to Basic, Discipline Path, donation) uses this one subject and heading.
+const SALE_TITLE = "You've received a sale";
+function ownerPurchase({ name, email, plan, amountCents, marketing, kind, date, reference }) {
+  const what = kind === 'renewal' ? 'renewal (20% off)' : kind === 'drop_to_basic' ? 'Drop to Basic' : 'new purchase';
+  const item = planName(plan) + ' coaching, ' + what;
+  const rows = [['Item', item], ['Amount', money(amountCents)], ['Buyer email', email], ['Date', date || '-'],
+    ['Stripe reference', reference || '-'], ['Name', name || '-'], ['Marketing emails ticked', marketing ? 'Yes' : 'No']];
   const link = siteUrl() + '/coach';
-  return { subject: 'New coaching purchase: ' + planName(plan) + ', ' + (name || email),
-    html: layout('New coaching purchase', ownerBox('New coaching purchase', rows, `<p style="margin:16px 0 0;font-family:${FONT};font-size:16px;">${A(link, 'Open the coach page')}</p>`)),
-    text: ownerText('New coaching purchase', rows, 'Open the coach page: ' + link) };
+  return { subject: SALE_TITLE,
+    html: layout(SALE_TITLE, ownerBox(SALE_TITLE, rows, `<p style="margin:16px 0 0;font-family:${FONT};font-size:16px;">${A(link, 'Open the coach page')}</p>`)),
+    text: ownerText(SALE_TITLE, rows, 'Open the coach page: ' + link) };
 }
 function ownerDuplicate({ name, email, plan, existingPlan, amountCents }) {
   const rows = [['Email', email], ['Name', name || '-'], ['Paid for', planName(plan)], ['Already has an open plan', planName(existingPlan)],
@@ -250,10 +253,10 @@ function ownerBasicCancelled({ name, email }) {
   return { subject: 'Basic cancelled: ' + email, html: layout('Basic cancelled', ownerBox('Basic cancelled', rows)),
     text: ownerText('Basic cancelled', rows) };
 }
-function ownerDiscipline({ email, amountCents, date, reference }) {
-  const rows = [['Buyer', email], ['Amount', money(amountCents)], ['Date', date], ['Stripe reference', reference]];
-  return { subject: 'Discipline Path purchase: ' + email, html: layout('Discipline Path purchase', ownerBox('Discipline Path purchase', rows)),
-    text: ownerText('Discipline Path purchase', rows) };
+// The Discipline Path, and the donation (challenge support), are both sales: the item name says which.
+function ownerDiscipline({ item, email, amountCents, date, reference }) {
+  const rows = [['Item', item || 'The Discipline Path'], ['Amount', money(amountCents)], ['Buyer email', email], ['Date', date || '-'], ['Stripe reference', reference || '-']];
+  return { subject: SALE_TITLE, html: layout(SALE_TITLE, ownerBox(SALE_TITLE, rows)), text: ownerText(SALE_TITLE, rows) };
 }
 
 const BUILDERS = { welcome, receipt, spot_filled: spotFilled, basic_renewed: basicRenewed, basic_failed: basicFailed, basic_cancelled: basicCancelled,

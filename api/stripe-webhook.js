@@ -77,42 +77,52 @@ module.exports = async function handler(req, res) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
+    const meta = session.metadata || {};
+    // Coaching checkouts carry metadata.plan. They are recorded and alerted by api/coaching-webhook.js only.
+    if (meta.plan) return res.status(200).json({ received: true, ignored: 'coaching' });
+    // Only the two products this webhook knows. There is no default: a session with no product is ignored.
+    const product = meta.product;
+    if (product !== 'discipline-path' && product !== 'challenge-support') {
+      return res.status(200).json({ received: true, ignored: 'unknown product' });
+    }
     const email = (session.customer_details && session.customer_details.email) || session.customer_email;
-
-    if (email) {
-      try {
-        const resp = await fetch(`${SUPABASE_URL}/rest/v1/purchases`, {
-          method: 'POST',
-          headers: {
-            'apikey': serviceRoleKey,
-            'Authorization': `Bearer ${serviceRoleKey}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify({
-            email: email.toLowerCase().trim(),
-            stripe_session_id: session.id,
-            stripe_customer_id: session.customer,
-            amount_cents: session.amount_total,
-            currency: session.currency,
-            product: (session.metadata && session.metadata.product) || 'discipline-path'
-          })
-        });
-        if (!resp.ok) {
-          console.error('Failed to record purchase in Supabase:', await resp.text());
-        } else {
-          // Stefan is told about each Discipline Path purchase. sendEmailSafe never throws, so the purchase is unaffected.
-          await sendEmailSafe('owner_discipline', null, {
-            email: email.toLowerCase().trim(), amountCents: session.amount_total,
-            date: new Date().toLocaleDateString('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'long', year: 'numeric' }),
-            reference: session.id + (session.payment_intent ? ' / ' + session.payment_intent : '')
-          });
-        }
-      } catch (err) {
-        console.error('Error writing purchase to Supabase:', err);
-      }
-    } else {
+    if (!email) {
       console.error('checkout.session.completed with no email on session', session.id);
+      return res.status(200).json({ received: true, ignored: 'no email' });
+    }
+    const buyer = email.toLowerCase().trim();
+    try {
+      // The purchase row. Only product 'discipline-path' unlocks the course; a donation row unlocks nothing.
+      const resp = await fetch(`${SUPABASE_URL}/rest/v1/purchases`, {
+        method: 'POST',
+        headers: {
+          'apikey': serviceRoleKey,
+          'Authorization': `Bearer ${serviceRoleKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          email: buyer,
+          stripe_session_id: session.id,
+          stripe_customer_id: session.customer,
+          amount_cents: session.amount_total,
+          currency: session.currency,
+          product
+        })
+      });
+      if (!resp.ok) {
+        console.error('Failed to record purchase in Supabase:', await resp.text());
+      } else {
+        // One sale alert per sale. sendEmailSafe never throws, so the purchase is unaffected.
+        await sendEmailSafe('owner_discipline', null, {
+          item: product === 'discipline-path' ? 'The Discipline Path' : 'Challenge support (donation)',
+          email: buyer, amountCents: session.amount_total,
+          date: new Date().toLocaleDateString('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'long', year: 'numeric' }),
+          reference: session.id + (session.payment_intent ? ' / ' + session.payment_intent : '')
+        });
+      }
+    } catch (err) {
+      console.error('Error writing purchase to Supabase:', err);
     }
   }
 

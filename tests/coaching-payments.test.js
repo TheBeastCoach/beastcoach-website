@@ -396,22 +396,22 @@ test('a purchase alert goes to Stefan: name, email, plan, amount, marketing tick
   const alert = findEmail(calls, OWNER);
   assert.ok(alert, 'an alert is sent');
   assert.match(alert.body.text, /Name: Sam Client/);
-  assert.match(alert.body.text, /Email: sam@example\.com/);
-  assert.match(alert.body.text, /Plan: Core/);
+  assert.match(alert.body.text, /Buyer email: sam@example\.com/);
+  assert.match(alert.body.text, /Item: Core coaching, new purchase/);
   assert.match(alert.body.text, /Amount: \$299 AUD/);
   assert.match(alert.body.text, /Marketing emails ticked: Yes/);
   assert.match(alert.body.text, /preview\.example\.test\/coach/);
-  assert.match(alert.body.text, /Type: New purchase/);
+  assert.match(alert.body.text, /Item: Core coaching, new purchase/);
 });
 
 test('a renewal and a Drop to Basic are labelled as such in the purchase alert', async () => {
   env(); const calls = mock({});
   await hook(checkoutEvent({ metadata: { plan: 'core', name: 'Sam', email: 'sam@example.com', news: 'no', renewal: 'discount' } }));
-  assert.match(findEmail(calls, OWNER).body.text, /Type: Renewal \(20% off\)/);
+  assert.match(findEmail(calls, OWNER).body.text, /Item: Core coaching, renewal \(20% off\)/);
   const calls2 = mock({});
   await hook({ id: 'evt_basic_sub', type: 'checkout.session.completed', data: { object: { id: 'cs_b', mode: 'subscription', payment_intent: null, customer: 'cus_b',
     subscription: 'sub_basic_1', amount_total: 3000, currency: 'aud', metadata: { plan: 'basic', name: 'Bo', email: 'bo@example.com', news: 'no', renewal: 'basic_return' } } } });
-  assert.match(findEmail(calls2, OWNER).body.text, /Type: Drop to Basic/);
+  assert.match(findEmail(calls2, OWNER).body.text, /Item: Basic coaching, Drop to Basic/);
 });
 
 test('a full refund of a Basic payment cancels the Stripe subscription first, then finishes the plan, and alerts Stefan', async () => {
@@ -500,7 +500,8 @@ test('Discipline Path purchase: the purchase is recorded as before, and Stefan i
   assert.equal(rec.body.product, 'discipline-path');
   const alert = findEmail(calls, OWNER);
   assert.ok(alert, 'Stefan is emailed');
-  assert.match(alert.body.text, /Buyer: buyer@example\.com/);
+  assert.match(alert.body.text, /Buyer email: buyer@example\.com/);
+  assert.match(alert.body.text, /Item: The Discipline Path/);
   assert.match(alert.body.text, /Amount: \$37 AUD/);
   assert.match(alert.body.text, /cs_dp_1 \/ pi_dp_1/);
   assert.match(alert.body.text, /Date: /);
@@ -527,5 +528,73 @@ test('site URLs: with SITE_URL unset (or empty) the links go to https://www.beas
     assert.equal(siteUrl(), 'https://preview.example.test', 'a trailing slash is removed');
   } finally {
     if (saved === undefined) delete process.env.SITE_URL; else process.env.SITE_URL = saved;
+  }
+});
+
+// ================================================================ sale alerts: only the right webhook records and alerts each sale
+function sessionEvent(metadata, extra) {
+  return { id: 'evt_s_' + Math.random().toString(36).slice(2, 7), type: 'checkout.session.completed', data: { object: Object.assign({
+    id: 'cs_s_1', payment_intent: 'pi_s_1', customer: 'cus_s', amount_total: 3700, currency: 'aud',
+    customer_details: { email: 'Buyer@Example.com' }, metadata }, extra || {}) } };
+}
+function saleAlerts(calls) {
+  return calls.filter(c => c.url && String(c.url).includes('api.resend.com') && c.body && c.body.to && c.body.to.includes(OWNER));
+}
+
+test('a coaching checkout does not unlock the Discipline Path and sends no Discipline Path alert from the Discipline Path webhook', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ plan: 'basic', name: 'Sam', email: 'buyer@example.com' }));
+  assert.equal(res.statusCode, 200, 'Stripe gets 200 so it does not retry');
+  assert.equal(called(calls, '/rest/v1/purchases').length, 0, 'no purchases row for a coaching checkout');
+  const sales = saleAlerts(calls);
+  assert.equal(sales.length, 0, 'no sale alert from this webhook for a coaching checkout');
+});
+
+test('a Discipline Path checkout unlocks once and sends exactly one sale alert', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ product: 'discipline-path' }));
+  assert.equal(res.statusCode, 200);
+  const rows = called(calls, '/rest/v1/purchases');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].body.product, 'discipline-path');
+  const sales = saleAlerts(calls);
+  assert.equal(sales.length, 1, 'exactly one alert for the sale');
+  assert.equal(sales[0].body.subject, "You've received a sale");
+  assert.match(sales[0].body.text, /Item: The Discipline Path/);
+});
+
+test('a donation is recorded as challenge support, never unlocks the course, and is alerted as a sale', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({ product: 'challenge-support' }));
+  assert.equal(res.statusCode, 200);
+  const rows = called(calls, '/rest/v1/purchases');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].body.product, 'challenge-support');
+  assert.notEqual(rows[0].body.product, 'discipline-path', 'a donation never unlocks the Discipline Path');
+  const sales = saleAlerts(calls);
+  assert.equal(sales.length, 1);
+  assert.equal(sales[0].body.subject, "You've received a sale");
+  assert.match(sales[0].body.text, /Item: Challenge support \(donation\)/);
+});
+
+test('a checkout with no product is ignored: no default to the Discipline Path', async () => {
+  const calls = mock({});
+  const res = await discipline_hook(sessionEvent({}));
+  assert.equal(res.statusCode, 200);
+  assert.equal(called(calls, '/rest/v1/purchases').length, 0);
+  assert.equal(saleAlerts(calls).length, 0);
+});
+
+test('every owner sale alert has the generic subject and heading', () => {
+  const { _build } = require(path.join(ROOT, 'api', '_email.js'));
+  const samples = {
+    owner_purchase: { name: 'Sam', email: 'sam@example.com', plan: 'core', amountCents: 29900, marketing: true, kind: 'new', date: '1 December 2026', reference: 'cs_1 / pi_1' },
+    owner_discipline: { item: 'The Discipline Path', email: 'sam@example.com', amountCents: 3700, date: '1 December 2026', reference: 'cs_2 / pi_2' },
+  };
+  for (const kind of Object.keys(samples)) {
+    const m = _build[kind](samples[kind]);
+    assert.equal(m.subject, "You've received a sale", kind + ' subject');
+    assert.match(m.html, />You&#39;ve received a sale</, kind + ' heading');
+    assert.match(m.text, /^You've received a sale/, kind + ' text heading');
   }
 });
