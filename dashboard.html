@@ -703,6 +703,18 @@
 const SUPABASE_URL = "https://jgbcgbdbmqtsozwlllfj.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_3AdpZhYhif9JeP3rvmY2-Q_MuhFMGiw";
 const SITE_URL = "https://www.beastcoach.fit/dashboard";
+// Where to go after sign-in. Only a same-site path: one leading "/", never "//" or a backslash, no scheme or host.
+function safeNext(v) {
+  if (typeof v !== "string" || v.length > 200) return null;
+  if (!/^\/(?![\/\\])[A-Za-z0-9\/_\-.?=&%#]*$/.test(v)) return null;
+  return v;
+}
+// A signed-out visitor sent here from a members page carries ?next=/that-page. Keep it for after sign-in
+// (also after the confirmation and password reset links, which come back to this page without it).
+try {
+  const n = safeNext(new URLSearchParams(window.location.search).get("next"));
+  if (n) localStorage.setItem("bc_next", n);
+} catch (e) {}
 
 let sb = null;
 try {
@@ -1316,9 +1328,13 @@ resetForm.addEventListener("submit", async (e) => {
 });
 
 function enterPortal(user) {
-  // Came from /my-coach while signed out: take them back there now that they are signed in.
-  if (new URLSearchParams(window.location.search).get("next") === "my-coach") {
-    window.location.replace("/my-coach");
+  // Came from a members page while signed out: take them back there now that they are signed in.
+  let next = safeNext(new URLSearchParams(window.location.search).get("next"));
+  if (!next && new URLSearchParams(window.location.search).get("next") === "my-coach") next = "/my-coach";
+  if (!next) { try { next = safeNext(localStorage.getItem("bc_next")); } catch (e) {} }
+  if (next) {
+    try { localStorage.removeItem("bc_next"); } catch (e) {}
+    window.location.replace(next);
     return;
   }
   // Supabase repeats auth events (tab focus, token refresh, saving your ticks). Same person already in: keep them where they are.

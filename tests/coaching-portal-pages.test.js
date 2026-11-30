@@ -92,8 +92,8 @@ const SIGNED_IN = { user: { id: 'u-1', email: 'client@example.com', user_metadat
 
 test('/my-coach signed out: sends the visitor to the dashboard sign-in, and brings them back after', SKIP, async () => {
   const { ctx, page } = await openPage('/my-coach', { session: null });
-  await page.waitForURL(/\/dashboard\?next=my-coach/);
-  assert.ok(page.url().includes('/dashboard?next=my-coach'));
+  await page.waitForURL(/\/dashboard\?next=(%2F|\/)?my-coach/);
+  assert.ok(new URL(page.url()).searchParams.get('next').endsWith('my-coach'), 'the page passes its own path');
   assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
   await ctx.close();
 });

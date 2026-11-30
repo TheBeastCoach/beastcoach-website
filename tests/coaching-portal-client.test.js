@@ -285,8 +285,8 @@ async function waitForApp(page) { await page.waitForFunction(() => document.quer
 test('signed out: My Coach sends the visitor to the dashboard sign-in, and brings them back', SKIP, async () => {
   const backend = newBackend();
   const { ctx, page } = await open(backend, { signedIn: false });
-  await page.waitForURL(/\/dashboard\?next=my-coach/);
-  assert.ok(page.url().includes('next=my-coach'));
+  await page.waitForURL(/\/dashboard\?next=(%2F|\/)?my-coach/);
+  assert.ok(new URL(page.url()).searchParams.get('next').endsWith('my-coach'), 'the page passes its own path');
   await ctx.close();
 });
 

@@ -1681,7 +1681,7 @@ document.addEventListener('input', e => {
 });
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session || !session.user) { window.location.replace('/dashboard?next=my-coach'); return; }
+  if (!session || !session.user) { window.location.replace('/dashboard?next=' + encodeURIComponent('/my-coach')); return; }
   S.session = session; S.user = session.user;
   if (new URLSearchParams(window.location.search).get('paid')) setTimeout(() => toast('Thank you. Your plan is being set up, and it appears here within a minute.'), 400);
   try {

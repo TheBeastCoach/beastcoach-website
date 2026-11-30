@@ -305,7 +305,7 @@ h3 { font-size: 24px; }
     sbGate.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
       if (!session || !session.user || !session.user.email) {
-        lock('/dashboard');
+        lock('/dashboard?next=' + encodeURIComponent(window.location.pathname));
         return;
       }
       var email = session.user.email.toLowerCase().trim();
@@ -319,7 +319,7 @@ h3 { font-size: 24px; }
           if (gateStyle) gateStyle.remove();
         });
     }).catch(function () {
-      lock('/dashboard');
+      lock('/dashboard?next=' + encodeURIComponent(window.location.pathname));
     });
   })();
   </script>

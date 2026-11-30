@@ -22,14 +22,14 @@
     function lock(dest) { window.location.replace(dest); }
     sb.auth.getSession().then(function (res) {
       var session = res.data && res.data.session;
-      if (!session || !session.user || !session.user.email) { lock('/dashboard'); return; }
+      if (!session || !session.user || !session.user.email) { lock('/dashboard?next=' + encodeURIComponent(window.location.pathname)); return; }
       var email = session.user.email.toLowerCase().trim();
       sb.from('purchases').select('id').eq('email', email).eq('product', 'discipline-path').limit(1).then(function (r) {
         if (r.error || !r.data || r.data.length === 0) { lock('/discipline-path'); return; }
         var g = document.getElementById('dp-gate-style'); if (g) g.remove();
         resolve(session.user);
       });
-    }).catch(function () { lock('/dashboard'); });
+    }).catch(function () { lock('/dashboard?next=' + encodeURIComponent(window.location.pathname)); });
   });
 })();
 </script>
