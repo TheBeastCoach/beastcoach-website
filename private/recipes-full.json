@@ -1537,5 +1537,68 @@
     "basis": "per portion",
     "teaser": "A simple protein powder you make at home from just two ingredients.",
     "image": "recipe-img/two-ingredient-protein-powder.jpg"
+  },
+  {
+    "id": "magnesium-hot-chocolate-powder",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Magnesium Hot Chocolate Powder",
+    "image": "recipe-img/magnesium-hot-chocolate-powder.jpg",
+    "title": "Magnesium Hot Chocolate Powder",
+    "desc": "A hot chocolate powder you make in batches and keep in the fridge, built around magnesium.",
+    "ingredients": [
+      "40 grams cacao",
+      "30 grams pumpkin seeds",
+      "15 grams flax seeds",
+      "15 grams chia seeds",
+      "Hot milk or water, to serve"
+    ],
+    "instructions": [
+      "Chill (10m): Put 30 grams pumpkin seeds in the freezer for 10 minutes. If they go in warm, they turn to oil instead of powder.",
+      "Grind: Grind the cold pumpkin seeds with 15 grams flax seeds and 15 grams chia seeds into a fine powder, using short pulses so it doesn't turn pasty.",
+      "Mix: Tip it into a bowl, add 40 grams cacao, and whisk or sift until it's one even colour.",
+      "Store cold: Keep it airtight in the fridge and use within about 2 weeks.",
+      "Serve: Weigh out 20 grams of powder and whisk it into a mug of hot milk or water. It thickens as it sits, so drink it soon after mixing."
+    ],
+    "notes": [
+      "The batch is 100g and makes 5 serves. One serve is 20g of powder and gives about 97mg of magnesium.",
+      "The seeds contain phytates, which reduce how much magnesium you actually absorb, so think of 97mg as what's in the mug, not what your body takes in.",
+      "It is bitter on its own. Add sweetener or a little honey if you want it sweeter.",
+      "The numbers are approximate, are for the powder only and don't include the milk. They change a little with the brand of each ingredient."
+    ],
+    "macros": [
+      [
+        "~80",
+        "kcal"
+      ],
+      [
+        "~4g",
+        "Protein"
+      ],
+      [
+        "~7g",
+        "Carbs (5g fibre)"
+      ],
+      [
+        "~6g",
+        "Fat"
+      ],
+      [
+        "~97mg",
+        "Magnesium"
+      ]
+    ],
+    "kcal": 80,
+    "protein": 4,
+    "fibre": 5,
+    "carbs": 7,
+    "fat": 6,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-02",
+    "blurb": "My own magnesium hot chocolate powder. Make a batch, keep it in the fridge, and weigh out 20g when you want one.",
+    "basis": "per serve",
+    "teaser": "A hot chocolate powder you make in batches, built around magnesium."
   }
 ]

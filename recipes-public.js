@@ -443,5 +443,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-11-27"
+  },
+  {
+    "id": "magnesium-hot-chocolate-powder",
+    "title": "Magnesium Hot Chocolate Powder",
+    "image": "recipe-img/magnesium-hot-chocolate-powder.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A hot chocolate powder you make in batches, built around magnesium.",
+    "basis": "per serve",
+    "kcal": 80,
+    "protein": 4,
+    "fibre": 5,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-02"
   }
 ];
