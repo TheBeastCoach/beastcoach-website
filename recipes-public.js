@@ -463,7 +463,7 @@ const RECIPES = [
   {
     "id": "flourless-banana-bread-mug",
     "title": "Flourless Banana Bread in a Mug",
-    "image": null,
+    "image": "recipe-img/flourless-banana-bread-mug.jpg",
     "meal": [
       "breakfast",
       "snack"
