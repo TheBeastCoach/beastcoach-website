@@ -470,9 +470,9 @@ const RECIPES = [
     ],
     "line": "A warm, soft banana bread that cooks in a mug in about a minute.",
     "basis": "per serve",
-    "kcal": 220,
-    "protein": 8,
-    "fibre": 19,
+    "kcal": 110,
+    "protein": 4,
+    "fibre": 10,
     "difficulty": "Easy",
     "healthScore": 8,
     "dateAdded": "2026-12-10"
