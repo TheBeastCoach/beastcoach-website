@@ -459,5 +459,22 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-02"
+  },
+  {
+    "id": "flourless-banana-bread-mug",
+    "title": "Flourless Banana Bread in a Mug",
+    "image": "recipe-img/flourless-banana-bread-mug.jpg",
+    "meal": [
+      "breakfast",
+      "snack"
+    ],
+    "line": "A warm, soft banana bread that cooks in a mug in about a minute.",
+    "basis": "per serve",
+    "kcal": 110,
+    "protein": 4,
+    "fibre": 10,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-10"
   }
 ];

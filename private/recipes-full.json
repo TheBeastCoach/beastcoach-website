@@ -1600,5 +1600,69 @@
     "blurb": "My own magnesium hot chocolate powder. Make a batch, keep it in the fridge, and weigh out 20g when you want one.",
     "basis": "per serve",
     "teaser": "A hot chocolate powder you make in batches, built around magnesium."
+  },
+  {
+    "id": "flourless-banana-bread-mug",
+    "meal": [
+      "breakfast",
+      "snack"
+    ],
+    "chip": "Flourless Banana Bread in a Mug",
+    "image": "recipe-img/flourless-banana-bread-mug.jpg",
+    "title": "Flourless Banana Bread in a Mug",
+    "desc": "A warm, soft banana bread you make in a mug in about a minute. No flour.",
+    "ingredients": [
+      "1 ripe banana",
+      "1 egg",
+      "20ml unsweetened almond milk",
+      "20g psyllium husk",
+      "Vanilla, optional",
+      "Sweetener, optional"
+    ],
+    "instructions": [
+      "Mash: Mash 1 ripe banana into a paste in a mug. The riper it is, the sweeter it will be.",
+      "Add the egg: Add 1 egg and mix thoroughly.",
+      "Add the milk: Stir in 20ml unsweetened almond milk, and the vanilla and sweetener if you're using them.",
+      "Add the psyllium: Mix in 20g psyllium husk until there are no clumps.",
+      "Microwave (60 to 70 seconds): Microwave for 60 to 70 seconds. For a firmer bread, go a little longer, but no more than 75 seconds.",
+      "Rest: Take it out, let it stand for a minute, and split it into two serves. Enjoy, and make sure you hydrate properly."
+    ],
+    "notes": [
+      "Makes 2 serves. The numbers are for one serve, which is half the mug.",
+      "Microwaves vary, so you may need to adjust the time. Check the egg is fully cooked through before you eat it.",
+      "The whole mug has 20g of psyllium, which is a big hit of fibre if you eat it all at once. If you're new to husk, build up slowly, because a lot of fibre at once can cause bloating.",
+      "Psyllium needs plenty of fluid. Have a big glass of water with this, and drink more through the day.",
+      "Psyllium can slow how quickly some medications are absorbed. If you take any, keep a gap of an hour or two between them.",
+      "The numbers are approximate and depend on the size of your banana and your husk label."
+    ],
+    "macros": [
+      [
+        "~110",
+        "kcal"
+      ],
+      [
+        "~4g",
+        "Protein"
+      ],
+      [
+        "~22g",
+        "Carbs (10g fibre)"
+      ],
+      [
+        "~3g",
+        "Fat"
+      ]
+    ],
+    "kcal": 110,
+    "protein": 4,
+    "fibre": 10,
+    "carbs": 22,
+    "fat": 3,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-10",
+    "blurb": "A banana bread I can make in a minute, with no flour. One ripe banana, an egg and psyllium husk, straight from the mug. It makes two serves.",
+    "basis": "per serve",
+    "teaser": "A warm, soft banana bread that cooks in a mug in about a minute."
   }
 ]
