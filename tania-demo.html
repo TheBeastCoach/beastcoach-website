@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0c0f">
+<title>Tania Sparkle | Hypnotica: 30 nights (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0c0f; --text:#f4f1f2; --accent:#e7a6f5; --btn:#e36bf2; --muted:#b9b3bd;
+  --box:rgba(14,12,15,.72); --line:rgba(231,166,245,.22); --glow:#e36bf2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#050405;color:var(--text);font-family:"Archivo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{position:relative;width:100%;max-width:430px;min-height:100vh;background:
+  radial-gradient(ellipse at 50% -10%,rgba(227,107,242,.14),transparent 55%),var(--bg);
+  display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:500px){#app{margin:20px 0;min-height:calc(100vh - 40px);border:1px solid var(--line);border-radius:28px;box-shadow:0 0 80px rgba(227,107,242,.08)}}
+#glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease;
+  background:radial-gradient(ellipse at 50% 55%,var(--glow) 0%,transparent 70%);mix-blend-mode:screen;z-index:0}
+#glow.on{opacity:.28}
+#glow.strong{opacity:.42;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.30}50%{opacity:.48}}
+#screen{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:28px 22px 12px}
+.foot{position:relative;z-index:1;text-align:center;font-size:12px;color:var(--muted);padding:10px 16px 18px}
+h1,h2,h3{font-family:"Bodoni Moda",serif;text-transform:uppercase;font-weight:600;letter-spacing:.04em;line-height:1.25}
+.logo{font-family:"Bodoni Moda",serif;text-transform:uppercase;letter-spacing:.22em;font-size:30px;text-align:center;line-height:1.3}
+.sub{color:var(--accent);text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin-top:10px}
+.caption{display:inline;background:var(--box);padding:4px 10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  font-family:"Bodoni Moda",serif;text-transform:uppercase;letter-spacing:.05em;line-height:2;font-size:22px;font-weight:600}
+.caption em{font-style:normal;color:var(--accent)}
+.capwrap{margin:6px 0 18px}
+.capwrap.sm .caption{font-size:17px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.spacer{flex:1}
+.stack>*+*{margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:12px 20px;border-radius:999px;
+  background:var(--btn);color:#1a0820;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px;box-shadow:0 0 24px rgba(227,107,242,.25)}
+.btn:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent);box-shadow:none}
+.link{min-height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:0 8px}
+.field{display:block}
+.field span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;
+  background:rgba(244,241,242,.06);border:1px solid var(--line);color:var(--text);font:inherit;font-size:16px}
+textarea{resize:none;min-height:96px}
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:14px}
+.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text);margin-left:-10px}
+.back[hidden]{visibility:hidden;display:flex}
+.dots{display:flex;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(244,241,242,.2)}
+.dots i.on{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.bar{height:4px;border-radius:4px;background:rgba(244,241,242,.14);overflow:hidden;flex:1;margin:0 8px}
+.bar b{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 16px;border-radius:16px;text-align:left;
+  background:rgba(244,241,242,.05);border:1px solid var(--line);line-height:1.4}
+.opt[aria-pressed=true]{border-color:var(--accent);background:rgba(231,166,245,.14)}
+.tick{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center}
+.tick svg{opacity:0}
+[aria-pressed=true] .tick{background:var(--accent)} [aria-pressed=true] .tick svg{opacity:1}
+.check{display:flex;gap:14px;align-items:flex-start;min-height:48px;padding:10px 4px;cursor:pointer;line-height:1.4}
+.check input{position:absolute;opacity:0;width:44px;height:44px;margin:0}
+.check .tick{margin-top:1px}
+.check input:checked+.tick{background:var(--accent)} .check input:checked+.tick svg{opacity:1}
+.check input:focus-visible+.tick{outline:2px solid var(--accent);outline-offset:2px}
+.check{position:relative}
+.safety{margin:-2px 0 6px 40px;font-size:13px;color:var(--accent)}
+.swatches{display:flex;gap:14px;justify-content:center;margin:10px 0}
+.sw{width:92px;min-height:110px;border-radius:18px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(244,241,242,.05);font-size:14px}
+.sw i{width:44px;height:44px;border-radius:50%}
+.sw[aria-pressed=true]{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(244,241,242,.05);font-size:14px;line-height:1.3;text-align:left}
+.chip[aria-pressed=true]{background:var(--accent);color:#1a0820;border-color:var(--accent)}
+.candles{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:14px 0}
+.cd{aspect-ratio:1/2;position:relative;display:flex;align-items:flex-end;justify-content:center}
+.cd .wax{width:42%;height:62%;border-radius:2px;background:#3a3340}
+.cd .fl{position:absolute;bottom:62%;left:50%;width:30%;height:26%;transform:translateX(-50%);border-radius:50% 50% 50% 50%/65% 65% 35% 35%;
+  background:radial-gradient(#fff6c8,#ffb347 60%,#ff7a3d);box-shadow:0 0 10px 3px rgba(255,170,80,.7);opacity:0;animation:fl 1.6s ease-in-out infinite}
+.cd.lit .wax{background:#efe6ea} .cd.lit .fl{opacity:1}
+.cd.new .fl{animation:fl 1.2s ease-in-out infinite,pop .9s ease-out}
+@keyframes fl{0%,100%{transform:translateX(-50%) scale(1,1)}50%{transform:translateX(-50%) scale(.88,1.12)}}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}}
+.card{border:1px solid var(--line);border-radius:20px;padding:18px;background:rgba(244,241,242,.04)}
+.card h3{font-size:14px;color:var(--accent);margin-bottom:8px}
+.bigcandle{display:block;margin:10px auto;width:90px;height:150px;min-height:44px}
+.bigcandle .flame{opacity:0;transform-origin:50% 100%;transition:opacity .6s}
+.bigcandle.lit .flame{opacity:1;animation:fl2 1.5s ease-in-out infinite}
+@keyframes fl2{0%,100%{transform:scale(1,1) rotate(-1deg)}50%{transform:scale(.9,1.1) rotate(1.5deg)}}
+.act{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(244,241,242,.05);text-align:left}
+.act[aria-pressed=true]{border-color:var(--accent);background:rgba(231,166,245,.14)}
+.act.spot{background:#1db954;color:#06210f;border-color:#1db954;font-weight:600}
+.timer{font-family:"Bodoni Moda",serif;font-size:72px;text-align:center;letter-spacing:.04em;margin:26px 0 10px;text-shadow:0 0 30px var(--glow)}
+.player{border:1px solid var(--line);border-radius:22px;padding:20px;background:rgba(244,241,242,.05)}
+.play{width:84px;height:84px;border-radius:50%;background:var(--btn);color:#1a0820;display:flex;align-items:center;justify-content:center;margin:16px auto;box-shadow:0 0 30px rgba(227,107,242,.4)}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.player .bar{margin:0;height:6px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs .card h3{font-size:12px}
+.menu{position:absolute;right:14px;top:60px;z-index:5;background:#17131a;border:1px solid var(--line);border-radius:16px;padding:8px;min-width:210px}
+.menu .link{display:flex;justify-content:flex-start;width:100%;text-decoration:none;color:var(--text)}
+.menu select{margin:6px 0}
+.toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;background:#17131a;border:1px solid var(--accent);border-radius:14px;padding:12px 16px;font-size:14px;width:88%;text-align:center}
+.fade{animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="glow" aria-hidden="true"></div>
+  <main id="screen"></main>
+  <div class="foot">Proof of concept. Not a live product.</div>
+</div>
+
+<script>
+/* ============ EDITABLE CONTENT (Tania: rewrite anything here) ============ */
+var CONTENT = {
+  title: "TANIA SPARKLE",
+  subtitle: "Hypnotica: 30 nights",
+  reasons: ["Confidence in my body","Dating and standards","Reconnecting with myself","Curious about Hypnotica","Something else"],
+  toolkit: [
+    "A full-length mirror, big enough to see yourself head to toe",
+    "A candle and a lighter",
+    "A coloured light bulb or lamp in red, pink or purple",
+    "Headphones for the hypnosis audio",
+    "Tania's Spotify playlist",
+    "A room with a door and 20 minutes alone",
+    "Something that feels good to wear, or nothing",
+    "Phone on Do Not Disturb"
+  ],
+  candleSafety: "Keep it away from fabric, and blow it out before the audio if you might drift off.",
+  listen: "Headphones in. Somewhere quiet. Never while driving. Miss a night? Just carry on, don't restart.",
+  intentionChips: ["I'm the woman who chooses.","Tonight I take up space.","I don't shrink for anyone."],
+  words: ["Magnetic","Soft","Powerful","Awkward","Still warming up"],
+  weeks: [
+    {to:7, name:"Notice her", q:"What did you notice in the mirror tonight?"},
+    {to:14,name:"Take up space", q:"Where did you take up space today?"},
+    {to:21,name:"Standards", q:"What did you refuse to settle for today?"},
+    {to:28,name:"The woman who chooses", q:"What did she choose today?"},
+    {to:30,name:"Become her", q:"Who are you now?"}
+  ],
+  dares: [
+    "Walk past a mirror and don't look away.",
+    "Wear your favourite perfume, for no one but you.",
+    "Eat one meal slowly, with no phone.",
+    "Wear underwear that makes you feel good, even if no one sees it.",
+    "Stretch for two minutes when you wake up, before you check your phone.",
+    "Say one kind thing about your body, out loud.",
+    "Take a long shower or bath, and don't rush it.",
+    "Wear the thing you've been saving for \"one day\".",
+    "Walk into one room like you own it.",
+    "Sit with your shoulders back in your next conversation.",
+    "Dance to one song while you get ready.",
+    "Order exactly what you want, with no apology.",
+    "Speak first in one conversation today.",
+    "Take a photo of yourself you actually like. Keep it or share it.",
+    "Say no to one thing without explaining.",
+    "Write down three things you will no longer tolerate.",
+    "Leave one message unanswered until you actually want to reply.",
+    "Notice one moment you shrink yourself. Just notice it.",
+    "Ask one person for exactly what you want.",
+    "Unfollow one account that makes you feel less than.",
+    "Spend one hour on something that's only for you.",
+    "Make one decision without asking anyone's opinion.",
+    "Plan a solo date for this week.",
+    "Wear your boldest colour somewhere you normally wouldn't.",
+    "Go on your solo date.",
+    "Compliment yourself the way you'd compliment your best friend.",
+    "Write down the kind of love you expect. Not hope for, expect.",
+    "Say yes to something that scares you a little.",
+    "Write a note from who you are now to who you were on night 1.",
+    "Read your night 1 intention, then write tonight's."
+  ],
+  colors: {Red:"#ff3b4e", Pink:"#ff5fc8", Purple:"#a35cff"}
+};
+/* ============ END CONTENT ============ */
+
+var P = "tsDemo_";
+var store = {
+  get: function(k, d){ try{ var v = localStorage.getItem(P+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set: function(k, v){ try{ localStorage.setItem(P+k, JSON.stringify(v)); }catch(e){} },
+  clear: function(){ try{ Object.keys(localStorage).filter(function(k){return k.indexOf(P)===0;}).forEach(function(k){localStorage.removeItem(k);}); }catch(e){} }
+};
+
+var $screen = document.getElementById("screen");
+var $glow = document.getElementById("glow");
+var view = {name:"boot"};
+var rit = null, timerId = null, playId = null, menuOpen = false;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function $(sel){ return $screen.querySelector(sel); }
+function $$(sel){ return Array.prototype.slice.call($screen.querySelectorAll(sel)); }
+function completed(){ return store.get("done",0); }
+function name(){ return store.get("name","") || "you"; }
+function colorHex(){ return CONTENT.colors[store.get("color","Pink")] || CONTENT.colors.Pink; }
+function weekFor(n){ for(var i=0;i<CONTENT.weeks.length;i++) if(n<=CONTENT.weeks[i].to) return CONTENT.weeks[i]; return CONTENT.weeks[CONTENT.weeks.length-1]; }
+
+var IC = {
+  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  tick:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a0820" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  play:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  bulb:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  note:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm4.1 13c-.2.3-.6.4-.9.2-2.4-1.5-5.400-1.800-9-1-.3.1-.7-.1-.7-.5-.1-.3.1-.7.500-.7 3.900-.9 7.300-.5 10 1.100.3.2.4.600.1.900zm1.200-2.700c-.2.400-.7.500-1.100.3-2.700-1.700-6.900-2.200-10.100-1.200-.4.100-.9-.1-1-.6-.1-.4.1-.9.600-1 3.700-1.100 8.300-.6 11.400 1.300.3.200.5.700.2 1.200zm.1-2.800C14.200 8.600 8.900 8.400 5.800 9.400c-.5.200-1-.1-1.200-.6-.2-.5.100-1 .6-1.200 3.500-1.100 9.400-.9 13.100 1.300.5.300.6.900.4 1.300-.3.500-.9.600-1.300.3z"/></svg>'
+};
+
+function set(v){ view = v; render(); }
+function toast(msg){
+  var t = document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent = msg;
+  document.getElementById("app").appendChild(t); setTimeout(function(){ t.remove(); }, 2800);
+}
+function cap(html, small){ return '<div class="capwrap'+(small?' sm':'')+'"><span class="caption">'+html+'</span></div>'; }
+
+function clearTimers(){ if(timerId){clearInterval(timerId);timerId=null;} if(playId){clearInterval(playId);playId=null;} }
+function setGlow(mode){ $glow.style.setProperty("--glow", colorHex()); $glow.className = mode||""; }
+
+/* ---------- audio chime ---------- */
+function chime(){
+  try{
+    var C = window.AudioContext||window.webkitAudioContext; if(!C) return;
+    var ctx = new C();
+    [523.25,659.25,783.99].forEach(function(f,i){
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i*0.35;
+      o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.05); g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);
+      o.start(t); o.stop(t+2.3);
+    });
+  }catch(e){}
+}
+
+/* ---------- render ---------- */
+function render(){
+  clearTimers();
+  if(view.name!=="ritual") setGlow("");
+  var fn = {signin:rSignin, stop:rStop, onb:rOnb, home:rHome, kit:rKit, listen:rListen, ritual:rRitual, finale:rFinale}[view.name];
+  $screen.innerHTML = ""; if(fn) fn();
+  $screen.classList.remove("fade"); void $screen.offsetWidth; $screen.classList.add("fade");
+  window.scrollTo(0,0);
+}
+
+function route(){
+  if(!store.get("email")) return set({name:"signin"});
+  if(!store.get("onbDone")) return set({name:"onb", step:store.get("age")?1:0});
+  set({name:"home"});
+}
+
+/* ---------- 1 sign-in ---------- */
+function rSignin(){
+  $screen.innerHTML =
+   '<div class="spacer"></div><div class="stack">'+
+   '<div class="logo">'+esc(CONTENT.title)+'</div><div class="sub">'+esc(CONTENT.subtitle)+'</div></div>'+
+   '<form id="f" class="stack" style="margin-top:36px" novalidate>'+
+   '<label class="field"><span>Email</span><input type="email" id="em" autocomplete="email" placeholder="you@example.com"></label>'+
+   '<label class="field"><span>Password</span><input type="password" id="pw" autocomplete="current-password" placeholder="Anything works"></label>'+
+   '<button class="btn" type="submit" data-m="in">Sign in</button>'+
+   '<button class="btn ghost" type="button" id="su">Sign up</button>'+
+   '<p class="small muted center">Demo: nothing is sent anywhere. Type anything.</p></form><div class="spacer"></div>';
+  function go(){ store.set("email", $("#em").value.trim() || "demo@example.com"); route(); }
+  $("#f").addEventListener("submit", function(e){ e.preventDefault(); go(); });
+  $("#su").addEventListener("click", go);
+}
+
+/* ---------- 2 onboarding ---------- */
+var ONB_STEPS = 7;
+function onbFrame(step, title, body, nextLabel, nextEnabled){
+  var dots=""; for(var i=0;i<ONB_STEPS;i++) dots+='<i class="'+(i<=step?'on':'')+'"></i>';
+  return '<div class="topbar"><button class="back" id="bk" aria-label="Back"'+(step===0?' hidden':'')+'>'+IC.back+'</button>'+
+    '<div class="dots" role="img" aria-label="Step '+(step+1)+' of '+ONB_STEPS+'">'+dots+'</div><span style="width:34px"></span></div>'+
+    title + '<div class="stack">'+body+'</div><div class="spacer"></div>'+
+    '<div style="margin-top:22px"><button class="btn" id="nx"'+(nextEnabled===false?' disabled':'')+'>'+nextLabel+'</button></div>';
+}
+function rStop(){
+  $screen.innerHTML = '<div class="spacer"></div>'+cap('This experience is <em>for women 18 and over.</em>')+
+   '<p class="muted">Thank you for being honest. This isn\'t the right place for you, and we wish you well.</p>'+
+   '<div class="spacer"></div><button class="btn ghost" id="bk2">Go back</button>';
+  $("#bk2").addEventListener("click", function(){ set({name:"onb",step:0}); });
+}
+function rOnb(){
+  var s = view.step, html, next;
+  if(s===0){
+    html = onbFrame(0, cap('This experience is <em>for women 18 and over.</em>'),
+      '<p class="muted">Please confirm to continue.</p><button class="link" id="no">I\'m under 18</button>', "I'm 18 or over");
+    $screen.innerHTML = html;
+    $("#nx").addEventListener("click", function(){ store.set("age",true); set({name:"onb",step:1}); });
+    $("#no").addEventListener("click", function(){ set({name:"stop"}); });
+  } else if(s===1){
+    $screen.innerHTML = onbFrame(1, cap('What should we <em>call you?</em>'),
+      '<label class="field"><span>Your name</span><input type="text" id="nm" autocomplete="given-name" value="'+esc(store.get("name",""))+'"></label>', "Continue", !!store.get("name"));
+    var nm=$("#nm"), nx=$("#nx");
+    nm.addEventListener("input", function(){ store.set("name", nm.value.trim()); nx.disabled = !nm.value.trim(); });
+    nm.addEventListener("keydown", function(e){ if(e.key==="Enter"&&!nx.disabled) nx.click(); });
+    nx.addEventListener("click", function(){ set({name:"onb",step:2}); });
+  } else if(s===2){
+    var sel = store.get("reasons",[]);
+    $screen.innerHTML = onbFrame(2, cap('What <em>brought you here?</em>'),
+      '<p class="muted small">Tap one or more.</p>'+CONTENT.reasons.map(function(r,i){
+        return '<button class="opt" data-r="'+i+'" aria-pressed="'+(sel.indexOf(r)>-1)+'"><span class="tick">'+IC.tick+'</span><span>'+esc(r)+'</span></button>';
+      }).join(""), "Continue");
+    $$(".opt").forEach(function(b){ b.addEventListener("click", function(){
+      var r = CONTENT.reasons[+b.dataset.r], cur = store.get("reasons",[]), i = cur.indexOf(r);
+      if(i>-1) cur.splice(i,1); else cur.push(r);
+      store.set("reasons",cur); b.setAttribute("aria-pressed", String(i===-1));
+    });});
+    $("#nx").addEventListener("click", function(){ set({name:"onb",step:3}); });
+  } else if(s===3){
+    $screen.innerHTML = onbFrame(3, cap('Your <em>privacy.</em>'),
+      '<div class="card"><p>We only keep your name and email. Everything you write during your ritual stays on your phone and never leaves it.</p></div>'+
+      '<p class="small muted">Demo: nothing is sent anywhere.</p>', "Continue");
+    $("#nx").addEventListener("click", function(){ set({name:"onb",step:4}); });
+  } else if(s===4){
+    $screen.innerHTML = onbFrame(4, cap('Set the scene <em>toolkit.</em>'), kitHtml(), "Continue");
+    bindKit();
+    $("#nx").addEventListener("click", function(){ set({name:"onb",step:5}); });
+  } else if(s===5){
+    var c = store.get("color","Pink");
+    $screen.innerHTML = onbFrame(5, cap('Pick your <em>light colour.</em>'),
+      '<p class="muted small">It becomes the glow of your screen during the ritual.</p><div class="swatches">'+
+      Object.keys(CONTENT.colors).map(function(k){ return '<button class="sw" data-c="'+k+'" aria-pressed="'+(k===c)+'"><i style="background:'+CONTENT.colors[k]+';box-shadow:0 0 22px '+CONTENT.colors[k]+'"></i>'+k+'</button>'; }).join("")+'</div>', "Continue");
+    $$(".sw").forEach(function(b){ b.addEventListener("click", function(){
+      store.set("color", b.dataset.c); $$(".sw").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+    });});
+    $("#nx").addEventListener("click", function(){ if(!store.get("color")) store.set("color","Pink"); set({name:"onb",step:6}); });
+  } else {
+    $screen.innerHTML = onbFrame(6, cap('How to <em>listen.</em>'), listenHtml(), "Enter");
+    $("#nx").addEventListener("click", function(){ store.set("onbDone",true); set({name:"home"}); });
+  }
+  var bk = $("#bk"); if(bk) bk.addEventListener("click", function(){ set({name:"onb",step:Math.max(0,s-1)}); });
+}
+
+function kitHtml(){
+  var k = store.get("kit",{});
+  return '<p class="muted small">Tick things off whenever you like. Your ticks are saved.</p>'+CONTENT.toolkit.map(function(t,i){
+    return '<label class="check"><input type="checkbox" data-k="'+i+'"'+(k[i]?' checked':'')+'><span class="tick">'+IC.tick+'</span><span>'+esc(t)+'</span></label>'+
+      (i===1?'<p class="safety">'+esc(CONTENT.candleSafety)+'</p>':'');
+  }).join("");
+}
+function bindKit(){
+  $$("input[data-k]").forEach(function(c){ c.addEventListener("change", function(){
+    var k = store.get("kit",{}); k[c.dataset.k] = c.checked; store.set("kit",k);
+  });});
+}
+function listenHtml(){
+  return '<div class="card"><p>'+esc(CONTENT.listen)+'</p></div>'+
+    '<div class="card"><h3>Dare 1</h3><p>'+esc(CONTENT.dares[0])+'</p></div>';
+}
+function simpleScreen(title, body){
+  $screen.innerHTML = '<div class="topbar"><button class="back" id="bk" aria-label="Back to home">'+IC.back+'</button></div>'+title+'<div class="stack">'+body+'</div>';
+  $("#bk").addEventListener("click", function(){ set({name:"home"}); });
+}
+function rKit(){ simpleScreen(cap('Set the scene <em>toolkit.</em>'), kitHtml()); bindKit(); }
+function rListen(){ simpleScreen(cap('How to <em>listen.</em>'), listenHtml()); }
+
+/* ---------- 3 home ---------- */
+function candlesHtml(doneCount, newN){
+  var h='<div class="candles" role="img" aria-label="'+doneCount+' of 30 candles lit">';
+  for(var i=1;i<=30;i++) h+='<div class="cd'+(i<=doneCount?' lit':'')+(i===newN?' new':'')+'"><div class="fl"></div><div class="wax"></div></div>';
+  return h+'</div>';
+}
+function rHome(){
+  var done = completed(), night = Math.min(done+1,30), all = done>=30;
+  $screen.innerHTML =
+   '<div class="topbar"><span class="muted small" style="letter-spacing:.14em;text-transform:uppercase">'+esc(CONTENT.title)+'</span>'+
+   '<button class="link" id="dm" aria-expanded="'+menuOpen+'" aria-haspopup="true">Demo</button></div>'+
+   (menuOpen?'<div class="menu"><button class="link" id="rs">Reset demo</button><label class="field" style="padding:4px 8px"><span>Jump to night</span>'+
+     '<select id="jt">'+Array.apply(null,Array(30)).map(function(_,i){return '<option value="'+(i+1)+'"'+(i+1===night?' selected':'')+'>Night '+(i+1)+'</option>';}).join("")+'</select></label></div>':'')+
+   cap(all?'All <em>30 nights.</em>':'Night <em>'+night+'</em> of 30')+
+   '<p class="muted" style="margin-bottom:4px">Hello, '+esc(name())+'.</p>'+
+   candlesHtml(done)+
+   '<div class="stack" style="margin-top:10px">'+
+   (all?'<button class="btn" id="fin">See Night 1 you vs Night 30 you</button>':'<button class="btn" id="go">Begin tonight\'s ritual</button>')+
+   '<div class="center"><button class="link" id="kt">Set the scene toolkit</button><button class="link" id="ls">How to listen</button></div></div>'+
+   '<div class="spacer"></div>';
+  var g=$("#go"); if(g) g.addEventListener("click", function(){ startRitual(night); });
+  var f=$("#fin"); if(f) f.addEventListener("click", function(){ set({name:"finale"}); });
+  $("#kt").addEventListener("click", function(){ set({name:"kit"}); });
+  $("#ls").addEventListener("click", function(){ set({name:"listen"}); });
+  $("#dm").addEventListener("click", function(){ menuOpen=!menuOpen; render(); });
+  var rs=$("#rs"); if(rs) rs.addEventListener("click", function(){
+    if(confirm("Clear all demo data and start again?")){ store.clear(); menuOpen=false; route(); }
+  });
+  var jt=$("#jt"); if(jt) jt.addEventListener("change", function(){ store.set("done", +jt.value-1); menuOpen=false; render(); });
+}
+
+/* ---------- 4 ritual ---------- */
+var STEPS = 6;
+function startRitual(n){
+  var saved = store.get("nights",{});
+  rit = {n:n, step:0, intention:"", candle:false, light:false, word:"", line:"", moveLeft:300, moveDone:false, listenDone:false, prog:0};
+  menuOpen=false; set({name:"ritual"});
+}
+function ritFrame(inner, nextLabel, nextEnabled, hideNext){
+  return '<div class="topbar"><button class="back" id="bk" aria-label="Back">'+IC.back+'</button>'+
+    '<div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="'+STEPS+'" aria-valuenow="'+(rit.step+1)+'"><b style="width:'+((rit.step+1)/STEPS*100)+'%"></b></div>'+
+    '<span class="muted small" style="min-width:34px;text-align:right">'+(rit.step+1)+'/'+STEPS+'</span></div>'+
+    inner + '<div class="spacer"></div>'+
+    (hideNext?'':'<div style="margin-top:22px"><button class="btn" id="nx"'+(nextEnabled?'':' disabled')+'>'+nextLabel+'</button></div>');
+}
+function ritNav(next){
+  var bk=$("#bk"), nx=$("#nx");
+  bk.addEventListener("click", function(){
+    if(rit.step===0){ set({name:"home"}); } else { rit.step--; render(); }
+  });
+  if(nx && next) nx.addEventListener("click", next);
+}
+function rRitual(){
+  if(rit.step<=1) setGlow(rit.light?"on":""); // scene step manages its own
+  [rIntention,rScene,rMove,rListenStep,rReflect,rDone][rit.step]();
+}
+function rIntention(){
+  setGlow(rit.light?"on":"");
+  var chips = CONTENT.intentionChips.slice();
+  var n1 = (store.get("nights",{})[1]||{}).intention;
+  if(rit.n>=2 && n1) chips.unshift("Keep my night 1 intention");
+  $screen.innerHTML = ritFrame(cap('What\'s your <em>intention tonight?</em>')+
+    '<div class="chips" role="group" aria-label="Examples">'+chips.map(function(c,i){return '<button class="chip" data-i="'+i+'" aria-pressed="false">'+esc(c)+'</button>';}).join("")+'</div>'+
+    '<label class="field"><span>Your words</span><textarea id="in" maxlength="200" placeholder="Write your own, or tap one above">'+esc(rit.intention)+'</textarea></label>',
+    "Continue", !!rit.intention.trim());
+  var ta=$("#in"), nx=$("#nx");
+  function upd(){ rit.intention=ta.value; nx.disabled=!ta.value.trim(); $$(".chip").forEach(function(c){ c.setAttribute("aria-pressed", String(chips[+c.dataset.i]===ta.value || (rit.keep && c.dataset.i==="0" && ta.value===n1))); }); }
+  ta.addEventListener("input", upd);
+  $$(".chip").forEach(function(c){ c.addEventListener("click", function(){
+    var t = chips[+c.dataset.i]; ta.value = (t==="Keep my night 1 intention") ? n1 : t; rit.keep = (t==="Keep my night 1 intention"); upd(); ta.focus();
+  });});
+  ritNav(function(){ rit.step=1; render(); });
+}
+function rScene(){
+  setGlow(rit.light?"on":"");
+  $screen.innerHTML = ritFrame(cap('Set the <em>scene.</em>')+
+    '<svg class="bigcandle'+(rit.candle?' lit':'')+'" id="cn" viewBox="0 0 90 150" role="button" tabindex="0" aria-label="Light the candle" aria-pressed="'+rit.candle+'">'+
+      '<g class="flame"><path d="M45 14c10 14 14 22 14 32a14 14 0 0 1-28 0c0-10 4-18 14-32z" fill="#ffb347"/><path d="M45 28c5 8 7 12 7 18a7 7 0 0 1-14 0c0-6 2-10 7-18z" fill="#fff6c8"/></g>'+
+      '<line x1="45" y1="62" x2="45" y2="76" stroke="#5a4a50" stroke-width="2.5" stroke-linecap="round"/>'+
+      '<rect x="22" y="76" width="46" height="66" rx="4" fill="#efe6ea"/><rect x="22" y="76" width="46" height="8" rx="4" fill="#d9ccd2"/></svg>'+
+    '<div class="stack">'+
+    '<button class="act" id="ac" aria-pressed="'+rit.candle+'"><span style="color:#ffb347">'+IC.bulb.replace("bulb","")+'</span><span>Light the candle</span></button>'+
+    '<button class="act" id="al" aria-pressed="'+rit.light+'"><span style="color:'+colorHex()+'">'+IC.bulb+'</span><span>Lights on</span></button>'+
+    '<button class="act spot" id="sp"><span>'+IC.note+'</span><span>Play Tania\'s playlist</span></button></div>',
+    "Continue", rit.candle);
+  function candle(){ rit.candle=true; $("#cn").classList.add("lit"); $("#cn").setAttribute("aria-pressed","true"); $("#ac").setAttribute("aria-pressed","true"); $("#nx").disabled=false; }
+  $("#cn").addEventListener("click", candle);
+  $("#cn").addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); candle(); }});
+  $("#ac").addEventListener("click", candle);
+  $("#al").addEventListener("click", function(){ rit.light=!rit.light; setGlow(rit.light?"on":""); this.setAttribute("aria-pressed", String(rit.light)); });
+  $("#sp").addEventListener("click", function(){ toast("Tania's playlist opens in Spotify. Placeholder for the demo."); });
+  ritNav(function(){ rit.step=2; render(); });
+}
+function fmt(s){ var m=Math.floor(s/60), r=s%60; return m+":"+(r<10?"0":"")+r; }
+function rMove(){
+  setGlow("strong");
+  $screen.innerHTML = ritFrame(cap('Five minutes. <em>Just you and the mirror.</em>')+
+    '<div class="timer" id="tm" role="timer" aria-live="off">'+fmt(rit.moveLeft)+'</div>'+
+    '<p class="center muted">Move however feels good. Slow is perfect.</p>'+
+    '<div class="center" style="margin-top:12px"><button class="btn ghost" id="st" style="max-width:240px;margin:0 auto">'+(rit.moveDone?'Done':(rit.running?'Pause':'Start'))+'</button></div>'+
+    '<div class="center"><button class="link" id="sk">Skip (demo)</button></div>', "Continue", rit.moveDone);
+  var tm=$("#tm"), st=$("#st"), nx=$("#nx");
+  function finish(){ clearInterval(timerId); timerId=null; rit.running=false; rit.moveDone=true; rit.moveLeft=0; tm.textContent=fmt(0); st.textContent="Done"; nx.disabled=false; chime(); }
+  function run(){
+    if(timerId) return; rit.running=true; st.textContent="Pause";
+    timerId=setInterval(function(){ rit.moveLeft--; tm.textContent=fmt(rit.moveLeft); if(rit.moveLeft<=0) finish(); },1000);
+  }
+  st.addEventListener("click", function(){
+    if(rit.moveDone) return;
+    if(timerId){ clearInterval(timerId); timerId=null; rit.running=false; st.textContent="Resume"; } else run();
+  });
+  $("#sk").addEventListener("click", function(){ if(!rit.moveDone) finish(); else {rit.step=3; render();} });
+  if(rit.running && !rit.moveDone) run();
+  ritNav(function(){ rit.step=3; render(); });
+  $("#bk").addEventListener("click", function(){ rit.running=false; });
+}
+function rListenStep(){
+  setGlow("on");
+  $screen.innerHTML = ritFrame(cap('Tonight\'s <em>session.</em>')+
+    '<div class="player"><div class="muted small" style="letter-spacing:.14em;text-transform:uppercase">Hypnotica session</div>'+
+    '<div style="font-family:Bodoni Moda,serif;font-size:20px;margin-top:6px">Night '+rit.n+'</div>'+
+    '<button class="play" id="pl" aria-label="Play">'+IC.play+'</button>'+
+    '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pb"><b id="pf" style="transition:width .25s linear"></b></div>'+
+    '<div class="times"><span id="t1">0:00</span><span>0:20</span></div></div>'+
+    '<p class="small muted center" style="margin-top:12px">Demo: audio placeholder.</p>', "Continue", rit.listenDone);
+  var pl=$("#pl"), pf=$("#pf"), pb=$("#pb"), t1=$("#t1"), nx=$("#nx");
+  function paint(){ pf.style.width=rit.prog+"%"; pb.setAttribute("aria-valuenow",Math.round(rit.prog)); t1.textContent="0:"+("0"+Math.round(rit.prog/5)).slice(-2); }
+  if(rit.listenDone){ rit.prog=100; paint(); }
+  pl.addEventListener("click", function(){
+    if(rit.listenDone) return;
+    if(playId){ clearInterval(playId); playId=null; pl.innerHTML=IC.play; pl.setAttribute("aria-label","Play"); return; }
+    pl.innerHTML=IC.pause; pl.setAttribute("aria-label","Pause");
+    playId=setInterval(function(){
+      rit.prog=Math.min(100,rit.prog+1.25); paint();
+      if(rit.prog>=100){ clearInterval(playId); playId=null; rit.listenDone=true; pl.innerHTML=IC.play; nx.disabled=false; }
+    },250);
+  });
+  ritNav(function(){ rit.step=4; render(); });
+}
+function rReflect(){
+  setGlow("on");
+  var wk = weekFor(rit.n);
+  $screen.innerHTML = ritFrame('<p class="muted small" style="letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px">'+esc(wk.name)+'</p>'+cap('<em>'+esc(wk.q)+'</em>')+
+    '<div class="chips" role="group" aria-label="One word">'+CONTENT.words.map(function(w){return '<button class="chip" aria-pressed="'+(rit.word===w)+'">'+esc(w)+'</button>';}).join("")+'</div>'+
+    '<label class="field"><span>One line (optional)</span><input type="text" id="ln" maxlength="140" value="'+esc(rit.line)+'"></label>',
+    rit.n===30?"Finish night 30":"Finish tonight", !!rit.word);
+  $$(".chip").forEach(function(c){ c.addEventListener("click", function(){
+    rit.word=c.textContent; $$(".chip").forEach(function(x){ x.setAttribute("aria-pressed", String(x===c)); }); $("#nx").disabled=false;
+  });});
+  $("#ln").addEventListener("input", function(){ rit.line=this.value; });
+  ritNav(function(){
+    var nights=store.get("nights",{});
+    nights[rit.n]={intention:rit.intention.trim(), word:rit.word, line:rit.line.trim()};
+    store.set("nights",nights);
+    if(completed()<rit.n) store.set("done", rit.n);
+    rit.step=5; render();
+  });
+}
+function rDone(){
+  setGlow("");
+  var n=rit.n, d = n<30 ? CONTENT.dares[n] : null;
+  $screen.innerHTML = '<div style="height:44px"></div>'+cap('Night <em>'+n+'.</em> Done.')+
+    candlesHtml(n, n)+
+    (d?'<div class="card"><h3>Tomorrow\'s dare</h3><p>'+esc(d)+'</p></div>':'<div class="card"><h3>Thirty nights</h3><p>You lit every candle.</p></div>')+
+    '<div class="spacer"></div><div style="margin-top:22px"><button class="btn" id="hm">'+(n===30?'See your finale':'Back home')+'</button></div>';
+  $("#hm").addEventListener("click", function(){ set({name: n===30?"finale":"home"}); });
+}
+
+/* ---------- 5 finale ---------- */
+function rFinale(){
+  var ns=store.get("nights",{}), a=ns[1]||{}, b=ns[30]||{};
+  function col(t,o){ return '<div class="card"><h3>'+t+'</h3><p class="small muted">Intention</p><p style="margin-bottom:10px">'+esc(o.intention||"Not recorded in this demo")+'</p>'+
+    '<p class="small muted">Feeling</p><p>'+esc(o.word||"Not recorded")+'</p>'+(o.line?'<p class="small muted" style="margin-top:10px">Her line</p><p>'+esc(o.line)+'</p>':'')+'</div>'; }
+  $screen.innerHTML = '<div class="topbar"><button class="back" id="bk" aria-label="Back to home">'+IC.back+'</button></div>'+
+    cap('Night 1 you <em>vs Night 30 you.</em>',true)+
+    '<div class="vs">'+col("Night 1",a)+col("Night 30",b)+'</div>'+
+    '<div class="card" style="margin-top:14px;border-color:var(--accent)"><h3>Ready for more?</h3><p style="font-family:Bodoni Moda,serif;font-size:20px;text-transform:uppercase;margin-bottom:14px">Work with <span style="color:var(--accent)">Tania.</span></p>'+
+    '<button class="btn" id="wk">Work with Tania</button></div><div class="spacer"></div>';
+  $("#bk").addEventListener("click", function(){ set({name:"home"}); });
+  $("#wk").addEventListener("click", function(){ toast("Placeholder for the demo."); });
+}
+
+document.addEventListener("click", function(e){
+  if(menuOpen && view.name==="home" && !e.target.closest(".menu") && e.target.id!=="dm"){ menuOpen=false; render(); }
+});
+route();
+</script>
+</body>
+</html>
