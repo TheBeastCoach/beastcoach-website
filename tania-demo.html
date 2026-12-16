@@ -8,7 +8,7 @@
 <title>Tania Sparkle | Hypnotica: 30 nights (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=Bodoni+Moda:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0e0c0f; --text:#f4f1f2; --accent:#e7a6f5; --btn:#e36bf2; --muted:#b9b3bd;
@@ -113,6 +113,27 @@ textarea{resize:none;min-height:96px}
 .toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);z-index:9;background:#17131a;border:1px solid var(--accent);border-radius:14px;padding:12px 16px;font-size:14px;width:88%;text-align:center}
 .fade{animation:in .5s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
+.rtype{font-family:"Bodoni Moda",serif;text-transform:uppercase;font-size:34px;line-height:1.2;color:var(--accent);text-shadow:0 0 30px rgba(227,107,242,.5);margin:6px 0 14px}
+.opt.q{min-height:60px}
+.qnum{color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+/* ---- Sparkle Scoop (dating toolkit) ---- */
+.tk-h{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-weight:400;letter-spacing:.03em;font-size:40px;line-height:1.05;color:#e36bf2;
+  -webkit-text-stroke:3px #0e0c0f;paint-order:stroke fill;text-shadow:3px 3px 0 #f4f1f2;transform:skew(-5deg) rotate(-1deg);margin:4px 0 18px}
+.tk-h.sm{font-size:28px}
+.strip{display:inline-block;background:#eff35c;color:#111;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:18px;line-height:1.3;padding:4px 10px;transform:rotate(-1.5deg);margin:6px 0}
+.sticker{background:#fff;color:#111;border-radius:6px;padding:16px;box-shadow:4px 4px 0 rgba(231,166,245,.55);transform:rotate(1deg)}
+.sticker.r2{transform:rotate(-1.5deg)} .sticker p{color:#111}
+.sticker .lbl{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.05em;font-size:15px;color:#c01fd6;margin-bottom:6px}
+.pinkcard{background:#e36bf2;color:#1a0820;border:3px solid #0e0c0f;box-shadow:4px 4px 0 #f4f1f2;padding:16px;transform:rotate(-1deg)}
+.pinkcard .tk-h{margin:0;-webkit-text-stroke:0;text-shadow:none;color:#1a0820;transform:none;font-size:30px}
+.tile{display:block;width:100%;min-height:76px;text-align:left;background:#fff;color:#111;padding:16px;border-radius:6px;box-shadow:4px 4px 0 #e36bf2;
+  font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:24px;transform:rotate(1deg)}
+.tile:nth-child(even){transform:rotate(-1.5deg)} .tile small{display:block;font-family:"Archivo",sans-serif;text-transform:none;letter-spacing:0;font-size:13px;color:#444;margin-top:2px}
+.tkq{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;font-size:18px;margin:16px 0 4px}
+.tkq mark{background:#eff35c;color:#111;padding:0 6px}
+.tk .chip[aria-pressed=true]{background:#eff35c;color:#111;border-color:#eff35c}
+.tk .btn{background:#eff35c;color:#111;box-shadow:4px 4px 0 #e36bf2;border-radius:6px;font-family:"Anton",Impact,sans-serif;letter-spacing:.06em;font-size:17px;font-weight:400}
+.tkfoot{text-align:center;font-size:12px;color:var(--muted);margin-top:22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -182,6 +203,32 @@ var CONTENT = {
     "Write a note from who you are now to who you were on night 1.",
     "Read your night 1 intention, then write tonight's."
   ],
+  landing: {headline:"What's really keeping you from feeling at home in your body?", start:"Take the 2-minute quiz", have:"I already have an account"},
+  quizTypes: ["HIDDEN","GIVER","OVERTHINKER","WAITING"],
+  quiz: [
+    {q:"You catch your reflection when you weren't ready. You...", a:["Look away, fast","Wonder how other people see you","Check what's wrong first","Think \"I'll feel good when...\""]},
+    {q:"A guy texts \"hey stranger\" after two weeks of silence. You...", a:["Go quiet. Easier not to be seen at all","Reply straight away. You don't want to be rude","Leave it, then reread it ten times","Feel flattered he remembered you"]},
+    {q:"Someone compliments you. You...", a:["Deflect it: \"Oh, this old thing?\"","Compliment them straight back","Wonder what they really meant","Feel it for a second, then it fades"]},
+    {q:"The last time you put yourself first was...", a:["Only when no one could see","I honestly can't remember","I planned to, then talked myself out of it","When someone gave me permission"]},
+    {q:"When you dance...", a:["Only alone, lights off","Only when everyone else does","In my head I'm great. In my body I freeze","I would, if I had someone to dance for"]},
+    {q:"Your ideal Friday night is...", a:["Somewhere no one's watching","Whatever everyone else wants to do","Planned perfectly, then overthought","Depends who asks me"]},
+    {q:"What do you want most right now?", a:["To stop hiding","To stop saying yes when I mean no","To get out of my head and into my body","To stop waiting for my life to start"]}
+  ],
+  results: {
+    HIDDEN:{name:"The Hidden One", text:"You've got very good at not being seen. It feels safer. But she's still in there, and she's tired of waiting in the dark. Your 30 nights start with simply letting yourself be seen, by you."},
+    GIVER:{name:"The Giver", text:"You know exactly what everyone else needs. You've just been last on your own list for a long time. Your 30 nights are the one thing that's only for you."},
+    OVERTHINKER:{name:"The Overthinker", text:"You understand your patterns perfectly. Understanding them just hasn't changed them. The shift starts in your body, not your head. That's what your 30 nights are for."},
+    WAITING:{name:"The Waiting Woman", text:"You're waiting to feel good until something changes: the man, the body, the timing. What if you went first? Your 30 nights are you going first."}
+  },
+  unlock: "Unlock your full result and your 30 nights",
+  toolkit2: {
+    home:"Dating toolkit", tiles:[["The Date Debrief","File the story while it's fresh."],["Breadcrumb Check","Is that text a plan or a crumb?"],["My Standards","Three things you will no longer tolerate."]],
+    foot:"A gut-check, not advice. Nothing here leaves your phone.",
+    debrief:{title:"The Date Debrief", feel:["Calm","Anxious","Butterflies","Drained"], did:["Yes","Kind of","No"], held:["Yes, I did","Not this time"], btn:"File the story", alertLine:"EXCLUSIVE: HE CANCELLED. AGAIN."},
+    crumb:{title:"Breadcrumb Check", prompt:"Paste the message he sent.", btn:"Check it", verdict:"THE VERDICT: BREADCRUMB.", strip:"LATE NIGHT. LOW EFFORT. NO PLAN.",
+      say:"You don't owe him a reply. If you want to answer, ask for a real plan with a day and a time. Watch what he does with that.", label:"Demo verdict. The real version will use Tania's own rules."},
+    standards:{title:"My Standards", sub:"Three things I will no longer tolerate."}
+  },
   colors: {Red:"#ff3b4e", Pink:"#ff5fc8", Purple:"#a35cff"}
 };
 /* ============ END CONTENT ============ */
@@ -243,14 +290,14 @@ function chime(){
 function render(){
   clearTimers();
   if(view.name!=="ritual") setGlow("");
-  var fn = {signin:rSignin, stop:rStop, onb:rOnb, home:rHome, kit:rKit, listen:rListen, ritual:rRitual, finale:rFinale}[view.name];
+  var fn = {landing:rLanding, quiz:rQuiz, result:rResult, tk:rTk, tkd:rTkDebrief, tkc:rTkCrumb, tks:rTkStand, signin:rSignin, stop:rStop, onb:rOnb, home:rHome, kit:rKit, listen:rListen, ritual:rRitual, finale:rFinale}[view.name];
   $screen.innerHTML = ""; if(fn) fn();
   $screen.classList.remove("fade"); void $screen.offsetWidth; $screen.classList.add("fade");
   window.scrollTo(0,0);
 }
 
 function route(){
-  if(!store.get("email")) return set({name:"signin"});
+  if(!store.get("email")) return set({name:"landing"});
   if(!store.get("onbDone")) return set({name:"onb", step:store.get("age")?1:0});
   set({name:"home"});
 }
@@ -379,10 +426,14 @@ function rHome(){
    candlesHtml(done)+
    '<div class="stack" style="margin-top:10px">'+
    (all?'<button class="btn" id="fin">See Night 1 you vs Night 30 you</button>':'<button class="btn" id="go">Begin tonight\'s ritual</button>')+
+   '<button class="btn ghost" id="tkb">Dating toolkit</button>'+
+   (store.get("quizType")?'<button class="card" id="qr" style="display:block;width:100%;text-align:left;min-height:44px"><h3>Your quiz result</h3><p>'+esc(CONTENT.results[store.get("quizType")].name)+'</p></button>':'')+
    '<div class="center"><button class="link" id="kt">Set the scene toolkit</button><button class="link" id="ls">How to listen</button></div></div>'+
    '<div class="spacer"></div>';
   var g=$("#go"); if(g) g.addEventListener("click", function(){ startRitual(night); });
   var f=$("#fin"); if(f) f.addEventListener("click", function(){ set({name:"finale"}); });
+  $("#tkb").addEventListener("click", function(){ menuOpen=false; set({name:"tk"}); });
+  var qr=$("#qr"); if(qr) qr.addEventListener("click", function(){ set({name:"result",mode:"full",back:"home"}); });
   $("#kt").addEventListener("click", function(){ set({name:"kit"}); });
   $("#ls").addEventListener("click", function(){ set({name:"listen"}); });
   $("#dm").addEventListener("click", function(){ menuOpen=!menuOpen; render(); });
@@ -541,6 +592,123 @@ function rFinale(){
     '<button class="btn" id="wk">Work with Tania</button></div><div class="spacer"></div>';
   $("#bk").addEventListener("click", function(){ set({name:"home"}); });
   $("#wk").addEventListener("click", function(){ toast("Placeholder for the demo."); });
+}
+
+/* ---------- round 2: landing + quiz ---------- */
+var quizAns = [];
+function rLanding(){
+  var L = CONTENT.landing;
+  $screen.innerHTML = '<div class="spacer"></div><div class="logo">'+esc(CONTENT.title)+'</div><div style="height:26px"></div>'+
+    '<div class="capwrap"><span class="caption">'+esc(L.headline)+'</span></div>'+
+    '<div class="spacer"></div><div class="stack"><button class="btn" id="qs">'+esc(L.start)+'</button>'+
+    '<div class="center"><button class="link" id="ha">'+esc(L.have)+'</button></div></div>';
+  $("#qs").addEventListener("click", function(){ quizAns=[]; set({name:"quiz",i:0}); });
+  $("#ha").addEventListener("click", function(){ set({name:"signin"}); });
+}
+function rQuiz(){
+  var i=view.i, Q=CONTENT.quiz[i], n=CONTENT.quiz.length;
+  $screen.innerHTML = '<div class="topbar"><button class="back" id="bk" aria-label="Back">'+IC.back+'</button>'+
+    '<div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+(i+1)+'"><b style="width:'+((i+1)/n*100)+'%"></b></div>'+
+    '<span class="muted small" style="min-width:34px;text-align:right">'+(i+1)+'/'+n+'</span></div>'+
+    '<div class="qnum">Question '+(i+1)+'</div>'+cap(esc(Q.q),true)+
+    '<div class="stack" style="margin-top:8px">'+Q.a.map(function(a,k){return '<button class="opt q" data-k="'+k+'">'+esc(a)+'</button>';}).join("")+'</div>';
+  $("#bk").addEventListener("click", function(){ if(i===0) set({name:"landing"}); else { quizAns.length=i-1; set({name:"quiz",i:i-1}); } });
+  $$(".opt").forEach(function(b){ b.addEventListener("click", function(){
+    quizAns[i]=+b.dataset.k; quizAns.length=i+1;
+    if(i<n-1) return set({name:"quiz",i:i+1});
+    store.set("quizType", quizResult(quizAns));
+    set({name:"result", mode: store.get("email")?"full":"teaser", back:null});
+  });});
+}
+function quizResult(ans){
+  var T=CONTENT.quizTypes, sc=T.map(function(){return 0;});
+  ans.forEach(function(k){ sc[k]++; });
+  var max=Math.max.apply(null,sc), tied=[]; sc.forEach(function(s,k){ if(s===max) tied.push(k); });
+  var pick = tied.length>1 ? (tied.indexOf(ans[ans.length-1])>-1 ? ans[ans.length-1] : tied[0]) : tied[0];
+  return T[pick];
+}
+function rResult(){
+  var t=store.get("quizType"), R=CONTENT.results[t];
+  if(!R){ return set({name:"landing"}); }
+  if(view.mode==="teaser"){
+    $screen.innerHTML = '<div class="spacer"></div><div class="qnum">Your result</div><div class="rtype">'+esc(R.name)+'</div>'+
+      '<p class="muted">'+esc(CONTENT.unlock)+'</p>'+
+      '<form id="f" class="stack" style="margin-top:18px" novalidate>'+
+      '<label class="field"><span>Email</span><input type="email" id="em" autocomplete="email" placeholder="you@example.com"></label>'+
+      '<label class="field"><span>Password</span><input type="password" id="pw" autocomplete="new-password" placeholder="Anything works"></label>'+
+      '<button class="btn" type="submit">Sign up and unlock</button>'+
+      '<p class="small muted center">Demo: nothing is sent anywhere. Type anything.</p></form><div class="spacer"></div>';
+    $("#f").addEventListener("submit", function(e){ e.preventDefault(); store.set("email",$("#em").value.trim()||"demo@example.com"); set({name:"result",mode:"full",back:null}); });
+    return;
+  }
+  $screen.innerHTML = (view.back?'<div class="topbar"><button class="back" id="bk" aria-label="Back to home">'+IC.back+'</button></div>':'<div style="height:44px"></div>')+
+    '<div class="qnum">Your result</div><div class="rtype">'+esc(R.name)+'</div>'+
+    '<div class="card"><p>'+esc(R.text)+'</p></div><div class="spacer"></div>'+
+    '<div style="margin-top:22px"><button class="btn" id="bg">'+(view.back?'Back home':'Begin')+'</button></div>';
+  var bk=$("#bk"); if(bk) bk.addEventListener("click", function(){ set({name:"home"}); });
+  $("#bg").addEventListener("click", function(){ view.back? set({name:"home"}) : route(); });
+}
+
+/* ---------- round 2: dating toolkit (Sparkle Scoop) ---------- */
+var tkd = {};
+function tkBar(to){ return '<div class="topbar"><button class="back" id="bk" aria-label="Back">'+IC.back+'</button></div>'; }
+function tkWrap(inner, to){
+  $screen.innerHTML = '<div class="tk">'+tkBar()+inner+'<p class="tkfoot">'+esc(CONTENT.toolkit2.foot)+'</p></div>';
+  $("#bk").addEventListener("click", function(){ set({name:to}); });
+}
+function rTk(){
+  var T=CONTENT.toolkit2, st=store.get("standards",null), ids=["tkd","tkc","tks"];
+  var standards = st && st.some(Boolean) ? '<div class="stack" style="margin-bottom:18px">'+st.filter(Boolean).map(function(s,i){
+    return '<div class="sticker '+(i%2?'r2':'')+'"><div class="lbl">No longer tolerating</div><p>'+esc(s)+'</p></div>'; }).join("")+'</div>' : '';
+  tkWrap('<h1 class="tk-h">'+esc(T.home)+'</h1>'+standards+'<div class="stack">'+T.tiles.map(function(t,i){
+    return '<button class="tile" data-t="'+ids[i]+'">'+esc(t[0])+'<small>'+esc(t[1])+'</small></button>'; }).join("")+'</div>', "home");
+  $$(".tile").forEach(function(b){ b.addEventListener("click", function(){ tkd={}; set({name:b.dataset.t}); }); });
+}
+function chipRow(key, opts){
+  return '<div class="chips" role="group">'+opts.map(function(o){ return '<button class="chip" data-k="'+key+'" aria-pressed="'+(tkd[key]===o)+'">'+esc(o)+'</button>'; }).join("")+'</div>';
+}
+function rTkDebrief(){
+  var D=CONTENT.toolkit2.debrief, list=store.get("debriefs",[]);
+  var noCount = list.filter(function(d){ return d.did==="No"; }).length;
+  var alertHtml = noCount>=2 ? '<div class="sticker" style="margin-bottom:18px"><div class="lbl">Pattern alert</div><p><b>PATTERN ALERT: He hasn\'t done what he said '+noCount+' times.</b></p><span class="strip">'+esc(D.alertLine)+'</span></div>' : '';
+  tkWrap(alertHtml+'<h1 class="tk-h">'+esc(D.title)+'</h1>'+
+    '<div class="tkq"><mark>How did I feel?</mark></div>'+chipRow("feel",D.feel)+
+    '<div class="tkq"><mark>Did he do what he said?</mark></div>'+chipRow("did",D.did)+
+    '<div class="tkq"><mark>Did I hold my standards?</mark></div>'+chipRow("held",D.held)+
+    '<label class="field" style="margin-top:14px"><span>One line (optional)</span><input type="text" id="nt" maxlength="140"></label>'+
+    '<button class="btn" id="fl" style="margin-top:16px" disabled>'+esc(D.btn)+'</button>'+
+    '<h2 class="tk-h sm" style="margin-top:28px">Your stories</h2>'+
+    (list.length? '<div class="stack">'+list.map(function(d,i){ return '<div class="sticker '+(i%2?'r2':'')+'"><div class="lbl">'+esc(d.date)+'</div><p>'+esc(d.feel)+'. Did what he said: '+esc(d.did)+'. Standards: '+esc(d.held)+'.</p>'+(d.note?'<p style="margin-top:6px"><i>'+esc(d.note)+'</i></p>':'')+'</div>'; }).join("")+'</div>' : '<p class="muted">No stories filed yet.</p>'), "tk");
+  function chk(){ $("#fl").disabled = !(tkd.feel&&tkd.did&&tkd.held); }
+  $$(".chip").forEach(function(c){ c.addEventListener("click", function(){
+    tkd[c.dataset.k]=c.textContent; $$('.chip[data-k="'+c.dataset.k+'"]').forEach(function(x){ x.setAttribute("aria-pressed", String(x===c)); }); chk();
+  });});
+  $("#fl").addEventListener("click", function(){
+    var l=store.get("debriefs",[]);
+    l.unshift({date:new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}), feel:tkd.feel, did:tkd.did, held:tkd.held, note:$("#nt").value.trim()});
+    store.set("debriefs",l); tkd={}; render();
+  });
+}
+function rTkCrumb(){
+  var C=CONTENT.toolkit2.crumb;
+  tkWrap('<h1 class="tk-h">'+esc(C.title)+'</h1>'+
+    '<label class="field"><span>'+esc(C.prompt)+'</span><textarea id="msg"></textarea></label>'+
+    '<button class="btn" id="ck" style="margin-top:14px">'+esc(C.btn)+'</button><div id="out" aria-live="polite"></div>', "tk");
+  $("#ck").addEventListener("click", function(){
+    $("#out").innerHTML = '<div class="stack fade" style="margin-top:22px"><div class="pinkcard"><div class="tk-h">'+esc(C.verdict)+'</div></div>'+
+      '<div><span class="strip">'+esc(C.strip)+'</span></div>'+
+      '<div class="sticker"><div class="lbl">What Tania would say</div><p>'+esc(C.say)+'</p></div>'+
+      '<p class="small muted center">'+esc(C.label)+'</p></div>';
+  });
+}
+function rTkStand(){
+  var S=CONTENT.toolkit2.standards, st=store.get("standards",["","",""]);
+  tkWrap('<h1 class="tk-h">'+esc(S.title)+'</h1><p style="margin-bottom:14px">'+esc(S.sub)+'</p><form id="f" class="stack" novalidate>'+
+    [0,1,2].map(function(i){ return '<label class="field"><span>'+(i+1)+'</span><input type="text" maxlength="100" data-i="'+i+'" value="'+esc(st[i]||"")+'"></label>'; }).join("")+
+    '<button class="btn" type="submit">Save</button></form>', "tk");
+  $("#f").addEventListener("submit", function(e){
+    e.preventDefault(); store.set("standards", $$("input[data-i]").map(function(x){ return x.value.trim(); })); set({name:"tk"});
+  });
 }
 
 document.addEventListener("click", function(e){
