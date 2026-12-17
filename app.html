@@ -132,6 +132,12 @@
     .founder-stat-label { font-size: 14px; color: var(--muted); margin-top: 6px; }
 
     /* Five apps */
+    .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+    .feat-tile { position: relative; margin: 0; background: #161B22; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+    .feat-tile img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+    .feat-badge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #0B0E11; border-radius: 999px; padding: 5px 11px; line-height: 1.2; margin-bottom: 10px; }
+    .feat-tile figcaption { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 18px 20px; color: var(--ink-soft); font-size: 15px; line-height: 1.5; border-top: 1px solid var(--line); }
+    @media (max-width: 860px) { .feat-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } .feat-badge { font-size: 10px; padding: 4px 9px; } .feat-tile figcaption { font-size: 13px; padding: 12px 12px 14px; } }
     .apps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 48px; }
     .app-pill { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 16px; text-align: center; transition: border-color .2s; }
     .app-pill:hover { border-color: var(--lime); }
@@ -352,35 +358,36 @@
 <!-- 5 APPS INTRO -->
 <section class="apps-intro" id="features">
   <div class="section-inner">
-    <div class="section-label">The Platform</div>
-    <h2>5 Apps. One Goal.<br>Your Best Body.</h2>
-    <p class="section-body">Most people pay for apps that don't have everything linked and connected, apart from the obvious AI guessing found in every app. Beast Coach uses Claude, the most advanced and powerful engine, and replaces them all, connecting everything in ways no other app does. Your pantry feeds your meal plan. Your meal plan builds your shopping list. Everything works together so you don't have to think about it.</p>
-    <div class="apps-grid">
-      <div class="app-pill">
-        <div class="app-pill-icon">🥗</div>
-        <div class="app-pill-num">01</div>
-        <div class="app-pill-name">Meal Planner/logger</div>
-      </div>
-      <div class="app-pill">
-        <div class="app-pill-icon">💪</div>
-        <div class="app-pill-num">02</div>
-        <div class="app-pill-name">Workout Builder/logger</div>
-      </div>
-      <div class="app-pill">
-        <div class="app-pill-icon">🧺</div>
-        <div class="app-pill-num">03</div>
-        <div class="app-pill-name">Smart Pantry</div>
-      </div>
-      <div class="app-pill">
-        <div class="app-pill-icon">🛒</div>
-        <div class="app-pill-num">04</div>
-        <div class="app-pill-name">Shopping</div>
-      </div>
-      <div class="app-pill">
-        <div class="app-pill-icon">🏆</div>
-        <div class="app-pill-num">05</div>
-        <div class="app-pill-name">Beast Hub</div>
-      </div>
+    <div class="section-label">The App</div>
+    <h2>A Hobby Became Very Real.</h2>
+    <p class="section-body">I'm a software engineer, so I built my own app for personal use. Every app I tried was about losing weight, not about being healthy. I couldn't find one that tracked my calorie deficit, kept me healthy and tracked my workouts in one place. The good ones came with a catch: you pay for them. The free ones are full of ads or don't really do anything.</p>
+    <p class="section-body" style="margin-top:16px">So I built something for me. Then I realised: why not give it to the community and make it something people can actually use and appreciate.</p>
+    <p class="section-body" style="margin-top:16px">Some features cost me money to run, so there will be a paid version. But the app is free, with no ads. It's my way of giving back.</p>
+    <div class="feat-grid">
+      <figure class="feat-tile">
+        <img src="app-img/track-everything.jpg" width="720" height="720" alt="Beast Coach home screen with calories and macros for today" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#C8FF00">Track everything</span>Your calories, protein, carbs, fats and fibre for the day</figcaption>
+      </figure>
+      <figure class="feat-tile">
+        <img src="app-img/health-hub.jpg" width="720" height="720" alt="Beast Coach Health hub with fibre target and help topics" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#A78BFA">Health hub</span>Food first help for gut health, sleep, energy and more</figcaption>
+      </figure>
+      <figure class="feat-tile">
+        <img src="app-img/log-everything.jpg" width="720" height="720" alt="Beast Coach logging options: AI Text, AI Photo, favourites and planned meals" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#38BDF8">Log everything</span>Meals by text or photo, favourites and your meal planner</figcaption>
+      </figure>
+      <figure class="feat-tile">
+        <img src="app-img/smart-workouts.jpg" width="720" height="720" alt="Beast Coach workout screen logging a barbell overhead press" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#FBBF24">Smart workouts</span>Your sets, reps and weights, with how to guides and charts</figcaption>
+      </figure>
+      <figure class="feat-tile">
+        <img src="app-img/pantry-shopping.jpg" width="720" height="720" alt="Beast Coach pantry and shopping list" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#4ADE80">Pantry and shopping</span>What you have at home and what to buy next</figcaption>
+      </figure>
+      <figure class="feat-tile">
+        <img src="app-img/community-challenges.jpg" width="720" height="720" alt="Beast Coach community challenge: 40,075 km together" loading="lazy" />
+        <figcaption><span class="feat-badge" style="background:#F472B6">Community challenges</span>Walk together towards one shared goal</figcaption>
+      </figure>
     </div>
   </div>
 </section>
