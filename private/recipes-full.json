@@ -1664,5 +1664,63 @@
     "blurb": "A banana bread I can make in a minute, with no flour. One ripe banana, an egg and psyllium husk, straight from the mug. It makes two serves.",
     "basis": "per serve",
     "teaser": "A warm, soft banana bread that cooks in a mug in about a minute."
+  },
+  {
+    "id": "the-og-chia-hot-chocolate",
+    "meal": [
+      "snack"
+    ],
+    "chip": "The OG",
+    "image": "recipe-img/the-og-chia-hot-chocolate.jpg",
+    "title": "The OG",
+    "desc": "My original recipe. Sugar-free hot chocolate and 25g of chia seeds, frothed with hot water into a really thick drink.",
+    "ingredients": [
+      "1 serve sugar-free hot chocolate (Avalanche)",
+      "25g chia seeds",
+      "About 200ml hot water"
+    ],
+    "instructions": [
+      "Mix: Put the hot chocolate and the 25g of chia seeds in a glass or mug.",
+      "Add the water: Pour in the hot water.",
+      "Froth (30 seconds): Stir with a frother for 30 seconds. It thickens fast.",
+      "Enjoy: Drink it while it's hot and thick."
+    ],
+    "notes": [
+      "This is the one I started with. It's really good between meals, and it helps keep me full.",
+      "Chia is rich in omega-3, the plant kind (ALA). 25g gives you roughly 4g.",
+      "Chia needs plenty of fluid, so don't eat it dry. Have a glass of water with it, and drink more through the day.",
+      "If you're new to chia, start with less than 25g, because a lot of fibre at once can cause bloating.",
+      "Sugar-free hot chocolate is usually sweetened with erythritol, which can have a laxative effect if you have a lot of it.",
+      "The numbers are approximate and depend on your hot chocolate and your chia label."
+    ],
+    "macros": [
+      [
+        "~140",
+        "kcal"
+      ],
+      [
+        "~5g",
+        "Protein"
+      ],
+      [
+        "~11g",
+        "Carbs (9g fibre)"
+      ],
+      [
+        "~8g",
+        "Fat"
+      ]
+    ],
+    "kcal": 140,
+    "protein": 5,
+    "fibre": 9,
+    "carbs": 11,
+    "fat": 8,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-18",
+    "blurb": "The recipe that started it all for me. Sugar-free hot chocolate, 25g of chia seeds and hot water, frothed for 30 seconds into a really thick drink.",
+    "basis": "per portion",
+    "teaser": "My original recipe. A really thick hot chocolate drink that takes 30 seconds to make."
   }
 ]

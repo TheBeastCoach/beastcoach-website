@@ -476,5 +476,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 8,
     "dateAdded": "2026-12-10"
+  },
+  {
+    "id": "the-og-chia-hot-chocolate",
+    "title": "The OG",
+    "image": "recipe-img/the-og-chia-hot-chocolate.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "My original recipe. A really thick hot chocolate drink that takes 30 seconds to make.",
+    "basis": "per portion",
+    "kcal": 140,
+    "protein": 5,
+    "fibre": 9,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-18"
   }
 ];
