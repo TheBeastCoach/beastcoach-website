@@ -131,7 +131,7 @@ const RECIPES = [
   },
   {
     "id": "chia-lemon-creatine-tonic",
-    "title": "Chia, Lemon & Honey Creatine Tonic",
+    "title": "Chia Lemon Thick Tonic",
     "image": "recipe-img/chia-lemon-creatine-tonic.jpg",
     "meal": [
       "smoothie"
@@ -196,7 +196,7 @@ const RECIPES = [
   },
   {
     "id": "blackberry-magnesium-smoothie",
-    "title": "Blackberry Magnesium Smoothie",
+    "title": "Inflammatory Magnesium Smoothie",
     "image": "recipe-img/blackberry-magnesium-smoothie.jpg",
     "meal": [
       "smoothie",
@@ -213,7 +213,7 @@ const RECIPES = [
   },
   {
     "id": "quick-set-chia-seed-wraps",
-    "title": "Quick-Set Chia Seed Wraps",
+    "title": "One Ingredient Chia Wrap",
     "image": "recipe-img/quick-set-chia-seed-wraps.jpg",
     "meal": [
       "lunch",
@@ -331,7 +331,7 @@ const RECIPES = [
   },
   {
     "id": "homemade-protein-powder",
-    "title": "Homemade Protein Powder",
+    "title": "Seed Protein Powder",
     "image": "recipe-img/homemade-protein-powder.jpg",
     "meal": [
       "protein powder"
@@ -380,7 +380,7 @@ const RECIPES = [
   },
   {
     "id": "thick-dreamy-hot-chocolate",
-    "title": "Thick Dreamy Hot Chocolate",
+    "title": "Psyllium Husk Hot Chocolate",
     "image": "recipe-img/thick-dreamy-hot-chocolate.jpg",
     "meal": [
       "snack"
@@ -396,7 +396,7 @@ const RECIPES = [
   },
   {
     "id": "chocolate-psyllium-mug-cake",
-    "title": "Chocolate Mug Cake",
+    "title": "Psyllium Husk Mug Cake",
     "image": "recipe-img/chocolate-psyllium-mug-cake.jpg",
     "meal": [
       "snack",
@@ -430,7 +430,7 @@ const RECIPES = [
   },
   {
     "id": "two-ingredient-protein-powder",
-    "title": "Two Ingredient Protein Powder",
+    "title": "Two Ingredient Protein Powder (Chocolate)",
     "image": "recipe-img/two-ingredient-protein-powder.jpg",
     "meal": [
       "protein powder"
