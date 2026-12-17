@@ -339,6 +339,7 @@
   .tile--img .tile-body h3 { margin-bottom: 8px; }
   .tile--img { position: relative; }
   .tile-badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-accent); background: var(--lime); border-radius: 999px; padding: 6px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  .tile-free { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #0B0E11; background: #4ADE80; border-radius: 999px; padding: 3px 10px; margin: 0 6px 10px 0; }
   .tile-new { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-accent); background: var(--lime); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
   #guest-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,12,10,.96); border-top: 1px solid var(--line-strong); }
   #guest-bar span { color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.3; }
@@ -395,23 +396,23 @@
     <div class="tile-grid">
       <a class="tile tile--img" href="/recipes">
         <img class="tile-shot" src="/dash-img/tile-recipes.webp" width="780" height="520" alt="Healthy high protein versions of viral foods" fetchpriority="high">
-        <div class="tile-body"><h3>Recipes</h3><p>Healthy, high protein versions of the foods that go viral.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><h3>Recipes</h3><p>Healthy, high protein versions of the foods that go viral.</p></div>
       </a>
       <a class="tile tile--img" href="/beast-challenge" style="border-color:var(--line-strong)">
         <img class="tile-shot" src="/dash-img/tile-challenge.webp" width="780" height="520" alt="The Beast Challenge: walk 10,000 steps a day to a real destination">
-        <div class="tile-body"><span class="tile-new">New</span><h3>Beast Challenge</h3><p>Free 30 days. Log your steps and walk a real city-to-city journey.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><span class="tile-new">New</span><h3>Beast Challenge</h3><p>Join the biggest free community challenge. Log your steps, meals, workouts and protein, and become accountable now.</p></div>
       </a>
       <a class="tile tile--img" href="/advent" style="border-color:var(--line-strong)">
         <img class="tile-shot" src="/dash-img/tile-advent.webp" width="780" height="520" alt="The 25 Day Advent Health Calendar with doors ticked off" loading="lazy">
-        <div class="tile-body"><span class="tile-new">New</span><h3>25 Day Advent Health Calendar</h3><p>A new door opens each day until Christmas. Try the demo door.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><span class="tile-new">New</span><h3>25 Day Advent Health Calendar</h3><p>A new door opens each day until Christmas. Try the demo door.</p></div>
       </a>
       <a class="tile tile--img" data-nav="calculator">
         <img class="tile-shot" src="/dash-img/tile-calculator.webp" width="780" height="520" alt="BMI and macro calculator results" loading="lazy">
-        <div class="tile-body"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros and BMI.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros and BMI.</p></div>
       </a>
       <a class="tile tile--img" href="/walking-study">
         <img class="tile-shot" src="/dash-img/tile-study.webp" width="780" height="520" alt="The walking calorie formula from the study" loading="lazy">
-        <div class="tile-body"><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></div>
       </a>
       <a class="tile tile--img" href="/discipline-path">
         <img class="tile-shot" src="/dash-img/tile-discipline.webp" width="780" height="520" alt="Stefan, the founder of Beast Coach" loading="lazy">
@@ -420,7 +421,7 @@
       <a class="tile tile--img" href="/app#early-access" style="border-color:var(--line-strong)">
         <span class="tile-badge">Beta app coming soon</span>
         <img class="tile-shot" src="/dash-img/tile-beta.webp" width="780" height="520" alt="Inside the Beast Coach app: daily calories and macros" loading="lazy">
-        <div class="tile-body"><h3>Beast Coach Beta App</h3><p>Join the beta with your email.</p></div>
+        <div class="tile-body"><span class="tile-free">Free</span><h3>Beast Coach Beta App</h3><p>Join the beta with your email.</p></div>
       </a>
     </div>
     <div class="card guest-news" id="guest-news">
