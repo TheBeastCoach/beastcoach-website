@@ -325,6 +325,12 @@
   body.booting .view { display: none !important; }
   .guest-only { display: none; }
   body.guest .guest-only { display: inline-flex; }
+  #view-guest .guest-news { margin-top: 28px; }
+  #view-guest .guest-news h2 { font-family: var(--display); text-transform: uppercase; font-size: 28px; line-height: 1.05; margin: 0 0 8px; color: var(--ink); }
+  #view-guest .guest-news p { margin: 0 0 16px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+  #view-guest .guest-news .btn-primary { width: 100%; }
+  #view-guest .guest-news .news-ok { display: none; color: var(--lime); font-weight: 700; margin: 0; }
+  #view-guest .guest-news .news-err { display: none; color: var(--orange); font-size: 14px; margin: 8px 0 0; }
   #view-guest .guest-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
   #view-guest .page-title { line-height: 1.02; }
   .tile--img { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -410,21 +416,27 @@
         <div class="tile-body"><h3>8-Step Discipline Program ($37)</h3><p>How I transformed my body at 48.</p></div>
       </a>
     </div>
+    <div class="card guest-news" id="guest-news">
+      <h2>Stay informed</h2>
+      <p>Get an email when I add a new free product or something exciting. No spam.</p>
+      <form id="news-form" novalidate>
+        <input type="email" class="form-input" id="news-email" placeholder="you@email.com" autocomplete="email" required>
+        <button type="submit" class="btn-primary">Keep me posted</button>
+        <p class="news-err" id="news-err">Please check your email and try again.</p>
+      </form>
+      <p class="news-ok" id="news-ok">You're on the list. I'll be in touch.</p>
+    </div>
   </section>
 
   <!-- ===================== AUTH ===================== -->
   <section class="view visible" id="view-auth">
     <button class="back-link guest-only" data-nav="guest">&larr; Back</button>
     <h1 class="page-title">Your Dashboard</h1>
-    <p class="page-sub">Create a free account and get access to all my freebies, plus anything new I add.</p>
-    <ul class="freebies-list">
-      <li>Join the free 30-day Beast Challenge</li>
-      <li>Open a new door every day in the 25 Day Advent Health Calendar</li>
-      <li>Calculate your BMI, calories &amp; macros</li>
-      <li>Browse the recipe library</li>
-      <li>Early access to the app beta</li>
+    <p class="page-sub">Create a free account. It takes about 20 seconds.</p>
+    <ul class="freebies-list" style="margin-bottom:24px;">
+      <li>Get access to this recipe and all my other recipes. Just log back in whenever I post a new one.</li>
+      <li>Plus my other free tools, and early access to the app beta.</li>
     </ul>
-    <p class="freebies-note">More free tools coming soon.</p>
     <div class="card">
       <div class="auth-tabs tabs">
         <button type="button" class="auth-tab tab active" id="tab-signup">Sign Up</button>
@@ -433,6 +445,7 @@
       <form class="auth-form" id="signup-form">
         <input type="text" class="form-input" id="signup-name" placeholder="Your name" required autocomplete="name">
         <input type="email" class="form-input" id="signup-email" placeholder="you@email.com" required autocomplete="email">
+        <p class="form-hint" style="margin:-4px 0 0;font-size:13px;line-height:1.5;color:var(--ink-soft);">Double check your email. You'll need it to reset your password.</p>
         <input type="password" class="form-input" id="signup-password" placeholder="Create a password" required autocomplete="new-password" minlength="6">
         <button type="submit" class="btn-primary">Create Account</button>
       </form>
@@ -491,6 +504,7 @@
       <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
       <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
       <a class="tile" data-nav="study"><h3>The Walking Study</h3><p>The research behind my walking calorie estimate.</p></a>
+      <a class="tile" id="appBetaTile" href="/app#early-access"><h3>App Beta</h3><p>Be one of the first to try the Beast Coach app.</p></a>
       <a class="tile" data-nav="shop"><h3>Shop</h3><p>Coming soon.</p></a>
       <a class="tile coach-tile" id="hireCoachTile" href="/" style="display:none"><h3>Hire me as your personal coach</h3><p>4 options available</p></a>
     </div>
@@ -1302,6 +1316,32 @@ function wantsAccountForm() {
   const q = new URLSearchParams(window.location.search);
   return ["purchase", "donation", "next", "code", "token_hash", "type", "error", "error_description", "session_id"].some(k => q.has(k));
 }
+
+// Stay informed: an email-only sign-up for people who are not ready for an account.
+(function () {
+  const form = document.getElementById("news-form");
+  if (!form) return;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("news-email");
+    const err = document.getElementById("news-err");
+    const email = input.value.trim();
+    err.style.display = "none";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.style.display = "block"; return; }
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    let ok = false;
+    try {
+      const { error } = await sb.from("early_access").insert({ email });
+      // 23505 means the email is already on the list, which is fine.
+      ok = !error || error.code === "23505";
+    } catch (x) { ok = false; }
+    btn.disabled = false;
+    if (ok) { form.style.display = "none"; document.getElementById("news-ok").style.display = "block"; }
+    else { err.textContent = "Something went wrong. Please try again."; err.style.display = "block"; }
+  });
+})();
+
 function startGuest() {
   const h = window.location.hash.replace("#", "").toLowerCase();
   if (wantsAccountForm()) {
