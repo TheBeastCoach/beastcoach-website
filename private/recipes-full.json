@@ -1731,52 +1731,59 @@
     "chip": "Protein Magnesium Drink",
     "image": "recipe-img/protein-magnesium-drink.jpg",
     "title": "Protein Magnesium Drink",
-    "desc": "A thick, creamy hot drink made from my Seed Protein Powder and finely ground chia, frothed with hot water or unsweetened almond milk.",
+    "desc": "A thick, creamy hot drink made from my Two Ingredient Protein Powder, ground pumpkin seeds, chia and cacao, frothed with hot water or unsweetened almond milk.",
     "ingredients": [
-      "1 scoop (45g) Seed Protein Powder",
-      "20g chia seeds, ground fine",
+      "1 portion Two Ingredient Protein Powder (the amount that gives you 20g of protein)",
+      "30g pumpkin seeds",
+      "20g chia seeds",
+      "10g cacao",
       "About 250ml hot water or hot unsweetened almond milk"
     ],
     "instructions": [
-      "Grind: Grind the 20g of chia seeds into a fine powder.",
-      "Mix the powders: Put the Seed Protein Powder and the ground chia in a mug and stir them together.",
+      "Chill (10m): Put the 30g of pumpkin seeds in the freezer for 10 minutes. If they go in warm, they turn to oil instead of powder.",
+      "Grind: Grind the cold pumpkin seeds and the 20g of chia seeds into a fine powder, using short pulses.",
+      "Mix the powders: Put the ground seeds in a mug with the protein powder and the cacao, and stir them together.",
       "Add the liquid slowly: Pour in the hot water or hot unsweetened almond milk a little at a time while you froth with a frother. Don't dump it all in at once.",
       "Froth: Keep frothing until it's smooth and thick, then drink it while it's hot."
     ],
     "notes": [
-      "Both the protein powder and the chia are good sources of magnesium, from the pumpkin seeds, hemp and chia.",
-      "The seeds contain phytates, which reduce how much magnesium your body actually absorbs, so think of it as what's in the mug, not what you take in.",
+      "The pumpkin seeds, chia and cacao are all good sources of magnesium. The 30g of pumpkin seeds is the biggest part of it.",
+      "The seeds contain phytates, which reduce how much magnesium your body actually absorbs, so think of the magnesium figure as what's in the mug, not what you take in.",
       "Hot almond milk makes it creamier. Hot water keeps it lighter.",
       "Chia needs plenty of fluid, so don't eat it dry. If you're new to chia, start with less than 20g, because a lot of fibre at once can cause bloating.",
       "The numbers are for the drink made with water. Unsweetened almond milk adds roughly 15 to 30 calories. They're approximate and depend on your own batch of protein powder."
     ],
     "macros": [
       [
-        "~300",
+        "~430",
         "kcal"
       ],
       [
-        "~23g",
+        "~34g",
         "Protein"
       ],
       [
-        "~16g",
-        "Carbs (10g fibre)"
+        "~26g",
+        "Carbs (14g fibre)"
       ],
       [
-        "~16g",
+        "~26g",
         "Fat"
+      ],
+      [
+        "~280mg",
+        "Magnesium"
       ]
     ],
-    "kcal": 300,
-    "protein": 23,
-    "fibre": 10,
-    "carbs": 16,
-    "fat": 16,
+    "kcal": 430,
+    "protein": 34,
+    "fibre": 14,
+    "carbs": 26,
+    "fat": 26,
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-18",
-    "blurb": "A thick protein drink that's also a good magnesium hit. My Seed Protein Powder and finely ground chia, frothed slowly with hot water or unsweetened almond milk.",
+    "blurb": "A thick protein drink that's also a big magnesium hit. My Two Ingredient Protein Powder, ground pumpkin seeds, chia and cacao, frothed slowly with hot water or unsweetened almond milk.",
     "basis": "per serve",
     "teaser": "A thick, creamy hot protein drink, frothed slowly in a mug."
   },

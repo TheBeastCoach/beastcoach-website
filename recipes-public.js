@@ -502,9 +502,9 @@ const RECIPES = [
     ],
     "line": "A thick, creamy hot protein drink, frothed slowly in a mug.",
     "basis": "per serve",
-    "kcal": 300,
-    "protein": 23,
-    "fibre": 10,
+    "kcal": 430,
+    "protein": 34,
+    "fibre": 14,
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-18"
