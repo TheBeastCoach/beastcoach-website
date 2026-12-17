@@ -423,7 +423,7 @@
     ],
     "image": "recipe-img/chia-lemon-creatine-tonic.jpg",
     "chip": "Chia Lemon Tonic",
-    "title": "Chia, Lemon & Honey Creatine Tonic",
+    "title": "Chia Lemon Thick Tonic",
     "desc": "This is how I get my creatine down every single day without thinking about it. Thick, tangy, and the chia takes away that chalky aftertaste completely.",
     "ingredients": [
       "12g chia seeds",
@@ -647,7 +647,7 @@
     ],
     "chip": "Blackberry Magnesium Smoothie",
     "image": "recipe-img/blackberry-magnesium-smoothie.jpg",
-    "title": "Blackberry Magnesium Smoothie",
+    "title": "Inflammatory Magnesium Smoothie",
     "desc": "Same magnesium hit as my other smoothie, different berries, different mood. About 250mg of magnesium a serve, mostly from the pepitas and chia, plus a serious dose of anthocyanins from the blackberries that help take the edge off post-training inflammation.",
     "ingredients": [
       "30g pumpkin seeds (pepitas)",
@@ -703,7 +703,7 @@
     ],
     "chip": "Quick-Set Chia Seed Wraps",
     "image": "recipe-img/quick-set-chia-seed-wraps.jpg",
-    "title": "Quick-Set Chia Seed Wraps",
+    "title": "One Ingredient Chia Wrap",
     "desc": "Four ingredients, that's it. I've been making these on repeat since I figured out the bake time. Yield: 2 pliable wraps. Prep time: 3 minutes. Bake time: ~30 minutes. Equipment: heatproof bowl or bullet blender cup; bullet blender (or stick blender); large flat baking tray; non-stick baking paper (2 sheets: one base sheet and one top sheet); flat plate, bench scraper, or rolling pin (optional, for pressing).",
     "ingredients": [
       "50 g whole chia seeds",
@@ -1062,7 +1062,7 @@
     ],
     "chip": "Homemade Protein Powder",
     "image": "recipe-img/homemade-protein-powder.jpg",
-    "title": "Homemade Protein Powder",
+    "title": "Seed Protein Powder",
     "desc": "This is a great alternative, natural and you can make this from some staples in the cupboard or potentially a visit to the health shop. Once you have the ingredients, you can make heaps of this.",
     "ingredients": [
       "250 grams low-fat cottage cheese (dries to ~45g)",
@@ -1310,7 +1310,7 @@
     ],
     "chip": "Thick Dreamy Hot Chocolate",
     "image": "recipe-img/thick-dreamy-hot-chocolate.jpg",
-    "title": "Thick Dreamy Hot Chocolate",
+    "title": "Psyllium Husk Hot Chocolate",
     "desc": "Sugar-free hot chocolate with a spoon of psyllium husk, frothed into something thick and creamy. About 45 calories and around 5g of fibre.",
     "ingredients": [
       "1 portion sugar-free hot chocolate (about 30 kcal)",
@@ -1368,7 +1368,7 @@
     ],
     "chip": "Chocolate Mug Cake",
     "image": "recipe-img/chocolate-psyllium-mug-cake.jpg",
-    "title": "Chocolate Mug Cake",
+    "title": "Psyllium Husk Mug Cake",
     "desc": "A soft chocolate mug cake made with psyllium husk and one egg, cooked in the microwave in 60 seconds. About 150 calories and around 13g of fibre.",
     "ingredients": [
       "16g psyllium husk",
@@ -1489,7 +1489,7 @@
       "protein powder"
     ],
     "chip": "Two Ingredient Protein Powder",
-    "title": "Two Ingredient Protein Powder",
+    "title": "Two Ingredient Protein Powder (Chocolate)",
     "desc": "A simple protein powder you make at home from just two ingredients. No tub, no long label.",
     "ingredients": [
       "500 grams cottage cheese",
