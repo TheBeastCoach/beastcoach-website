@@ -320,9 +320,39 @@
   .adv-tick input { width: 44px; height: 44px; accent-color: var(--lime); margin: 0; flex: none; }
   .adv-ticks { display: flex; flex-direction: column; gap: 10px; }
   .adv-msg { font-size: 16px; color: var(--ink); margin-top: 10px; min-height: 18px; }
+
+  /* ---- Guest dashboard: what a visitor sees before they have an account ---- */
+  body.booting .view { display: none !important; }
+  .guest-only { display: none; }
+  body.guest .guest-only { display: inline-flex; }
+  #view-guest .guest-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
+  #view-guest .page-title { line-height: 1.02; }
+  .tile--img { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .tile--img .tile-shot { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--ground-alt); border-bottom: 1px solid var(--line); }
+  .tile--img .tile-body { padding: 20px 22px 24px; }
+  .tile--img .tile-body h3 { margin-bottom: 8px; }
+  .tile-new { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-accent); background: var(--lime); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+  #guest-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,12,10,.96); border-top: 1px solid var(--line-strong); }
+  #guest-bar span { color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.3; }
+  #guest-bar .btn-primary { min-height: 46px; padding: 10px 22px; white-space: nowrap; }
+  body.guest[data-view="guest"] #guest-bar, body.guest[data-view="calculator"] #guest-bar { display: flex; }
+  body.guest[data-view="guest"], body.guest[data-view="calculator"] { padding-bottom: 84px; }
+  .guest-note { display: none; margin: 0 0 18px; padding: 12px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--ink); font-size: 15px; font-weight: 600; }
+  body.guest .guest-note { display: block; }
+  body.guest #view-calculator { position: relative; }
+  .gate-cover { display: none; }
+  body.guest .gate-cover { display: block; position: absolute; inset: 0; z-index: 5; cursor: pointer; touch-action: pan-y; }
+  body.guest #view-calculator .back-link { position: relative; z-index: 6; }
+  .gate-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
+  .gate-scrim.open { display: flex; }
+  .gate-sheet { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 24px 24px 0 0; padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  .gate-sheet h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 34px; line-height: 1; color: var(--ink); margin: 0 0 10px; }
+  .gate-sheet p { margin: 0 0 18px; color: var(--ink-soft); }
+  .gate-sheet .btn-primary { width: 100%; }
+  .gate-sheet .gate-alt { display: block; width: 100%; background: none; border: none; color: var(--ink-soft); font-size: 16px; min-height: 48px; cursor: pointer; font-family: var(--body); text-decoration: underline; }
 </style>
 </head>
-<body>
+<body class="booting">
 
 <nav class="nav site-nav">
   <div class="nav-inner site-nav-inner">
@@ -333,14 +363,58 @@
 
 <main class="container">
 
+<div id="guest-bar"><span>Free. No card needed.</span><button type="button" class="btn-primary" data-gate-go="signup">Create account</button></div>
+<div class="gate-scrim" id="gate" aria-hidden="true">
+  <div class="gate-sheet" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <h2 id="gate-title">Create your free account</h2>
+    <p>It's free and takes about 20 seconds. No card needed.</p>
+    <button type="button" class="btn-primary" data-gate-go="signup">Create free account</button>
+    <button type="button" class="gate-alt" data-gate-go="login">I already have an account. Log in</button>
+    <button type="button" class="gate-alt" id="gate-close">Not now</button>
+  </div>
+</div>
 <div class="shopping-bar" id="shopping-bar" hidden>
   <span id="shopping-bar-count"></span>
   <button type="button" class="go" id="shopping-bar-go">Get shopping list</button>
   <button type="button" class="clear" id="shopping-bar-clear">Clear</button>
 </div>
 
+  <!-- ===================== GUEST DASHBOARD (not signed in) ===================== -->
+  <section class="view" id="view-guest">
+    <div class="guest-eyebrow">Free recipes, challenges and more</div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Please look around and use my free tools, and give me any feedback.</p>
+    <div class="tile-grid">
+      <a class="tile tile--img" href="/recipes">
+        <img class="tile-shot" src="/dash-img/tile-recipes.webp" width="780" height="520" alt="Healthy high protein versions of viral foods" fetchpriority="high">
+        <div class="tile-body"><h3>Recipes</h3><p>Healthy, high protein versions of the foods that go viral.</p></div>
+      </a>
+      <a class="tile tile--img" href="/beast-challenge" style="border-color:var(--line-strong)">
+        <img class="tile-shot" src="/dash-img/tile-challenge.webp" width="780" height="520" alt="The Beast Challenge: walk 10,000 steps a day to a real destination">
+        <div class="tile-body"><span class="tile-new">New</span><h3>Beast Challenge</h3><p>Free 30 days. Log your steps and walk a real city-to-city journey.</p></div>
+      </a>
+      <a class="tile tile--img" href="/advent" style="border-color:var(--line-strong)">
+        <img class="tile-shot" src="/dash-img/tile-advent.webp" width="780" height="520" alt="The 25 Day Advent Health Calendar with doors ticked off" loading="lazy">
+        <div class="tile-body"><span class="tile-new">New</span><h3>25 Day Advent Health Calendar</h3><p>A new door opens each day until Christmas. Try the demo door.</p></div>
+      </a>
+      <a class="tile tile--img" data-nav="calculator">
+        <img class="tile-shot" src="/dash-img/tile-calculator.webp" width="780" height="520" alt="BMI and macro calculator results" loading="lazy">
+        <div class="tile-body"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros and BMI.</p></div>
+      </a>
+      <a class="tile tile--img" href="/walking-study">
+        <img class="tile-shot" src="/dash-img/tile-study.webp" width="780" height="520" alt="The walking calorie formula from the study" loading="lazy">
+        <div class="tile-body"><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></div>
+      </a>
+      <a class="tile tile--img" href="/discipline-path">
+        <img class="tile-shot" src="/dash-img/tile-discipline.webp" width="780" height="520" alt="Stefan, the founder of Beast Coach" loading="lazy">
+        <div class="tile-body"><h3>8-Step Discipline Program ($37)</h3><p>How I transformed my body at 48.</p></div>
+      </a>
+    </div>
+  </section>
+
   <!-- ===================== AUTH ===================== -->
   <section class="view visible" id="view-auth">
+    <button class="back-link guest-only" data-nav="guest">&larr; Back</button>
     <h1 class="page-title">Your Dashboard</h1>
     <p class="page-sub">Create a free account and get access to all my freebies, plus anything new I add.</p>
     <ul class="freebies-list">
@@ -446,6 +520,8 @@
   <!-- ===================== CALCULATOR (embedded) ===================== -->
   <section class="view" id="view-calculator">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
+    <div class="gate-cover" id="calc-cover" role="button" aria-label="Create a free account to use the calculator"></div>
+    <p class="guest-note">Preview only. Create a free account to use the calculator.</p>
     <h1 class="page-title">BMI &amp; Macro Calculator</h1>
     <p class="page-sub">Enter your stats, get your BMI, maintenance calories, and macros.</p>
 
@@ -1187,8 +1263,11 @@ document.getElementById("idea-submit-btn").addEventListener("click", async () =>
   calc();
 })();
 function showView(name) {
+  // A visitor without an account goes back to the guest dashboard, not the signed-in one.
+  if (name === "dashboard" && document.body.classList.contains("guest")) name = "guest";
   document.querySelectorAll(".view").forEach(v => v.classList.remove("visible"));
   document.getElementById("view-" + name).classList.add("visible");
+  document.body.setAttribute("data-view", name);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-nav]").forEach(el => {
@@ -1197,6 +1276,45 @@ document.querySelectorAll("[data-nav]").forEach(el => {
     showView(target);
   });
 });
+
+/* ---------- Guest dashboard: look around, and the account prompt on the first real action ---------- */
+const gateEl = document.getElementById("gate");
+function openGate() { gateEl.classList.add("open"); gateEl.setAttribute("aria-hidden", "false"); }
+function closeGate() { gateEl.classList.remove("open"); gateEl.setAttribute("aria-hidden", "true"); }
+function goToAccountForm(which) {
+  closeGate();
+  showView("auth");
+  const tab = document.getElementById(which === "login" ? "tab-signin" : "tab-signup");
+  if (tab) tab.click();
+}
+document.querySelectorAll("[data-gate-go]").forEach(el => {
+  el.addEventListener("click", () => goToAccountForm(el.getAttribute("data-gate-go")));
+});
+document.getElementById("gate-close").addEventListener("click", closeGate);
+gateEl.addEventListener("click", (e) => { if (e.target === gateEl) closeGate(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeGate(); });
+document.getElementById("calc-cover").addEventListener("click", openGate);
+// Links that mean "I want to sign up or log in" (#signup, #login) and returns from payment or email links
+// go straight to the account form. Plain /dashboard visits (a comment link, a bio link) get the guest dashboard.
+// Anything else in the address (tracking tags like fbclid or utm_source) is ignored.
+function wantsAccountForm() {
+  if (window.location.hash.replace("#", "")) return true;
+  const q = new URLSearchParams(window.location.search);
+  return ["purchase", "donation", "next", "code", "token_hash", "type", "error", "error_description", "session_id"].some(k => q.has(k));
+}
+function startGuest() {
+  const h = window.location.hash.replace("#", "").toLowerCase();
+  if (wantsAccountForm()) {
+    document.body.classList.remove("booting");
+    if (h === "login") document.getElementById("tab-signin").click();
+    return;
+  }
+  document.body.classList.add("guest");
+  document.body.classList.remove("booting");
+  showView("guest");
+}
+// If anything fails to load, never leave the page blank.
+setTimeout(() => document.body.classList.remove("booting"), 3000);
 
 function escapeHtml(str) {
   const div = document.createElement("div");
@@ -1325,6 +1443,7 @@ function enterPortal(user) {
   const firstEntry = portalUserId !== user.id;
   portalUserId = user.id;
   advUser = user;
+  document.body.classList.remove("guest", "booting");
   if (!firstEntry) return;
   const name = user.user_metadata && user.user_metadata.full_name ? user.user_metadata.full_name : user.email;
   document.getElementById("dash-greeting").textContent = "Welcome back, " + name;
@@ -1602,10 +1721,13 @@ sb.auth.onAuthStateChange((event, session) => {
   if (session && session.user) enterPortal(session.user);
 });
 sb.auth.getSession().then(({ data: { session } }) => {
-  if (inPasswordRecovery) return;
+  if (inPasswordRecovery) { document.body.classList.remove("booting"); return; }
   if (session && session.user) enterPortal(session.user);
-});
+  else startGuest();
+}).catch(() => { document.body.classList.remove("booting"); });
 
+} else {
+  document.body.classList.remove("booting");   // Supabase did not load: show the sign-up form as before
 } // end if (sb)
 
 /* ---------- Calculator (same formulas as calculator.html) ---------- */

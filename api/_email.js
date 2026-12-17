@@ -84,7 +84,7 @@ Stefan`;
 <li style="margin:0 0 10px;">Open My Coach and answer the onboarding questions. Stefan uses them to build your plan.</li>
 <li style="margin:0 0 10px;">Stefan builds your plan and sets your start date. Logging opens when your plan is active.</li>
 </ol>`
-    + button(site + '/dashboard', 'Sign in to Beast Coach')
+    + button(site + '/dashboard#login', 'Sign in to Beast Coach')
     + P('Reply to this email if you have a question.', 'margin-top:20px;')
     + P('Stefan', 'margin-bottom:0;'));
   return { subject: 'Welcome to Beast Coach: your next steps', html, text };
@@ -203,7 +203,7 @@ Stefan`;
     + P('Hi ' + esc(name || 'there') + ', we have refunded your payment of ' + B(esc(money(amountCents))) + ' for ' + B(esc(planName(plan))) + '. Your email already has an active ' + B(esc(planName(existingPlan))) + ' plan with Beast Coach, so we did not open a second one.')
     + P('The refund goes back to your card and can take a few days to show.')
     + P('Sign in at beastcoach.fit/dashboard with this email to see your plan. If you meant to change plans, reply to this email and tell us which plan you want.')
-    + button(site + '/dashboard', 'Sign in to Beast Coach')
+    + button(site + '/dashboard#login', 'Sign in to Beast Coach')
     + P('Stefan', 'margin-top:14px;margin-bottom:0;'));
   return { subject: 'Your payment has been refunded: you already have a plan', html, text };
 }
