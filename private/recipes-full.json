@@ -1664,5 +1664,245 @@
     "blurb": "A banana bread I can make in a minute, with no flour. One ripe banana, an egg and psyllium husk, straight from the mug. It makes two serves.",
     "basis": "per serve",
     "teaser": "A warm, soft banana bread that cooks in a mug in about a minute."
+  },
+  {
+    "id": "the-og-chia-hot-chocolate",
+    "meal": [
+      "snack"
+    ],
+    "chip": "The OG",
+    "image": "recipe-img/the-og-chia-hot-chocolate.jpg",
+    "title": "The OG",
+    "desc": "My original recipe. Sugar-free hot chocolate and 25g of chia seeds, frothed with hot water into a really thick drink.",
+    "ingredients": [
+      "1 serve sugar-free hot chocolate (Avalanche)",
+      "25g chia seeds",
+      "About 200ml hot water"
+    ],
+    "instructions": [
+      "Mix: Put the hot chocolate and the 25g of chia seeds in a glass or mug.",
+      "Add the water: Pour in the hot water.",
+      "Froth (30 seconds): Stir with a frother for 30 seconds. It thickens fast.",
+      "Enjoy: Drink it while it's hot and thick."
+    ],
+    "notes": [
+      "This is the one I started with. It's really good between meals, and it helps keep me full.",
+      "Chia is rich in omega-3, the plant kind (ALA). 25g gives you roughly 4g.",
+      "Chia needs plenty of fluid, so don't eat it dry. Have a glass of water with it, and drink more through the day.",
+      "If you're new to chia, start with less than 25g, because a lot of fibre at once can cause bloating.",
+      "Sugar-free hot chocolate is usually sweetened with erythritol, which can have a laxative effect if you have a lot of it.",
+      "The numbers are approximate and depend on your hot chocolate and your chia label."
+    ],
+    "macros": [
+      [
+        "~140",
+        "kcal"
+      ],
+      [
+        "~5g",
+        "Protein"
+      ],
+      [
+        "~11g",
+        "Carbs (9g fibre)"
+      ],
+      [
+        "~8g",
+        "Fat"
+      ]
+    ],
+    "kcal": 140,
+    "protein": 5,
+    "fibre": 9,
+    "carbs": 11,
+    "fat": 8,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-18",
+    "blurb": "The recipe that started it all for me. Sugar-free hot chocolate, 25g of chia seeds and hot water, frothed for 30 seconds into a really thick drink.",
+    "basis": "per portion",
+    "teaser": "My original recipe. A really thick hot chocolate drink that takes 30 seconds to make."
+  },
+  {
+    "id": "protein-magnesium-drink",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Protein Magnesium Drink",
+    "image": "recipe-img/protein-magnesium-drink.jpg",
+    "title": "Protein Magnesium Drink",
+    "desc": "A thick, creamy hot drink made from my Two Ingredient Protein Powder, ground pumpkin seeds, chia and cacao, frothed with hot water or unsweetened almond milk.",
+    "ingredients": [
+      "1 portion Two Ingredient Protein Powder (the amount that gives you 20g of protein)",
+      "30g pumpkin seeds",
+      "20g chia seeds",
+      "10g cacao",
+      "About 250ml hot water or hot unsweetened almond milk"
+    ],
+    "instructions": [
+      "Chill (10m): Put the 30g of pumpkin seeds in the freezer for 10 minutes. If they go in warm, they turn to oil instead of powder.",
+      "Grind: Grind the cold pumpkin seeds and the 20g of chia seeds into a fine powder, using short pulses.",
+      "Mix the powders: Put the ground seeds in a mug with the protein powder and the cacao, and stir them together.",
+      "Add the liquid slowly: Pour in the hot water or hot unsweetened almond milk a little at a time while you froth with a frother. Don't dump it all in at once.",
+      "Froth: Keep frothing until it's smooth and thick, then drink it while it's hot."
+    ],
+    "notes": [
+      "The pumpkin seeds, chia and cacao are all good sources of magnesium. The 30g of pumpkin seeds is the biggest part of it.",
+      "The seeds contain phytates, which reduce how much magnesium your body actually absorbs, so think of the magnesium figure as what's in the mug, not what you take in.",
+      "Hot almond milk makes it creamier. Hot water keeps it lighter.",
+      "Chia needs plenty of fluid, so don't eat it dry. If you're new to chia, start with less than 20g, because a lot of fibre at once can cause bloating.",
+      "The numbers are for the drink made with water. Unsweetened almond milk adds roughly 15 to 30 calories. They're approximate and depend on your own batch of protein powder."
+    ],
+    "macros": [
+      [
+        "~430",
+        "kcal"
+      ],
+      [
+        "~34g",
+        "Protein"
+      ],
+      [
+        "~26g",
+        "Carbs (14g fibre)"
+      ],
+      [
+        "~26g",
+        "Fat"
+      ],
+      [
+        "~280mg",
+        "Magnesium"
+      ]
+    ],
+    "kcal": 430,
+    "protein": 34,
+    "fibre": 14,
+    "carbs": 26,
+    "fat": 26,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18",
+    "blurb": "A thick protein drink that's also a big magnesium hit. My Two Ingredient Protein Powder, ground pumpkin seeds, chia and cacao, frothed slowly with hot water or unsweetened almond milk.",
+    "basis": "per serve",
+    "teaser": "A thick, creamy hot protein drink, frothed slowly in a mug."
+  },
+  {
+    "id": "chia-matcha-thick-drink",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Chia Matcha Thick Drink",
+    "image": "recipe-img/chia-matcha-thick-drink.jpg",
+    "title": "Chia Matcha Thick Drink",
+    "desc": "A thick, drinkable dessert. Unsweetened almond milk, Greek yoghurt, matcha and chia, blended and left in the fridge overnight.",
+    "ingredients": [
+      "1 cup (250ml) unsweetened almond milk",
+      "50g low-fat Greek yoghurt",
+      "12g chia seeds, for blending",
+      "1 teaspoon (about 2g) matcha powder",
+      "A splash of hot water, for the matcha paste",
+      "20g chia seeds, to stir in at the end"
+    ],
+    "instructions": [
+      "Blend: Blend the unsweetened almond milk, the Greek yoghurt and 12g of the chia seeds until smooth.",
+      "Make the matcha paste: Mix the matcha powder with a splash of hot water until it forms a thick paste.",
+      "Add the matcha: Add the paste to the blender and blend everything together.",
+      "Add the chia: Stir in the other 20g of chia seeds.",
+      "Chill (overnight): Leave it in the fridge overnight, until it's thick enough to drink with a spoon or straight from the glass."
+    ],
+    "notes": [
+      "Makes 1 serve. The numbers are for the whole glass.",
+      "Chia needs plenty of fluid and plenty of time, so don't skip the overnight rest.",
+      "That's 32g of chia in total, which is a lot of fibre in one go. If you're new to chia, start with less, because it can cause bloating.",
+      "Matcha has caffeine, about as much as a small cup of tea or coffee depending on how much you use.",
+      "The numbers are approximate and depend on your matcha, yoghurt and chia labels."
+    ],
+    "macros": [
+      [
+        "~225",
+        "kcal"
+      ],
+      [
+        "~12g",
+        "Protein"
+      ],
+      [
+        "~17g",
+        "Carbs (11g fibre)"
+      ],
+      [
+        "~13g",
+        "Fat"
+      ]
+    ],
+    "kcal": 225,
+    "protein": 12,
+    "fibre": 11,
+    "carbs": 17,
+    "fat": 13,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18",
+    "blurb": "A drinkable dessert with no sugar. Almond milk, Greek yoghurt, matcha and chia, blended and left in the fridge overnight until it's thick.",
+    "basis": "per serve",
+    "teaser": "A thick, drinkable dessert you make the night before."
+  },
+  {
+    "id": "chia-matcha-latte",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Chia Matcha Latte",
+    "image": "recipe-img/chia-matcha-latte.jpg",
+    "title": "Chia Matcha Latte",
+    "desc": "A matcha latte with 25g of chia seeds, frothed hot in unsweetened almond milk until the seeds expand and separate.",
+    "ingredients": [
+      "About 250ml unsweetened almond milk",
+      "25g chia seeds",
+      "1 teaspoon (about 2g) matcha powder",
+      "A splash of hot water, for the matcha paste"
+    ],
+    "instructions": [
+      "Froth the chia: Add the 25g of chia seeds to the unsweetened almond milk and froth with a hot frother until the seeds expand and separate.",
+      "Make the matcha paste: Mix the matcha powder with a splash of hot water until it forms a thick paste.",
+      "Combine: Stir the matcha paste into the frothed chia milk.",
+      "Enjoy: Drink it while it's hot."
+    ],
+    "notes": [
+      "Keep frothing until the chia seeds spread out and stop clumping together. That's what makes it smooth.",
+      "Chia needs plenty of fluid, so don't eat it dry. If you're new to chia, start with less than 25g, because a lot of fibre at once can cause bloating.",
+      "Matcha has caffeine, about as much as a small cup of tea or coffee depending on how much you use.",
+      "The numbers are approximate and depend on your matcha and chia labels."
+    ],
+    "macros": [
+      [
+        "~160",
+        "kcal"
+      ],
+      [
+        "~6g",
+        "Protein"
+      ],
+      [
+        "~12g",
+        "Carbs (9g fibre)"
+      ],
+      [
+        "~10g",
+        "Fat"
+      ]
+    ],
+    "kcal": 160,
+    "protein": 6,
+    "fibre": 9,
+    "carbs": 12,
+    "fat": 10,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18",
+    "blurb": "My matcha latte with chia in it. Froth 25g of chia into hot unsweetened almond milk until the seeds expand, then stir in a matcha paste.",
+    "basis": "per serve",
+    "teaser": "A matcha latte with a thick, creamy twist."
   }
 ]

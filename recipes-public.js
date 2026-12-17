@@ -476,5 +476,69 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 8,
     "dateAdded": "2026-12-10"
+  },
+  {
+    "id": "the-og-chia-hot-chocolate",
+    "title": "The OG",
+    "image": "recipe-img/the-og-chia-hot-chocolate.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "My original recipe. A really thick hot chocolate drink that takes 30 seconds to make.",
+    "basis": "per portion",
+    "kcal": 140,
+    "protein": 5,
+    "fibre": 9,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "protein-magnesium-drink",
+    "title": "Protein Magnesium Drink",
+    "image": "recipe-img/protein-magnesium-drink.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A thick, creamy hot protein drink, frothed slowly in a mug.",
+    "basis": "per serve",
+    "kcal": 430,
+    "protein": 34,
+    "fibre": 14,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "chia-matcha-thick-drink",
+    "title": "Chia Matcha Thick Drink",
+    "image": "recipe-img/chia-matcha-thick-drink.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A thick, drinkable dessert you make the night before.",
+    "basis": "per serve",
+    "kcal": 225,
+    "protein": 12,
+    "fibre": 11,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "chia-matcha-latte",
+    "title": "Chia Matcha Latte",
+    "image": "recipe-img/chia-matcha-latte.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A matcha latte with a thick, creamy twist.",
+    "basis": "per serve",
+    "kcal": 160,
+    "protein": 6,
+    "fibre": 9,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
   }
 ];
