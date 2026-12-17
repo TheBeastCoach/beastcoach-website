@@ -1010,7 +1010,7 @@ function recipeSections(f){
    ${f.notes&&f.notes.length?`<div class="sec"><h3>Notes</h3><ul>${li(f.notes)}</ul></div>`:""}`;
 }
 function fullStatus(text){return `<p class="fr-msg" role="status">${esc(text)}</p>`}
-function fullGate(){return `<div class="fr-box" role="region" aria-label="Sign up to see the full recipe"><p>Sign up free to see the full recipe, ingredients and method.</p><a class="btn accent fr-btn" href="/dashboard">Sign up free</a></div>`}
+function fullGate(){return `<div class="fr-box" role="region" aria-label="Sign up to see the full recipe"><p>Sign up free to see the full recipe, ingredients and method.</p><a class="btn accent fr-btn" href="/dashboard#signup">Sign up free</a></div>`}
 function fullError(){return `<div class="fr-box" role="alert"><p>Could not load this recipe. Try again.</p><button class="btn alt fr-btn" type="button" id="frRetry">Try again</button></div>`}
 // Fetch the full Stefan recipe with the signed-in Supabase access token. Signed out, or a 401, shows the sign-up message.
 async function loadFullRecipe(r,req){
@@ -1276,7 +1276,7 @@ function onboarding(){
       ${d.authMode==="signup"?`<div class="field"><label for="ob-fullname">Your name</label><input id="ob-fullname" autocomplete="name" value="${esc(d.name)}"></div>`:""}
       <div class="field"><label for="ob-email">Email</label><input id="ob-email" type="email" autocomplete="email" value="${esc(d.email||"")}"></div>
       <div class="field"><label for="ob-pass">Password</label><input id="ob-pass" type="password" autocomplete="${d.authMode==="signup"?"new-password":"current-password"}" minlength="6"></div>
-      ${d.authMode==="signin"?`<a class="note" href="/dashboard" style="color:var(--sign)">Forgot your password? Reset it from the dashboard.</a>`:""}
+      ${d.authMode==="signin"?`<a class="note" href="/dashboard#login" style="color:var(--sign)">Forgot your password? Reset it from the dashboard.</a>`:""}
       <p class="msg" id="ob-msg" role="alert"></p>`,
     ()=>`<div class="label">${lab(1)} · About you</div><h2>The basics</h2>${user?`<div class="catchup"><p>Signed in as <b>${esc(user.email)}</b>.</p><button type="button" class="btn alt" id="ob-signout">Not you?</button></div>`:""}
       <div class="field"><label for="ob-name">First name</label><input id="ob-name" value="${esc(d.name)}" placeholder="Your first name" autocomplete="given-name"></div>

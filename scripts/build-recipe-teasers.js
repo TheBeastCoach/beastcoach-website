@@ -192,7 +192,7 @@ ${site.header}
     ${stats ? `<p class="teaser-stats"><span>${escapeHtml(stats.calories)}</span><span>${escapeHtml(stats.protein)}</span></p>` : ''}
     <p class="lede teaser-desc">${escapeHtml(sentence)}</p>
     <div class="teaser-cta">
-      <a class="btn-primary" href="/dashboard">Sign up free to get the full recipe</a>
+      <a class="btn-primary" href="/dashboard#signup">Sign up free to get the full recipe</a>
       <a class="teaser-back" href="/recipes">Back to all recipes</a>
     </div>
   </div>
