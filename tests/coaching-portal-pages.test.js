@@ -180,9 +180,9 @@ test('dashboard: if the coaching check fails, the hire tile shows and the dashbo
   await ctx.close();
 });
 
-test('dashboard: the App Beta tile is gone', SKIP, async () => {
+test('dashboard: the App Beta tile is back, with no number on it', SKIP, async () => {
   const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false } });
   await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
-  assert.equal(await page.evaluate(() => document.body.textContent.includes('App Beta')), false, 'the App Beta tile is not on the page');
+  assert.equal(await page.evaluate(() => { const t = document.getElementById('appBetaTile'); return !!t && t.getAttribute('href') === '/app#early-access' && !/\d/.test(t.textContent); }), true, 'the App Beta tile is on the page, links to the sign-up and shows no number');
   await ctx.close();
 });

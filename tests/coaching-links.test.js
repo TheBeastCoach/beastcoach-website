@@ -1,4 +1,4 @@
-// Static checks for the coaching links: the menu's "Work With Me" sits before Dashboard, the App Beta tile is gone,
+// Static checks for the coaching links: the menu's "Work With Me" sits before Dashboard, the App Beta tile is back,
 // and the changed copy has no em or en dashes. Plain file checks; no browser needed.
 // Run with: node --test tests/coaching-links.test.js
 const test = require('node:test');
@@ -20,9 +20,9 @@ for (const f of ['app.html', 'beast-challenge.html']) {
   });
 }
 
-test('dashboard.html: App Beta is gone, and the hire tile links to /coaching with the agreed copy', () => {
+test('dashboard.html: the App Beta tile is back, and the hire tile links to /coaching with the agreed copy', () => {
   const html = read('dashboard.html');
-  assert.doesNotMatch(html, /App Beta/);
+  assert.match(html, /id="appBetaTile" href="\/app#early-access"/);
   assert.match(html, /id="hireCoachTile" href="\/"/);
   assert.match(html, /Hire me as your personal coach/);
   assert.match(html, /4 options available/);
