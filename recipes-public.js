@@ -524,5 +524,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "chia-matcha-latte",
+    "title": "Chia Matcha Latte",
+    "image": "recipe-img/chia-matcha-latte.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A matcha latte with a thick, creamy twist.",
+    "basis": "per serve",
+    "kcal": 160,
+    "protein": 6,
+    "fibre": 9,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
   }
 ];
