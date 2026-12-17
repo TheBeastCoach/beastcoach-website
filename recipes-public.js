@@ -508,5 +508,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "chia-matcha-thick-drink",
+    "title": "Chia Matcha Thick Drink",
+    "image": "recipe-img/chia-matcha-thick-drink.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A thick, drinkable dessert you make the night before.",
+    "basis": "per serve",
+    "kcal": 225,
+    "protein": 12,
+    "fibre": 11,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
   }
 ];

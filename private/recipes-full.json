@@ -1779,5 +1779,66 @@
     "blurb": "A thick protein drink that's also a good magnesium hit. My Seed Protein Powder and finely ground chia, frothed slowly with hot water or unsweetened almond milk.",
     "basis": "per serve",
     "teaser": "A thick, creamy hot protein drink, frothed slowly in a mug."
+  },
+  {
+    "id": "chia-matcha-thick-drink",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Chia Matcha Thick Drink",
+    "image": "recipe-img/chia-matcha-thick-drink.jpg",
+    "title": "Chia Matcha Thick Drink",
+    "desc": "A thick, drinkable dessert. Unsweetened almond milk, Greek yoghurt, matcha and chia, blended and left in the fridge overnight.",
+    "ingredients": [
+      "1 cup (250ml) unsweetened almond milk",
+      "50g low-fat Greek yoghurt",
+      "12g chia seeds, for blending",
+      "1 teaspoon (about 2g) matcha powder",
+      "A splash of hot water, for the matcha paste",
+      "20g chia seeds, to stir in at the end"
+    ],
+    "instructions": [
+      "Blend: Blend the unsweetened almond milk, the Greek yoghurt and 12g of the chia seeds until smooth.",
+      "Make the matcha paste: Mix the matcha powder with a splash of hot water until it forms a thick paste.",
+      "Add the matcha: Add the paste to the blender and blend everything together.",
+      "Add the chia: Stir in the other 20g of chia seeds.",
+      "Chill (overnight): Leave it in the fridge overnight, until it's thick enough to drink with a spoon or straight from the glass."
+    ],
+    "notes": [
+      "Makes 1 serve. The numbers are for the whole glass.",
+      "Chia needs plenty of fluid and plenty of time, so don't skip the overnight rest.",
+      "That's 32g of chia in total, which is a lot of fibre in one go. If you're new to chia, start with less, because it can cause bloating.",
+      "Matcha has caffeine, about as much as a small cup of tea or coffee depending on how much you use.",
+      "The numbers are approximate and depend on your matcha, yoghurt and chia labels."
+    ],
+    "macros": [
+      [
+        "~225",
+        "kcal"
+      ],
+      [
+        "~12g",
+        "Protein"
+      ],
+      [
+        "~17g",
+        "Carbs (11g fibre)"
+      ],
+      [
+        "~13g",
+        "Fat"
+      ]
+    ],
+    "kcal": 225,
+    "protein": 12,
+    "fibre": 11,
+    "carbs": 17,
+    "fat": 13,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18",
+    "blurb": "A drinkable dessert with no sugar. Almond milk, Greek yoghurt, matcha and chia, blended and left in the fridge overnight until it's thick.",
+    "basis": "per serve",
+    "teaser": "A thick, drinkable dessert you make the night before."
   }
 ]
