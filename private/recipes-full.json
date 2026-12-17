@@ -1722,5 +1722,62 @@
     "blurb": "The recipe that started it all for me. Sugar-free hot chocolate, 25g of chia seeds and hot water, frothed for 30 seconds into a really thick drink.",
     "basis": "per portion",
     "teaser": "My original recipe. A really thick hot chocolate drink that takes 30 seconds to make."
+  },
+  {
+    "id": "protein-magnesium-drink",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Protein Magnesium Drink",
+    "image": "recipe-img/protein-magnesium-drink.jpg",
+    "title": "Protein Magnesium Drink",
+    "desc": "A thick, creamy hot drink made from my Seed Protein Powder and finely ground chia, frothed with hot water or unsweetened almond milk.",
+    "ingredients": [
+      "1 scoop (45g) Seed Protein Powder",
+      "20g chia seeds, ground fine",
+      "About 250ml hot water or hot unsweetened almond milk"
+    ],
+    "instructions": [
+      "Grind: Grind the 20g of chia seeds into a fine powder.",
+      "Mix the powders: Put the Seed Protein Powder and the ground chia in a mug and stir them together.",
+      "Add the liquid slowly: Pour in the hot water or hot unsweetened almond milk a little at a time while you froth with a frother. Don't dump it all in at once.",
+      "Froth: Keep frothing until it's smooth and thick, then drink it while it's hot."
+    ],
+    "notes": [
+      "Both the protein powder and the chia are good sources of magnesium, from the pumpkin seeds, hemp and chia.",
+      "The seeds contain phytates, which reduce how much magnesium your body actually absorbs, so think of it as what's in the mug, not what you take in.",
+      "Hot almond milk makes it creamier. Hot water keeps it lighter.",
+      "Chia needs plenty of fluid, so don't eat it dry. If you're new to chia, start with less than 20g, because a lot of fibre at once can cause bloating.",
+      "The numbers are for the drink made with water. Unsweetened almond milk adds roughly 15 to 30 calories. They're approximate and depend on your own batch of protein powder."
+    ],
+    "macros": [
+      [
+        "~300",
+        "kcal"
+      ],
+      [
+        "~23g",
+        "Protein"
+      ],
+      [
+        "~16g",
+        "Carbs (10g fibre)"
+      ],
+      [
+        "~16g",
+        "Fat"
+      ]
+    ],
+    "kcal": 300,
+    "protein": 23,
+    "fibre": 10,
+    "carbs": 16,
+    "fat": 16,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18",
+    "blurb": "A thick protein drink that's also a good magnesium hit. My Seed Protein Powder and finely ground chia, frothed slowly with hot water or unsweetened almond milk.",
+    "basis": "per serve",
+    "teaser": "A thick, creamy hot protein drink, frothed slowly in a mug."
   }
 ]

@@ -492,5 +492,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 8,
     "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "protein-magnesium-drink",
+    "title": "Protein Magnesium Drink",
+    "image": "recipe-img/protein-magnesium-drink.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "A thick, creamy hot protein drink, frothed slowly in a mug.",
+    "basis": "per serve",
+    "kcal": 300,
+    "protein": 23,
+    "fibre": 10,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-18"
   }
 ];
