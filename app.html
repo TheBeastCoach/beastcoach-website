@@ -285,7 +285,7 @@
       <h1>We All Have<br><span class="text-gradient">A Beast</span><br>In Us</h1>
       <p class="hero-sub">At 48, I transformed my body. I just wish I'd done it sooner. For years I was held back by bad info, misconceptions, and apps that were built on theory, not real experience. So I built one myself: 5 apps in one, all connected.</p>
       <div class="hero-buttons">
-        <a href="#early-access" class="btn-primary">Claim Your Free Pro Spot</a>
+        <a href="#early-access" class="btn-primary">Join the Beta</a>
         <a href="#features" class="btn-outline">See All Features</a>
       </div>
       <div class="hero-stats">
@@ -294,8 +294,8 @@
           <div class="hero-stat-label">Apps in One</div>
         </div>
         <div class="hero-stat">
-          <div class="hero-stat-num spots-count">43</div>
-          <div class="hero-stat-label">Free Pro Spots</div>
+          <div class="hero-stat-num">Free</div>
+          <div class="hero-stat-label">Beta Access</div>
         </div>
         <div class="hero-stat">
           <div class="hero-stat-num">AI</div>
@@ -675,7 +675,7 @@
           <li>Vitality Hub</li>
           <li>Recipe Scanner</li>
         </ul>
-        <a href="#early-access" class="btn-primary pricing-btn pricing-btn-pro">Claim Free Pro Spot</a>
+        <a href="#early-access" class="btn-primary pricing-btn pricing-btn-pro">Join the Beta</a>
       </div>
     </div>
   </div>
@@ -685,17 +685,16 @@
 <section class="early-access" id="early-access">
   <div class="section-inner">
     <div class="section-label light" style="display:inline-block">Early Access</div>
-    <h2>50 People Get Pro For Free. Forever.</h2>
-    <p class="section-body">We are launching later in 2026. The first 50 people to sign up get the Pro version completely free for life. No catch.</p>
-    <div class="spots-remaining"><span class="spots-count">43</span> free Pro spots remaining</div>
+    <h2>Join the Beta</h2>
+    <p class="section-body">We are launching later in 2026. Pop your email in below to join the beta, and I will let you know when it opens.</p>
     <div class="signup-form" id="signup-form">
       <input type="email" class="signup-input" placeholder="your@email.com" id="signup-email" />
-      <button class="signup-submit btn-primary" onclick="handleSignup()">Claim My Spot</button>
+      <button class="signup-submit btn-primary" onclick="handleSignup()">Join the Beta</button>
     </div>
     <div class="signup-success signup-msg" id="signup-success">
-      You're in! We'll reach out when Beast Coach launches. Get ready to unleash your beast. 🔥
+      You're in! I'll be in touch when the beta opens. Get ready to unleash your beast. 🔥
     </div>
-    <p class="no-spam">No spam. No credit card. Just early access.</p>
+    <p class="no-spam">No spam. No credit card.</p>
     <div class="store-buttons">
       <a href="#early-access" class="btn-outline store-btn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
@@ -714,24 +713,6 @@
 <script>
   const SUPABASE_URL = 'https://jgbcgbdbmqtsozwlllfj.supabase.co';
   const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnYmNnYmRibXF0c296d2xsbGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2MTg3NDQsImV4cCI6MjA5MTE5NDc0NH0.-PRu40SKWrUDvfONjOCad9Ti2K8ViE2tz1uBCeaJvck';
-  const MAX_SPOTS = 50;
-
-  // Load live spot count
-  async function loadSpots() {
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/early_access?select=id`, {
-        headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + SUPABASE_ANON }
-      });
-      const data = await res.json();
-      const taken = Array.isArray(data) ? data.length : 0;
-      const remaining = Math.max(MAX_SPOTS - taken, 0);
-      document.querySelectorAll('.spots-count').forEach(el => el.textContent = remaining);
-    } catch (e) {
-      document.querySelectorAll('.spots-count').forEach(el => el.textContent = '43');
-    }
-  }
-  loadSpots();
-
   async function handleSignup() {
     const emailEl = document.getElementById('signup-email');
     const email = emailEl.value.trim();
@@ -743,7 +724,7 @@
 
     const btn = document.querySelector('.signup-submit');
     btn.disabled = true;
-    btn.textContent = 'Claiming...';
+    btn.textContent = 'Joining...';
 
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/early_access`, {
@@ -766,11 +747,10 @@
 
       document.getElementById('signup-form').style.display = 'none';
       document.getElementById('signup-success').classList.add('visible');
-      loadSpots();
 
     } catch (e) {
       btn.disabled = false;
-      btn.textContent = 'Claim My Spot';
+      btn.textContent = 'Join the Beta';
       alert('Something went wrong. Please try again.');
     }
   }

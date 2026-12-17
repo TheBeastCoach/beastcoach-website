@@ -325,6 +325,12 @@
   body.booting .view { display: none !important; }
   .guest-only { display: none; }
   body.guest .guest-only { display: inline-flex; }
+  #view-guest .guest-news { margin-top: 28px; }
+  #view-guest .guest-news h2 { font-family: var(--display); text-transform: uppercase; font-size: 28px; line-height: 1.05; margin: 0 0 8px; color: var(--ink); }
+  #view-guest .guest-news p { margin: 0 0 16px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+  #view-guest .guest-news .btn-primary { width: 100%; }
+  #view-guest .guest-news .news-ok { display: none; color: var(--lime); font-weight: 700; margin: 0; }
+  #view-guest .guest-news .news-err { display: none; color: var(--orange); font-size: 14px; margin: 8px 0 0; }
   #view-guest .guest-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
   #view-guest .page-title { line-height: 1.02; }
   .tile--img { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -409,6 +415,16 @@
         <img class="tile-shot" src="/dash-img/tile-discipline.webp" width="780" height="520" alt="Stefan, the founder of Beast Coach" loading="lazy">
         <div class="tile-body"><h3>8-Step Discipline Program ($37)</h3><p>How I transformed my body at 48.</p></div>
       </a>
+    </div>
+    <div class="card guest-news" id="guest-news">
+      <h2>Stay informed</h2>
+      <p>Get an email when I add a new product or something exciting. No spam.</p>
+      <form id="news-form" novalidate>
+        <input type="email" class="form-input" id="news-email" placeholder="you@email.com" autocomplete="email" required>
+        <button type="submit" class="btn-primary">Keep me posted</button>
+        <p class="news-err" id="news-err">Please check your email and try again.</p>
+      </form>
+      <p class="news-ok" id="news-ok">You're on the list. I'll be in touch.</p>
     </div>
   </section>
 
@@ -1300,6 +1316,32 @@ function wantsAccountForm() {
   const q = new URLSearchParams(window.location.search);
   return ["purchase", "donation", "next", "code", "token_hash", "type", "error", "error_description", "session_id"].some(k => q.has(k));
 }
+
+// Stay informed: an email-only sign-up for people who are not ready for an account.
+(function () {
+  const form = document.getElementById("news-form");
+  if (!form) return;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("news-email");
+    const err = document.getElementById("news-err");
+    const email = input.value.trim();
+    err.style.display = "none";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.style.display = "block"; return; }
+    const btn = form.querySelector("button");
+    btn.disabled = true;
+    let ok = false;
+    try {
+      const { error } = await sb.from("early_access").insert({ email });
+      // 23505 means the email is already on the list, which is fine.
+      ok = !error || error.code === "23505";
+    } catch (x) { ok = false; }
+    btn.disabled = false;
+    if (ok) { form.style.display = "none"; document.getElementById("news-ok").style.display = "block"; }
+    else { err.textContent = "Something went wrong. Please try again."; err.style.display = "block"; }
+  });
+})();
+
 function startGuest() {
   const h = window.location.hash.replace("#", "").toLowerCase();
   if (wantsAccountForm()) {
