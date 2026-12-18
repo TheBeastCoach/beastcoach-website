@@ -132,6 +132,11 @@
     .founder-stat-label { font-size: 14px; color: var(--muted); margin-top: 6px; }
 
     /* Five apps */
+    .tier-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+    .tier-lists .features-list { margin-top: 12px; }
+    .tier-label { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #0B0E11; background: #4ADE80; border-radius: 999px; padding: 5px 12px; }
+    .tier-label--pro { background: #C8FF00; }
+    @media (max-width: 860px) { .tier-lists { grid-template-columns: 1fr; gap: 20px; } }
     .feat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 40px; max-width: 980px; }
     .feat-tile { position: relative; margin: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; aspect-ratio: 1 / 1; background: #161B22; }
     .feat-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -417,8 +422,43 @@
   </div>
 </section>
 
-<!-- 2: WORKOUT -->
+<!-- 2: FOOD AND HEALTH HUB -->
 <section class="app-section tinted">
+  <div class="section-inner">
+    <div class="app-section-inner reverse">
+      <div>
+        <div class="section-label">Meals and Health Hub</div>
+        <h2>Food First. Supplements Second.</h2>
+        <p class="section-body">The Health Hub is food first. Pick what you want help with: gut health, sleep, energy, inflammation, muscle cramps or immunity. It shows you the everyday food that helps, and when you can't get enough from food, the supplements worth looking at. The whole Health Hub is free.</p>
+        <p class="section-body" style="margin-top:16px">Logging is free too. Search the food database, build your own meals and cook from my Beast Coach recipes. Pro adds AI logging with prompts built from my own journey, what worked and what didn't, plus a meal plan built around your day.</p>
+        <div class="tier-lists">
+          <div>
+            <div class="tier-label">Free</div>
+            <ul class="features-list">
+              <li>Health Hub: food first help for gut, sleep, energy and more</li>
+              <li>Log meals from the food database</li>
+              <li>Build your own meals</li>
+              <li>Beast Coach recipes</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tier-label tier-label--pro">Pro</div>
+            <ul class="features-list">
+              <li>AI text and photo logging, shaped by my journey</li>
+              <li>Meal planning around your day</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div>
+<video class="screen-img" src="app-img/food-health.mp4" poster="app-img/food-health-poster.jpg" width="590" height="1280" autoplay muted loop playsinline preload="metadata" aria-label="Moving through Beast Coach meals: planned meals, logging, favourites, meal creation, recipes and the Health Hub"></video>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2: WORKOUT -->
+<section class="app-section">
   <div class="section-inner">
     <div class="app-section-inner reverse">
       <div>
