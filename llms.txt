@@ -22,7 +22,8 @@ Free tools: the Beast Challenge, a calculator, a 25 day advent health calendar, 
 
 ## Main pages
 
-- [Home and coaching plans](https://www.beastcoach.fit/): online coaching, the plans and how they work.
+- [Home: the Beast Coach app](https://www.beastcoach.fit/): the free Beast Coach app, launching early 2027. Join the beta.
+- [Work With Me](https://www.beastcoach.fit/work-with-me): online coaching, the plans and how they work.
 - [About Stefan](https://www.beastcoach.fit/about): Stefan's story and the facts above.
 - [Features](https://www.beastcoach.fit/features): what the Beast Coach app and portal do.
 - [The Discipline Path](https://www.beastcoach.fit/discipline-path): an 8-step self-paced program.

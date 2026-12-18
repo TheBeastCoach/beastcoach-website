@@ -21,7 +21,7 @@ test.before(async () => {
   if (!pw) return;
   server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
-    if (p === '/') p = '/index.html';
+    if (p === '/') p = '/work-with-me.html';
     let file = path.join(ROOT, p);
     if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file = file + '.html';
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }

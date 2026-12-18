@@ -16,7 +16,7 @@ const TT = 'https://www.tiktok.com/@beast_health_app';
 const BIO = 'Stefan Botha, founder of Beast Coach, is based in Melbourne. He lost 70kg, reached his goal in March 2026, and has kept it off since.';
 
 // Public pages: file, URL path, and whether they are in the sitemap. Logged-in and course pages are not listed.
-const PUBLIC = ['index', 'app', 'about', 'features', 'recipes', 'advent', 'challenge', 'beast-challenge', '30-day-challenge',
+const PUBLIC = ['index', 'work-with-me', 'about', 'features', 'recipes', 'advent', 'challenge', 'beast-challenge', '30-day-challenge',
   'walking-study', 'calculator', 'terms', 'privacy', 'privacy-policy', 'coaching-terms', 'coaching-health', 'coaching-privacy', 'discipline-path', 'changes'];
 const SKIP_SITEMAP = ['coach', 'my-coach', 'dashboard', 'coaching-demo', 'program', 'program-classic'];
 
@@ -30,13 +30,13 @@ const personNode = { '@type': 'Person', '@id': SITE + '/#stefan', name: 'Stefan 
   description: 'Stefan Botha is the founder of Beast Coach, based in Melbourne, Australia. He has 24 years in product development. He lost 70kg, reached his goal in March 2026, and has kept it off since. He builds free tools people use and improves them from user feedback.',
   sameAs: [IG, LI, TT], knowsAbout: ['weight loss', 'nutrition', 'high-protein recipes', 'product development'],
   address: { '@type': 'PostalAddress', addressLocality: 'Melbourne', addressCountry: 'AU' }, worksFor: { '@id': ORG_ID } };
-const serviceNode = { '@type': 'Service', name: 'Online 1:1 coaching', serviceType: 'Online coaching', provider: { '@id': ORG_ID }, url: SITE + '/',
+const serviceNode = { '@type': 'Service', name: 'Online 1:1 coaching', serviceType: 'Online coaching', provider: { '@id': ORG_ID }, url: SITE + '/work-with-me',
   areaServed: 'Online', offers: [
     { '@type': 'Offer', name: 'Basic', price: '30', priceCurrency: 'AUD', description: '$2.50 AUD a week, billed as $30 AUD every 12 weeks. Self-guided.' },
     { '@type': 'Offer', name: 'Essential', price: '110', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },
     { '@type': 'Offer', name: 'Core', price: '299', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },
     { '@type': 'Offer', name: 'The Beast', price: '699', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },
-  ].map(o => Object.assign(o, { url: SITE + '/' })) };
+  ].map(o => Object.assign(o, { url: SITE + '/work-with-me' })) };
 
 function visibleFaq(html) {
   const out = [];
@@ -63,7 +63,8 @@ function applyPage(name, file) {
   let html = fs.readFileSync(file, 'utf8');
   html = html.replace(/<script type="application\/ld\+json" id="seo-jsonld">[\s\S]*?<\/script>\n?/g, '');
   let graph = orgGraph.slice();
-  if (name === 'index') {
+  if (name === 'index') graph = graph.concat([personNode]);
+  if (name === 'work-with-me') {
     graph = graph.concat([personNode, serviceNode]);
     const faq = visibleFaq(html);
     if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq });

@@ -9,12 +9,12 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-for (const f of ['app.html', 'beast-challenge.html']) {
+for (const f of ['index.html', 'beast-challenge.html']) {
   test(`${f}: the menu has Work With Me, placed before Dashboard`, () => {
     const html = read(f);
-    const w = html.indexOf('href="/">Work With Me');
+    const w = html.indexOf('href="/work-with-me">Work With Me');
     const d = html.indexOf('href="/dashboard">Dashboard');
-    assert.ok(w > -1, 'Work With Me links to the homepage');
+    assert.ok(w > -1, 'Work With Me links to /work-with-me');
     assert.ok(d > -1, 'the Dashboard link is still there');
     assert.ok(w < d, 'Work With Me comes before Dashboard');
   });
@@ -22,14 +22,14 @@ for (const f of ['app.html', 'beast-challenge.html']) {
 
 test('dashboard.html: the App Beta tile is back, and the hire tile links to /coaching with the agreed copy', () => {
   const html = read('dashboard.html');
-  assert.match(html, /id="appBetaTile" href="\/app#early-access"/);
-  assert.match(html, /id="hireCoachTile" href="\/"/);
+  assert.match(html, /id="appBetaTile" href="\/#early-access"/);
+  assert.match(html, /id="hireCoachTile" href="\/work-with-me"/);
   assert.match(html, /Hire me as your personal coach/);
   assert.match(html, /4 options available/);
 });
 
 test('the changed pages have no em or en dashes', () => {
-  for (const f of ['dashboard.html', 'app.html', 'beast-challenge.html']) {
+  for (const f of ['dashboard.html', 'index.html', 'beast-challenge.html']) {
     const html = read(f);
     const menuAndTile = html.slice(html.indexOf('Work With Me') - 100, html.indexOf('Work With Me') + 100);
     assert.doesNotMatch(menuAndTile, /[—–]/, f + ' menu');
@@ -39,65 +39,66 @@ test('the changed pages have no em or en dashes', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The homepage switch: / is the coaching sales page, /app is the app, /coaching redirects (301) to /.
+// The homepage switch (Dec 2026): / is the app page, the coaching sales page is /work-with-me, /app and /coaching redirect (301).
 // ---------------------------------------------------------------------------
 const vercel = JSON.parse(read('vercel.json'));
 
-test('/coaching and /coaching.html redirect to / permanently (301)', () => {
+test('/coaching and /coaching.html redirect to /work-with-me, and /app to /, permanently (301)', () => {
   const r = vercel.redirects || [];
   const hit = src => r.find(x => x.source === src);
-  assert.deepEqual([hit('/coaching').destination, hit('/coaching').statusCode], ['/', 301]);
-  assert.deepEqual([hit('/coaching.html').destination, hit('/coaching.html').statusCode], ['/', 301]);
+  assert.deepEqual([hit('/coaching').destination, hit('/coaching').statusCode], ['/work-with-me', 301]);
+  assert.deepEqual([hit('/coaching.html').destination, hit('/coaching.html').statusCode], ['/work-with-me', 301]);
+  assert.deepEqual([hit('/app').destination, hit('/app').statusCode], ['/', 301]);
 });
 
-test('the homepage (/) is the coaching sales page, with its own canonical and social tags', () => {
-  const html = read('index.html');
+test('the coaching sales page is at /work-with-me, with its own canonical and social tags', () => {
+  const html = read('work-with-me.html');
   assert.match(html, /<title>Online coaching with Stefan \| Beast Coach<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/www\.beastcoach\.fit\/">/);
-  assert.match(html, /<meta property="og:url" content="https:\/\/www\.beastcoach\.fit\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.beastcoach\.fit\/work-with-me">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/www\.beastcoach\.fit\/work-with-me">/);
   assert.match(html, /<meta property="og:title" content="Online coaching with Stefan \| Beast Coach">/);
   assert.match(html, /<meta name="description" content="Online coaching with Stefan/);
 });
 
-test('the app page is at /app (app.html), with its canonical, and keeps its title', () => {
-  const html = read('app.html');
-  assert.match(html, /<link rel="canonical" href="https:\/\/www\.beastcoach\.fit\/app">/);
-  assert.match(html, /<title>The Beast Coach app \| Beast Coach<\/title>/);
-  assert.match(html, /id="early-access"/, 'the early access anchor still works on /app');
-});
-
-test('old app anchors on / are sent on to /app with the anchor (the hash never reaches a server)', () => {
+test('the app page is the homepage (index.html), with its canonical, and keeps its title', () => {
   const html = read('index.html');
-  assert.match(html, /APP_ANCHORS = \["early-access", "features", "pricing"/);
-  assert.match(html, /window\.location\.replace\("\/app#" \+ h\)/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.beastcoach\.fit\/">/);
+  assert.match(html, /<title>The Beast Coach app \| Beast Coach<\/title>/);
+  assert.match(html, /id="early-access"/, 'the early access anchor works on /');
 });
 
-test('the homepage passes sign-in and sign-up links on to /app', () => {
-  assert.match(read('index.html'), /access_token=\|refresh_token=\|type=recovery\|token_hash=\|\[\?&\]code=/);
+test('old app anchors on /work-with-me are sent on to / with the anchor (the hash never reaches a server)', () => {
+  const html = read('work-with-me.html');
+  assert.match(html, /APP_ANCHORS = \["early-access", "features", "pricing"/);
+  assert.match(html, /window\.location\.replace\("\/#" \+ h\)/);
+});
+
+test('/work-with-me passes sign-in and sign-up links on to the homepage', () => {
+  assert.match(read('work-with-me.html'), /access_token=\|refresh_token=\|type=recovery\|token_hash=\|\[\?&\]code=/);
 });
 
 test('the site menu on the homepage, the app and the shared-header pages: Work With Me, The App, then the rest', () => {
-  for (const f of ['index.html', 'app.html', 'about.html', 'features.html', 'privacy.html', 'beast-challenge.html']) {
+  for (const f of ['work-with-me.html', 'index.html', 'about.html', 'features.html', 'privacy.html', 'beast-challenge.html']) {
     const html = read(f);
     // the first match of each link in the page (the homepage marks its own item with aria-current)
     const at = re => { const m = re.exec(html); return m ? m.index : -1; };
-    const w = at(/href="\/"[^>]*>Work With Me/), a = at(/href="\/app"[^>]*>The App/), d = at(/href="\/dashboard"[^>]*>Dashboard/);
+    const w = at(/href="\/work-with-me"[^>]*>Work With Me/), a = at(/href="\/"[^>]*>The App/), d = at(/href="\/dashboard"[^>]*>Dashboard/);
     assert.ok(w > -1 && a > -1 && d > -1, f + ' has Work With Me, The App and Dashboard');
     assert.ok(w < a && a < d, f + ': Work With Me, then The App, then Dashboard');
   }
 });
 
-test('no page still links to /coaching or to index.html (the old homepage file)', () => {
+test('no page still links to /coaching or to work-with-me.html (the old homepage file)', () => {
   const files = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'coach.html');
   for (const f of files) {
     const html = read(f);
     assert.doesNotMatch(html, /href="\/coaching"/, f + ' links to /coaching');
-    assert.doesNotMatch(html, /href="index\.html/, f + ' links to index.html');
+    assert.doesNotMatch(html, /href="index\.html/, f + ' links to work-with-me.html');
   }
 });
 
-test('the coaching checkout returns to the homepage, not /coaching', () => {
-  assert.match(read('api/coaching-checkout.js'), /cancel_url: site \+ '\/\?checkout=cancelled#plans'/);
+test('the coaching checkout returns to /work-with-me, not /coaching', () => {
+  assert.match(read('api/coaching-checkout.js'), /cancel_url: site \+ '\/work-with-me\?checkout=cancelled#plans'/);
 });
 
 // ---------------------------------------------------------------------------
@@ -105,7 +106,7 @@ test('the coaching checkout returns to the homepage, not /coaching', () => {
 // never cropped (no object-fit: cover, and the frames are at most 300px wide).
 // ---------------------------------------------------------------------------
 test('the homepage menu: Work With Me, The App, Discipline Path, Recipes, Dashboard, and a green See plans button (no Get Early Access)', () => {
-  const html = read('index.html');
+  const html = read('work-with-me.html');
   const desktop = html.match(/<div class="site-nav-links">([\s\S]*?)<\/div>/)[1];
   const mobile = html.match(/<div class="site-nav-mobile" id="siteMenu">([\s\S]*?)<\/div>/)[1];
   for (const menu of [desktop, mobile]) {
@@ -118,7 +119,7 @@ test('the homepage menu: Work With Me, The App, Discipline Path, Recipes, Dashbo
 });
 
 test('the portal screenshots show in full: no object-fit cover, and the frames are at most 300px wide', () => {
-  const html = read('index.html');
+  const html = read('work-with-me.html');
   // The portal screenshots (and the frames they sit in) are never cropped. The founder photo is a portrait, not a screenshot.
   const shots = [...html.matchAll(/<img [^>]*coach-img\/portal\/[^>]*>/g)].map(m => m[0]);
   assert.equal(shots.length, 8, 'the eight portal screenshots are on the page');

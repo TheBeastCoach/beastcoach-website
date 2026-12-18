@@ -54,7 +54,7 @@ test.before(async () => {
   if (!pw) return;
   server = http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
-    if (p === '/') p = '/index.html';
+    if (p === '/') p = '/work-with-me.html';
     let file = path.join(ROOT, p);
     if (!fs.existsSync(file) && fs.existsSync(file + '.html')) file = file + '.html';
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end(); }
@@ -183,6 +183,6 @@ test('dashboard: if the coaching check fails, the hire tile shows and the dashbo
 test('dashboard: the App Beta tile is back, with no number on it', SKIP, async () => {
   const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false } });
   await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
-  assert.equal(await page.evaluate(() => { const t = document.getElementById('appBetaTile'); return !!t && t.getAttribute('href') === '/app#early-access' && !/\d/.test(t.textContent); }), true, 'the App Beta tile is on the page, links to the sign-up and shows no number');
+  assert.equal(await page.evaluate(() => { const t = document.getElementById('appBetaTile'); return !!t && t.getAttribute('href') === '/#early-access' && !/\d/.test(t.textContent); }), true, 'the App Beta tile is on the page, links to the sign-up and shows no number');
   await ctx.close();
 });

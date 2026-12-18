@@ -1,4 +1,4 @@
-// Brand checks for the homepage (index.html) and brand.css: contrast of the text and display colour pairs,
+// Brand checks for the homepage (work-with-me.html) and brand.css: contrast of the text and display colour pairs,
 // and that the page uses only the brand fonts. Pure file reads, no browser.
 // Run with: node --test tests/brand.test.js
 const test = require('node:test');
@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const css = fs.readFileSync(path.join(ROOT, 'brand.css'), 'utf8');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'work-with-me.html'), 'utf8');
 
 function token(name) {
   const m = new RegExp('--' + name + ':\\s*(#[0-9A-Fa-f]{6})\\s*;').exec(css);
@@ -76,7 +76,7 @@ test('homepage loads the brand fonts and no longer uses Bebas Neue or Manrope', 
 
 // Every public page restyled in the whole-site rebrand. Round 2 pages (dashboard, my-coach, coach, coaching-demo,
 // program, program-classic, discipline-path) are not listed yet.
-const PUBLIC_PAGES = ['index.html', 'app.html', 'about.html', 'features.html', 'recipes.html', 'advent.html',
+const PUBLIC_PAGES = ['work-with-me.html', 'index.html', 'about.html', 'features.html', 'recipes.html', 'advent.html',
   'challenge.html', 'beast-challenge.html', '30-day-challenge.html', 'walking-study.html', 'calculator.html',
   'terms.html', 'privacy.html', 'privacy-policy.html', 'coaching-terms.html', 'coaching-health.html', 'coaching-privacy.html'];
 const OLD_COLOURS = ['#1B3022', '#F59E0B', '#C5D3C8', '#b42318', '#1B1200', '#FF7A1A'];
