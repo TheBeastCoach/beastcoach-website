@@ -9,13 +9,23 @@
   ],
   "redirects": [
     {
-      "source": "/coaching",
+      "source": "/app",
       "destination": "/",
       "statusCode": 301
     },
     {
-      "source": "/coaching.html",
+      "source": "/index",
       "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/coaching",
+      "destination": "/work-with-me",
+      "statusCode": 301
+    },
+    {
+      "source": "/coaching.html",
+      "destination": "/work-with-me",
       "statusCode": 301
     },
     {

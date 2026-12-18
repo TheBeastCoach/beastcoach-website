@@ -7,7 +7,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const PUBLIC = ['index.html', 'app.html', 'about.html', 'features.html', 'recipes.html', 'advent.html', 'challenge.html',
+const PUBLIC = ['work-with-me.html', 'index.html', 'about.html', 'features.html', 'recipes.html', 'advent.html', 'challenge.html',
   'beast-challenge.html', '30-day-challenge.html', 'walking-study.html', 'calculator.html', 'terms.html', 'privacy.html',
   'privacy-policy.html', 'coaching-terms.html', 'coaching-health.html', 'coaching-privacy.html', 'discipline-path.html'];
 const TEASERS = fs.readdirSync(path.join(ROOT, 'recipes')).filter(f => f.endsWith('.html')).map(f => 'recipes/' + f);
@@ -24,7 +24,7 @@ test('every public page and recipe teaser has JSON-LD that parses, with Organiza
 });
 
 test('the homepage has Person, Service with four AUD offers, and a FAQPage matching its visible questions', () => {
-  const html = read('index.html');
+  const html = read('work-with-me.html');
   const graph = JSON.parse([...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)][0][1])['@graph'];
   const person = graph.find(n => n['@type'] === 'Person');
   assert.equal(person.name, 'Stefan Botha');
@@ -54,7 +54,7 @@ test('the sitemap lists only real public pages, with lastmod, and no logged-in p
   assert.equal([...xml.matchAll(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)].length, locs.length, 'every URL has a lastmod');
   for (const loc of locs) {
     const p = loc.replace('https://www.beastcoach.fit', '').replace(/^\//, '');
-    const file = p === '' ? 'index.html' : (fs.existsSync(path.join(ROOT, p + '.html')) ? p + '.html' : null);
+    const file = p === '' ? 'work-with-me.html' : (fs.existsSync(path.join(ROOT, p + '.html')) ? p + '.html' : null);
     assert.ok(file, loc + ' maps to a page');
     assert.doesNotMatch(read(file), /<meta name="robots" content="noindex/, loc + ' is indexable');
   }
