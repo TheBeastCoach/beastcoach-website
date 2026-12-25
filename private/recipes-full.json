@@ -1904,5 +1904,65 @@
     "blurb": "My matcha latte with chia in it. Froth 25g of chia into hot unsweetened almond milk until the seeds expand, then stir in a matcha paste.",
     "basis": "per serve",
     "teaser": "A matcha latte with a thick, creamy twist."
+  },
+  {
+    "id": "overnight-magnesium-chocolate-ice-cream",
+    "meal": [
+      "snack"
+    ],
+    "chip": "Magnesium Chocolate Ice Cream",
+    "image": "recipe-img/overnight-magnesium-chocolate-ice-cream.jpg",
+    "title": "Overnight Magnesium Chocolate Ice Cream",
+    "desc": "Thick, rich chocolate ice cream from the Ninja Creami, made from seeds, cacao and almond milk. About 245mg of magnesium a serve, mostly from the pumpkin seeds, cacao and chia.",
+    "ingredients": [
+      "30g chia seeds",
+      "30g pumpkin seeds",
+      "15g cacao nibs",
+      "30g cacao powder",
+      "300ml unsweetened almond milk",
+      "4 tsp honey (add more honey or stevia if you like it sweeter)"
+    ],
+    "instructions": [
+      "Freeze the pumpkin seeds and cacao nibs for 10 minutes.",
+      "Grind them in a coffee grinder one at a time, then grind in the chia seeds and cacao powder. Keep mixing as you go until you have a fine, chocolatey brown powder.",
+      "Add the powder to a blender with the almond milk and honey. Blend, then blend a second time, about 2 minutes in total.",
+      "Put it in the fridge overnight so it goes thick.",
+      "The next day, put it in your Ninja Creami tub and freeze it. After about 16 hours it's ready to spin.",
+      "Spin it in the Ninja Creami. If it comes out crumbly, add a splash of almond milk and spin it again."
+    ],
+    "notes": [
+      "Taste the mix before it goes in the fridge. You might want a bit more honey or stevia, whatever you fancy.",
+      "One tub makes 2 serves. The whole tub is about 600 kcal, 23g protein, 34g carbs, 28g fibre, 39g fat and 485mg magnesium.",
+      "Numbers are approximate. Cacao brands vary, so check your label if you want it exact. Swap the honey for stevia to cut the carbs to about 11g for the whole tub."
+    ],
+    "macros": [
+      [
+        "~300",
+        "kcal"
+      ],
+      [
+        "~12g",
+        "Protein"
+      ],
+      [
+        "~17g",
+        "Carbs (14g fibre)"
+      ],
+      [
+        "~20g",
+        "Fat"
+      ]
+    ],
+    "kcal": 300,
+    "protein": 12,
+    "fibre": 14,
+    "carbs": 17,
+    "fat": 20,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-25",
+    "blurb": "Ninja Creami chocolate ice cream made from seeds and cacao, with about 245mg of magnesium a serve.",
+    "basis": "per serve",
+    "teaser": "Thick Ninja Creami chocolate ice cream with about 245mg of magnesium a serve."
   }
 ]

@@ -540,5 +540,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 9,
     "dateAdded": "2026-12-18"
+  },
+  {
+    "id": "overnight-magnesium-chocolate-ice-cream",
+    "title": "Overnight Magnesium Chocolate Ice Cream",
+    "image": "recipe-img/overnight-magnesium-chocolate-ice-cream.jpg",
+    "meal": [
+      "snack"
+    ],
+    "line": "Thick Ninja Creami chocolate ice cream with about 245mg of magnesium a serve.",
+    "basis": "per serve",
+    "kcal": 300,
+    "protein": 12,
+    "fibre": 14,
+    "difficulty": "Easy",
+    "healthScore": 8,
+    "dateAdded": "2026-12-25"
   }
 ];
