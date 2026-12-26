@@ -15,3 +15,21 @@ grant select, insert, update, delete on public.ig_reply_templates to authenticat
 drop policy if exists "reply templates: coach full access" on public.ig_reply_templates;
 create policy "reply templates: coach full access" on public.ig_reply_templates for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
+
+-- Added later: saved pieces to pick from one at a time in each box: DMs (several versions each), links,
+-- keyword sets and comment replies. body is the text, the link, or a list. The page adds starters the first time.
+create table if not exists public.ig_snippets (
+  id         bigint generated always as identity primary key,
+  kind       text not null check (kind in ('dm', 'link', 'keywords', 'replies')),
+  name       text not null check (char_length(name) between 1 and 40),
+  body       jsonb not null,
+  sort       int not null default 0,
+  updated_at timestamptz not null default now(),
+  unique (kind, name)
+);
+alter table public.ig_snippets enable row level security;
+revoke all on public.ig_snippets from anon;
+grant select, insert, update, delete on public.ig_snippets to authenticated;
+drop policy if exists "snippets: coach full access" on public.ig_snippets;
+create policy "snippets: coach full access" on public.ig_snippets for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());

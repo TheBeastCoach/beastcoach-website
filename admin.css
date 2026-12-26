@@ -402,3 +402,5 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);bo
 .tpl{min-height:40px;padding:8px 14px;font-size:14px;background:none;border:1px solid var(--line-strong);color:var(--ink-soft)}
 .tpl.on{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
 #app .mini-link{min-height:0;font-size:13px;padding:0;display:inline;background:none;border:0;border-radius:0;color:var(--lime);text-decoration:underline;font-weight:700}
+.snip{margin:12px 0 0}
+.tpl-add{border-style:dashed;color:var(--lime)}

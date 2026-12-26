@@ -25,7 +25,7 @@
 /* Beast Coach Replies (/replies): the Instagram auto reply admin. Coach only (is_coach: admin + authenticator code).
    All reads and writes go through /api/instagram with the coach's own session token. */
 const R = { view: 'list', data: null, edit: null, media: [], mediaAfter: null, mediaLoading: false, activity: null, saving: false,
-  templates: null, tplDb: false, tplManage: false, tplName: '' };
+  templates: null, tplDb: false, tplManage: false, tplName: '', snips: null, snipDb: false, snipManage: {} };
 
 /* Starter templates: added to Supabase the first time the page opens (supabase/reply-templates.sql), then editable
    with "Save as template". Close spellings of keywords match on the server, so "recipe" also catches "recipie". */
@@ -61,6 +61,35 @@ function applyTemplate(t) {
   R.edit.reply_on = reps.length > 0;
   R.tplName = t.name;
 }
+/* Saved pieces, picked one at a time in each box (supabase/reply-templates.sql, ig_snippets). */
+const LINKS = [['Recipes', 'https://beastcoach.fit/recipes'], ['Beast Challenge', 'https://beastcoach.fit/beast-challenge'], ['BMI calculator', 'https://beastcoach.fit/calculator'],
+  ['Discipline Path', 'https://beastcoach.fit/discipline-path'], ['Walking study', 'https://beastcoach.fit/walking-study'], ['Coaching', 'https://beastcoach.fit/work-with-me'], ['The app', 'https://beastcoach.fit/']];
+const SNIP_STARTERS = [].concat(
+  STARTER_TEMPLATES.map(t => ({ kind: 'dm', name: t.name, body: t.dm_text })),
+  LINKS.map(([name, url]) => ({ kind: 'link', name, body: url })),
+  STARTER_TEMPLATES.map(t => ({ kind: 'keywords', name: t.name, body: t.keywords })),
+  [{ kind: 'replies', name: 'Request folder', body: REQUEST_REPLIES }]
+).map((x, i) => Object.assign({ sort: i }, x));
+const SNIP_LABEL = { dm: 'DM', link: 'link', keywords: 'keywords', replies: 'replies' };
+async function loadSnippets() {
+  const sb = AdminCommon.sb;
+  let r = await sb.from('ig_snippets').select('*').order('sort').order('name');
+  if (r.error) { R.snips = SNIP_STARTERS; R.snipDb = false; return; }
+  if (!r.data.length) { await sb.from('ig_snippets').insert(SNIP_STARTERS); r = await sb.from('ig_snippets').select('*').order('sort').order('name'); }
+  R.snips = r.error ? SNIP_STARTERS : r.data; R.snipDb = !r.error;
+}
+function snipRow(kind) {
+  if (!R.snips) return '';
+  const list = R.snips.filter(x => x.kind === kind), manage = !!R.snipManage[kind];
+  const chips = list.map(x => `<button class="tpl" data-act="${manage ? 'snipDelete' : 'snipUse'}" data-kind="${kind}" data-name="${esc(x.name)}" aria-label="${manage ? 'Delete ' : (kind === 'link' ? 'Add link ' : 'Use ')}${esc(x.name)}">${kind === 'link' && !manage ? '+ ' : ''}${esc(x.name)}${manage ? ' <span aria-hidden="true">✕</span>' : ''}</button>`).join('');
+  const save = R.snipDb && !manage ? `<button class="tpl tpl-add" data-act="snipSave" data-kind="${kind}">${kind === 'link' ? 'New link' : kind === 'dm' ? 'Save this DM' : 'Save these ' + SNIP_LABEL[kind]}</button>` : '';
+  const edit = R.snipDb && list.length ? ` <button class="btn-link mini-link" data-act="snipManage" data-kind="${kind}">${manage ? 'Done' : 'Remove one'}</button>` : '';
+  const hint = { dm: 'Saved DMs: tap one to use it.', link: 'Saved links: tap one to add it where your cursor is in the DM.', keywords: 'Saved keywords: tap a set to use it.', replies: 'Saved replies: tap a set to use it.' }[kind];
+  return `<div class="snip"><p class="mini" style="margin:0 0 6px">${manage ? 'Tap one to delete it.' : hint}${edit}</p><div class="tpl-row">${chips}${save}</div></div>`;
+}
+let dmCaret = null;
+document.addEventListener('focusout', e => { if (e.target && e.target.id === 'dm') dmCaret = [e.target.selectionStart, e.target.selectionEnd]; });
+
 function templatesHtml() {
   if (!R.templates) return '<p class="mini">Loading templates…</p>';
   const chips = R.templates.map(t => `<button class="tpl${R.tplName === t.name ? ' on' : ''}" data-act="${R.tplManage ? 'tplDelete' : 'tplUse'}" data-name="${esc(t.name)}" aria-label="${R.tplManage ? 'Delete template ' : 'Use template '}${esc(t.name)}">${esc(t.name)}${R.tplManage ? ' <span aria-hidden="true">✕</span>' : ''}</button>`).join('');
@@ -86,6 +115,7 @@ const esc = AdminCommon.esc, toast = AdminCommon.toast;
 
 async function load() {
   if (!R.templates) await loadTemplates().catch(() => { R.templates = STARTER_TEMPLATES; });
+  if (!R.snips) await loadSnippets().catch(() => { R.snips = SNIP_STARTERS; });
   try { R.data = await api('rules'); } catch (e) { R.data = null; R.error = e.message; }
   render();
   // From the Content hub: /replies?new=<reel id>&kw=<keyword>&thumb=..&link=..&cap=.. opens that reel's auto reply.
@@ -161,7 +191,7 @@ function blankRule() {
 }
 function openEdit(rule) {
   R.edit = rule ? JSON.parse(JSON.stringify(rule)) : blankRule();
-  R.tplName = ''; R.tplManage = false;
+  R.tplName = ''; R.tplManage = false; R.snipManage = {};
   while (R.edit.replies.length < 3) R.edit.replies.push('');
   R.view = 'edit';
   render();
@@ -203,18 +233,18 @@ function editHtml() {
       <p class="mini">Newest first. Swipe left for older reels, then tap one.</p></section>
     <section class="step"><h2><span class="num">3</span> Keywords</h2>
       <div class="field"><label for="kw">When a comment has any of these words</label>
-      <input id="kw" value="${esc((e.keywords || []).join(', '))}" placeholder="recipe, recipes, send"></div>
+      <input id="kw" value="${esc((e.keywords || []).join(', '))}" placeholder="recipe, recipes, send"></div>${snipRow('keywords')}
       <p class="mini">Separate with commas. Capitals and extra words don't matter, so "Recipe please!" counts. Close spellings count too: "recipe" also catches recipie, reciepe, resipe and recipes. Words of 3 letters or less (like bmi) must be exact. Leave empty to reply to every comment.</p></section>
     <section class="step"><h2><span class="num">4</span> The DM</h2>
-      <div class="field"><label for="dm">Paste your link straight into the text</label>
-      <textarea id="dm" rows="5" maxlength="1000" placeholder="Here's the recipe like you asked…">${esc(e.dm_text)}</textarea></div></section>
+      <div class="field"><label for="dm">The message they get</label>
+      <textarea id="dm" rows="8" maxlength="1000" placeholder="Here's the recipe like you asked…">${esc(e.dm_text)}</textarea></div>${snipRow('dm')}${snipRow('link')}</section>
     <section class="step"><h2><span class="num">5</span> Wait before sending</h2>
       <div class="wait-row"><label for="dmin">Between</label><input id="dmin" inputmode="numeric" value="${esc(e.delay_min)}"><label for="dmax">and</label><input id="dmax" inputmode="numeric" value="${esc(e.delay_max)}"><span>minutes</span></div>
       <p class="mini">A random time in this range, so it doesn't look automatic.</p></section>
     <section class="box">
       <div class="switch-row"><div><b>Also reply under the comment</b><span class="mini">3 versions, picked at random.</span></div>
         <button class="switch${e.reply_on ? ' on' : ''}" role="switch" aria-checked="${e.reply_on}" aria-label="Also reply under the comment" data-act="toggleReply"><span></span></button></div>
-      <div id="reps" ${e.reply_on ? '' : 'hidden'}>${rep(0)}${rep(1)}${rep(2)}</div></section>
+      <div id="reps" ${e.reply_on ? '' : 'hidden'}>${rep(0)}${rep(1)}${rep(2)}${snipRow('replies')}</div></section>
     <section class="box"><div class="switch-row"><div><b>Auto reply is ${e.active ? 'on' : 'off'}</b><span class="mini">Each person gets one DM per reel.</span></div>
       <button class="switch${e.active ? ' on' : ''}" role="switch" aria-checked="${e.active}" aria-label="Auto reply on" data-act="toggleActive"><span></span></button></div></section>
     <p class="error-text" id="editErr" role="alert"></p>
@@ -266,6 +296,53 @@ document.addEventListener('click', async ev => {
     const has = R.edit.dm_text.trim() && R.edit.dm_text.trim() !== (tp.dm_text || '').trim();
     if (has && !confirm('Replace the keywords, DM and replies with the ' + tp.name + ' template?')) return;
     applyTemplate(tp); return render();
+  }
+  if (act === 'snipUse') {
+    readForm();
+    const x = R.snips.find(y => y.kind === t.dataset.kind && y.name === t.dataset.name); if (!x) return;
+    if (x.kind === 'dm') { if (R.edit.dm_text.trim() && R.edit.dm_text.trim() !== String(x.body).trim() && !confirm('Replace the DM with "' + x.name + '"?')) return; R.edit.dm_text = String(x.body); }
+    if (x.kind === 'keywords') R.edit.keywords = (x.body || []).slice();
+    if (x.kind === 'replies') R.edit.replies = (x.body || []).concat(['', '', '']).slice(0, 3);
+    if (x.kind === 'link') {
+      const d = R.edit.dm_text, url = String(x.body);
+      const [a, b] = dmCaret && dmCaret[0] != null ? dmCaret : [d.length, d.length];
+      const before = d.slice(0, a), after = d.slice(b);
+      const pre = before && !/\s$/.test(before) ? (before.endsWith('\n') ? '' : '\n\n') : '';
+      R.edit.dm_text = (before + pre + url + (after && !/^\s/.test(after) ? ' ' : '') + after).slice(0, 1000);
+      dmCaret = null; toast(x.name + ' link added');
+    }
+    return render();
+  }
+  if (act === 'snipManage') { readForm(); R.snipManage[t.dataset.kind] = !R.snipManage[t.dataset.kind]; return render(); }
+  if (act === 'snipDelete') {
+    readForm();
+    const kind = t.dataset.kind, name = t.dataset.name;
+    if (!confirm('Delete the saved ' + SNIP_LABEL[kind] + ' "' + name + '"? Auto replies already using it stay as they are.')) return;
+    const r = await AdminCommon.sb.from('ig_snippets').delete().eq('kind', kind).eq('name', name);
+    if (r.error) return toast(r.error.message);
+    R.snips = R.snips.filter(x => !(x.kind === kind && x.name === name));
+    if (!R.snips.some(x => x.kind === kind)) R.snipManage[kind] = false;
+    toast('Deleted'); return render();
+  }
+  if (act === 'snipSave') {
+    readForm();
+    const kind = t.dataset.kind;
+    let body;
+    if (kind === 'link') {
+      const url = (prompt('Paste the link:', 'https://beastcoach.fit/') || '').trim();
+      if (!url) return;
+      if (!/^https?:\/\/\S+$/.test(url)) return toast('That doesn\'t look like a link');
+      body = url;
+    } else if (kind === 'dm') { if (!R.edit.dm_text.trim()) return toast('Write the DM first'); body = R.edit.dm_text.slice(0, 1000); }
+    else if (kind === 'keywords') { if (!R.edit.keywords.length) return toast('Type the keywords first'); body = R.edit.keywords; }
+    else { body = R.edit.replies.map(x => String(x || '').trim()).filter(Boolean); if (!body.length) return toast('Write the replies first'); }
+    const name = (prompt(kind === 'link' ? 'Name this link (e.g. Recipes):' : 'Name it (e.g. Recipes 2). The same name replaces that one:', '') || '').trim().slice(0, 40);
+    if (!name) return;
+    const old = R.snips.find(x => x.kind === kind && x.name === name);
+    const r = await AdminCommon.sb.from('ig_snippets').upsert({ kind, name, body, sort: old ? old.sort : R.snips.length, updated_at: new Date().toISOString() }, { onConflict: 'kind,name' }).select();
+    if (r.error) return toast(r.error.message);
+    if (old) Object.assign(old, r.data[0]); else R.snips.push(r.data[0]);
+    toast('Saved'); return render();
   }
   if (act === 'tplManage') { R.tplManage = !R.tplManage; return render(); }
   if (act === 'tplDelete') {
