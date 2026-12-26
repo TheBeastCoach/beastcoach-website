@@ -28,6 +28,8 @@ const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
 const MAX_SEND_PER_RUN = 25;
 const MAX_ATTEMPTS = 6;
+// Posted under the comment when Instagram won't let us DM that person. Each auto reply can have its own wording.
+const DEFAULT_FALLBACK = "Unfortunately your account doesn't allow me to send you a message. Please DM me for the details.";
 // Waits before trying a rate-limited DM again: 15, 30, 60, 120, 240 minutes. Private replies must go within 7 days of the comment.
 function retryDelayMs(attempts) { return 15 * 60000 * Math.pow(2, Math.max(0, attempts - 1)); }
 
@@ -140,9 +142,10 @@ async function isCoach(req) {
 }
 
 const RULE_COLS = 'id,media_id,media_caption,media_thumb,media_permalink,keywords,dm_text,reply_on,replies,delay_min,delay_max,active,created_at,updated_at';
+const RULE_COLS_FALLBACK = RULE_COLS + ',fallback_on,fallback_text';
 
 async function adminRules(req, res) {
-  const rules = (await svc('GET', 'ig_rules?select=' + RULE_COLS + '&order=created_at.desc')) || [];
+  const rules = (await svc('GET', 'ig_rules?select=' + RULE_COLS_FALLBACK + '&order=created_at.desc').catch(() => svc('GET', 'ig_rules?select=' + RULE_COLS + '&order=created_at.desc'))) || [];
   const since = new Date(Date.now() - 31 * 86400000).toISOString();
   const recent = (await svc('GET', 'ig_queue?select=rule_id,status,sent_at,created_at&created_at=gte.' + encodeURIComponent(since) + '&limit=10000')) || [];
   const melDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date(t));
@@ -187,7 +190,9 @@ async function adminMedia(req, res) {
 }
 
 async function adminActivity(req, res) {
-  const rows = (await svc('GET', 'ig_queue?select=id,rule_id,media_id,username,comment_text,status,send_at,sent_at,error,reply_text,created_at&order=created_at.desc&limit=100')) || [];
+  const cols = 'id,rule_id,media_id,username,comment_text,status,send_at,sent_at,error,reply_text,created_at,ig_rules(dm_text,media_caption)';
+  const q = '&order=created_at.desc&limit=300';
+  const rows = (await svc('GET', 'ig_queue?select=' + cols + ',fallback' + q).catch(() => svc('GET', 'ig_queue?select=' + cols + q))) || [];
   return res.status(200).json({ rows });
 }
 
@@ -219,12 +224,20 @@ async function adminRuleSave(req, res, body) {
     replies: cleanList(b.replies, 3).map(r => r.slice(0, 300)),
     delay_min: dmin, delay_max: dmax,
     active: b.active !== false,
+    fallback_on: b.fallback_on !== false,
+    fallback_text: String(b.fallback_text || '').trim().slice(0, 300),
     updated_at: new Date().toISOString()
   };
   if (row.reply_on && !row.replies.length) return res.status(400).json({ error: 'Add at least one comment reply, or switch replies off.' });
+  const write = r => b.id ? svc('PATCH', 'ig_rules?id=eq.' + Number(b.id), r, 'return=representation')
+    : svc('POST', 'ig_rules?on_conflict=media_id', r, 'resolution=merge-duplicates,return=representation');
   let saved;
-  if (b.id) saved = await svc('PATCH', 'ig_rules?id=eq.' + Number(b.id), row, 'return=representation');
-  else saved = await svc('POST', 'ig_rules?on_conflict=media_id', row, 'resolution=merge-duplicates,return=representation');
+  try { saved = await write(row); }
+  catch (e) {   // the fallback columns aren't there yet (supabase/ig-replies-fallback.sql): save the rest
+    if (e.status !== 400 || !/fallback/.test(e.message)) throw e;
+    const r = Object.assign({}, row); delete r.fallback_on; delete r.fallback_text;
+    saved = await write(r);
+  }
   return res.status(200).json({ rule: saved && saved[0] });
 }
 
@@ -292,9 +305,17 @@ async function run(req, res) {
   // Anything stuck in "sending" for 10 minutes (a crash mid-send) is marked failed rather than sent twice.
   const stale = new Date(Date.now() - 10 * 60000).toISOString();
   await svc('PATCH', 'ig_queue?status=eq.sending&send_at=lt.' + encodeURIComponent(stale), { status: 'failed', error: 'Stopped while sending' }, 'return=minimal').catch(() => {});
-  const dueQuery = cols => 'ig_queue?select=' + cols + 'ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN;
-  // Still sends if the attempts column hasn't been added yet (supabase/analytics.sql).
-  const due = (await svc('GET', dueQuery('id,comment_id,rule_id,attempts,')).catch(() => svc('GET', dueQuery('id,comment_id,rule_id,')))) || [];
+  const dueQuery = (cols, rule) => 'ig_queue?select=' + cols + 'ig_rules(' + rule + ')&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN;
+  // Still sends if newer columns haven't been added yet (supabase/analytics.sql, supabase/ig-replies-fallback.sql).
+  const due = (await svc('GET', dueQuery('id,comment_id,rule_id,attempts,', 'dm_text,reply_on,replies,active,fallback_on,fallback_text'))
+    .catch(() => svc('GET', dueQuery('id,comment_id,rule_id,attempts,', 'dm_text,reply_on,replies,active')))
+    .catch(() => svc('GET', dueQuery('id,comment_id,rule_id,', 'dm_text,reply_on,replies,active')))) || [];
+  // A queue update that leaves out columns the database doesn't have yet, rather than failing.
+  const patchQueue = (id, row) => svc('PATCH', 'ig_queue?id=eq.' + id, row, 'return=minimal').catch(e => {
+    if (e.status !== 400) throw e;
+    const r = Object.assign({}, row); delete r.fallback; delete r.attempts;
+    return svc('PATCH', 'ig_queue?id=eq.' + id, r, 'return=minimal');
+  });
   let sent = 0, failed = 0, skipped = 0, retry = 0;
   for (const item of due) {
     const claimed = await svc('PATCH', 'ig_queue?id=eq.' + item.id + '&status=eq.queued', { status: 'sending' }, 'return=representation');
@@ -305,23 +326,32 @@ async function run(req, res) {
     // Meta's rate limit: put it back in the queue for later (no comment reply yet), and stop sending this run.
     const attempts = (item.attempts || 0) + 1;
     if (!dm.ok && Analytics.rateLimited(dm) && attempts < MAX_ATTEMPTS) {
-      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'queued', attempts, send_at: new Date(Date.now() + retryDelayMs(attempts)).toISOString(), error: 'Waiting: Meta rate limit (try ' + attempts + ' of ' + MAX_ATTEMPTS + ')' }, 'return=minimal');
+      await patchQueue(item.id, { status: 'queued', attempts, send_at: new Date(Date.now() + retryDelayMs(attempts)).toISOString(), error: 'Waiting: Meta rate limit (try ' + attempts + ' of ' + MAX_ATTEMPTS + ')' });
       retry++;
       break;
     }
     let replyText = null, replyErr = null;
-    if (rule.reply_on) {
-      replyText = pick(rule.replies);
-      if (replyText) {
-        const rr = await graph(acc.base + '/' + item.comment_id + '/replies', token, 'POST', { message: replyText });
-        if (!rr.ok) replyErr = 'Comment reply: ' + (metaError(rr).message || rr.status);
-      }
-    }
     if (dm.ok) {
-      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'sent', sent_at: new Date().toISOString(), reply_text: replyText, error: replyErr, attempts }, 'return=minimal');
+      if (rule.reply_on) {
+        replyText = pick(rule.replies);
+        if (replyText) {
+          const rr = await graph(acc.base + '/' + item.comment_id + '/replies', token, 'POST', { message: replyText });
+          if (!rr.ok) replyErr = 'Comment reply: ' + (metaError(rr).message || rr.status);
+        }
+      }
+      await patchQueue(item.id, { status: 'sent', sent_at: new Date().toISOString(), reply_text: replyText, error: replyErr, attempts });
       sent++;
     } else {
-      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'failed', reply_text: replyText, attempts, error: ('DM: ' + (metaError(dm).message || dm.status) + (replyErr ? ' | ' + replyErr : '')).slice(0, 500) }, 'return=minimal');
+      // Instagram won't let us DM them (their account doesn't accept messages, or they blocked it): ask them under
+      // their comment to DM instead. Never the usual "I sent you a DM" reply, because they didn't get one.
+      let fallback = false;
+      if (rule.fallback_on !== false && !Analytics.rateLimited(dm)) {   // not after giving up on Meta's rate limit: they could get DMs
+        replyText = String(rule.fallback_text || '').trim() || DEFAULT_FALLBACK;
+        const rr = await graph(acc.base + '/' + item.comment_id + '/replies', token, 'POST', { message: replyText });
+        if (rr.ok) fallback = true;
+        else { replyErr = 'Comment reply: ' + (metaError(rr).message || rr.status); replyText = null; }
+      }
+      await patchQueue(item.id, { status: 'failed', reply_text: replyText, attempts, fallback, error: ('DM: ' + (metaError(dm).message || dm.status) + (replyErr ? ' | ' + replyErr : '')).slice(0, 500) });
       failed++;
     }
   }
@@ -448,4 +478,4 @@ async function handler(req, res) {
   }
 }
 
-module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, typoDistance, normalise, randomDelayMs, retryDelayMs });
+module.exports = Object.assign(handler, { DEFAULT_FALLBACK, config: { api: { bodyParser: false } }, validSignature, matchesKeywords, typoDistance, normalise, randomDelayMs, retryDelayMs });
