@@ -8,8 +8,9 @@
   var LOGO = SITE + '/beastcoach-email-logo.png';
   var STEFAN = SITE + '/email-stefan.jpg';
   var F = 'Arial,Helvetica,sans-serif';
-  var INK = '#141511', SOFT = '#3A3D34', MUTED = '#6E7166', LINE = '#E6E7E1', LIME = '#C6F432', AMBER = '#FFC21F';
-  var CARD = '#141511', CINK = '#F4F5EE', CMUT = '#A3A69A', CLINE = '#2A2C24';
+  var INK = '#141511', SOFT = '#3A3D34', MUTED = '#5F6258', LINE = '#C4C7BB', RULE = '#E6E7E1', LIME = '#C6F432', OLIVE = '#6E8F0A', AMBER = '#FFC21F', PANEL = '#E8EBE1';
+  // On the dark cards: borders and empty bars at least 3:1 so they read on a phone in sunlight; dividers softer.
+  var CARD = '#141511', CINK = '#F4F5EE', CMUT = '#A3A69A', CLINE = '#666A5B', CDIV = '#3A3D33', CEMPTY = '#5E6254';
   var TYPES = {
     mindset: { name: 'Mindset', color: '#B79CFF' },
     identity: { name: 'Identity', color: AMBER },
@@ -104,7 +105,7 @@
       return card(
         '<p style="margin:0 0 14px;font-family:' + F + ';font-size:12px;font-weight:700;letter-spacing:1.6px;color:' + CMUT + ';">' + MONTHS[dt.getUTCMonth()].toUpperCase() + ' ' + dt.getUTCFullYear() + '</p>' +
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' + cells + '</tr></table>' +
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="border-top:1px solid ' + CLINE + ';padding-top:14px;font-family:' + F + ';">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="border-top:1px solid ' + CDIV + ';padding-top:14px;font-family:' + F + ';">' +
         '<p style="margin:0;font-size:17px;font-weight:700;color:' + CINK + ';">' + esc(longDate(dt)) + '</p>' +
         (String(b.note || '').trim() ? '<p style="margin:2px 0 0;font-size:14px;color:' + CMUT + ';">' + esc(b.note) + '</p>' : '') +
         '</td></tr></table>');
@@ -126,7 +127,7 @@
     thanks: function (b, p) {
       if (!String(b.heading || '').trim() && !String(b.text || '').trim()) return '';
       return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3FAD9" style="width:100%;background:#F3FAD9;border-radius:20px;"><tr><td style="padding:26px 22px;font-family:' + F + ';">' +
-        '<div style="width:44px;height:5px;border-radius:999px;background:' + LIME + ';font-size:0;line-height:0;margin:0 0 16px;">&nbsp;</div>' +
+        '<div style="width:44px;height:5px;border-radius:999px;background:' + OLIVE + ';font-size:0;line-height:0;margin:0 0 16px;">&nbsp;</div>' +
         (String(b.heading || '').trim() ? '<p style="margin:0 0 10px;font-size:28px;font-weight:700;line-height:1.15;color:' + INK + ';">' + lines(b.heading, p.first) + '</p>' : '') +
         (String(b.text || '').trim() ? '<p style="margin:0;font-size:16px;line-height:1.6;color:' + SOFT + ';">' + lines(b.text, p.first) + '</p>' : '') +
         '</td></tr></table>';
@@ -135,7 +136,7 @@
       if (!String(b.text || '').trim()) return '';
       var photo = safeImg(b.photo);
       return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:1px solid ' + LINE + ';border-radius:20px;"><tr><td style="padding:22px;font-family:' + F + ';">' +
-        '<p style="margin:0 0 6px;font-size:44px;line-height:1;font-weight:700;color:' + LIME + ';">&#8220;</p>' +
+        '<p style="margin:0 0 6px;font-size:44px;line-height:1;font-weight:700;color:' + OLIVE + ';">&#8220;</p>' +
         '<p style="margin:0 0 16px;font-size:20px;line-height:1.4;font-weight:700;color:' + INK + ';">' + esc(b.text) + '</p>' +
         '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
         (photo ? '<td style="padding-right:12px;"><img src="' + esc(photo) + '" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border-radius:999px;object-fit:cover;border:0;"></td>' : '') +
@@ -145,7 +146,7 @@
     },
     discipline: function (b) {
       var bar = '';
-      for (var i = 0; i < 8; i++) bar += '<td style="padding-right:' + (i < 7 ? 5 : 0) + 'px;"><div style="height:6px;border-radius:999px;background:' + (i < 3 ? LIME : CLINE) + ';font-size:0;line-height:0;">&nbsp;</div></td>';
+      for (var i = 0; i < 8; i++) bar += '<td style="padding-right:' + (i < 7 ? 5 : 0) + 'px;"><div style="height:6px;border-radius:999px;background:' + (i < 3 ? LIME : CEMPTY) + ';font-size:0;line-height:0;">&nbsp;</div></td>';
       return card(kicker('The Discipline Path', AMBER) + cardTitle('8 steps, built from a real 70kg transformation') +
         cardText('Your habits, your home, the situations that catch you, and a plan for a bad week. One-off $37 AUD, included with Core and The Beast.') +
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;"><tr>' + bar + '</tr></table>' +
@@ -179,7 +180,7 @@
       var img = safeImg(b.image);
       if (!img) return '';
       var cap = (String(b.bold || '').trim() ? '<b style="color:' + INK + ';">' + esc(b.bold) + '</b> ' : '') + esc(b.text || '');
-      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F2F3EE" style="width:100%;background:#F2F3EE;border-radius:20px;"><tr><td align="center" style="padding:24px 0 0;">' +
+      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + PANEL + '" style="width:100%;background:' + PANEL + ';border-radius:20px;"><tr><td align="center" style="padding:24px 0 0;">' +
         '<img src="' + esc(img) + '" width="180" alt="The Beast Coach app" style="display:block;width:180px;height:auto;border:0;border-radius:22px 22px 0 0;"></td></tr></table>' +
         (cap.trim() ? '<p style="margin:12px 0 0;font-family:' + F + ';font-size:15px;line-height:1.5;color:' + SOFT + ';">' + cap + '</p>' : '');
     },
@@ -242,15 +243,16 @@
       var t = T[b.kind](b, opts);
       if (t && String(t).trim()) texts.push(String(t).trim());
     });
-    var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>' + esc(p.subject || 'Beast Coach') + '</title></head>' +
-      '<body style="margin:0;padding:0;background:#ffffff;">' +
+    var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">' +
+      '<style>:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}u+#bc a,#MessageViewBody a.nolink{color:inherit;text-decoration:none}</style><title>' + esc(p.subject || 'Beast Coach') + '</title></head>' +
+      '<body id="bc" style="margin:0;padding:0;background:#ffffff;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;width:100%;"><tr><td align="center" style="padding:28px 24px;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">' +
       '<tr><td style="padding:0 0 24px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td style="padding-right:10px;vertical-align:middle;"><img src="' + LOGO + '" width="36" height="36" alt="Beast Coach" style="display:block;width:36px;height:36px;border:0;"></td>' +
       '<td style="vertical-align:middle;font-family:' + F + ';font-weight:700;font-size:15px;letter-spacing:2.5px;color:' + INK + ';white-space:nowrap;">BEAST COACH</td></tr></table></td></tr>' +
       parts.join('') +
-      '<tr><td style="border-top:1px solid ' + LINE + ';padding:20px 0 0;font-family:' + F + ';font-size:13px;line-height:1.55;color:' + MUTED + ';">' +
+      '<tr><td style="border-top:1px solid ' + RULE + ';padding:20px 0 0;font-family:' + F + ';font-size:13px;line-height:1.55;color:' + MUTED + ';">' +
       '<p style="margin:0 0 8px;">' + esc(FOOT1) + '</p><p style="margin:0 0 8px;">' + esc(FOOT2) + '</p><p style="margin:0;">' + esc(FOOT3) + '</p></td></tr>' +
       '</table></td></tr></table></body></html>';
     var text = texts.join('\n\n') + '\n\n--\n' + FOOT1 + '\n' + FOOT2 + '\n' + FOOT3;
