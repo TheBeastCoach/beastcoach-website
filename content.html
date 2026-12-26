@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content | Beast Coach</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="admin-bar" id="bar"></header>
+<main class="admin-wrap" id="app"><p class="muted">Loading...</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin-common.js"></script>
+<script>
+/* Content hub (/content): ideas, scripts, release dates and how each video did. Coach only: the content tables and
+   the content-images bucket only open to is_coach() (coaching admin + authenticator code). Edits save as you type.
+   A linked reel's live numbers come from /api/instagram?action=content_insights and refresh daily on the timer. */
+const esc = AdminCommon.esc;
+const STATUSES = [
+  { key: 'idea', label: 'Idea', color: '#8A8D80' },
+  { key: 'rough', label: 'Rough draft', color: '#B79CFF' },
+  { key: 'draft', label: 'Draft', color: '#FFC21F' },
+  { key: 'complete', label: 'Complete', color: '#4ADE80' },
+  { key: 'launched', label: 'Launched', color: '#C6F432' }
+];
+const ST = Object.fromEntries(STATUSES.map(s => [s.key, s]));
+const BASE_TYPES = ['Recipe', 'Mindset', 'Story', 'Workout'];
+const STARTER_PLAYBOOK = `What works for me:
+- My videos that went viral open with curiosity. The first line makes people need to know what comes next.
+- Never tell people what they are going to get in the first line. When I have done that, people scroll straight past.
+- A hook I like: "Sometimes it's not what you have in the meals, it's what you have in between."
+- The open loop gets paid off near the end, not straight away.
+- Keep it real and honest. My audience already knows the basics, so no "secrets" or "what nobody tells you".
+- Captions sound like me talking: no hashtags, no emojis, no "follow me".`;
+const QUICK = [['Review the whole idea', 'Review the whole idea. What is the biggest thing holding it back?'], ['Sharpen my hook', 'Help me sharpen my hook. Keep it a curiosity hook.'],
+  ['Open loop ideas', 'Give me open loop ideas that fit my hook and script.'], ['Tighten the script', 'Tighten my script and make sure it pays off the open loop.'], ['Write the caption', 'Write the caption in my voice.']];
+const EFFECTS = ['Animated counter', 'Text pop-up', 'B-roll', 'Zoom', 'Sound', 'Split screen', 'Other'];
+const NUMBERS = [['skip', 'Skip rate'], ['watch', 'Avg watch'], ['share', 'Share rate'], ['follows', 'Follows']];
+const C = { items: null, error: '', view: 'upcoming', type: 'all', edit: null, month: null, day: null, media: [], mediaAfter: null, mediaLoading: false,
+  showAllNoDate: false, showAllLaunched: false, saving: '', shotUrls: {}, history: null, insightsMsg: '', newType: false, refreshing: false, ai: {}, review: null, chatBusy: false, chatErr: '', playbook: null, pbSaving: '' };
+
+/* ---------------------------------------------------------------- dates (device time, Monday weeks) */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const monday = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const fmt = (d, o) => new Intl.DateTimeFormat('en-AU', o).format(d);
+function itemDate(it) { return parse(it.status === 'launched' ? (it.posted_on || it.planned_date) : it.planned_date); }
+function words(s) { return (String(s || '').trim().match(/\S+/g) || []).length; }
+function secs(n) { return Math.max(1, Math.round(n / 2.5)); }   // about 150 spoken words a minute
+function compact(n) { if (typeof n !== 'number') return '-'; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : n.toLocaleString('en-AU'); }
+
+/* ---------------------------------------------------------------- data */
+const sb = () => AdminCommon.sb;
+function api(action, query) {
+  return AdminCommon.session().then(s => fetch('/api/instagram?action=' + action + (query || ''), { headers: { Authorization: 'Bearer ' + (s ? s.access_token : '') } }))
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error && j.error !== 'server_error' ? j.error : (j.message || 'Something went wrong (' + r.status + ')')); return j; });
+}
+function apiPost(action, body) {
+  return AdminCommon.session().then(s => fetch('/api/instagram?action=' + action, { method: 'POST', headers: { Authorization: 'Bearer ' + (s ? s.access_token : ''), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error && j.error !== 'server_error' ? j.error : (j.message || 'Something went wrong (' + r.status + ')')); return j; });
+}
+async function load() {
+  const r = await sb().from('content_items').select('*').order('planned_date', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false });
+  if (r.error) { C.error = /relation|does not exist|schema cache/i.test(r.error.message) ? 'The Content hub set-up hasn\'t been run in Supabase yet.' : r.error.message; return render(); }
+  C.items = r.data || [];
+  const open = new URLSearchParams(location.search).get('id');
+  if (open && C.items.some(i => String(i.id) === open)) return openEdit(+open);
+  render();
+}
+function types() { const t = new Set(BASE_TYPES); (C.items || []).forEach(i => i.type && t.add(i.type)); return [...t]; }
+function filtered() { return C.items.filter(i => C.type === 'all' || i.type === C.type); }
+
+/* ---------------------------------------------------------------- shell */
+function render() {
+  const app = document.getElementById('app');
+  if (C.error) { app.innerHTML = `<div class="card"><h3>Could not load</h3><p class="muted">${esc(C.error)}</p><button class="btn-ghost" data-act="reload">Try again</button></div>`; return; }
+  if (!C.items) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
+  if (C.view === 'edit') return renderEdit();
+  if (C.view === 'playbook') return renderPlaybook();
+  const thisWeek = monday(today()), nextWeek = addDays(thisWeek, 7);
+  const weekCount = C.items.filter(i => { const d = itemDate(i); return d && d >= thisWeek && d < nextWeek; }).length;
+  app.innerHTML = `
+    <div class="head-row" style="align-items:flex-end"><h1>Content</h1><span class="muted" style="font-size:14px">${C.items.length} ${C.items.length === 1 ? 'idea' : 'ideas'} · ${weekCount} this week</span></div>
+    <button class="pb-link" data-act="openpb">My playbook <span>What works for you, read by Claude</span></button>
+    <button class="btn-big" data-act="new">+ New idea</button>
+    <div class="seg" role="tablist">${['upcoming', 'month', 'board'].map(v => `<button role="tab" aria-selected="${C.view === v}" class="${C.view === v ? 'on' : ''}" data-act="view" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
+    <div class="filter-row">${['all'].concat(types()).map(t => `<button class="filter ${C.type === t ? 'on' : ''}" data-act="type" data-t="${esc(t)}">${t === 'all' ? 'All' : esc(t)}</button>`).join('')}</div>
+    <div id="body">${C.view === 'month' ? monthHtml() : C.view === 'board' ? boardHtml() : upcomingHtml()}</div>`;
+}
+const dot = s => `<span class="dot" style="background:${ST[s].color}"></span>`;
+function statusTag(s) { return `<span class="stat-tag" style="color:${ST[s].color}">${dot(s)}${ST[s].label}</span>`; }
+
+/* ---------------------------------------------------------------- upcoming */
+function card(it) {
+  const d = itemDate(it);
+  const extra = it.status === 'launched'
+    ? [it.insights && typeof it.insights.views === 'number' ? compact(it.insights.views) + ' views' : '', it.rating ? it.rating + ' stars' : ''].filter(Boolean).join(' · ')
+    : (it.script.trim() ? 'Script ready' : '');
+  return `<button class="ccard" data-act="open" data-id="${it.id}">
+    <span class="cdate">${d ? `<small>${WD[d.getDay()]}</small><b>${d.getDate()}</b>` : '<small>NO</small><b>&middot;</b>'}</span>
+    <span class="cbody"><b>${esc(it.title || 'Untitled idea')}</b>
+      <span class="cmeta">${statusTag(it.status)}${it.type ? `<span class="chip">${esc(it.type)}</span>` : ''}${extra ? `<span class="cextra">${esc(extra)}</span>` : ''}</span></span>
+  </button>`;
+}
+function row(it) {
+  return `<button class="crow" data-act="open" data-id="${it.id}">${dot(it.status)}<span class="crow-t">${esc(it.title || 'Untitled idea')}</span><span class="crow-s">${ST[it.status].label}</span></button>`;
+}
+function upcomingHtml() {
+  const items = filtered(), t0 = monday(today());
+  if (!items.length) return '<p class="muted" style="margin-top:18px">Nothing here yet. Tap New idea to get the first one down.</p>';
+  const late = [], weeks = new Map(), noDate = [], launchedOld = [];
+  for (const it of items) {
+    const d = itemDate(it);
+    if (!d) { if (it.status === 'launched') launchedOld.push(it); else noDate.push(it); continue; }
+    if (d < t0) { (it.status === 'launched' ? launchedOld : (it.status === 'idea' ? noDate : late)).push(it); continue; }
+    const k = iso(monday(d)); if (!weeks.has(k)) weeks.set(k, []); weeks.get(k).push(it);
+  }
+  const byDate = (a, b) => (itemDate(a) || 0) - (itemDate(b) || 0);
+  let html = '';
+  if (late.length) html += group('Past the date', 'Not launched yet', late.sort(byDate).map(card).join(''));
+  [...weeks.keys()].sort().forEach(k => {
+    const w = parse(k), diff = Math.round((w - t0) / 604800000);
+    const name = diff === 0 ? 'This week' : diff === 1 ? 'Next week' : 'Week of ' + fmt(w, { day: 'numeric', month: 'short' });
+    html += group(name, fmt(w, { day: 'numeric', month: 'short' }) + ' to ' + fmt(addDays(w, 6), { day: 'numeric', month: 'short' }), weeks.get(k).sort(byDate).map(card).join(''));
+  });
+  if (noDate.length) {
+    const list = C.showAllNoDate ? noDate : noDate.slice(0, 5);
+    html += group('No date yet', noDate.length + (noDate.length === 1 ? ' idea' : ' ideas'), list.map(row).join('') + (noDate.length > 5 ? `<button class="linkish center" data-act="moreNoDate">${C.showAllNoDate ? 'Show fewer' : 'Show all ' + noDate.length}</button>` : ''));
+  }
+  if (launchedOld.length) {
+    launchedOld.sort((a, b) => byDate(b, a));
+    const list = C.showAllLaunched ? launchedOld : launchedOld.slice(0, 3);
+    html += group('Launched', launchedOld.length + ' so far', list.map(card).join('') + (launchedOld.length > 3 ? `<button class="linkish center" data-act="moreLaunched">${C.showAllLaunched ? 'Show fewer' : 'Show all ' + launchedOld.length}</button>` : ''));
+  }
+  return html;
+}
+function group(title, sub, inner) { return `<section class="cgroup"><div class="cgroup-h"><b>${title}</b><span>${esc(sub)}</span></div>${inner}</section>`; }
+
+/* ---------------------------------------------------------------- month: release dates only */
+function onCalendar(it) { return it.status !== 'idea' && itemDate(it); }
+function monthHtml() {
+  const m = C.month || new Date(today().getFullYear(), today().getMonth(), 1);
+  const first = new Date(m.getFullYear(), m.getMonth(), 1), start = monday(first);
+  const byDay = {};
+  filtered().filter(onCalendar).forEach(it => { const k = iso(itemDate(it)); (byDay[k] = byDay[k] || []).push(it); });
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i);
+    if (i >= 35 && d.getMonth() !== m.getMonth()) break;
+    const k = iso(d), list = byDay[k] || [], other = d.getMonth() !== m.getMonth();
+    const dots = list.slice(0, 3).map(it => dot(it.status)).join('') + (list.length > 3 ? `<small>+${list.length - 3}</small>` : '');
+    cells += `<button class="mday${other ? ' other' : ''}${C.day === k ? ' sel' : ''}${k === iso(today()) ? ' today' : ''}" data-act="day" data-d="${k}" aria-label="${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })}, ${list.length} planned"><span>${d.getDate()}</span><span class="mdots">${dots}</span></button>`;
+  }
+  const sel = C.day ? (byDay[C.day] || []) : [];
+  return `<div class="mhead"><button class="icon-btn" data-act="mprev" aria-label="Previous month">&#8249;</button><b>${fmt(m, { month: 'long', year: 'numeric' })}</b><button class="icon-btn" data-act="mnext" aria-label="Next month">&#8250;</button></div>
+    <div class="mgrid mwd">${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="mgrid">${cells}</div>
+    <div class="mlegend">${STATUSES.filter(s => s.key !== 'idea').map(s => `<span>${dot(s.key)}${s.label}</span>`).join('')}</div>
+    <p class="mini">Only videos with a release date, and ones already out. Ideas stay in Upcoming and the Board.</p>
+    ${C.day ? `<section class="cgroup"><div class="cgroup-h"><b>${fmt(parse(C.day), { weekday: 'long', day: 'numeric', month: 'long' })}</b></div>${sel.length ? sel.map(row).join('') : '<p class="muted">Nothing planned for this day.</p>'}</section>` : ''}`;
+}
+
+/* ---------------------------------------------------------------- board */
+function boardHtml() {
+  const items = filtered();
+  return `<p class="mini" style="margin:0 0 12px">Swipe across for every stage. "Move to" pushes an idea along.</p><div class="board">${STATUSES.map((s, i) => {
+    const list = items.filter(it => it.status === s.key);
+    const next = STATUSES[i + 1];
+    return `<div class="bcol"><div class="bcol-h">${dot(s.key)}<b>${s.label}</b><span>${list.length}</span></div>
+      ${list.map(it => { const d = itemDate(it); return `<div class="bcard"><button class="bcard-t" data-act="open" data-id="${it.id}">${esc(it.title || 'Untitled idea')}</button>
+        <span class="cmeta">${it.type ? esc(it.type) + ' · ' : ''}${d ? fmt(d, { day: 'numeric', month: 'short' }) : 'No date'}</span>
+        ${next ? `<button class="move" data-act="move" data-id="${it.id}" data-to="${next.key}">Move to ${next.label} &#8250;</button>` : ''}</div>`; }).join('') || '<p class="mini">Nothing here.</p>'}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------------------------------------------------------------- editor */
+function cur() { return C.items.find(i => i.id === C.edit); }
+async function openEdit(id) {
+  C.edit = id; C.view = 'edit'; C.history = null; C.insightsMsg = ''; C.newType = false; C.ai = {}; C.review = null; C.chatBusy = false; C.chatErr = '';
+  render(); window.scrollTo(0, 0);
+  const it = cur();
+  if (it && it.shots && it.shots.length) signShots(it.shots);
+  if (it && it.media_id) loadHistory(it);
+}
+function field(label, hint, inner, aiKey) {
+  return `<section class="efield"><div class="elabel"><b>${label}</b>${hint ? `<span>${hint}</span>` : ''}</div>${inner}${aiKey ? `<div class="ai-row"><button class="ai-btn" data-act="askchat" data-k="${aiKey}" ${C.chatBusy ? 'disabled' : ''}>Ask Claude</button></div>` : ''}</section>`;
+}
+const AI_LABEL = { hook: 'Hook', open_loop: 'Open loop', script: 'Script', caption: 'Caption' };
+function chatHtml() {
+  const it = cur(), msgs = it.ai_chat || [];
+  const bubbles = msgs.map((m, i) => m.role === 'user'
+    ? `<div class="bubble me"><p>${esc(m.text)}</p></div>`
+    : `<div class="bubble cl"><p>${esc(m.text)}</p>${(m.suggestions || []).map(x => `<div class="ai-sug"><b>${AI_LABEL[x.field]}</b><p>${esc(x.text)}</p>${useBtn(x.field, x.text)}</div>`).join('')}</div>`).join('');
+  return `<div class="elabel"><b>Claude</b><span>${msgs.length ? `<button class="linkish" data-act="clearchat">Clear chat</button>` : 'Sees the whole idea and your playbook'}</span></div>
+    ${msgs.length ? '' : `<p class="mini" style="margin:0">Rough it out first, then ask. Claude reads every box above, <a href="#" data-act="openpb">your playbook</a> and your best launched videos. Reply to push back. Your words only change if you tap Use this.</p>`}
+    <div class="bubbles">${bubbles}${C.chatBusy ? '<div class="bubble cl"><p class="muted">Claude is thinking...</p></div>' : ''}</div>
+    ${C.chatErr ? `<p class="test-msg bad">${esc(C.chatErr)}</p>` : ''}
+    <div class="chiprow">${QUICK.map((q, i) => `<button class="pchip" data-act="quick" data-i="${i}" ${C.chatBusy ? 'disabled' : ''}>${q[0]}</button>`).join('')}</div>
+    <div class="chat-in"><textarea id="chat-text" rows="2" maxlength="4000" placeholder="Talk to Claude, e.g. keep it a curiosity hook, don't give away the tonic"></textarea><button data-act="send" ${C.chatBusy ? 'disabled' : ''}>Send</button></div>`;
+}
+function paintChat() { const el = document.getElementById('chat'); if (el) { const keep = (document.getElementById('chat-text') || {}).value || ''; el.innerHTML = chatHtml(); const t = document.getElementById('chat-text'); if (t) t.value = keep; } }
+async function sendChat(text) {
+  const it = cur(); text = String(text || '').trim(); if (!text || C.chatBusy) return;
+  await flush();
+  const msgs = (it.ai_chat || []).concat({ role: 'user', text });
+  it.ai_chat = msgs; C.chatBusy = true; C.chatErr = ''; paintChat();
+  const ta = document.getElementById('chat-text'); if (ta) ta.value = '';
+  try {
+    const j = await apiPost('content_ai', { mode: 'chat', item: aiItem(), messages: msgs.map(m => ({ role: m.role, text: m.text })) });
+    it.ai_chat = msgs.concat({ role: 'assistant', text: j.reply, suggestions: j.suggestions || [] });
+    queueSave({ ai_chat: it.ai_chat.slice(-40) }, true);
+  } catch (e) { C.chatErr = e.message; it.ai_chat = msgs.slice(0, -1); if (ta) ta.value = text; }
+  C.chatBusy = false; paintChat();
+  const all = document.querySelectorAll('.bubble'); if (all.length) all[all.length - 1].scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (C.chatErr) { const t = document.getElementById('chat-text'); if (t) t.value = text; }
+}
+function useBtn(key, text) { return `<button class="btn-ghost btn-sm" data-act="use" data-k="${key}" data-v="${esc(text)}">Use this</button>`; }
+function aiPanel(key) {
+  const a = C.ai[key]; if (!a || a.loading) return '';
+  if (a.error) return `<div class="ai-box bad">${esc(a.error)}</div>`;
+  const r = a.data || {};
+  return `<div class="ai-box"><div class="ai-head"><b>Claude on your ${AI_LABEL[key].toLowerCase()}</b><button class="linkish" data-act="aiclose" data-k="${key}">Close</button></div>
+    ${r.feedback ? `<p>${esc(r.feedback)}</p>` : ''}
+    ${(r.suggestions || []).map(x => `<div class="ai-sug"><p>${esc(x)}</p>${useBtn(key, x)}</div>`).join('')}</div>`;
+}
+function reviewHtml() {
+  const v = C.review;
+  if (!v) return '';
+  if (v.loading) return '<div class="ai-box"><p>Claude is reading the whole idea...</p></div>';
+  if (v.error) return `<div class="ai-box bad">${esc(v.error)}</div>`;
+  const r = v.data || {}, f = r.fields || {};
+  return `<div class="ai-box"><div class="ai-head"><b>Claude's review</b><button class="linkish" data-act="reviewclose">Close</button></div>
+    ${r.overall ? `<p>${esc(r.overall)}</p>` : ''}
+    ${(r.fragile || []).length ? `<div class="ai-fragile"><b>Could get called out</b><ul>${r.fragile.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    ${Object.keys(AI_LABEL).map(k => f[k] && (f[k].feedback || f[k].suggestion) ? `<div class="ai-sug"><b>${AI_LABEL[k]}</b>${f[k].feedback ? `<p class="muted">${esc(f[k].feedback)}</p>` : ''}${f[k].suggestion ? `<p>${esc(f[k].suggestion)}</p>${useBtn(k, f[k].suggestion)}` : ''}</div>` : '').join('')}
+  </div>`;
+}
+function ta(key, rows, ph) { const it = cur(); return `<textarea data-f="${key}" rows="${rows}" placeholder="${esc(ph || '')}">${esc(it[key] || '')}</textarea>`; }
+function hintFor(key) {
+  const it = cur();
+  if (key === 'hook') { const w = words(it.hook); return w ? `${w} ${w === 1 ? 'word' : 'words'}, about ${secs(w)} ${secs(w) === 1 ? 'second' : 'seconds'}` : 'Keep it short'; }
+  if (key === 'script') { const w = words(it.script); return w ? `${w} ${w === 1 ? 'word' : 'words'}, about ${secs(w)} ${secs(w) === 1 ? 'second' : 'seconds'}` : ''; }
+  if (key === 'caption') return (it.caption || '').length + ' / 2200';
+  return '';
+}
+function renderEdit() {
+  const it = cur();
+  if (!it) { C.view = 'upcoming'; return render(); }
+  const launched = it.status === 'launched';
+  document.getElementById('app').innerHTML = `
+    <div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">Back</button><span class="save-state" id="save-state">${esc(C.saving)}</span></div>
+    <label class="mini" for="e-title" style="margin:0">Name</label>
+    <textarea id="e-title" class="title-input" data-f="title" maxlength="200" rows="1" placeholder="Name this idea">${esc(it.title)}</textarea>
+    ${field('Status', '', `<div class="chiprow">${STATUSES.map(s => `<button class="pchip ${it.status === s.key ? 'on' : ''}" data-act="status" data-s="${s.key}" aria-pressed="${it.status === s.key}">${dot(s.key)}${s.label}</button>`).join('')}</div>`)}
+    ${field('Type', '', `<div class="chiprow">${types().map(t => `<button class="pchip ${it.type === t ? 'on' : ''}" data-act="settype" data-t="${esc(t)}" aria-pressed="${it.type === t}">${esc(t)}</button>`).join('')}${C.newType ? `<input id="newtype" maxlength="40" placeholder="New type" style="width:150px">` : '<button class="pchip" data-act="newtype">+ New type</button>'}</div>`)}
+    ${field('Planned date', it.status === 'idea' && it.planned_date ? 'Shows on the calendar once it is past Idea' : '', `<div class="row2"><input type="date" data-f="planned_date" value="${esc(it.planned_date || '')}"><button class="btn-ghost btn-sm" data-act="cleardate">Clear</button></div>`)}
+    ${field('Rough note', '', ta('note', 3, 'What the video is, in a line or two'))}
+    ${field('Hook', `<span id="h-hook">${hintFor('hook')}</span>`, ta('hook', 2, 'The first 3 seconds'), 'hook')}
+    ${field('Open loop', 'What they stay to find out', ta('open_loop', 2, 'The question or promise you pay off at the end'), 'open_loop')}
+    ${field('Script', `<span id="h-script">${hintFor('script')}</span>`, ta('script', 9, ''), 'script')}
+    ${field('Effects', '', `<div id="effects">${effectsHtml()}</div><div class="chiprow">${EFFECTS.map(e => `<button class="pchip" data-act="addfx" data-k="${e}">+ ${e}</button>`).join('')}</div>`)}
+    ${field('Caption', `<span id="h-caption">${hintFor('caption')}</span>`, ta('caption', 4, ''), 'caption')}
+    ${field('Comment keyword', 'for the auto reply, once it is live', `<input data-f="keyword" maxlength="120" value="${esc(it.keyword || '')}" placeholder="recipe">`)}
+    <section class="efield chat" id="chat">${chatHtml()}</section>
+    ${launched ? launchedHtml(it) : ''}
+    <button class="btn-big save-btn" data-act="save">Save</button>
+    <div class="row2" style="margin-top:4px"><button class="btn-ghost" data-act="dup">Duplicate</button><button class="btn-ghost danger" data-act="del" style="width:auto">Delete</button></div>
+    <div id="confirm"></div>`;
+  const tEl = document.getElementById('e-title'); fitTitle(tEl);
+  if (!it.title) tEl.focus();
+  if (launched && !it.media_id && !C.media.length && !C.mediaLoading) loadMedia();
+}
+function fitTitle(el) { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+function aiItem() { const it = cur(); const o = {}; ['title', 'type', 'note', 'hook', 'open_loop', 'script', 'caption', 'keyword'].forEach(k => o[k] = it[k] || ''); return o; }
+/* ---------------------------------------------------------------- my playbook */
+async function openPlaybook() {
+  await flush(); C.prevView = C.view; C.view = 'playbook'; render(); window.scrollTo(0, 0);
+  if (C.playbook === null) {
+    const r = await sb().from('content_settings').select('playbook').eq('id', true);
+    C.playbook = r.error ? '' : ((r.data && r.data[0] && r.data[0].playbook) || '');
+    if (r.error) C.pbSaving = /relation|schema/i.test(r.error.message) ? 'Run the Content hub set-up again first' : r.error.message;
+    render();
+  }
+}
+function renderPlaybook() {
+  const v = C.playbook === null ? null : (C.playbook || STARTER_PLAYBOOK);
+  document.getElementById('app').innerHTML = `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="pbback">Back</button><span class="save-state">${esc(C.pbSaving)}</span></div>
+    <h1 style="font-size:40px;margin:0 0 8px">My playbook</h1>
+    <p class="muted">What actually works for you. Claude reads this before anything else, every time you ask it about an idea. Keep adding to it as you learn${C.playbook ? '' : '. I have started it with what you told me'}.</p>
+    ${v === null ? '<p class="muted">Loading...</p>' : `<textarea id="pb" rows="16" maxlength="8000">${esc(v)}</textarea>
+    <button class="btn-big save-btn" data-act="pbsave">Save playbook</button>`}`;
+}
+// Re-render the editor without losing your place on the page.
+function renderEditKeep() { const y = window.scrollY; renderEdit(); window.scrollTo(0, y); }
+function effectsHtml() {
+  const fx = cur().effects || [];
+  if (!fx.length) return '<p class="mini" style="margin:0 0 10px">Add the touches that make it land: counters, pop-ups, B-roll.</p>';
+  return fx.map((e, i) => `<div class="fx"><span class="fx-n">${i + 1}</span><span class="fx-b"><b>${esc(e.kind)}</b><input data-fx="${i}" maxlength="200" value="${esc(e.note || '')}" placeholder="What and when, e.g. 0 to 70kg at 0:04"></span><button class="icon-btn" data-act="delfx" data-i="${i}" aria-label="Remove ${esc(e.kind)}">&#10005;</button></div>`).join('');
+}
+function linkHtml(it) {
+  if (it.media_id) return `<div class="linked">${it.media_thumb ? `<img src="${esc(it.media_thumb)}" alt="" referrerpolicy="no-referrer">` : '<span class="linked-ph"></span>'}
+    <span>Linked to your reel${it.media_permalink ? `<br><a href="${esc(it.media_permalink)}" target="_blank" rel="noopener">Open on Instagram</a>` : ''}</span><button class="btn-ghost btn-sm" data-act="unlink">Unlink</button></div>`;
+  const tiles = C.media.map(m => `<button class="reel" data-act="link" data-id="${esc(m.id)}" aria-label="${esc((m.caption || 'Reel').slice(0, 60))}">${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="reel-none">No preview</span>'}</button>`).join('');
+  return `<div class="reel-row" id="reels">${tiles}${C.mediaAfter ? `<button class="reel reel-more" data-act="morereels">${C.mediaLoading ? 'Loading...' : 'Older'}</button>` : ''}${!tiles && C.mediaLoading ? '<span class="mini">Loading your reels...</span>' : ''}</div>
+    <p class="mini">Tap the reel you posted. Its live numbers then show below, and you can switch on the auto reply.</p>`;
+}
+function launchedHtml(it) {
+  const n = it.insights || {}, mine = it.my_numbers || {};
+  const tiles = [['views', 'Views'], ['reach', 'Reach'], ['likes', 'Likes'], ['comments', 'Comments'], ['saved', 'Saves'], ['shares', 'Shares']]
+    .map(([k, l]) => `<div class="istat"><b>${compact(n[k])}</b><span>${l}</span></div>`).join('');
+  const auto = it.media_id && it.keyword ? `<a class="btn btn-ghost btn-sm" href="/replies?new=${encodeURIComponent(it.media_id)}&kw=${encodeURIComponent(it.keyword)}${it.media_thumb ? '&thumb=' + encodeURIComponent(it.media_thumb) : ''}${it.media_permalink ? '&link=' + encodeURIComponent(it.media_permalink) : ''}&cap=${encodeURIComponent((it.caption || it.title || '').slice(0, 120))}">Set up the "${esc(it.keyword)}" auto reply</a>` : '';
+  return `<div class="launch-band"><b>It's live</b><span>Link the reel you posted to pull in its numbers.</span></div>
+    ${field('Live reel', it.media_id ? '' : 'pick the one you posted', linkHtml(it) + auto)}
+    ${field('Posted on', '', `<input type="date" data-f="posted_on" value="${esc(it.posted_on || '')}">`)}
+    ${it.media_id ? `<section class="icard"><div class="elabel"><b>Live from Instagram</b><span>${it.insights_at ? 'Updated ' + fmt(new Date(it.insights_at), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Not fetched yet'}</span></div>
+      <div class="igrid">${tiles}</div>
+      <div id="chart">${chartHtml()}</div>
+      ${C.insightsMsg ? `<p class="mini">${esc(C.insightsMsg)}</p>` : ''}
+      <button class="btn-ghost btn-sm" data-act="refresh" ${C.refreshing ? 'disabled' : ''}>${C.refreshing ? 'Fetching...' : 'Refresh now'}</button>
+      <p class="mini">Refreshes by itself once a day for 90 days after posting.</p></section>` : ''}
+    ${field('Your numbers', 'from the Instagram app', `<div class="two">${NUMBERS.map(([k, l]) => `<div class="field"><label for="n-${k}">${l}</label><input id="n-${k}" data-num="${k}" maxlength="20" value="${esc(mine[k] || '')}"></div>`).join('')}</div>`)}
+    ${field('Screenshots', '', `<div class="shots" id="shots">${shotsHtml(it)}</div>`)}
+    ${field('Rating', '', `<div class="stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(s => `<button class="star ${(it.rating || 0) >= s ? 'on' : ''}" data-act="rate" data-r="${s}" role="radio" aria-checked="${it.rating === s}" aria-label="${s} star${s > 1 ? 's' : ''}">&#9733;</button>`).join('')}</div>`)}
+    ${field('How it went', '', ta('how_it_went', 3, 'What worked, where people dropped off'))}
+    ${field('Next time', '', ta('next_time', 2, 'One thing to change in the next one'))}`;
+}
+function chartHtml() {
+  const h = C.history;
+  if (!h || h.length < 2) return '<p class="mini" style="margin:4px 0">A views chart appears after a couple of days of numbers.</p>';
+  const pts = h.slice(-14).filter(x => typeof x.data.views === 'number');
+  if (pts.length < 2) return '';
+  const daily = pts.slice(1).map((p, i) => ({ day: p.day, v: Math.max(0, p.data.views - pts[i].data.views) }));
+  const max = Math.max(1, ...daily.map(d => d.v));
+  return `<p class="mini" style="margin:6px 0">New views per day</p><div class="bars">${daily.map((d, i) => `<span class="bar-c"><span class="bar ${i === daily.length - 1 ? 'hot' : ''}" style="height:${Math.max(3, Math.round(d.v / max * 96))}px" title="${compact(d.v)}"></span><small>${WD[parse(d.day).getDay()][0]}</small></span>`).join('')}</div>`;
+}
+function shotsHtml(it) {
+  return (it.shots || []).map((p, i) => `<span class="shot">${C.shotUrls[p] ? `<a href="${esc(C.shotUrls[p])}" target="_blank" rel="noopener"><img src="${esc(C.shotUrls[p])}" alt="Screenshot ${i + 1}"></a>` : '<span class="shot-ph"></span>'}<button class="shot-x" data-act="delshot" data-i="${i}" aria-label="Remove screenshot ${i + 1}">&#10005;</button></span>`).join('')
+    + `<label class="shot shot-add">+ Upload<input type="file" accept="image/*" data-act="shot" hidden></label>`;
+}
+
+/* ---------------------------------------------------------------- saving */
+let saveTimer = null, pending = {};
+function setSaving(t) { C.saving = t; const el = document.getElementById('save-state'); if (el) el.textContent = t; }
+function queueSave(patch, now) {
+  const it = cur(); if (!it) return;
+  Object.assign(it, patch); Object.assign(pending, patch);
+  setSaving('Saving...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, now ? 0 : 700);
+}
+async function flush() {
+  const it = cur(); const patch = pending; pending = {};
+  if (!it || !Object.keys(patch).length) return;
+  const r = await sb().from('content_items').update(patch).eq('id', it.id).select('updated_at').single();
+  if (r.error) { setSaving('Not saved'); AdminCommon.toast('Could not save: ' + r.error.message); Object.assign(pending, patch); return; }
+  it.updated_at = r.data.updated_at; setSaving('Saved');
+}
+async function create(fields) {
+  const r = await sb().from('content_items').insert(fields).select('*').single();
+  if (r.error) { AdminCommon.toast(/relation|schema/i.test(r.error.message) ? 'The Content hub set-up hasn\'t been run in Supabase yet.' : r.error.message); return null; }
+  C.items.push(r.data); return r.data;
+}
+
+/* ---------------------------------------------------------------- reels, insights, screenshots */
+async function loadMedia(more) {
+  if (C.mediaLoading) return; C.mediaLoading = true;
+  try { const j = await api('media', more && C.mediaAfter ? '&after=' + encodeURIComponent(C.mediaAfter) : ''); C.media = more ? C.media.concat(j.items) : j.items; C.mediaAfter = j.after; }
+  catch (e) { AdminCommon.toast('Could not load your reels: ' + e.message); }
+  C.mediaLoading = false;
+  if (C.view === 'edit' && cur() && !cur().media_id) renderEdit();
+}
+async function loadHistory(it) {
+  const r = await sb().from('content_insights').select('day,data').eq('item_id', it.id).order('day');
+  if (!r.error) { C.history = r.data; const el = document.getElementById('chart'); if (el) el.innerHTML = chartHtml(); }
+}
+async function refreshInsights() {
+  const it = cur(); C.refreshing = true; C.insightsMsg = ''; renderEdit();
+  try {
+    const j = await api('content_insights', '&id=' + it.id);
+    if (j.insights && Object.keys(j.insights).length) { it.insights = j.insights; it.insights_at = j.at; }
+    C.history = j.history || C.history;
+    C.insightsMsg = j.error && !Object.keys(j.insights || {}).length ? 'Instagram said: ' + j.error : '';
+  } catch (e) { C.insightsMsg = e.message; }
+  C.refreshing = false; renderEdit();
+}
+async function signShots(paths) {
+  const need = paths.filter(p => !C.shotUrls[p]); if (!need.length) return;
+  const r = await sb().storage.from('content-images').createSignedUrls(need, 3600);
+  (r.data || []).forEach(x => { if (x.signedUrl) C.shotUrls[x.path] = x.signedUrl; });
+  const el = document.getElementById('shots'); if (el && cur()) el.innerHTML = shotsHtml(cur());
+}
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that picture')), 'image/jpeg', 0.88); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that picture. Try a JPEG or PNG screenshot.')); };
+    img.src = url;
+  });
+}
+async function uploadShot(file) {
+  const it = cur(); AdminCommon.toast('Uploading...');
+  try {
+    const blob = await shrink(file);
+    const path = it.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg';
+    const up = await sb().storage.from('content-images').upload(path, blob, { contentType: 'image/jpeg' });
+    if (up.error) throw new Error(up.error.message);
+    queueSave({ shots: (it.shots || []).concat(path) }, true);
+    await signShots([path]); AdminCommon.toast('Screenshot added');
+  } catch (e) { AdminCommon.toast(e.message); }
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, it = cur();
+  if (act === 'shot') return;
+  if (act === 'reload') { C.error = ''; return load(); }
+  if (act === 'view') { C.view = b.dataset.v; return render(); }
+  if (act === 'type') { C.type = b.dataset.t; return render(); }
+  if (act === 'moreNoDate') { C.showAllNoDate = !C.showAllNoDate; return render(); }
+  if (act === 'moreLaunched') { C.showAllLaunched = !C.showAllLaunched; return render(); }
+  if (act === 'mprev' || act === 'mnext') { const m = C.month || new Date(today().getFullYear(), today().getMonth(), 1); C.month = new Date(m.getFullYear(), m.getMonth() + (act === 'mnext' ? 1 : -1), 1); C.day = null; return render(); }
+  if (act === 'day') { C.day = C.day === b.dataset.d ? null : b.dataset.d; return render(); }
+  if (act === 'new') { const n = await create({ title: '', status: 'idea', type: C.type !== 'all' ? C.type : null }); if (n) openEdit(n.id); return; }
+  if (act === 'open') return openEdit(+b.dataset.id);
+  if (act === 'move') {
+    const x = C.items.find(i => i.id === +b.dataset.id); const patch = { status: b.dataset.to };
+    if (b.dataset.to === 'launched' && !x.posted_on) patch.posted_on = iso(today());
+    const r = await sb().from('content_items').update(patch).eq('id', x.id);
+    if (r.error) return AdminCommon.toast(r.error.message);
+    Object.assign(x, patch); AdminCommon.toast('Moved to ' + ST[b.dataset.to].label); return render();
+  }
+  if (act === 'back') { await flush(); C.view = 'upcoming'; C.edit = null; history.replaceState(null, '', '/content'); return render(); }
+  if (act === 'openpb') { ev.preventDefault(); return openPlaybook(); }
+  if (act === 'pbback') { C.view = C.prevView === 'edit' && cur() ? 'edit' : 'upcoming'; return render(); }
+  if (act === 'pbsave') {
+    const v = document.getElementById('pb').value.slice(0, 8000);
+    C.pbSaving = 'Saving...'; document.querySelector('.save-state').textContent = C.pbSaving;
+    const r = await sb().from('content_settings').upsert({ id: true, playbook: v, updated_at: new Date().toISOString() });
+    if (r.error) { C.pbSaving = 'Not saved'; AdminCommon.toast(r.error.message); }
+    else { C.playbook = v; C.pbSaving = 'Saved'; AdminCommon.toast('Playbook saved'); }
+    document.querySelector('.save-state').textContent = C.pbSaving; return;
+  }
+  if (!it) return;
+  if (act === 'status') { const patch = { status: b.dataset.s }; if (b.dataset.s === 'launched' && !it.posted_on) patch.posted_on = iso(today()); queueSave(patch, true); return renderEditKeep(); }
+  if (act === 'settype') { queueSave({ type: it.type === b.dataset.t ? null : b.dataset.t }, true); return renderEditKeep(); }
+  if (act === 'newtype') { C.newType = true; renderEdit(); return document.getElementById('newtype').focus(); }
+  if (act === 'cleardate') { queueSave({ planned_date: null }, true); return renderEditKeep(); }
+  if (act === 'addfx') { queueSave({ effects: (it.effects || []).concat({ kind: b.dataset.k, note: '' }) }, true); document.getElementById('effects').innerHTML = effectsHtml(); const ins = document.querySelectorAll('#effects input'); if (ins.length) ins[ins.length - 1].focus(); return; }
+  if (act === 'delfx') { const fx = (it.effects || []).slice(); fx.splice(+b.dataset.i, 1); queueSave({ effects: fx }, true); document.getElementById('effects').innerHTML = effectsHtml(); return; }
+  if (act === 'link') { const m = C.media.find(x => x.id === b.dataset.id); queueSave({ media_id: m.id, media_thumb: m.thumb, media_permalink: m.permalink }, true); renderEdit(); if (it.status === 'launched') refreshInsights(); return; }
+  if (act === 'unlink') { queueSave({ media_id: null, media_thumb: null, media_permalink: null, insights: null, insights_at: null }, true); C.history = null; return renderEditKeep(); }
+  if (act === 'morereels') return loadMedia(true);
+  if (act === 'refresh') return refreshInsights();
+  if (act === 'askchat') {
+    const k = b.dataset.k; const msg = { hook: 'Help me with my hook. Keep it a curiosity hook.', open_loop: 'Help me with my open loop.', script: 'Help me with my script.', caption: 'Help me with my caption.' }[k];
+    document.getElementById('chat').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const t = document.getElementById('chat-text'); if (t) { t.value = msg; t.focus(); }
+    return;
+  }
+  if (act === 'quick') return sendChat(QUICK[+b.dataset.i][1]);
+  if (act === 'send') return sendChat((document.getElementById('chat-text') || {}).value);
+  if (act === 'clearchat') { queueSave({ ai_chat: [] }, true); C.chatErr = ''; return paintChat(); }
+  if (act === 'save') { clearTimeout(saveTimer); await flush(); if (C.saving !== 'Not saved') { setSaving('Saved'); b.textContent = 'Saved'; AdminCommon.toast('Saved'); setTimeout(() => { if (b.isConnected) b.textContent = 'Save'; }, 1800); } return; }
+  if (act === 'ask') {
+    const k = b.dataset.k; await flush();
+    C.ai[k] = { loading: true }; renderEditKeep();
+    try { const j = await apiPost('content_ai', { mode: 'field', field: k, item: aiItem() }); C.ai[k] = { data: j.result }; }
+    catch (e) { C.ai[k] = { error: e.message }; }
+    return renderEditKeep();
+  }
+  if (act === 'aiclose') { delete C.ai[b.dataset.k]; return renderEditKeep(); }
+  if (act === 'review') {
+    await flush(); C.review = { loading: true }; renderEditKeep();
+    try { const j = await apiPost('content_ai', { mode: 'review', item: aiItem() }); C.review = { data: j.result }; }
+    catch (e) { C.review = { error: e.message }; }
+    renderEditKeep(); const el = document.getElementById('review'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+  }
+  if (act === 'reviewclose') { C.review = null; return renderEditKeep(); }
+  if (act === 'use') {
+    const k = b.dataset.k; queueSave({ [k]: b.dataset.v }, true);
+    const el = document.querySelector('textarea[data-f="' + k + '"]'); if (el) { el.value = b.dataset.v; const h = document.getElementById('h-' + k); if (h) h.textContent = hintFor(k); }
+    AdminCommon.toast(AI_LABEL[k] + ' updated'); return;
+  }
+  if (act === 'rate') { const r = +b.dataset.r; queueSave({ rating: it.rating === r ? null : r }, true); return renderEditKeep(); }
+  if (act === 'delshot') { const s = (it.shots || []).slice(); const [gone] = s.splice(+b.dataset.i, 1); queueSave({ shots: s }, true); sb().storage.from('content-images').remove([gone]); document.getElementById('shots').innerHTML = shotsHtml(it); return; }
+  if (act === 'dup') {
+    await flush();
+    const copy = {}; ['title', 'type', 'hook', 'open_loop', 'note', 'script', 'effects', 'caption', 'keyword'].forEach(k => copy[k] = it[k]);
+    copy.title = (it.title || 'Untitled idea') + ' (copy)'; copy.status = 'idea';
+    const n = await create(copy); if (n) { AdminCommon.toast('Duplicated'); openEdit(n.id); } return;
+  }
+  if (act === 'del') { document.getElementById('confirm').innerHTML = `<div class="sheet-back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="del-h"><h2 id="del-h" class="sheet-q">Delete "${esc(it.title || 'Untitled idea')}"?</h2><p class="muted">The script, notes and screenshots go too. This can't be undone.</p><div class="sheet-btns"><button class="btn-ghost" data-act="delno">Cancel</button><button class="danger-fill" data-act="delyes">Delete</button></div></div></div>`; document.querySelector('[data-act=delno]').focus(); return; }
+  if (act === 'delno') { document.getElementById('confirm').innerHTML = ''; return; }
+  if (act === 'delyes') {
+    clearTimeout(saveTimer); pending = {};
+    const r = await sb().from('content_items').delete().eq('id', it.id);
+    if (r.error) return AdminCommon.toast(r.error.message);
+    if (it.shots && it.shots.length) sb().storage.from('content-images').remove(it.shots);
+    C.items = C.items.filter(x => x.id !== it.id); C.view = 'upcoming'; C.edit = null; AdminCommon.toast('Deleted'); return render();
+  }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target; if (C.view !== 'edit' || !cur()) return;
+  if (t.dataset.f && t.type !== 'date') {
+    queueSave({ [t.dataset.f]: t.value });
+    const h = document.getElementById('h-' + t.dataset.f); if (h) h.textContent = hintFor(t.dataset.f);
+    if (t.id === 'e-title') { if (/\n/.test(t.value)) { t.value = t.value.replace(/\n/g, ' '); queueSave({ title: t.value }); } fitTitle(t); }
+  } else if (t.dataset.fx !== undefined) {
+    const fx = (cur().effects || []).map(e => ({ ...e })); fx[+t.dataset.fx].note = t.value; queueSave({ effects: fx });
+  } else if (t.dataset.num) {
+    queueSave({ my_numbers: Object.assign({}, cur().my_numbers || {}, { [t.dataset.num]: t.value }) });
+  }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target; if (C.view !== 'edit' || !cur()) return;
+  if (t.type === 'date' && t.dataset.f) { queueSave({ [t.dataset.f]: t.value || null }, true); return renderEditKeep(); }
+  if (t.dataset.act === 'shot' && t.files && t.files[0]) return uploadShot(t.files[0]);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.id === 'newtype' && ev.key === 'Enter') { const v = ev.target.value.trim().slice(0, 40); C.newType = false; if (v) queueSave({ type: v }, true); renderEdit(); }
+});
+document.addEventListener('focusout', ev => {
+  if (ev.target.id === 'newtype') { const v = ev.target.value.trim().slice(0, 40); C.newType = false; if (v) { queueSave({ type: v }, true); } setTimeout(renderEdit, 0); }
+});
+window.addEventListener('beforeunload', ev => { if (Object.keys(pending).length) { flush(); ev.preventDefault(); ev.returnValue = ''; } });
+
+AdminCommon.start({ page: 'content', onReady: load });
+</script>
+</body>
+</html>

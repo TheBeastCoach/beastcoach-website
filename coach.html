@@ -54,7 +54,7 @@ a{color:var(--lime)}a:hover{color:var(--ink)}
 .admin-switch{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);order:3;width:100%}
 .admin-switch a{flex:1;text-align:center;padding:10px 14px;border-radius:999px;color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center}
 .admin-switch a[aria-current="page"]{background:var(--lime);color:var(--on-accent)}
-.admin-switch .lg{display:none}@media(min-width:520px){.admin-switch .lg{display:inline}}
+.admin-switch .lg{display:none}@media(min-width:620px){.admin-switch .lg{display:inline}}@media(max-width:619px){.admin-switch a{padding:10px 4px;font-size:14px}}
 @media(min-width:900px){.admin-switch{order:0;width:auto}.admin-switch a{flex:none}}
 .demo-bar .tag{color:var(--ink-soft);border-color:var(--line-strong)}
 
@@ -449,9 +449,9 @@ setInterval(() => {
    Data
    ========================================================================== */
 async function enterApp() {
-  // Came from an admin page (/replies, /emails or /admin) to sign in: go straight back there.
+  // Came from an admin page (/replies, /emails, /content or /admin) to sign in: go straight back there.
   const next = new URLSearchParams(location.search).get('next');
-  if (next === 'replies' || next === 'emails' || next === 'admin') { location.replace('/' + next); return; }
+  if (['replies', 'emails', 'content', 'admin'].includes(next)) { location.replace('/' + next); return; }
   C.screen = 'app';
   try { await loadAll(); } catch (err) { C.screen = 'app'; toast(friendly(err)); }
   render();
@@ -573,7 +573,7 @@ function custOk(email) {
 function render() {
   const bar = document.getElementById('coachBar');
   bar.innerHTML = `<div class="demo-bar-brand"><span class="brand-mark"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-coach" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-coach)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></span><span class="tag tag-pill">COACH</span></div>
-    ${C.screen === 'app' ? '<nav class="admin-switch" aria-label="Admin areas"><a href="/coach" aria-current="page">Coaching<span class="lg"> portal</span></a><a href="/replies"><span class="lg">Beast Coach </span>Replies</a><a href="/emails">Emails</a></nav>' : ''}
+    ${C.screen === 'app' ? '<nav class="admin-switch" aria-label="Admin areas"><a href="/coach" aria-current="page">Coaching<span class="lg"> portal</span></a><a href="/replies"><span class="lg">Beast Coach </span>Replies</a><a href="/emails">Emails</a><a href="/content">Content</a></nav>' : ''}
     <div class="demo-bar-user"><span class="note">${C.user ? esc(C.user.email || '') : ''}</span>
     ${C.user ? '<button class="btn-ghost btn-sm" data-act="signOut" id="signOutBtn">Sign out</button>' : ''}</div>`;
   const app = document.getElementById('app');

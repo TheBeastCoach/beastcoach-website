@@ -45,6 +45,19 @@ const esc = AdminCommon.esc, toast = AdminCommon.toast;
 async function load() {
   try { R.data = await api('rules'); } catch (e) { R.data = null; R.error = e.message; }
   render();
+  // From the Content hub: /replies?new=<reel id>&kw=<keyword>&thumb=..&link=..&cap=.. opens that reel's auto reply.
+  const q = new URLSearchParams(location.search);
+  if (R.data && q.get('new')) {
+    const id = q.get('new'), have = R.data.rules.find(r => r.media_id === id);
+    if (have) openEdit(have);
+    else {
+      openEdit(null);
+      Object.assign(R.edit, { media_id: id, keywords: (q.get('kw') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 20),
+        media_thumb: q.get('thumb') || '', media_permalink: q.get('link') || '', media_caption: (q.get('cap') || '').slice(0, 300) });
+      render();
+    }
+    history.replaceState(null, '', '/replies');
+  }
 }
 
 function render() {
