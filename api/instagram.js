@@ -394,6 +394,7 @@ async function handler(req, res) {
       if (action === 'rule_delete') return adminRuleDelete(req, res, body);
       if (action === 'email_test') return Emails.test(req, res, body);
       if (action === 'content_ai') return Content.aiAssist(req, res, body);
+      if (action === 'content_import') return Content.importReels(req, res, body, { igAccount, graph });
       if (action === 'email_send') return Emails.send(req, res, body);
       return res.status(404).json({ error: 'not_found' });
     }

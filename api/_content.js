@@ -237,5 +237,39 @@ async function aiChat(req, res, body) {
   return res.status(200).json({ reply: String(out.reply || '').trim().slice(0, 6000), suggestions: sugg, usedPlaybook: !!ctx.playbook, usedVideos: ctx.top.length });
 }
 
+/* ------------------------------------------------------------------ import past reels */
+// POST ?action=content_import { max } (coach only). Brings in posted reels and videos as Launched items, newest first,
+// skipping any already linked. Numbers arrive through the daily refresh (last 90 days) or Refresh now.
+async function importReels(req, res, body, ig) {
+  const max = Math.max(1, Math.min(100, parseInt(body && body.max, 10) || 50));
+  const token = process.env.IG_ACCESS_TOKEN;
+  const acc = token ? await ig.igAccount(token) : null;
+  if (!acc || acc.error) return res.status(502).json({ error: 'Instagram is not connected' });
+  const me = acc.accounts[0];
+  const media = [];
+  let url = acc.base + '/' + me.id + '/media?fields=id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,timestamp&limit=50';
+  while (url && media.length < 200) {
+    const r = await ig.graph(url, token);
+    if (!r.ok) return res.status(502).json({ error: 'Instagram refused the list of posts' });
+    for (const m of r.body.data || []) if (m.media_type === 'VIDEO' || m.media_product_type === 'REELS') media.push(m);
+    url = media.length < max && r.body.paging && r.body.paging.next ? r.body.paging.next : null;
+  }
+  const have = new Set(((await svc('GET', 'content_items?select=media_id&media_id=not.is.null&limit=10000')) || []).map(x => x.media_id));
+  const fresh = media.filter(m => !have.has(String(m.id))).slice(0, max);
+  const rows = fresh.map(m => {
+    const cap = String(m.caption || '').trim();
+    const first = (cap.split(/\r?\n/).find(l => l.trim()) || '').trim();
+    return {
+      title: (first || 'Reel ' + String(m.timestamp || '').slice(0, 10)).slice(0, 80),
+      status: 'launched', hook: first.slice(0, 1000), caption: cap.slice(0, 2200),
+      media_id: String(m.id), media_permalink: m.permalink || null, media_thumb: m.thumbnail_url || m.media_url || null,
+      posted_on: m.timestamp ? melbourneDay(m.timestamp) : null, planned_date: m.timestamp ? melbourneDay(m.timestamp) : null
+    };
+  });
+  if (rows.length) await svc('POST', 'content_items', rows, 'return=minimal');
+  return res.status(200).json({ added: rows.length, skipped: media.length - fresh.length, seen: media.length });
+}
+module.exports.importReels = importReels;
+
 module.exports.aiAssist = (req, res, body) => (body && body.mode === 'chat') ? aiChat(req, res, body) : aiAssist(req, res, body);
 module.exports._ai = { promptFor, parseJson, noDashes, cleanItem, VOICE, chatSystem, cleanMessages, DEFAULT_PLAYBOOK };
