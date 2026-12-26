@@ -95,8 +95,10 @@ const VOICE = `You help Stefan Botha (@stefanhealth_, Melbourne, Australia) shar
 Stefan lost 70kg and is building Beast Coach. His audience already knows the basics of fitness and nutrition.
 
 How Stefan wants feedback:
-- Lead with where the idea is fragile: a hook that overclaims, a claim someone could call out in the comments, a loop the script never pays off, the real reason something works if the script credits the wrong thing. Be specific and honest, not flattering.
-- Hooks are SHORT and tight. Never frame well-known information as a secret or revelation ("what nobody tells you", "what they don't want you to know", "what X is really doing"). Write as an informed peer sharing a real take, not a teacher unveiling something.
+- Stefan's own playbook (given below when he has written one) comes first. It is based on what has actually performed for him. Where it disagrees with general advice, follow the playbook.
+- Hooks create curiosity. Never give away the payoff or say what the viewer is going to get in the first line: Stefan's videos that tell people what they will get get scrolled past, and his viral ones open a question. Keep hooks tight. Respect the hook Stefan chose: improve it in the same direction rather than swapping it for a different style.
+- Point out where the idea is fragile: a claim someone could call out in the comments, a loop the script never pays off, the real reason something works if the script credits the wrong thing. Be specific and honest, not flattering.
+- Never frame well-known information as a secret or revelation ("what nobody tells you", "what they don't want you to know", "what X is really doing"). Write as an informed peer sharing a real take, not a teacher unveiling something.
 - The open loop is the question the viewer stays to have answered. It must be paid off in the script, ideally near the end.
 - Captions sound natural and human, like his own: "Forgot to make your overnight oats? I'm the same. I stumbled on this one by accident..." No hashtags, no emojis, no "follow me" lines. If there is a comment keyword, end with a plain invitation to comment it, like "Want the full recipe and steps? Comment recipe and I'll send it to you."
 - Keep his voice. Improve, don't replace his personality with generic copy.
@@ -160,5 +162,80 @@ async function aiAssist(req, res, body) {
   return res.status(200).json({ mode, field: mode === 'field' ? field : null, result: out });
 }
 
-module.exports.aiAssist = aiAssist;
-module.exports._ai = { promptFor, parseJson, noDashes, cleanItem, VOICE };
+/* ------------------------------------------------------------------ Claude chat (one thread per idea) */
+// POST ?action=content_ai { mode: 'chat', item: {...}, messages: [{ role: 'user'|'assistant', text }] }
+// Claude sees: Stefan's rules, his playbook, his best launched videos, the whole idea, and the conversation.
+// Reply: { reply, suggestions: [{ field: 'hook'|'open_loop'|'script'|'caption', text }] }
+// Used until Stefan saves his own playbook on the Content page (the page shows the same text to start from).
+const DEFAULT_PLAYBOOK = `What works for me:
+- My videos that went viral open with curiosity. The first line makes people need to know what comes next.
+- Never tell people what they are going to get in the first line. When I have done that, people scroll straight past.
+- A hook I like: "Sometimes it's not what you have in the meals, it's what you have in between."
+- The open loop gets paid off near the end, not straight away.
+- Keep it real and honest. My audience already knows the basics, so no "secrets" or "what nobody tells you".
+- Captions sound like me talking: no hashtags, no emojis, no "follow me".`;
+async function context() {
+  const [settings, best] = await Promise.all([
+    svc('GET', 'content_settings?select=playbook&id=eq.true').catch(() => []),
+    svc('GET', 'content_items?select=title,hook,open_loop,rating,insights,how_it_went&status=eq.launched&limit=60').catch(() => [])
+  ]);
+  const playbook = settings && settings[0] && settings[0].playbook ? settings[0].playbook.trim() : DEFAULT_PLAYBOOK;
+  const views = x => (x.insights && typeof x.insights.views === 'number') ? x.insights.views : 0;
+  const top = (best || []).filter(x => x.hook && x.hook.trim())
+    .sort((a, b) => (views(b) - views(a)) || ((b.rating || 0) - (a.rating || 0))).slice(0, 6);
+  return { playbook, top };
+}
+function chatSystem(ctx) {
+  let sys = VOICE;
+  if (ctx.playbook) sys += '\n\nSTEFAN\'S PLAYBOOK (what has worked for him; follow it first):\n' + ctx.playbook.slice(0, 8000);
+  if (ctx.top.length) sys += '\n\nHIS BEST LAUNCHED VIDEOS (learn from these hooks):\n' + ctx.top.map(x =>
+    '- "' + x.hook.trim().slice(0, 200) + '"' + (x.open_loop && x.open_loop.trim() ? ' (open loop: ' + x.open_loop.trim().slice(0, 160) + ')' : '') +
+    (x.insights && typeof x.insights.views === 'number' ? ', ' + x.insights.views + ' views' : '') + (x.rating ? ', rated ' + x.rating + '/5' : '') +
+    (x.how_it_went && x.how_it_went.trim() ? '. His notes: ' + x.how_it_went.trim().slice(0, 200) : '')).join('\n');
+  sys += `\n\nYou are in a conversation with Stefan about one idea. Talk to him like a sharp creative partner: direct, warm, short. Answer what he asked; if he pushes back, adjust. Ask one question when you genuinely need more to go on.
+Always reply with JSON only, no other text, in exactly this shape:
+{"reply": "your message to Stefan, plain text, short paragraphs", "suggestions": [{"field": "hook", "text": "a ready-to-use version"}]}
+"field" is one of hook, open_loop, script, caption. Include suggestions only when you are offering text he could drop straight into that box (0 to 4 of them). Never put suggestions inside "reply".`;
+  return sys;
+}
+function cleanMessages(list) {
+  return (Array.isArray(list) ? list : []).slice(-20)
+    .map(m => ({ role: m && m.role === 'assistant' ? 'assistant' : 'user', content: String((m && m.text) || '').slice(0, 4000) }))
+    .filter(m => m.content.trim());
+}
+async function aiChat(req, res, body) {
+  const it = cleanItem(body && body.item);
+  const msgs = cleanMessages(body && body.messages);
+  if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return res.status(400).json({ error: 'Type a message first.' });
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return res.status(500).json({ error: 'Claude is not set up (ANTHROPIC_API_KEY)' });
+  const lim = await svc('POST', 'rpc/coach_ai_use_coach', { p_limit: 200 }).catch(() => null);
+  const row = Array.isArray(lim) ? lim[0] : lim;
+  if (row && row.allowed === false) return res.status(429).json({ error: 'That is the Beast AI limit for today. It resets at midnight.' });
+  const ctx = await context();
+  // The idea as it stands now goes with the latest message, so Claude always sees the current boxes.
+  const last = msgs[msgs.length - 1];
+  last.content = 'THE IDEA RIGHT NOW:\n' + describe(it) + '\n\nSTEFAN SAYS:\n' + last.content;
+  // Anthropic needs the conversation to start with Stefan and alternate.
+  const turns = [];
+  for (const m of msgs) { if (!turns.length && m.role !== 'user') continue; if (turns.length && turns[turns.length - 1].role === m.role) turns[turns.length - 1].content += '\n\n' + m.content; else turns.push({ ...m }); }
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: 2500, system: chatSystem(ctx), messages: turns })
+    });
+  } catch (e) { return res.status(502).json({ error: 'Could not reach Claude. Try again in a moment.' }); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) return res.status(502).json({ error: 'Claude is busy. Try again in a moment.', detail: j && j.error && j.error.message });
+  const text = (j && j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  let out;
+  try { out = noDashes(parseJson(text)); } catch (e) { out = { reply: noDashes(text.trim()).slice(0, 6000), suggestions: [] }; }
+  const sugg = (Array.isArray(out.suggestions) ? out.suggestions : []).filter(x => x && FIELDS[x.field] && typeof x.text === 'string' && x.text.trim()).slice(0, 4)
+    .map(x => ({ field: x.field, text: x.text.trim().slice(0, LIMITS[x.field]) }));
+  return res.status(200).json({ reply: String(out.reply || '').trim().slice(0, 6000), suggestions: sugg, usedPlaybook: !!ctx.playbook, usedVideos: ctx.top.length });
+}
+
+module.exports.aiAssist = (req, res, body) => (body && body.mode === 'chat') ? aiChat(req, res, body) : aiAssist(req, res, body);
+module.exports._ai = { promptFor, parseJson, noDashes, cleanItem, VOICE, chatSystem, cleanMessages, DEFAULT_PLAYBOOK };

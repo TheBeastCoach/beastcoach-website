@@ -74,3 +74,17 @@ create policy "content images: coach uploads" on storage.objects for insert to a
 drop policy if exists "content images: coach removes" on storage.objects;
 create policy "content images: coach removes" on storage.objects for delete to authenticated
   using (bucket_id = 'content-images' and public.is_coach());
+
+-- Added later: Claude chat per idea, and "My playbook" (what works for Stefan), read by Claude on every request.
+alter table public.content_items add column if not exists ai_chat jsonb not null default '[]'::jsonb;
+create table if not exists public.content_settings (
+  id         boolean primary key default true check (id),
+  playbook   text not null default '' check (char_length(playbook) <= 8000),
+  updated_at timestamptz not null default now()
+);
+alter table public.content_settings enable row level security;
+revoke all on public.content_settings from anon;
+grant select, insert, update on public.content_settings to authenticated;
+drop policy if exists "content settings: coach full access" on public.content_settings;
+create policy "content settings: coach full access" on public.content_settings for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());

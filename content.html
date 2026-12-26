@@ -35,10 +35,19 @@ const STATUSES = [
 ];
 const ST = Object.fromEntries(STATUSES.map(s => [s.key, s]));
 const BASE_TYPES = ['Recipe', 'Mindset', 'Story', 'Workout'];
+const STARTER_PLAYBOOK = `What works for me:
+- My videos that went viral open with curiosity. The first line makes people need to know what comes next.
+- Never tell people what they are going to get in the first line. When I have done that, people scroll straight past.
+- A hook I like: "Sometimes it's not what you have in the meals, it's what you have in between."
+- The open loop gets paid off near the end, not straight away.
+- Keep it real and honest. My audience already knows the basics, so no "secrets" or "what nobody tells you".
+- Captions sound like me talking: no hashtags, no emojis, no "follow me".`;
+const QUICK = [['Review the whole idea', 'Review the whole idea. What is the biggest thing holding it back?'], ['Sharpen my hook', 'Help me sharpen my hook. Keep it a curiosity hook.'],
+  ['Open loop ideas', 'Give me open loop ideas that fit my hook and script.'], ['Tighten the script', 'Tighten my script and make sure it pays off the open loop.'], ['Write the caption', 'Write the caption in my voice.']];
 const EFFECTS = ['Animated counter', 'Text pop-up', 'B-roll', 'Zoom', 'Sound', 'Split screen', 'Other'];
 const NUMBERS = [['skip', 'Skip rate'], ['watch', 'Avg watch'], ['share', 'Share rate'], ['follows', 'Follows']];
 const C = { items: null, error: '', view: 'upcoming', type: 'all', edit: null, month: null, day: null, media: [], mediaAfter: null, mediaLoading: false,
-  showAllNoDate: false, showAllLaunched: false, saving: '', shotUrls: {}, history: null, insightsMsg: '', newType: false, refreshing: false, ai: {}, review: null };
+  showAllNoDate: false, showAllLaunched: false, saving: '', shotUrls: {}, history: null, insightsMsg: '', newType: false, refreshing: false, ai: {}, review: null, chatBusy: false, chatErr: '', playbook: null, pbSaving: '' };
 
 /* ---------------------------------------------------------------- dates (device time, Monday weeks) */
 const pad = n => String(n).padStart(2, '0');
@@ -81,10 +90,12 @@ function render() {
   if (C.error) { app.innerHTML = `<div class="card"><h3>Could not load</h3><p class="muted">${esc(C.error)}</p><button class="btn-ghost" data-act="reload">Try again</button></div>`; return; }
   if (!C.items) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
   if (C.view === 'edit') return renderEdit();
+  if (C.view === 'playbook') return renderPlaybook();
   const thisWeek = monday(today()), nextWeek = addDays(thisWeek, 7);
   const weekCount = C.items.filter(i => { const d = itemDate(i); return d && d >= thisWeek && d < nextWeek; }).length;
   app.innerHTML = `
     <div class="head-row" style="align-items:flex-end"><h1>Content</h1><span class="muted" style="font-size:14px">${C.items.length} ${C.items.length === 1 ? 'idea' : 'ideas'} · ${weekCount} this week</span></div>
+    <button class="pb-link" data-act="openpb">My playbook <span>What works for you, read by Claude</span></button>
     <button class="btn-big" data-act="new">+ New idea</button>
     <div class="seg" role="tablist">${['upcoming', 'month', 'board'].map(v => `<button role="tab" aria-selected="${C.view === v}" class="${C.view === v ? 'on' : ''}" data-act="view" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
     <div class="filter-row">${['all'].concat(types()).map(t => `<button class="filter ${C.type === t ? 'on' : ''}" data-act="type" data-t="${esc(t)}">${t === 'all' ? 'All' : esc(t)}</button>`).join('')}</div>
@@ -180,16 +191,44 @@ function boardHtml() {
 /* ---------------------------------------------------------------- editor */
 function cur() { return C.items.find(i => i.id === C.edit); }
 async function openEdit(id) {
-  C.edit = id; C.view = 'edit'; C.history = null; C.insightsMsg = ''; C.newType = false; C.ai = {}; C.review = null;
+  C.edit = id; C.view = 'edit'; C.history = null; C.insightsMsg = ''; C.newType = false; C.ai = {}; C.review = null; C.chatBusy = false; C.chatErr = '';
   render(); window.scrollTo(0, 0);
   const it = cur();
   if (it && it.shots && it.shots.length) signShots(it.shots);
   if (it && it.media_id) loadHistory(it);
 }
 function field(label, hint, inner, aiKey) {
-  return `<section class="efield"><div class="elabel"><b>${label}</b>${hint ? `<span>${hint}</span>` : ''}</div>${inner}${aiKey ? `<div class="ai-row"><button class="ai-btn" data-act="ask" data-k="${aiKey}" ${C.ai[aiKey] && C.ai[aiKey].loading ? 'disabled' : ''}>${C.ai[aiKey] && C.ai[aiKey].loading ? 'Claude is thinking...' : 'Ask Claude'}</button></div><div id="ai-${aiKey}">${aiPanel(aiKey)}</div>` : ''}</section>`;
+  return `<section class="efield"><div class="elabel"><b>${label}</b>${hint ? `<span>${hint}</span>` : ''}</div>${inner}${aiKey ? `<div class="ai-row"><button class="ai-btn" data-act="askchat" data-k="${aiKey}" ${C.chatBusy ? 'disabled' : ''}>Ask Claude</button></div>` : ''}</section>`;
 }
 const AI_LABEL = { hook: 'Hook', open_loop: 'Open loop', script: 'Script', caption: 'Caption' };
+function chatHtml() {
+  const it = cur(), msgs = it.ai_chat || [];
+  const bubbles = msgs.map((m, i) => m.role === 'user'
+    ? `<div class="bubble me"><p>${esc(m.text)}</p></div>`
+    : `<div class="bubble cl"><p>${esc(m.text)}</p>${(m.suggestions || []).map(x => `<div class="ai-sug"><b>${AI_LABEL[x.field]}</b><p>${esc(x.text)}</p>${useBtn(x.field, x.text)}</div>`).join('')}</div>`).join('');
+  return `<div class="elabel"><b>Claude</b><span>${msgs.length ? `<button class="linkish" data-act="clearchat">Clear chat</button>` : 'Sees the whole idea and your playbook'}</span></div>
+    ${msgs.length ? '' : `<p class="mini" style="margin:0">Rough it out first, then ask. Claude reads every box above, <a href="#" data-act="openpb">your playbook</a> and your best launched videos. Reply to push back. Your words only change if you tap Use this.</p>`}
+    <div class="bubbles">${bubbles}${C.chatBusy ? '<div class="bubble cl"><p class="muted">Claude is thinking...</p></div>' : ''}</div>
+    ${C.chatErr ? `<p class="test-msg bad">${esc(C.chatErr)}</p>` : ''}
+    <div class="chiprow">${QUICK.map((q, i) => `<button class="pchip" data-act="quick" data-i="${i}" ${C.chatBusy ? 'disabled' : ''}>${q[0]}</button>`).join('')}</div>
+    <div class="chat-in"><textarea id="chat-text" rows="2" maxlength="4000" placeholder="Talk to Claude, e.g. keep it a curiosity hook, don't give away the tonic"></textarea><button data-act="send" ${C.chatBusy ? 'disabled' : ''}>Send</button></div>`;
+}
+function paintChat() { const el = document.getElementById('chat'); if (el) { const keep = (document.getElementById('chat-text') || {}).value || ''; el.innerHTML = chatHtml(); const t = document.getElementById('chat-text'); if (t) t.value = keep; } }
+async function sendChat(text) {
+  const it = cur(); text = String(text || '').trim(); if (!text || C.chatBusy) return;
+  await flush();
+  const msgs = (it.ai_chat || []).concat({ role: 'user', text });
+  it.ai_chat = msgs; C.chatBusy = true; C.chatErr = ''; paintChat();
+  const ta = document.getElementById('chat-text'); if (ta) ta.value = '';
+  try {
+    const j = await apiPost('content_ai', { mode: 'chat', item: aiItem(), messages: msgs.map(m => ({ role: m.role, text: m.text })) });
+    it.ai_chat = msgs.concat({ role: 'assistant', text: j.reply, suggestions: j.suggestions || [] });
+    queueSave({ ai_chat: it.ai_chat.slice(-40) }, true);
+  } catch (e) { C.chatErr = e.message; it.ai_chat = msgs.slice(0, -1); if (ta) ta.value = text; }
+  C.chatBusy = false; paintChat();
+  const all = document.querySelectorAll('.bubble'); if (all.length) all[all.length - 1].scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (C.chatErr) { const t = document.getElementById('chat-text'); if (t) t.value = text; }
+}
 function useBtn(key, text) { return `<button class="btn-ghost btn-sm" data-act="use" data-k="${key}" data-v="${esc(text)}">Use this</button>`; }
 function aiPanel(key) {
   const a = C.ai[key]; if (!a || a.loading) return '';
@@ -237,9 +276,7 @@ function renderEdit() {
     ${field('Effects', '', `<div id="effects">${effectsHtml()}</div><div class="chiprow">${EFFECTS.map(e => `<button class="pchip" data-act="addfx" data-k="${e}">+ ${e}</button>`).join('')}</div>`)}
     ${field('Caption', `<span id="h-caption">${hintFor('caption')}</span>`, ta('caption', 4, ''), 'caption')}
     ${field('Comment keyword', 'for the auto reply, once it is live', `<input data-f="keyword" maxlength="120" value="${esc(it.keyword || '')}" placeholder="recipe">`)}
-    <section class="efield review"><button class="review-btn" data-act="review" ${C.review && C.review.loading ? 'disabled' : ''}>${C.review && C.review.loading ? 'Claude is reading...' : 'Review whole idea with Claude'}</button>
-      <p class="mini">Checks the hook, open loop, script and caption together, and flags anything that could get called out. Your words only change if you tap Use this.</p>
-      <div id="review">${reviewHtml()}</div></section>
+    <section class="efield chat" id="chat">${chatHtml()}</section>
     ${launched ? launchedHtml(it) : ''}
     <button class="btn-big save-btn" data-act="save">Save</button>
     <div class="row2" style="margin-top:4px"><button class="btn-ghost" data-act="dup">Duplicate</button><button class="btn-ghost danger" data-act="del" style="width:auto">Delete</button></div>
@@ -250,6 +287,24 @@ function renderEdit() {
 }
 function fitTitle(el) { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
 function aiItem() { const it = cur(); const o = {}; ['title', 'type', 'note', 'hook', 'open_loop', 'script', 'caption', 'keyword'].forEach(k => o[k] = it[k] || ''); return o; }
+/* ---------------------------------------------------------------- my playbook */
+async function openPlaybook() {
+  await flush(); C.prevView = C.view; C.view = 'playbook'; render(); window.scrollTo(0, 0);
+  if (C.playbook === null) {
+    const r = await sb().from('content_settings').select('playbook').eq('id', true);
+    C.playbook = r.error ? '' : ((r.data && r.data[0] && r.data[0].playbook) || '');
+    if (r.error) C.pbSaving = /relation|schema/i.test(r.error.message) ? 'Run the Content hub set-up again first' : r.error.message;
+    render();
+  }
+}
+function renderPlaybook() {
+  const v = C.playbook === null ? null : (C.playbook || STARTER_PLAYBOOK);
+  document.getElementById('app').innerHTML = `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="pbback">Back</button><span class="save-state">${esc(C.pbSaving)}</span></div>
+    <h1 style="font-size:40px;margin:0 0 8px">My playbook</h1>
+    <p class="muted">What actually works for you. Claude reads this before anything else, every time you ask it about an idea. Keep adding to it as you learn${C.playbook ? '' : '. I have started it with what you told me'}.</p>
+    ${v === null ? '<p class="muted">Loading...</p>' : `<textarea id="pb" rows="16" maxlength="8000">${esc(v)}</textarea>
+    <button class="btn-big save-btn" data-act="pbsave">Save playbook</button>`}`;
+}
 // Re-render the editor without losing your place on the page.
 function renderEditKeep() { const y = window.scrollY; renderEdit(); window.scrollTo(0, y); }
 function effectsHtml() {
@@ -393,6 +448,16 @@ document.addEventListener('click', async ev => {
     Object.assign(x, patch); AdminCommon.toast('Moved to ' + ST[b.dataset.to].label); return render();
   }
   if (act === 'back') { await flush(); C.view = 'upcoming'; C.edit = null; history.replaceState(null, '', '/content'); return render(); }
+  if (act === 'openpb') { ev.preventDefault(); return openPlaybook(); }
+  if (act === 'pbback') { C.view = C.prevView === 'edit' && cur() ? 'edit' : 'upcoming'; return render(); }
+  if (act === 'pbsave') {
+    const v = document.getElementById('pb').value.slice(0, 8000);
+    C.pbSaving = 'Saving...'; document.querySelector('.save-state').textContent = C.pbSaving;
+    const r = await sb().from('content_settings').upsert({ id: true, playbook: v, updated_at: new Date().toISOString() });
+    if (r.error) { C.pbSaving = 'Not saved'; AdminCommon.toast(r.error.message); }
+    else { C.playbook = v; C.pbSaving = 'Saved'; AdminCommon.toast('Playbook saved'); }
+    document.querySelector('.save-state').textContent = C.pbSaving; return;
+  }
   if (!it) return;
   if (act === 'status') { const patch = { status: b.dataset.s }; if (b.dataset.s === 'launched' && !it.posted_on) patch.posted_on = iso(today()); queueSave(patch, true); return renderEditKeep(); }
   if (act === 'settype') { queueSave({ type: it.type === b.dataset.t ? null : b.dataset.t }, true); return renderEditKeep(); }
@@ -404,6 +469,15 @@ document.addEventListener('click', async ev => {
   if (act === 'unlink') { queueSave({ media_id: null, media_thumb: null, media_permalink: null, insights: null, insights_at: null }, true); C.history = null; return renderEditKeep(); }
   if (act === 'morereels') return loadMedia(true);
   if (act === 'refresh') return refreshInsights();
+  if (act === 'askchat') {
+    const k = b.dataset.k; const msg = { hook: 'Help me with my hook. Keep it a curiosity hook.', open_loop: 'Help me with my open loop.', script: 'Help me with my script.', caption: 'Help me with my caption.' }[k];
+    document.getElementById('chat').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const t = document.getElementById('chat-text'); if (t) { t.value = msg; t.focus(); }
+    return;
+  }
+  if (act === 'quick') return sendChat(QUICK[+b.dataset.i][1]);
+  if (act === 'send') return sendChat((document.getElementById('chat-text') || {}).value);
+  if (act === 'clearchat') { queueSave({ ai_chat: [] }, true); C.chatErr = ''; return paintChat(); }
   if (act === 'save') { clearTimeout(saveTimer); await flush(); if (C.saving !== 'Not saved') { setSaving('Saved'); b.textContent = 'Saved'; AdminCommon.toast('Saved'); setTimeout(() => { if (b.isConnected) b.textContent = 'Save'; }, 1800); } return; }
   if (act === 'ask') {
     const k = b.dataset.k; await flush();
