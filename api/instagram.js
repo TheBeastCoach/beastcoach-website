@@ -368,6 +368,40 @@ async function insightsCheck(req, res) {
   return res.status(200).json({ account: ig.username, profile: prof.ok ? prof.body : metaError(prof), insights: account, latestPost: post });
 }
 
+
+// Read-only. Looks up another public business or creator account (Business Discovery) and reports which reel
+// fields Instagram returns for it, so we know what a competitor lookup can show. GET ?action=discovery_check&key=...&u=handle
+async function discoveryCheck(req, res) {
+  const q = req.query || {};
+  if (!process.env.IG_VERIFY_TOKEN || q.key !== process.env.IG_VERIFY_TOKEN) return res.status(403).json({ error: 'forbidden' });
+  const handle = String(q.u || '').replace(/^@/, '').trim();
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) return res.status(400).json({ error: 'add &u=their_username to the link' });
+  const token = process.env.IG_ACCESS_TOKEN;
+  if (!token) return res.status(500).json({ error: 'IG_ACCESS_TOKEN is not set in Vercel' });
+  const a = await igAccount(token);
+  if (a.error) return res.status(502).json({ error: 'no_instagram_account', ...a.error });
+  const ig = a.accounts[0];
+  const BASE = ['id', 'caption', 'like_count', 'comments_count', 'media_type', 'media_product_type', 'permalink', 'timestamp', 'thumbnail_url'];
+  const EXTRA = ['view_count', 'video_view_count', 'plays', 'ig_play_count', 'video_duration', 'duration', 'video_length'];
+  const ask = fields => graph(GRAPH + '/' + ig.id + '?fields=' + encodeURIComponent('business_discovery.username(' + handle + '){username,name,followers_count,media_count,media.limit(12){' + fields.join(',') + '}}'), token);
+  const basic = await ask(BASE);
+  if (!basic.ok) return res.status(200).json({ handle, works: false, error: metaError(basic).message || 'error ' + basic.status, hint: 'Business Discovery only works for public business or creator accounts.' });
+  const extra = {};
+  for (const f of EXTRA) {
+    const r = await ask(['id', 'media_product_type', f]);
+    if (!r.ok) { extra[f] = 'refused: ' + String(metaError(r).message || r.status).slice(0, 120); continue; }
+    const media = (r.body.business_discovery.media && r.body.business_discovery.media.data) || [];
+    const vals = media.filter(m => m[f] != null).map(m => m[f]);
+    extra[f] = vals.length ? 'YES, e.g. ' + vals.slice(0, 3).join(', ') : 'accepted but empty';
+  }
+  const bd = basic.body.business_discovery;
+  const media = (bd.media && bd.media.data) || [];
+  return res.status(200).json({
+    handle, works: true, followers: bd.followers_count, posts: bd.media_count, extra_fields: extra,
+    sample: media.slice(0, 5).map(m => ({ type: m.media_product_type, date: m.timestamp, likes: m.like_count, comments: m.comments_count, caption: String(m.caption || '').slice(0, 80) }))
+  });
+}
+
 /* ------------------------------------------------------------------ router */
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -384,6 +418,7 @@ async function handler(req, res) {
       if (action === 'check') return check(req, res);
       if (action === 'subscribe') return subscribe(req, res);
       if (action === 'insights_check') return insightsCheck(req, res);
+      if (action === 'discovery_check') return discoveryCheck(req, res);
       if (action === 'run') return run(req, res);
       if (action === 'content_insights') {
         if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
