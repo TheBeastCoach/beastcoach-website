@@ -11,8 +11,12 @@
 //   GET  /api/instagram?action=subscribe&key=...    turns on comment and DM webhooks for that account
 // From the admin page (/replies), signed in as the coach with MFA (checked with is_coach()):
 //   GET  ?action=rules | media[&after=] | activity     POST ?action=rule_save | rule_delete
+// From the Emails page (/emails), also coach only: see api/_email-campaigns.js
+//   GET  ?action=email_campaigns                       POST ?action=email_test | email_send
+// The timer (action=run) also sends queued emails, after the Instagram replies.
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
+const Emails = require('./_email-campaigns.js');
 
 const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
@@ -244,9 +248,9 @@ async function run(req, res) {
   const q = req.query || {};
   if (!process.env.IG_VERIFY_TOKEN || q.key !== process.env.IG_VERIFY_TOKEN) return res.status(403).json({ error: 'forbidden' });
   const token = process.env.IG_ACCESS_TOKEN;
-  if (!token) return res.status(500).json({ error: 'IG_ACCESS_TOKEN is not set' });
+  if (!token) { const emails = await Emails.processOutbox(); return res.status(500).json({ error: 'IG_ACCESS_TOKEN is not set', emails }); }
   const acc = await igAccount(token);
-  if (acc.error) return res.status(502).json({ error: 'not_connected', ...acc.error });
+  if (acc.error) { const emails = await Emails.processOutbox(); return res.status(502).json({ error: 'not_connected', ...acc.error, emails }); }
   const me = acc.accounts[0];
   const now = new Date().toISOString();
   // Anything stuck in "sending" for 10 minutes (a crash mid-send) is marked failed rather than sent twice.
@@ -276,7 +280,8 @@ async function run(req, res) {
       failed++;
     }
   }
-  return res.status(200).json({ due: due.length, sent, failed, skipped });
+  const emails = await Emails.processOutbox();
+  return res.status(200).json({ due: due.length, sent, failed, skipped, emails });
 }
 
 /* ------------------------------------------------------------------ setup helpers */
@@ -318,6 +323,10 @@ async function handler(req, res) {
       if (action === 'check') return check(req, res);
       if (action === 'subscribe') return subscribe(req, res);
       if (action === 'run') return run(req, res);
+      if (action === 'email_campaigns') {
+        if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
+        return Emails.campaigns(req, res);
+      }
       if (['rules', 'media', 'activity'].includes(action)) {
         if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
         if (action === 'rules') return adminRules(req, res);
@@ -333,6 +342,8 @@ async function handler(req, res) {
       let body = {}; try { body = raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
       if (action === 'rule_save') return adminRuleSave(req, res, body);
       if (action === 'rule_delete') return adminRuleDelete(req, res, body);
+      if (action === 'email_test') return Emails.test(req, res, body);
+      if (action === 'email_send') return Emails.send(req, res, body);
       return res.status(404).json({ error: 'not_found' });
     }
     return res.status(405).json({ error: 'method_not_allowed' });
