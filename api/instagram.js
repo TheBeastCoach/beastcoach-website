@@ -17,14 +17,19 @@
 // The timer (action=run) also sends queued emails, after the Instagram replies.
 // From the Content page (/content), coach only: GET ?action=content_insights&id=<item>, POST ?action=content_ai (Claude feedback);
 // the timer refreshes linked reels daily.
+// The Analytics page (/analytics) reads its tables straight from Supabase; the timer fills them (api/_analytics.js).
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 const Emails = require('./_email-campaigns.js');
 const Content = require('./_content.js');
+const Analytics = require('./_analytics.js');
 
 const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
 const MAX_SEND_PER_RUN = 25;
+const MAX_ATTEMPTS = 6;
+// Waits before trying a rate-limited DM again: 15, 30, 60, 120, 240 minutes. Private replies must go within 7 days of the comment.
+function retryDelayMs(attempts) { return 15 * 60000 * Math.pow(2, Math.max(0, attempts - 1)); }
 
 /* ------------------------------------------------------------------ helpers */
 function readRawBody(req) {
@@ -260,14 +265,23 @@ async function run(req, res) {
   // Anything stuck in "sending" for 10 minutes (a crash mid-send) is marked failed rather than sent twice.
   const stale = new Date(Date.now() - 10 * 60000).toISOString();
   await svc('PATCH', 'ig_queue?status=eq.sending&send_at=lt.' + encodeURIComponent(stale), { status: 'failed', error: 'Stopped while sending' }, 'return=minimal').catch(() => {});
-  const due = (await svc('GET', 'ig_queue?select=id,comment_id,rule_id,ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN)) || [];
-  let sent = 0, failed = 0, skipped = 0;
+  const dueQuery = cols => 'ig_queue?select=' + cols + 'ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN;
+  // Still sends if the attempts column hasn't been added yet (supabase/analytics.sql).
+  const due = (await svc('GET', dueQuery('id,comment_id,rule_id,attempts,')).catch(() => svc('GET', dueQuery('id,comment_id,rule_id,')))) || [];
+  let sent = 0, failed = 0, skipped = 0, retry = 0;
   for (const item of due) {
     const claimed = await svc('PATCH', 'ig_queue?id=eq.' + item.id + '&status=eq.queued', { status: 'sending' }, 'return=representation');
     if (!claimed || !claimed.length) continue; // another run took it
     const rule = item.ig_rules;
     if (!rule || !rule.active) { await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'skipped', error: 'Auto reply switched off' }, 'return=minimal'); skipped++; continue; }
     const dm = await graph(acc.base + '/' + me.id + '/messages', token, 'POST', { recipient: { comment_id: item.comment_id }, message: { text: rule.dm_text } });
+    // Meta's rate limit: put it back in the queue for later (no comment reply yet), and stop sending this run.
+    const attempts = (item.attempts || 0) + 1;
+    if (!dm.ok && Analytics.rateLimited(dm) && attempts < MAX_ATTEMPTS) {
+      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'queued', attempts, send_at: new Date(Date.now() + retryDelayMs(attempts)).toISOString(), error: 'Waiting: Meta rate limit (try ' + attempts + ' of ' + MAX_ATTEMPTS + ')' }, 'return=minimal');
+      retry++;
+      break;
+    }
     let replyText = null, replyErr = null;
     if (rule.reply_on) {
       replyText = pick(rule.replies);
@@ -277,16 +291,18 @@ async function run(req, res) {
       }
     }
     if (dm.ok) {
-      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'sent', sent_at: new Date().toISOString(), reply_text: replyText, error: replyErr }, 'return=minimal');
+      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'sent', sent_at: new Date().toISOString(), reply_text: replyText, error: replyErr, attempts }, 'return=minimal');
       sent++;
     } else {
-      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'failed', reply_text: replyText, error: ('DM: ' + (metaError(dm).message || dm.status) + (replyErr ? ' | ' + replyErr : '')).slice(0, 500) }, 'return=minimal');
+      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'failed', reply_text: replyText, attempts, error: ('DM: ' + (metaError(dm).message || dm.status) + (replyErr ? ' | ' + replyErr : '')).slice(0, 500) }, 'return=minimal');
       failed++;
     }
   }
   const emails = await Emails.processOutbox();
-  const content = await Content.refreshDaily({ igAccount, graph });
-  return res.status(200).json({ due: due.length, sent, failed, skipped, emails, content });
+  // When Meta has just said "too many calls", the number jobs wait for the next run.
+  const content = retry ? { skipped: 'rate limit' } : await Content.refreshDaily({ igAccount, graph });
+  const analytics = retry ? { skipped: 'rate limit' } : await Analytics.tick({ igAccount, graph });
+  return res.status(200).json({ due: due.length, sent, failed, skipped, retry, emails, content, analytics });
 }
 
 /* ------------------------------------------------------------------ setup helpers */
@@ -405,4 +421,4 @@ async function handler(req, res) {
   }
 }
 
-module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, normalise, randomDelayMs });
+module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, normalise, randomDelayMs, retryDelayMs });

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics | Beast Coach</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="admin-bar" id="bar"></header>
+<main class="admin-wrap" id="app"><p class="muted">Loading...</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin-common.js"></script>
+<script>
+/* Analytics hub (/analytics): Instagram growth, reels ranked, followers and stories. Coach only.
+   Reads the tables the timer fills (supabase/analytics.sql, api/_analytics.js) plus the Content hub's launched reels.
+   "Why your top reels worked" asks Claude through /api/instagram?action=content_ai (mode analyse). */
+const esc = AdminCommon.esc;
+const sb = () => AdminCommon.sb;
+const TABS = [['overview', 'Overview'], ['reels', 'Reels'], ['audience', 'Audience'], ['stories', 'Stories']];
+const PERIODS = [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months']];
+const SORTS = [['views', 'Views'], ['saved', 'Saves'], ['shares', 'Shares'], ['rate', 'Save rate'], ['rating', 'My rating']];
+const A = { tab: 'overview', period: 30, sort: 'views', allReels: false, allPlaces: false, daily: [], state: {}, audience: {}, audienceDay: null,
+  stories: [], thumbs: {}, reels: [], error: '', loaded: false, pick: null, ai: null, aiBusy: false, aiErr: '', pbDone: false };
+
+/* ---------------------------------------------------------------- helpers */
+const pad = n => String(n).padStart(2, '0');
+function melDay(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(t ? new Date(t) : new Date()); }
+function addDay(day, n) { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
+function dayLabel(day, o) { const [y, m, d] = day.split('-').map(Number); return new Intl.DateTimeFormat('en-AU', Object.assign({ day: 'numeric', month: 'short', timeZone: 'UTC' }, o || {})).format(new Date(Date.UTC(y, m - 1, d))); }
+function compact(n) {
+  if (typeof n !== 'number' || !isFinite(n)) return '-';
+  const a = Math.abs(n);
+  return a >= 1e6 ? (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : a >= 1e4 ? (n / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : Math.round(n).toLocaleString('en-AU');
+}
+function pct(n, d) { return d ? n / d * 100 : null; }
+function pctText(p) { return p == null ? '-' : (p >= 10 ? Math.round(p) : p.toFixed(1).replace(/\.0$/, '')) + '%'; }
+function change(cur, prev) {   // { text, cls } or null when there is nothing fair to compare
+  if (cur == null || prev == null || !prev) return null;
+  const c = (cur - prev) / prev * 100;
+  const r = Math.round(c);
+  return { text: (r > 0 ? '+' : '') + r + '%', cls: r > 0 ? 'an-up' : r < 0 ? 'an-down' : 'an-flat', raw: c };
+}
+const getNum = (d, k) => d && typeof d[k] === 'number' ? d[k] : null;
+function linkTaps(d) { return getNum(d, 'website_clicks') != null ? d.website_clicks : getNum(d, 'profile_links_taps'); }
+
+/* ---------------------------------------------------------------- data */
+function apiPost(action, body) {
+  return AdminCommon.session().then(s => fetch('/api/instagram?action=' + action, { method: 'POST', headers: { Authorization: 'Bearer ' + (s ? s.access_token : ''), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error && j.error !== 'server_error' ? j.error : (j.message || 'Something went wrong (' + r.status + ')')); return j; });
+}
+async function load() {
+  const since = addDay(melDay(), -800);
+  const [daily, state, aud, stories, reels] = await Promise.all([
+    sb().from('ig_daily').select('day,data,followers').gte('day', since).order('day', { ascending: true }).limit(1000),
+    sb().from('ig_analytics_state').select('key,value'),
+    sb().from('ig_audience').select('day,breakdown,data').order('day', { ascending: false }).limit(40),
+    sb().from('ig_stories').select('*').order('posted_at', { ascending: false }).limit(80),
+    sb().from('content_items').select('id,title,type,hook,posted_on,media_thumb,media_permalink,rating,insights').eq('status', 'launched')
+  ]);
+  const err = [daily, state, aud, stories, reels].find(r => r.error);
+  if (err) {
+    A.error = /relation|does not exist|schema cache/i.test(err.error.message) ? 'The Analytics set-up hasn\'t been run in Supabase yet.' : err.error.message;
+    return render();
+  }
+  A.daily = daily.data || [];
+  A.state = Object.fromEntries((state.data || []).map(r => [r.key, r.value]));
+  A.audience = {};
+  for (const r of aud.data || []) if (!A.audience[r.breakdown]) { A.audience[r.breakdown] = r.data || []; if (!A.audienceDay || r.day > A.audienceDay) A.audienceDay = r.day; }
+  A.stories = stories.data || [];
+  A.reels = reels.data || [];
+  A.loaded = true;
+  render();
+  const paths = A.stories.map(s => s.thumb_path).filter(Boolean);
+  if (paths.length) {
+    const r = await sb().storage.from('content-images').createSignedUrls(paths, 3600);
+    for (const x of (r.data || [])) if (x.signedUrl) A.thumbs[x.path] = x.signedUrl;
+    if (A.tab === 'stories') render();
+  }
+}
+
+/* ---------------------------------------------------------------- overview maths */
+function byDay() { return Object.fromEntries(A.daily.filter(r => r.data && !r.data._error).map(r => [r.day, r])); }
+function periodDays(n, offset) {   // complete days, newest last: yesterday back n days (offset shifts back)
+  const end = addDay(melDay(), -1 - (offset || 0));
+  const out = []; for (let i = n - 1; i >= 0; i--) out.push(addDay(end, -i)); return out;
+}
+function sumOver(days, map, fn) {
+  let total = 0, have = 0;
+  for (const d of days) { const r = map[d]; const v = r ? fn(r.data) : null; if (v != null) { total += v; have++; } }
+  return { total, have };
+}
+function followerSeries(map) {   // follower totals per day, worked backwards from today's count using follows minus unfollows
+  const now = A.state.followers && A.state.followers.count;
+  const days = Object.keys(map).sort();
+  if (!days.length || now == null) return {};
+  const out = {};
+  let total = now;
+  for (let d = addDay(melDay(), -1); d >= days[0]; d = addDay(d, -1)) {
+    const r = map[d];
+    if (r && typeof r.followers === 'number') total = r.followers;
+    out[d] = total;
+    const f = r ? getNum(r.data, 'follows') : null, u = r ? getNum(r.data, 'unfollows') : null;
+    if (f != null || u != null) total -= (f || 0) - (u || 0);
+  }
+  return out;
+}
+function reelsAround(day) {   // reels that went out that day or the 2 days before
+  const from = addDay(day, -2);
+  return A.reels.filter(r => r.posted_on && r.posted_on >= from && r.posted_on <= day).sort((a, b) => (b.posted_on > a.posted_on ? 1 : -1));
+}
+const reelName = r => (r.title || r.hook || 'a reel').trim().replace(/\s+/g, ' ').slice(0, 60);
+
+function overviewData() {
+  const map = byDay(), n = A.period;
+  const cur = periodDays(n), prev = periodDays(n, n);
+  const metric = fn => {
+    const c = sumOver(cur, map, fn), p = sumOver(prev, map, fn);
+    const fair = c.have >= n * 0.8 && p.have >= n * 0.8;
+    return { value: c.have ? c.total : null, have: c.have, ch: fair ? change(c.total, p.total) : null };
+  };
+  const views = metric(d => getNum(d, 'views'));
+  const saves = metric(d => getNum(d, 'saves'));
+  const shares = metric(d => getNum(d, 'shares'));
+  const visits = metric(d => getNum(d, 'profile_views'));
+  const taps = metric(linkTaps);
+  const follows = metric(d => getNum(d, 'follows'));
+  const unfollows = metric(d => getNum(d, 'unfollows'));
+  // Reach and accounts engaged count each person once, so a whole-period total can't be made by adding days.
+  // 7 and 30 days: Instagram's own totals (saved daily). 90 days and 12 months: the average day.
+  let reach, engaged;
+  const w = A.state.windows || {};
+  if (n === 7 || n === 30) {
+    const c = w['w' + n], p = w['p' + n];
+    reach = { value: c ? c.reach : null, ch: c && p ? change(c.reach, p.reach) : null, label: 'Accounts reached' };
+    engaged = { value: c ? c.accounts_engaged : null, ch: c && p ? change(c.accounts_engaged, p.accounts_engaged) : null, label: 'Accounts engaged' };
+  } else {
+    const avg = (days, k) => { const s = sumOver(days, map, d => getNum(d, k)); return s.have ? s.total / s.have : null; };
+    const fair = k => sumOver(cur, map, d => getNum(d, k)).have >= n * 0.8 && sumOver(prev, map, d => getNum(d, k)).have >= n * 0.8;
+    reach = { value: avg(cur, 'reach'), ch: fair('reach') ? change(avg(cur, 'reach'), avg(prev, 'reach')) : null, label: 'Reached a day, on average' };
+    engaged = { value: avg(cur, 'accounts_engaged'), ch: fair('accounts_engaged') ? change(avg(cur, 'accounts_engaged'), avg(prev, 'accounts_engaged')) : null, label: 'Engaged a day, on average' };
+  }
+  const covered = cur.filter(d => map[d]).length;
+  return { map, cur, prev, views, saves, shares, visits, taps, follows, unfollows, reach, engaged, covered };
+}
+
+function standouts(o) {
+  const out = [];
+  const vc = o.views.ch, sc = o.saves.ch, shc = o.shares.ch;
+  if (vc && sc && shc) {
+    const both = Math.min(sc.raw, shc.raw);
+    if (both - vc.raw >= 10) out.push(`Saves (${sc.text}) and shares (${shc.text}) grew faster than views (${vc.text}). People are keeping and passing on what you post, not just watching.`);
+    else if (vc.raw - Math.max(sc.raw, shc.raw) >= 15) out.push(`Views grew (${vc.text}) but saves (${sc.text}) and shares (${shc.text}) didn't keep up. More people saw your reels, fewer kept them.`);
+  }
+  // Best day
+  let best = null;
+  for (const d of o.cur) { const r = o.map[d]; const v = r ? getNum(r.data, 'views') : null; if (v != null && (!best || v > best.v)) best = { d, v }; }
+  if (best && o.views.have >= 5) {
+    const around = reelsAround(best.d);
+    out.push(`Your best day was ${dayLabel(best.d)} with ${compact(best.v)} views` + (around.length ? `, ${around[0].posted_on === best.d ? 'the day' : 'just after'} "${esc(reelName(around[0]))}" went out.` : '.'));
+  }
+  const pv = o.visits.ch, tp = o.taps.ch;
+  if (pv && tp && pv.raw >= 5 && tp.raw <= -5) out.push(`Profile visits rose (${pv.text}) while link taps fell (${tp.text}). More people looked at your profile, fewer tapped the link.`);
+  else if (pv && tp && tp.raw - pv.raw >= 15) out.push(`Link taps (${tp.text}) grew faster than profile visits (${pv.text}). Your profile is turning more visits into taps.`);
+  if (o.follows.value != null && o.views.value) {
+    const per = o.follows.value / o.views.value * 10000;
+    out.push(`You gained about ${per >= 10 ? Math.round(per) : per.toFixed(1)} followers for every 10,000 views.`);
+  }
+  return out.slice(0, 3);
+}
+
+/* ---------------------------------------------------------------- render */
+function render() {
+  const app = document.getElementById('app');
+  if (A.error) { app.innerHTML = `<h1>Analytics</h1><div class="card"><p>${esc(A.error)}</p><p class="mini">Open Supabase, SQL Editor, and run supabase/analytics.sql.</p></div>`; return; }
+  if (!A.loaded) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
+  const user = A.state.followers && A.state.followers.username;
+  const tabs = TABS.map(([k, l]) => `<button role="tab" aria-selected="${A.tab === k}" class="${A.tab === k ? 'on' : ''}" data-act="tab" data-k="${k}">${l}</button>`).join('');
+  const body = A.tab === 'reels' ? reelsHtml() : A.tab === 'audience' ? audienceHtml() : A.tab === 'stories' ? storiesHtml() : overviewHtml();
+  app.innerHTML = `<div class="an-head"><h1>Analytics</h1>${user ? `<span>@${esc(user)}</span>` : ''}</div>
+    <div class="seg an-tabs" role="tablist" aria-label="Analytics sections">${tabs}</div>${body}`;
+}
+
+function tile(value, label, ch, note) {
+  return `<div class="an-tile"><b>${value}</b><span>${label}</span><small class="${ch ? ch.cls : 'an-flat'}">${ch ? ch.text + (note || '') : '&nbsp;'}</small></div>`;
+}
+
+function overviewHtml() {
+  const o = overviewData(), n = A.period;
+  const periods = PERIODS.map(([k, l]) => `<button class="${n === k ? 'on' : ''}" data-act="period" data-k="${k}" aria-pressed="${n === k}">${l}</button>`).join('');
+  const bf = A.state.backfill;
+  if (!A.daily.length) {
+    return `<div class="an-periods">${periods}</div><div class="an-empty">Your history is being pulled from Instagram now, a couple of days at a time.<br>The last 90 days will be here within a few hours. Check back soon.</div>`;
+  }
+  const cover = o.covered < n - 1 ? `<p class="an-cover">Based on ${o.covered} of ${n} days so far. ${n > 90 ? 'Instagram only keeps 90 days, so the rest fills in day by day.' : bf && !bf.done ? 'Still filling in history.' : ''}</p>` : '';
+  const prevNote = ' vs previous ' + (n === 365 ? '12 months' : n + ' days');
+
+  // Followers
+  const series = followerSeries(o.map);
+  const pts = o.cur.filter(d => series[d] != null).map(d => ({ d, v: series[d] }));
+  const nowF = A.state.followers && A.state.followers.count;
+  const gained = o.follows.value != null ? o.follows.value - (o.unfollows.value || 0) : null;
+  let chart = '', jump = '';
+  if (pts.length >= 2) {
+    const min = Math.min(...pts.map(p => p.v)), max = Math.max(...pts.map(p => p.v));
+    const span = max - min || 1, W = 340, H = 110;
+    const xy = pts.map((p, i) => [Math.round(i / (pts.length - 1) * W * 10) / 10, Math.round((H - 8 - (p.v - min) / span * (H - 20)) * 10) / 10]);
+    const line = xy.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+    // Biggest jump
+    let big = null;
+    for (const d of o.cur) { const r = o.map[d]; if (!r) continue; const net = (getNum(r.data, 'follows') || 0) - (getNum(r.data, 'unfollows') || 0); if (getNum(r.data, 'follows') != null && (!big || net > big.net)) big = { d, net }; }
+    let dot = '';
+    if (big && big.net > 0) {
+      const i = pts.findIndex(p => p.d === big.d);
+      if (i >= 0) dot = `<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="5" fill="#FFC21F"></circle>`;
+      const around = reelsAround(big.d);
+      jump = `<p class="an-note"><span class="dot">&#9679;</span> ${dayLabel(big.d)}: biggest jump (+${big.net.toLocaleString('en-AU')}).${around.length ? ` "${esc(reelName(around[0]))}" went out ${around[0].posted_on === big.d ? 'that day' : dayLabel(around[0].posted_on)}.` : ''}</p>`;
+    }
+    chart = `<svg class="an-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Followers over the ${esc(PERIODS.find(p => p[0] === n)[1])}, from ${min.toLocaleString('en-AU')} to ${pts[pts.length - 1].v.toLocaleString('en-AU')}">
+      <path d="${line} L${W} ${H} L0 ${H} Z" fill="#C6F432" fill-opacity="0.12"></path><path d="${line}" fill="none" stroke="#C6F432" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>${dot}</svg>`;
+  }
+  const followers = `<div class="an-card"><span class="an-label">Followers</span>
+    <div class="an-big"><b>${nowF != null ? nowF.toLocaleString('en-AU') : '-'}</b>${gained != null ? `<span class="${gained >= 0 ? 'an-up' : 'an-down'}">${gained >= 0 ? '+' : ''}${gained.toLocaleString('en-AU')} in ${n === 365 ? '12 months' : n + ' days'}</span>` : ''}</div>${chart}${jump}</div>`;
+
+  const tiles = `<div class="an-tiles">
+    ${tile(compact(o.views.value), 'Views', o.views.ch, prevNote)}
+    ${tile(compact(o.reach.value), o.reach.label, o.reach.ch)}
+    ${tile(compact(o.visits.value), 'Profile visits', o.visits.ch)}
+    ${tile(compact(o.taps.value), 'Link taps', o.taps.ch)}
+    ${tile(compact(o.engaged.value), o.engaged.label, o.engaged.ch)}
+    ${tile(compact(o.saves.value), 'Saves', o.saves.ch)}
+    ${tile(compact(o.shares.value), 'Shares', o.shares.ch)}
+    <div class="an-tile"><b>${compact(o.follows.value)}</b><span>Follows${o.unfollows.value != null ? ', ' + compact(o.unfollows.value) + ' unfollows' : ''}</span><small class="an-flat">${gained != null ? 'Net ' + (gained >= 0 ? '+' : '') + gained.toLocaleString('en-AU') : '&nbsp;'}</small></div>
+  </div>`;
+
+  // Views per day (or per month for 12 months)
+  let groups;
+  if (n === 365) {
+    const m = {};
+    for (const d of o.cur) { const k = d.slice(0, 7); (m[k] = m[k] || []).push(d); }
+    groups = Object.keys(m).sort().map(k => ({ key: k, days: m[k], label: dayLabel(k + '-01', { day: undefined, month: 'short', year: '2-digit' }) }));
+    if (groups.length > 12) groups = groups.slice(-12);   // the first part-month would repeat this month
+  } else groups = o.cur.map(d => ({ key: d, days: [d], label: dayLabel(d) }));
+  const vals = groups.map(g => { const s = sumOver(g.days, o.map, d => getNum(d, 'views')); return s.have ? s.total : null; });
+  const top = Math.max(1, ...vals.filter(v => v != null));
+  const bestI = vals.indexOf(Math.max(...vals.filter(v => v != null)));
+  const bars = groups.map((g, i) => {
+    const v = vals[i];
+    const cls = v == null ? 'none' : A.pick === i ? 'sel' : i === bestI ? 'hot' : '';
+    return `<span class="${cls}" style="height:${v == null ? 3 : Math.max(3, v / top * 100)}%" data-i="${i}"></span>`;
+  }).join('');
+  let pick = '';
+  if (A.pick != null && groups[A.pick]) {
+    const g = groups[A.pick], v = vals[A.pick];
+    const posted = n === 365 ? A.reels.filter(r => r.posted_on && r.posted_on.slice(0, 7) === g.key) : reelsAround(g.key).filter(r => r.posted_on === g.key);
+    pick = `<b>${n === 365 ? esc(g.label) : dayLabel(g.key, { weekday: 'short' })}:</b> ${v == null ? 'not saved yet' : compact(v) + ' views'}${posted.length ? '. Posted: ' + posted.slice(0, 3).map(r => `<a href="/content?id=${r.id}">${esc(reelName(r))}</a>`).join(', ') + (posted.length > 3 ? ' and ' + (posted.length - 3) + ' more' : '') : ''}`;
+  }
+  const mid = groups[Math.floor(groups.length / 2)];
+  const viewsCard = `<div class="an-card"><div class="an-row"><b>${n === 365 ? 'Views per month' : 'Views per day'}</b><span class="mini">Tap a ${n === 365 ? 'month' : 'day'} for its reels</span></div>
+    <div class="an-bars" id="bars" role="img" aria-label="${n === 365 ? 'Views per month' : 'Views per day'}">${bars}</div>
+    <div class="an-axis"><span>${esc(groups[0].label)}</span><span>${esc(mid.label)}</span><span>${esc(groups[groups.length - 1].label)}</span></div>
+    <p class="an-pick" aria-live="polite">${pick}</p></div>`;
+
+  const notes = standouts(o);
+  const stand = notes.length ? `<div class="an-stand"><h2>What stood out</h2>${notes.map(t => `<p>${t}</p>`).join('')}</div>` : '';
+  const updated = A.state.daily_day ? 'Saved daily from Instagram, last on ' + dayLabel(A.state.daily_day) + '.' : 'Saved daily from Instagram.';
+  const history = bf && !bf.done ? ` Filling in history: ${bf.left} days to go.` : A.daily.length ? ` History from ${dayLabel(A.daily[0].day, { year: 'numeric' })}.` : '';
+  return `<div class="an-periods">${periods}</div>${cover}${followers}${tiles}${viewsCard}${stand}<p class="an-foot">${updated}${history}</p>`;
+}
+
+/* ---------------------------------------------------------------- reels */
+function reelStat(r, k) {
+  const n = r.insights || {};
+  if (k === 'rate') return n.views ? (n.saved || 0) / n.views : null;
+  if (k === 'rating') return r.rating || null;
+  return typeof n[k] === 'number' ? n[k] : null;
+}
+function stars(r) {
+  if (!r.rating) return '<span class="mini" style="margin:0">Not rated</span>';
+  let s = ''; for (let i = 0; i < 5; i++) s += `<span class="${i < r.rating ? 'on' : ''}">&#9733;</span>`;
+  return `<span class="an-stars" aria-label="Rated ${r.rating} out of 5">${s}</span>`;
+}
+function reelsHtml() {
+  const withNums = A.reels.filter(r => r.insights && typeof r.insights.views === 'number');
+  const waiting = A.reels.length - withNums.length;
+  const sorts = SORTS.map(([k, l]) => `<button class="${A.sort === k ? 'on' : ''}" data-act="sort" data-k="${k}" aria-pressed="${A.sort === k}">${l}</button>`).join('');
+  if (!withNums.length) return `<div class="an-sorts">${sorts}</div><div class="an-empty">${A.reels.length ? `Your ${A.reels.length} launched reels are getting their numbers from Instagram. Check back in an hour.` : 'Launched reels from the Content hub show up here, ranked.'}</div>`;
+  const list = withNums.filter(r => A.sort !== 'rating' || r.rating).filter(r => A.sort !== 'rate' || (r.insights.views || 0) >= 1000)
+    .sort((a, b) => (reelStat(b, A.sort) || 0) - (reelStat(a, A.sort) || 0) || (b.insights.views - a.insights.views));
+  const since = addDay(melDay(), -90);
+  let base = withNums.filter(r => r.posted_on && r.posted_on >= since);
+  const baseLabel = base.length >= 3 ? 'Your average reel, last 90 days' : 'Your average reel';
+  if (base.length < 3) base = withNums;
+  const tv = base.reduce((s, r) => s + r.insights.views, 0);
+  const avg = `<div class="an-card"><span class="an-label">${baseLabel} (${base.length} reels)</span><div class="an-avg">
+    <div><b>${compact(tv / base.length)}</b><span>views</span></div>
+    <div><b>${pctText(pct(base.reduce((s, r) => s + (r.insights.saved || 0), 0), tv))}</b><span>saved</span></div>
+    <div><b>${pctText(pct(base.reduce((s, r) => s + (r.insights.shares || 0), 0), tv))}</b><span>shared</span></div></div></div>`;
+  const shown = A.allReels ? list : list.slice(0, 5);
+  const rows = shown.map((r, i) => {
+    const n = r.insights;
+    const date = r.posted_on ? dayLabel(r.posted_on) : '';
+    const rate = n.views ? pctText(pct(n.saved || 0, n.views)) + ' saved' : '';
+    return `<a class="an-reel" href="/content?id=${r.id}"><span class="an-rank${i < 3 ? ' top' : ''}">${i + 1}</span>
+      ${r.media_thumb ? `<img class="an-thumb" src="${esc(r.media_thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'an-thumb'}))">` : '<span class="an-thumb"></span>'}
+      <span class="an-reel-b"><b>${esc(reelName(r))}</b>
+        <span>${date ? date + ' · ' : ''}<strong>${compact(n.views)}</strong> views · ${compact(n.saved || 0)} saves · ${compact(n.shares || 0)} shares${A.sort === 'rate' && rate ? ' · <strong>' + rate + '</strong>' : ''}</span>
+        ${stars(r)}</span></a>`;
+  }).join('');
+  const more = list.length > 5 ? `<button class="an-more" data-act="allreels">${A.allReels ? 'Show top 5' : 'Show all ' + list.length}</button>` : '';
+  const emptySort = !list.length ? `<div class="an-empty">${A.sort === 'rating' ? 'No reels rated yet. Rate them in the Content hub, under Launched.' : 'No reels with 1,000 views yet.'}</div>` : '';
+  const wait = waiting ? `<p class="an-foot" style="margin-bottom:14px">${waiting} more reel${waiting === 1 ? ' is' : 's are'} still getting numbers from Instagram.</p>` : '';
+  return `<div class="an-sorts">${sorts}</div>${avg}${emptySort}${rows}${more}${wait}${claudeHtml(withNums.length)}`;
+}
+function claudeHtml(count) {
+  let inner;
+  if (A.ai) {
+    inner = `<ul>${A.ai.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      ${A.ai.playbook ? `<p style="color:var(--ink)">Lines for your playbook:</p><div class="an-pb">${esc(A.ai.playbook)}</div>
+        ${A.pbDone ? '<p class="an-up">Added to your playbook.</p>' : '<button class="an-ask" data-act="addpb">Add to my playbook</button>'}` : ''}
+      <button class="an-more" data-act="ask">Ask again</button>`;
+  } else {
+    inner = `<p>Claude compares your top 10 with the rest: hooks, length, type and posting day. It can add what it finds to your playbook if you agree.</p>
+      ${A.aiErr ? `<p class="an-down" role="alert">${esc(A.aiErr)}</p>` : ''}
+      <button class="an-ask" data-act="ask" ${A.aiBusy || count < 6 ? 'disabled' : ''}>${A.aiBusy ? 'Claude is looking...' : 'Ask Claude'}</button>
+      ${count < 6 ? '<p class="mini">Needs at least 6 reels with numbers.</p>' : ''}`;
+  }
+  return `<div class="an-stand" style="margin-top:14px"><h2>Why your top reels worked</h2>${inner}</div>`;
+}
+
+/* ---------------------------------------------------------------- audience */
+const COUNTRY = (() => { try { return new Intl.DisplayNames(['en-AU'], { type: 'region' }); } catch (e) { return null; } })();
+function hbars(list, nameFn) {
+  const total = list.reduce((s, x) => s + x.v, 0) || 1;
+  const top = list[0] ? list[0].v : 1;
+  return list.map(x => `<div class="an-hbar"><div class="an-row"><span>${esc(nameFn(x.k))}</span><em>${pctText(x.v / total * 100)}</em></div><div class="an-track"><i style="width:${Math.max(2, x.v / top * 100)}%"></i></div></div>`).join('');
+}
+function audienceHtml() {
+  const a = A.audience;
+  if (!a.age && !a.gender && !a.country && !a.city) return '<div class="an-empty">Your followers\' age, gender and places arrive with the first weekly update, within the hour.</div>';
+  let out = '';
+  if (a.gender && a.gender.length) {
+    const g = Object.fromEntries(a.gender.map(x => [x.k, x.v]));
+    const t = (g.F || 0) + (g.M || 0) + (g.U || 0) || 1;
+    const w = (g.F || 0) / t * 100, m = (g.M || 0) / t * 100, u = (g.U || 0) / t * 100;
+    out += `<div class="an-card"><b style="color:var(--ink)">Followers by gender</b>
+      <div class="an-gender" role="img" aria-label="Women ${pctText(w)}, men ${pctText(m)}, not shared ${pctText(u)}"><span style="width:${w}%;background:#C6F432"></span><span style="width:${m}%;background:#B79CFF"></span><span style="width:${u}%;background:#5E6254"></span></div>
+      <div class="an-key"><span><i style="background:#C6F432"></i>Women ${pctText(w)}</span><span><i style="background:#B79CFF"></i>Men ${pctText(m)}</span>${u ? `<span class="muted">Not shared ${pctText(u)}</span>` : ''}</div></div>`;
+  }
+  if (a.age && a.age.length) {
+    const ages = a.age.slice().sort((x, y) => parseInt(x.k, 10) - parseInt(y.k, 10));
+    const t = ages.reduce((s, x) => s + x.v, 0) || 1, top = Math.max(...ages.map(x => x.v));
+    out += `<div class="an-card"><b style="color:var(--ink)">Age</b><div class="an-ages">${ages.map(x => {
+      const p = x.v / t * 100;
+      return `<div><b>${Math.round(p)}%</b><i class="${x.v === top ? 'hot' : ''}" style="height:${Math.max(3, x.v / top * 110)}px"></i><span>${esc(x.k.replace('-', ' to '))}</span></div>`;
+    }).join('')}</div></div>`;
+  }
+  const n = A.allPlaces ? 15 : 5;
+  if (a.country && a.country.length) out += `<div class="an-card"><b style="color:var(--ink)">Top countries</b>${hbars(a.country.slice(0, n), k => (COUNTRY && COUNTRY.of(k)) || k)}</div>`;
+  if (a.city && a.city.length) out += `<div class="an-card"><b style="color:var(--ink)">Top cities</b>${hbars(a.city.slice(0, n), k => k.split(',')[0])}</div>`;
+  if ((a.country || []).length > 5 || (a.city || []).length > 5) out += `<button class="an-more" data-act="allplaces">${A.allPlaces ? 'Show top 5' : 'Show more places'}</button>`;
+  return out + `<p class="an-foot">Followers only. Percentages are of the followers Instagram shares details for. Updated weekly${A.audienceDay ? ', last on ' + dayLabel(A.audienceDay) : ''}.</p>`;
+}
+
+/* ---------------------------------------------------------------- stories */
+function kept(s) {
+  const n = s.insights || {}, nav = n.navigation || {};
+  const seen = n.views || n.reach;
+  if (!seen || !n.navigation) return null;
+  const left = (nav.tap_exit || 0) + (nav.swipe_forward || 0);
+  return Math.max(0, Math.min(100, (1 - left / seen) * 100));
+}
+function storyWhen(t) {
+  const d = melDay(t), today = melDay();
+  const time = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Melbourne' }).format(new Date(t)).replace(' ', '').toLowerCase();
+  return (d === today ? 'Today' : d === addDay(today, -1) ? 'Yesterday' : dayLabel(d)) + ', ' + time;
+}
+function storiesHtml() {
+  const warn = `<div class="an-warn"><b>Stories disappear after 24 hours.</b> Their numbers are saved here every hour while they're up, so you keep them.</div>`;
+  if (!A.stories.length) return warn + `<div class="an-empty">No stories saved yet. Your next story will show up here within an hour of posting.</div>`;
+  const since = Date.now() - 30 * 86400000;
+  const recent = A.stories.filter(s => s.posted_at && Date.parse(s.posted_at) >= since);
+  const reachAvg = recent.length ? recent.reduce((t, s) => t + ((s.insights || {}).reach || 0), 0) / recent.length : null;
+  const ks = recent.map(kept).filter(k => k != null);
+  const summary = `<div class="an-card"><span class="an-label">Last 30 days</span><div class="an-avg">
+    <div><b>${recent.length}</b><span>stories</span></div><div><b>${compact(reachAvg)}</b><span>average reach</span></div>
+    <div><b>${ks.length ? Math.round(ks.reduce((a, b) => a + b, 0) / ks.length) + '%' : '-'}</b><span>kept watching</span></div></div></div>`;
+  const rows = A.stories.slice(0, 40).map(s => {
+    const n = s.insights || {}, k = kept(s);
+    const live = s.posted_at && Date.now() - Date.parse(s.posted_at) < 86400000;
+    const title = s.caption ? s.caption.split(/\r?\n/)[0].slice(0, 50) : (s.media_type === 'VIDEO' ? 'Video story' : 'Photo story');
+    const url = s.thumb_path && A.thumbs[s.thumb_path];
+    const thumb = url ? `<img class="an-thumb" src="${esc(url)}" alt="">` : '<span class="an-thumb"></span>';
+    const stat = (v, l) => `<span><b>${v}</b><span>${l}</span></span>`;
+    return `<div class="an-story${live ? ' live' : ''}">${s.permalink ? `<a href="${esc(s.permalink)}" target="_blank" rel="noopener" aria-label="Open story on Instagram">${thumb}</a>` : thumb}
+      <span class="an-reel-b"><span class="an-row"><b>${esc(title)}${live ? '<span class="an-live">Live</span>' : ''}</b><span style="white-space:nowrap">${s.posted_at ? storyWhen(s.posted_at) : ''}</span></span>
+        <span class="an-sgrid">${stat(compact(n.reach), 'reach')}${stat(compact(n.replies), 'replies')}${stat(k == null ? '-' : Math.round(k) + '%', 'kept watching')}${stat(compact(n.shares), 'shares')}</span>
+        ${live ? `<span>Last saved ${storyWhen(s.captured_at).split(', ')[1]}</span>` : ''}</span></div>`;
+  }).join('');
+  return warn + summary + rows + `<p class="an-foot">"Kept watching" is the share of viewers who didn't swipe away or exit on that story. Instagram doesn't share link sticker taps.</p>`;
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click', async e => {
+  const bar = e.target.closest('#bars span');
+  if (bar) { const i = +bar.dataset.i; A.pick = A.pick === i ? null : i; return render(); }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'tab') { A.tab = b.dataset.k; A.pick = null; history.replaceState(null, '', A.tab === 'overview' ? location.pathname : '#' + A.tab); render(); return window.scrollTo(0, 0); }
+  if (act === 'period') { A.period = +b.dataset.k; A.pick = null; return render(); }
+  if (act === 'sort') { A.sort = b.dataset.k; A.allReels = false; return render(); }
+  if (act === 'allreels') { A.allReels = !A.allReels; return render(); }
+  if (act === 'allplaces') { A.allPlaces = !A.allPlaces; return render(); }
+  if (act === 'ask') {
+    A.aiBusy = true; A.aiErr = ''; A.ai = null; A.pbDone = false; render();
+    try { const r = await apiPost('content_ai', { mode: 'analyse' }); A.ai = { findings: r.findings || [], playbook: r.playbook || '', current: r.current || '' }; }
+    catch (err) { A.aiErr = err.message; }
+    A.aiBusy = false; return render();
+  }
+  if (act === 'addpb') {
+    b.disabled = true;
+    const cur = await sb().from('content_settings').select('playbook').eq('id', true);
+    if (cur.error) { b.disabled = false; return AdminCommon.toast(cur.error.message); }
+    // No saved playbook yet means Claude used the starter one, so the new lines go under that.
+    const before = (cur.data && cur.data[0] && cur.data[0].playbook) || A.ai.current || '';
+    const next = (before.trim() ? before.trim() + '\n' : '') + A.ai.playbook.trim();
+    const r = await sb().from('content_settings').upsert({ id: true, playbook: next.slice(0, 8000), updated_at: new Date().toISOString() });
+    if (r.error) { b.disabled = false; return AdminCommon.toast(r.error.message); }
+    A.pbDone = true; AdminCommon.toast('Added to your playbook'); return render();
+  }
+});
+
+AdminCommon.start({ page: 'analytics', onReady: () => {
+  const h = location.hash.slice(1);
+  if (TABS.some(t => t[0] === h)) A.tab = h;
+  render(); load();
+} });
+</script>
+</body>
+</html>

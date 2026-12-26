@@ -1,4 +1,4 @@
-/* Shared by the coach-only admin pages (/admin, /replies, /emails, /content).
+/* Shared by the coach-only admin pages (/admin, /replies, /emails, /content, /analytics).
    Sign-in, the authenticator code and the session all live in the coaching portal (/coach): these pages reuse that
    session (same browser tab), and send you to /coach to sign in when there isn't one. */
 (function () {
@@ -19,10 +19,10 @@
   }
   async function session() { const { data } = await sb.auth.getSession(); return data.session; }
 
-  // The switch between the admin areas. page: 'coach' | 'replies' | 'emails' | 'content' | 'admin'
+  // The switch between the admin areas. page: 'coach' | 'replies' | 'emails' | 'content' | 'analytics' | 'admin'
   function switchHtml(page) {
     const a = (p, href, label) => `<a href="${href}"${page === p ? ' aria-current="page"' : ''}>${label}</a>`;
-    return `<nav class="admin-switch" aria-label="Admin areas">${a('coach', '/coach', 'Coaching<span class="lg"> portal</span>')}${a('replies', '/replies', '<span class="lg">Beast Coach </span>Replies')}${a('emails', '/emails', 'Emails')}${a('content', '/content', 'Content')}</nav>`;
+    return `<nav class="admin-switch" aria-label="Admin areas">${a('coach', '/coach', 'Coaching<span class="lg"> portal</span>')}${a('replies', '/replies', '<span class="lg">Beast Coach </span>Replies')}${a('emails', '/emails', 'Emails')}${a('content', '/content', 'Content')}${a('analytics', '/analytics', 'Analytics')}</nav>`;
   }
   function bar(page, email) {
     const el = document.getElementById('bar'); if (!el) return;

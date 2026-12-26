@@ -3,7 +3,7 @@
 // straight from the browser under the coach-only rules in supabase/content-hub.sql.
 //
 //   GET ?action=content_insights&id=<item>   fetch the reel's numbers now, save today's snapshot (coach only)
-//   the timer (action=run)                   once a day, refresh launched reels from the last 90 days
+//   the timer (action=run)                   once a day, refresh launched reels from the last 90 days (older ones weekly)
 const { svc } = require('./_coaching.js');
 
 const METRICS = ['views', 'reach', 'saved', 'shares', 'likes', 'comments', 'total_interactions'];
@@ -59,15 +59,22 @@ async function insightsNow(req, res, ig) {
   return res.status(200).json({ insights: result.numbers, error: result.error, at: new Date().toISOString(), history });
 }
 
+// Reels from the last 90 days refresh every day; older ones once a week (for the Analytics reel rankings).
+function refreshDue(it, since, now) {
+  if (!it.insights_at) return true;
+  const recent = !it.posted_on || it.posted_on >= since;
+  if (recent) return melbourneDay(it.insights_at) !== melbourneDay(now);
+  return (now || Date.now()) - Date.parse(it.insights_at) >= 7 * 86400000;
+}
+
 // Called by the every-minute timer. Never throws.
 async function refreshDaily(ig) {
   try {
     const token = process.env.IG_ACCESS_TOKEN;
     if (!token) return { skipped: 'no token' };
     const since = melbourneDay(Date.now() - 90 * 86400000);
-    const items = (await svc('GET', 'content_items?select=id,media_id,insights_at&status=eq.launched&media_id=not.is.null&or=(posted_on.is.null,posted_on.gte.' + since + ')&order=insights_at.asc.nullsfirst&limit=50')) || [];
-    const today = melbourneDay();
-    const due = items.filter(i => !i.insights_at || melbourneDay(i.insights_at) !== today).slice(0, PER_RUN);
+    const items = (await svc('GET', 'content_items?select=id,media_id,insights_at,posted_on&status=eq.launched&media_id=not.is.null&order=insights_at.asc.nullsfirst&limit=60')) || [];
+    const due = items.filter(i => refreshDue(i, since)).slice(0, PER_RUN);
     if (!due.length) return { refreshed: 0 };
     const acc = await ig.igAccount(token);
     if (acc.error) return { error: 'not connected' };
@@ -81,7 +88,7 @@ async function refreshDaily(ig) {
   } catch (e) { console.error('content insights:', e.message); return { error: e.message }; }
 }
 
-module.exports = { insightsNow, refreshDaily, fetchMediaInsights, melbourneDay };
+module.exports = { insightsNow, refreshDaily, refreshDue, fetchMediaInsights, melbourneDay };
 
 /* ------------------------------------------------------------------ Claude: feedback on an idea */
 // POST ?action=content_ai (coach only). { mode: 'review' | 'field', field?: 'hook'|'open_loop'|'script'|'caption', item: {...} }
@@ -271,5 +278,51 @@ async function importReels(req, res, body, ig) {
 }
 module.exports.importReels = importReels;
 
-module.exports.aiAssist = (req, res, body) => (body && body.mode === 'chat') ? aiChat(req, res, body) : aiAssist(req, res, body);
-module.exports._ai = { promptFor, parseJson, noDashes, cleanItem, VOICE, chatSystem, cleanMessages, DEFAULT_PLAYBOOK };
+
+/* ------------------------------------------------------------------ Claude: why the top reels worked (Analytics page) */
+// POST ?action=content_ai { mode: 'analyse' } (coach only). Compares the 10 most viewed launched reels with the rest.
+// Reply: { findings: ["..."], playbook: "lines Stefan could add to his playbook" }. Nothing is saved unless he taps Add.
+function reelLine(x) {
+  const n = x.insights || {}, v = n.views || 0;
+  const wd = x.posted_on ? new Intl.DateTimeFormat('en-AU', { weekday: 'short', timeZone: 'UTC' }).format(new Date(x.posted_on + 'T00:00:00Z')) : '?';
+  const words = (String(x.script || '').trim().match(/\S+/g) || []).length;
+  return '- "' + String(x.hook || x.title || '').trim().slice(0, 160) + '"' + (x.type ? ' [' + x.type + ']' : '') + ', posted ' + (x.posted_on || '?') + ' (' + wd + ')' +
+    ', ' + v + ' views, ' + (n.saved || 0) + ' saves, ' + (n.shares || 0) + ' shares' + (words ? ', script ' + words + ' words' : '') +
+    (x.rating ? ', his rating ' + x.rating + '/5' : '') + (x.how_it_went && x.how_it_went.trim() ? '. His notes: ' + x.how_it_went.trim().slice(0, 160) : '');
+}
+async function aiAnalyse(req, res) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return res.status(500).json({ error: 'Claude is not set up (ANTHROPIC_API_KEY)' });
+  const items = ((await svc('GET', 'content_items?select=title,type,hook,script,posted_on,rating,insights,how_it_went&status=eq.launched&limit=300')) || [])
+    .filter(x => x.insights && typeof x.insights.views === 'number').sort((a, b) => b.insights.views - a.insights.views);
+  if (items.length < 6) return res.status(400).json({ error: 'Claude needs at least 6 launched reels with numbers to compare.' });
+  const lim = await svc('POST', 'rpc/coach_ai_use_coach', { p_limit: 200 }).catch(() => null);
+  const row = Array.isArray(lim) ? lim[0] : lim;
+  if (row && row.allowed === false) return res.status(429).json({ error: 'That is the Beast AI limit for today. It resets at midnight.' });
+  const settings = await svc('GET', 'content_settings?select=playbook&id=eq.true').catch(() => []);
+  const playbook = settings && settings[0] && settings[0].playbook ? settings[0].playbook.trim() : DEFAULT_PLAYBOOK;
+  const top = items.slice(0, 10), rest = items.slice(10, 60);
+  const prompt = `Here are Stefan's reels with their Instagram numbers.\n\nHIS 10 MOST VIEWED:\n${top.map(reelLine).join('\n')}\n\nTHE REST (${rest.length}):\n${rest.map(reelLine).join('\n')}\n\n` +
+    `HIS CURRENT PLAYBOOK:\n${playbook.slice(0, 6000)}\n\n` +
+    `What do the top reels have in common that the rest don't? Look at the hooks, type of video, script length, posting day, and saves and shares compared with views. ` +
+    `Be honest about how sure you can be: with this few reels, say when a pattern could be chance, and say when views were probably driven by something outside the reel itself. Don't repeat what his playbook already says unless the numbers contradict it.\n\n` +
+    `Reply with JSON only, no other text, in exactly this shape:\n{"findings": ["3 to 5 short findings, most useful first, each naming the reels or numbers it is based on"], "playbook": "2 to 4 lines starting with '- ' that he could add to his playbook, written in his voice (first person)"}`;
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: 1800, system: VOICE, messages: [{ role: 'user', content: prompt }] })
+    });
+  } catch (e) { return res.status(502).json({ error: 'Could not reach Claude. Try again in a moment.' }); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) return res.status(502).json({ error: 'Claude is busy. Try again in a moment.' });
+  const text = (j && j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  let out;
+  try { out = noDashes(parseJson(text)); } catch (e) { return res.status(502).json({ error: 'Claude replied in an unexpected way. Try again.' }); }
+  const findings = (Array.isArray(out.findings) ? out.findings : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 6).map(x => x.trim().slice(0, 600));
+  return res.status(200).json({ findings, playbook: String(out.playbook || '').trim().slice(0, 1500), current: playbook, compared: items.length });
+}
+
+module.exports.aiAssist = (req, res, body) => (body && body.mode === 'chat') ? aiChat(req, res, body) : (body && body.mode === 'analyse') ? aiAnalyse(req, res) : aiAssist(req, res, body);
+module.exports._ai = { reelLine, promptFor, parseJson, noDashes, cleanItem, VOICE, chatSystem, cleanMessages, DEFAULT_PLAYBOOK };
