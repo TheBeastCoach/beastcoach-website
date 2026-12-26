@@ -265,7 +265,9 @@ async function run(req, res) {
   // Anything stuck in "sending" for 10 minutes (a crash mid-send) is marked failed rather than sent twice.
   const stale = new Date(Date.now() - 10 * 60000).toISOString();
   await svc('PATCH', 'ig_queue?status=eq.sending&send_at=lt.' + encodeURIComponent(stale), { status: 'failed', error: 'Stopped while sending' }, 'return=minimal').catch(() => {});
-  const due = (await svc('GET', 'ig_queue?select=id,comment_id,rule_id,attempts,ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN)) || [];
+  const dueQuery = cols => 'ig_queue?select=' + cols + 'ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN;
+  // Still sends if the attempts column hasn't been added yet (supabase/analytics.sql).
+  const due = (await svc('GET', dueQuery('id,comment_id,rule_id,attempts,')).catch(() => svc('GET', dueQuery('id,comment_id,rule_id,')))) || [];
   let sent = 0, failed = 0, skipped = 0, retry = 0;
   for (const item of due) {
     const claimed = await svc('PATCH', 'ig_queue?id=eq.' + item.id + '&status=eq.queued', { status: 'sending' }, 'return=representation');
