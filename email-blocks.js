@@ -91,20 +91,24 @@
     calendar: function (b) {
       var dt = parseDate(b.date);
       if (!dt) return '';
+      // Five equal columns (two days either side), so the ring fits even a narrow phone. The chosen day is a fixed 46px ring (border-box, px line heights) so phone mail apps
+      // that enlarge small text cannot stretch it; the other days get the same height so the row stays level.
       var cells = '';
-      for (var i = -4; i <= 2; i++) {
+      for (var i = -2; i <= 2; i++) {
         var d = new Date(dt.getTime() + i * 86400000);
         var wd = WD[d.getUTCDay()].slice(0, 3).toUpperCase();
-        if (i === 0) {
-          cells += '<td align="center" style="padding:0 2px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" valign="middle" width="44" height="44" style="width:44px;height:44px;border:3px solid ' + LIME + ';border-radius:999px;font-family:' + F + ';line-height:1.05;">' +
-            '<span style="font-size:9px;font-weight:700;letter-spacing:.5px;color:' + LIME + ';">' + wd + '</span><br><span style="font-size:17px;font-weight:700;color:' + CINK + ';">' + d.getUTCDate() + '</span></td></tr></table></td>';
-        } else {
-          cells += '<td align="center" style="padding:0 2px;font-family:' + F + ';line-height:1.3;"><span style="font-size:10px;letter-spacing:.5px;color:' + CMUT + ';">' + wd + '</span><br><span style="font-size:15px;font-weight:700;color:' + CINK + ';">' + d.getUTCDate() + '</span></td>';
-        }
+        var cell = i === 0
+          ? '<div style="width:46px;height:46px;margin:0 auto;box-sizing:border-box;border:3px solid ' + LIME + ';border-radius:50%;text-align:center;">' +
+            '<div style="padding-top:6px;font-size:9px;line-height:11px;font-weight:700;letter-spacing:.5px;color:' + LIME + ';">' + wd + '</div>' +
+            '<div style="font-size:17px;line-height:19px;font-weight:700;color:' + CINK + ';">' + d.getUTCDate() + '</div></div>'
+          : '<div style="height:46px;box-sizing:border-box;padding-top:9px;text-align:center;">' +
+            '<div style="font-size:10px;line-height:12px;letter-spacing:.5px;color:' + CMUT + ';">' + wd + '</div>' +
+            '<div style="font-size:15px;line-height:19px;font-weight:700;color:' + CINK + ';">' + d.getUTCDate() + '</div></div>';
+        cells += '<td width="20%" align="center" valign="middle" style="width:20%;padding:0;font-family:' + F + ';">' + cell + '</td>';
       }
       return card(
         '<p style="margin:0 0 14px;font-family:' + F + ';font-size:12px;font-weight:700;letter-spacing:1.6px;color:' + CMUT + ';">' + MONTHS[dt.getUTCMonth()].toUpperCase() + ' ' + dt.getUTCFullYear() + '</p>' +
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' + cells + '</tr></table>' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>' + cells + '</tr></table>' +
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td style="border-top:1px solid ' + CDIV + ';padding-top:14px;font-family:' + F + ';">' +
         '<p style="margin:0;font-size:17px;font-weight:700;color:' + CINK + ';">' + esc(longDate(dt)) + '</p>' +
         (String(b.note || '').trim() ? '<p style="margin:2px 0 0;font-size:14px;color:' + CMUT + ';">' + esc(b.note) + '</p>' : '') +
@@ -244,8 +248,8 @@
       if (t && String(t).trim()) texts.push(String(t).trim());
     });
     var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">' +
-      '<style>:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}u+#bc a,#MessageViewBody a.nolink{color:inherit;text-decoration:none}</style><title>' + esc(p.subject || 'Beast Coach') + '</title></head>' +
-      '<body id="bc" style="margin:0;padding:0;background:#ffffff;">' +
+      '<style>body,table,td,div,p,a,span{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}:root{color-scheme:light only;supported-color-schemes:light only}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font-size:inherit!important;font-family:inherit!important;font-weight:inherit!important;line-height:inherit!important}u+#bc a,#MessageViewBody a.nolink{color:inherit;text-decoration:none}</style><title>' + esc(p.subject || 'Beast Coach') + '</title></head>' +
+      '<body id="bc" style="margin:0;padding:0;background:#ffffff;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;text-size-adjust:100%;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background:#ffffff;width:100%;"><tr><td align="center" style="padding:28px 24px;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">' +
       '<tr><td style="padding:0 0 24px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
