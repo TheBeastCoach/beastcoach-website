@@ -46,3 +46,32 @@ test('saved pieces: coach-only DMs, links, keywords and replies; starter links p
   }
   for (const k of ["snipRow('keywords')", "snipRow('dm')", "snipRow('link')", "snipRow('replies')"]) assert.ok(h.includes(k), k);
 });
+
+test('auto replies: when Instagram refuses the DM, ask under the comment to DM instead (never "I sent you a DM")', async () => {
+  delete require.cache[require.resolve('../api/instagram.js')];
+  const igm = require('../api/instagram.js');
+  process.env.IG_VERIFY_TOKEN = 'key'; process.env.IG_ACCESS_TOKEN = 'tok-fallback'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'svc';
+  const orig = global.fetch, patches = [], replies = [];
+  global.fetch = async (url, opts) => {
+    url = String(url); opts = opts || {};
+    const method = opts.method || 'GET';
+    const json = (b, status) => ({ ok: (status || 200) < 400, status: status || 200, text: async () => JSON.stringify(b), json: async () => b });
+    if (url.includes('assigned_instagram_accounts')) return json({ data: [{ id: '17841', username: 'stefanhealth_' }] });
+    if (url.endsWith('/17841/messages')) return json({ error: { code: 10, error_subcode: 2534022, message: "This message is sent outside of allowed window. This person isn't available right now." } }, 400);
+    if (url.includes('/replies')) { replies.push(JSON.parse(opts.body).message); return json({ id: 'r' }); }
+    if (url.includes('/rest/v1/ig_queue')) {
+      if (method === 'GET') return json([{ id: 9, comment_id: 'c9', rule_id: 1, attempts: 0, ig_rules: { dm_text: 'Here you go', reply_on: true, replies: ['I sent you a DM'], active: true, fallback_on: true, fallback_text: '' } }]);
+      if (method === 'PATCH') { const b = JSON.parse(opts.body); patches.push(b); return json(b.status === 'sending' ? [{ id: 9 }] : null); }
+    }
+    return json([]);
+  };
+  try {
+    const r = { code: 0, body: null, setHeader() {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    await igm({ method: 'GET', headers: {}, query: { action: 'run', key: 'key' } }, r);
+    assert.equal(r.body.failed, 1);
+    assert.deepEqual(replies, [igm.DEFAULT_FALLBACK], 'the DM-me reply, not "I sent you a DM"');
+    const done = patches.find(p => p.status === 'failed' && 'fallback' in p);
+    assert.equal(done.fallback, true);
+    assert.equal(done.reply_text, igm.DEFAULT_FALLBACK);
+  } finally { global.fetch = orig; }
+});

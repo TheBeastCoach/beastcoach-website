@@ -29,6 +29,7 @@ const R = { view: 'list', data: null, edit: null, media: [], mediaAfter: null, m
 
 /* Starter templates: added to Supabase the first time the page opens (supabase/reply-templates.sql), then editable
    with "Save as template". Close spellings of keywords match on the server, so "recipe" also catches "recipie". */
+const DEFAULT_FALLBACK = "Unfortunately your account doesn't allow me to send you a message. Please DM me for the details.";
 const REQUEST_REPLIES = ['Thanks heaps I just sent you a DM. Please check your request folder if you are not following me.',
   'Thank you very much. I just sent you a message. Please check your request folder if you are not following me.',
   'Thanks very much, I just sent you DM. It might be in your request folder if you are not following me.'];
@@ -187,12 +188,14 @@ function shortCaption(c) {
 
 /* ---------------------------------------------------------------- edit */
 function blankRule() {
-  return { id: null, media_id: '', media_caption: '', media_thumb: '', media_permalink: '', keywords: [], dm_text: '', reply_on: false, replies: ['', '', ''], delay_min: 2, delay_max: 6, active: true };
+  return { id: null, media_id: '', media_caption: '', media_thumb: '', media_permalink: '', keywords: [], dm_text: '', reply_on: false, replies: ['', '', ''], delay_min: 2, delay_max: 6, active: true, fallback_on: true, fallback_text: DEFAULT_FALLBACK };
 }
 function openEdit(rule) {
   R.edit = rule ? JSON.parse(JSON.stringify(rule)) : blankRule();
   R.tplName = ''; R.tplManage = false; R.snipManage = {};
   while (R.edit.replies.length < 3) R.edit.replies.push('');
+  if (R.edit.fallback_on === undefined) R.edit.fallback_on = true;
+  if (!String(R.edit.fallback_text || '').trim()) R.edit.fallback_text = DEFAULT_FALLBACK;
   R.view = 'edit';
   render();
   if (!R.media.length) loadMedia();
@@ -245,6 +248,10 @@ function editHtml() {
       <div class="switch-row"><div><b>Also reply under the comment</b><span class="mini">3 versions, picked at random.</span></div>
         <button class="switch${e.reply_on ? ' on' : ''}" role="switch" aria-checked="${e.reply_on}" aria-label="Also reply under the comment" data-act="toggleReply"><span></span></button></div>
       <div id="reps" ${e.reply_on ? '' : 'hidden'}>${rep(0)}${rep(1)}${rep(2)}${snipRow('replies')}</div></section>
+    <section class="box">
+      <div class="switch-row"><div><b>If the DM can't be sent</b><span class="mini">Some accounts don't accept messages. Reply under their comment instead.</span></div>
+        <button class="switch${e.fallback_on ? ' on' : ''}" role="switch" aria-checked="${e.fallback_on}" aria-label="Reply under the comment if the DM can't be sent" data-act="toggleFallback"><span></span></button></div>
+      <div ${e.fallback_on ? '' : 'hidden'}><div class="field"><label for="fb">Reply under their comment</label><textarea id="fb" rows="3" maxlength="300">${esc(e.fallback_text)}</textarea></div></div></section>
     <section class="box"><div class="switch-row"><div><b>Auto reply is ${e.active ? 'on' : 'off'}</b><span class="mini">Each person gets one DM per reel.</span></div>
       <button class="switch${e.active ? ' on' : ''}" role="switch" aria-checked="${e.active}" aria-label="Auto reply on" data-act="toggleActive"><span></span></button></div></section>
     <p class="error-text" id="editErr" role="alert"></p>
@@ -258,20 +265,50 @@ function readForm() {
   e.dm_text = v('dm') || '';
   e.delay_min = v('dmin'); e.delay_max = v('dmax');
   [0, 1, 2].forEach(i => { const el = document.getElementById('rep' + i); if (el) e.replies[i] = el.value; });
+  const fb = document.getElementById('fb'); if (fb) e.fallback_text = fb.value;
 }
 function bindEdit() {}
 
 /* ---------------------------------------------------------------- activity */
+// Plain-English reason a DM didn't go.
+function whyNot(err) {
+  const e = String(err || '');
+  if (/rate limit|request limit|too many calls/i.test(e)) return 'Meta\'s rate limit';
+  if (/cannot be found|does not exist|no matching user/i.test(e)) return 'Their comment or account couldn\'t be found (deleted, or they blocked you)';
+  if (/not allowed|doesn.?t allow|cannot receive|can.?t receive|unavailable|not accept|outside of allowed window|isn.?t available|551/i.test(e)) return 'Their account doesn\'t accept messages';
+  if (/switched off/i.test(e)) return 'The auto reply was switched off';
+  return 'Instagram refused the DM';
+}
 function activityHtml() {
-  const rows = R.activity;
-  const label = { queued: 'Waiting', sending: 'Sending', sent: 'Sent', failed: 'Failed', skipped: 'Skipped' };
+  const all = R.activity;
+  const label = { queued: 'Waiting', sending: 'Sending', sent: 'Sent', failed: 'Not sent', skipped: 'Skipped' };
   const fmt = t => t ? new Date(t).toLocaleString('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-  const list = rows === null ? '<p class="muted">Loading…</p>' : (rows.length ? rows.map(r => `<div class="act">
+  const head = `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">‹ Back</button><h1>Activity</h1></div>`;
+  if (all === null) return head + '<p class="muted">Loading…</p>';
+  const groups = { all: all, sent: all.filter(r => r.status === 'sent'), failed: all.filter(r => r.status === 'failed' || r.status === 'skipped'), queued: all.filter(r => r.status === 'queued' || r.status === 'sending') };
+  const f = R.actFilter || 'all';
+  const tabs = [['all', 'All'], ['sent', 'Sent'], ['failed', 'Not sent'], ['queued', 'Waiting']].map(([k, l]) =>
+    `<button class="tpl${f === k ? ' on' : ''}" data-act="actFilter" data-k="${k}" aria-pressed="${f === k}">${l} ${groups[k].length}</button>`).join('');
+  const rows = groups[f];
+  const list = rows.length ? rows.map(r => {
+    const rule = r.ig_rules || {};
+    const dm = String(rule.dm_text || '').replace(/\s+/g, ' ').trim();
+    let detail = '';
+    if (r.status === 'sent') detail = `<div class="mini">DM sent ${fmt(r.sent_at)}${dm ? ': "' + esc(dm.length > 90 ? dm.slice(0, 88) + '…' : dm) + '"' : ''}</div>` + (r.reply_text ? `<div class="mini">Replied under comment: "${esc(r.reply_text)}"</div>` : '');
+    else if (r.status === 'queued' || r.status === 'sending') detail = `<div class="mini">Sends ${fmt(r.send_at)}</div>` + (r.error ? `<div class="mini">${esc(r.error)}</div>` : '');
+    else {
+      detail = `<div class="mini err-text">${esc(whyNot(r.error))} · ${fmt(r.created_at)}</div>`;
+      if (r.fallback || (r.reply_text && /DM me/i.test(r.reply_text))) detail += `<div class="mini fb-ok">✓ Asked them under their comment to DM you: "${esc(r.reply_text)}"</div>`;
+      else if (r.status === 'failed') detail += `<div class="mini">No reply under their comment.</div>`;
+      if (r.error) detail += `<details class="mini"><summary>Instagram's message</summary>${esc(r.error)}</details>`;
+    }
+    return `<div class="act">
       <div class="act-top"><b>@${esc(r.username || 'someone')}</b><span class="pill pill-${esc(r.status)}">${label[r.status] || esc(r.status)}</span></div>
       <div class="act-text">"${esc(r.comment_text || '')}"</div>
-      <div class="mini">${r.status === 'sent' ? 'Sent ' + fmt(r.sent_at) : (r.status === 'queued' ? 'Sends ' + fmt(r.send_at) : fmt(r.created_at))}${r.reply_text ? ' · replied "' + esc(r.reply_text) + '"' : ''}</div>
-      ${r.error ? `<div class="mini err-text">${esc(r.error)}</div>` : ''}</div>`).join('') : '<p class="muted">Nothing yet. When someone comments a keyword on a reel with an auto reply, it shows here.</p>');
-  return `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">‹ Back</button><h1>Activity</h1></div>${list}`;
+      ${rule.media_caption ? `<div class="mini">On: ${esc(shortCaption(rule.media_caption))}</div>` : ''}
+      ${detail}</div>`;
+  }).join('') : `<p class="muted">${f === 'all' ? 'Nothing yet. When someone comments a keyword on a reel with an auto reply, it shows here.' : 'Nothing here.'}</p>`;
+  return head + `<div class="tpl-row" style="margin-bottom:8px">${tabs}</div><p class="mini">Your last ${all.length} comments with an auto reply.</p>` + list;
 }
 
 /* ---------------------------------------------------------------- events */
@@ -283,6 +320,7 @@ document.addEventListener('click', async ev => {
   if (act === 'open') return openEdit(R.data.rules.find(r => String(r.id) === t.dataset.id));
   if (act === 'back') { R.view = 'list'; R.edit = null; render(); return load(); }
   if (act === 'activity') { R.view = 'activity'; R.activity = null; render(); try { R.activity = (await api('activity')).rows; } catch (e) { R.activity = []; toast(e.message); } return render(); }
+  if (act === 'actFilter') { R.actFilter = t.dataset.k; return render(); }
   if (act === 'moreReels') return loadMedia(true);
   if (act === 'pickReel') {
     readForm();
@@ -368,6 +406,7 @@ document.addEventListener('click', async ev => {
     R.tplName = name; toast('Template saved'); return render();
   }
   if (act === 'toggleReply') { readForm(); R.edit.reply_on = !R.edit.reply_on; return render(); }
+  if (act === 'toggleFallback') { readForm(); R.edit.fallback_on = !R.edit.fallback_on; return render(); }
   if (act === 'toggleActive') { readForm(); R.edit.active = !R.edit.active; return render(); }
   if (act === 'save') {
     readForm();

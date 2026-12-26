@@ -113,7 +113,7 @@ async function totalsFor(ctx, from, to) {   // reach and accounts engaged across
 }
 
 async function daily(ctx) {
-  const today = melbourneDay();
+  const today = melbourneDay(ctx.now);
   let n = 0;
   for (let i = 1; i <= 3; i++) n += (await fetchDay(ctx, addDay(today, -i))) ? 1 : 0;
   const prof = await ctx.graph(ctx.base + '/' + ctx.ig + '?fields=followers_count,media_count,username', ctx.token);
@@ -132,7 +132,7 @@ async function daily(ctx) {
 }
 
 async function audience(ctx) {
-  const day = melbourneDay();
+  const day = melbourneDay(ctx.now);
   let n = 0;
   for (const b of AUDIENCE) {
     const base = ctx.base + '/' + ctx.ig + '/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=' + b;
@@ -149,7 +149,7 @@ async function audience(ctx) {
 }
 
 async function backfill(ctx) {
-  const today = melbourneDay();
+  const today = melbourneDay(ctx.now);
   const oldest = addDay(today, -BACKFILL_DAYS);
   const have = new Set(((await svc('GET', 'ig_daily?select=day&day=gte.' + oldest)) || []).map(r => r.day));
   const missing = [];
@@ -244,7 +244,7 @@ async function tick(ig, now) {
     if (!job) return { idle: true };
     const acc = await ig.igAccount(token);
     if (acc.error) return { error: 'not connected' };
-    const ctx = { graph: ig.graph, base: acc.base, ig: acc.accounts[0].id, token, state };
+    const ctx = { graph: ig.graph, base: acc.base, ig: acc.accounts[0].id, token, state, now };
     try { return await job(ctx); }
     catch (e) {
       if (e instanceof RateLimited) { await setState('pause_until', new Date(now + 30 * 60000).toISOString()); return { paused: 'rate limit' }; }
