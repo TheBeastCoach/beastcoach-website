@@ -12,6 +12,7 @@ test('email blocks: every kind renders, with the logo, the opt-out line and no e
   blocks.find(b => b.kind === 'text').text = 'Hi {name},\nLine two';
   blocks.find(b => b.kind === 'calendar').date = '2027-02-01';
   blocks.find(b => b.kind === 'quote').text = 'A quote';
+  blocks.find(b => b.kind === 'thanks').text = 'For backing me this year.';
   blocks.find(b => b.kind === 'recipe').title = 'A recipe';
   blocks.find(b => b.kind === 'community').number = '40,075';
   blocks.find(b => b.kind === 'picture').image = 'https://example.com/a.jpg';
@@ -20,6 +21,7 @@ test('email blocks: every kind renders, with the logo, the opt-out line and no e
   assert.match(out.html, /beastcoach-email-logo\.png/);
   assert.match(out.html, /Hi Amy,<br>Line two/);
   assert.match(out.html, /Monday 1 February/);
+  assert.match(out.html, /Thank you, Amy/);
   assert.match(out.html, /reply &quot;no thanks&quot;/);
   assert.match(out.text, /Hi Amy,\nLine two/);
   assert.doesNotMatch(out.html + out.text, /\u2014|\u2013/);

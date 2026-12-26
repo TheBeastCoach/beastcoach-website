@@ -196,6 +196,7 @@ function campsHtml() {
 const PRESETS = {
   bignews: () => [{ kind: 'heading', text: '' }, { kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'appscreen', ...EB.KINDS.find(k => k.kind === 'appscreen').make() }, { kind: 'button', label: '', url: SITE }, { kind: 'signoff' }],
   letter: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }],
+  thanks: () => [{ kind: 'thanks', heading: 'Thank you, {name}', text: '' }, { kind: 'signoff' }],
   invite: () => [{ kind: 'heading', text: '' }, { kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'challenge', ...EB.KINDS.find(k => k.kind === 'challenge').make() }, { kind: 'calendar', ...EB.KINDS.find(k => k.kind === 'calendar').make() }, { kind: 'signoff' }],
   blank: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }]
 };
@@ -220,7 +221,8 @@ function renderCompose() {
         <button class="btn-ghost" data-act="preset" data-p="bignews">Big news</button>
         <button class="btn-ghost" data-act="preset" data-p="letter">Plain letter</button>
         <button class="btn-ghost" data-act="preset" data-p="invite">Invitation</button>
-        <button class="btn-ghost" data-act="preset" data-p="blank">Blank</button>
+        <button class="btn-ghost" data-act="preset" data-p="thanks">Thank you</button>
+        <button class="btn-ghost" data-act="preset" data-p="blank" style="grid-column:1 / -1">Blank</button>
       </div></div>`}
     ${started ? `
     <div class="field"><label for="subj">Subject</label><input id="subj" data-f="subject" maxlength="200" value="${esc(E.subject)}" placeholder="What the email is about"></div>
@@ -277,6 +279,7 @@ function blockHtml(b, i) {
         f(i, 'title', 'Title', { ph: '30 days of...' }) +
         `<div class="two">${f(i, 'days', 'Days', { type: 'number' })}${f(i, 'start', 'Starts', { type: 'date' })}</div>` +
         f(i, 'price', 'Price', { ph: 'Free' }) + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
+    case 'thanks': body = f(i, 'heading', 'Big line', { ph: 'Thank you, {name}' }) + f(i, 'text', 'Your message', { area: true, rows: 5 }); break;
     case 'quote': body = f(i, 'text', 'Quote', { area: true, rows: 3 }) + `<div class="two">${f(i, 'name', 'Name')}${f(i, 'role', 'Under the name')}</div>` + picHtml(i, 'photo', 'Photo'); break;
     case 'discipline': body = '<p class="mini">Shows the Discipline Path card: 8 steps, $37, included with Core and The Beast.</p>' + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
     case 'coaching': body = '<p class="mini">Shows Essential $110, Core $299 and The Beast $699.</p>' + f(i, 'spots', 'Spots left (leave empty to hide)', { ph: 'For example 3' }) + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;

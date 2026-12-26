@@ -27,6 +27,7 @@
     { kind: 'text', label: 'Text', make: function () { return { text: '' }; } },
     { kind: 'calendar', label: 'Calendar', make: function () { return { date: '', note: 'Join any time before then' }; } },
     { kind: 'challenge', label: 'Challenge', make: function () { return { type: 'mindset', customType: '', title: '', days: 30, start: '', price: 'Free', button: 'Join the challenge', url: SITE + '/dashboard' }; } },
+    { kind: 'thanks', label: 'Thank you', make: function () { return { heading: 'Thank you, {name}', text: '' }; } },
     { kind: 'quote', label: 'Quote', make: function () { return { text: '', name: 'Stefan Botha', role: 'Founder, Beast Coach', photo: STEFAN }; } },
     { kind: 'discipline', label: 'Discipline Path', make: function () { return { button: 'Start the path', url: SITE + '/program' }; } },
     { kind: 'coaching', label: 'Coaching', make: function () { return { spots: '', button: 'Work with me', url: SITE + '/work-with-me' }; } },
@@ -122,6 +123,14 @@
         (pills ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;"><tr>' + pills + '</tr></table>' : '') +
         button(b.button || 'Join the challenge', b.url));
     },
+    thanks: function (b, p) {
+      if (!String(b.heading || '').trim() && !String(b.text || '').trim()) return '';
+      return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3FAD9" style="width:100%;background:#F3FAD9;border-radius:20px;"><tr><td style="padding:26px 22px;font-family:' + F + ';">' +
+        '<div style="width:44px;height:5px;border-radius:999px;background:' + LIME + ';font-size:0;line-height:0;margin:0 0 16px;">&nbsp;</div>' +
+        (String(b.heading || '').trim() ? '<p style="margin:0 0 10px;font-size:28px;font-weight:700;line-height:1.15;color:' + INK + ';">' + lines(b.heading, p.first) + '</p>' : '') +
+        (String(b.text || '').trim() ? '<p style="margin:0;font-size:16px;line-height:1.6;color:' + SOFT + ';">' + lines(b.text, p.first) + '</p>' : '') +
+        '</td></tr></table>';
+    },
     quote: function (b) {
       if (!String(b.text || '').trim()) return '';
       var photo = safeImg(b.photo);
@@ -204,6 +213,7 @@
       var t = TYPES[b.type] || TYPES.mindset, name = b.type === 'custom' ? b.customType : t.name, s = parseDate(b.start);
       return [(name ? name + ' challenge' : ''), b.title, [Number(b.days) > 0 ? Math.round(Number(b.days)) + ' days' : '', s ? 'starts ' + shortDate(s) : '', b.price].filter(Boolean).join(', '), (b.button || 'Join the challenge') + ': ' + safeUrl(b.url)].filter(Boolean).join('\n');
     },
+    thanks: function (b, p) { return [personal(b.heading, p.first), personal(b.text, p.first)].filter(function (x) { return String(x).trim(); }).join('\n'); },
     quote: function (b) { return b.text ? '"' + b.text + '"\n' + [b.name, b.role].filter(Boolean).join(', ') : ''; },
     discipline: function (b) { return 'The Discipline Path: 8 steps, built from a real 70kg transformation. One-off $37 AUD, included with Core and The Beast.\n' + (b.button || 'Start the path') + ': ' + safeUrl(b.url); },
     coaching: function (b) { return 'Coaching with Stefan: a 12-week plan, built for you. Essential $110, Core $299, The Beast $699 (AUD).' + (b.spots ? '\n' + b.spots + (/^\d+$/.test(b.spots) ? ' spots left' : '') : '') + '\n' + (b.button || 'Work with me') + ': ' + safeUrl(b.url); },
