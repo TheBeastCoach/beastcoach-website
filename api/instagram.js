@@ -9,6 +9,7 @@
 // Setup helpers:
 //   GET  /api/instagram?action=check                which Instagram account IG_ACCESS_TOKEN belongs to (never the token)
 //   GET  /api/instagram?action=subscribe&key=...    turns on comment and DM webhooks for that account
+//   GET  /api/instagram?action=insights_check&key=... read-only: which insight numbers this token can read (for the analytics build)
 // From the admin page (/replies), signed in as the coach with MFA (checked with is_coach()):
 //   GET  ?action=rules | media[&after=] | activity     POST ?action=rule_save | rule_delete
 // From the Emails page (/emails), also coach only: see api/_email-campaigns.js
@@ -307,6 +308,46 @@ async function subscribe(req, res) {
   return res.status(ok ? 200 : 502).json({ account: ig.username, subscribed: ok, result: sub.body, current: now.body });
 }
 
+// Read-only. Tries each account metric on its own, plus one recent post, and reports which work.
+async function insightsCheck(req, res) {
+  const q = req.query || {};
+  if (!process.env.IG_VERIFY_TOKEN || q.key !== process.env.IG_VERIFY_TOKEN) return res.status(403).json({ error: 'forbidden' });
+  const token = process.env.IG_ACCESS_TOKEN;
+  if (!token) return res.status(500).json({ error: 'IG_ACCESS_TOKEN is not set in Vercel' });
+  const a = await igAccount(token);
+  if (a.error) return res.status(502).json({ error: 'no_instagram_account', ...a.error });
+  const ig = a.accounts[0];
+  const until = Math.floor(Date.now() / 1000), since = until - 2 * 86400;
+  const tries = [
+    ['reach', 'period=day&since=' + since + '&until=' + until],
+    ['follower_count', 'period=day&since=' + since + '&until=' + until],
+    ['views', 'period=day&metric_type=total_value'],
+    ['profile_views', 'period=day&metric_type=total_value'],
+    ['profile_links_taps', 'period=day&metric_type=total_value'],
+    ['website_clicks', 'period=day&metric_type=total_value'],
+    ['accounts_engaged', 'period=day&metric_type=total_value'],
+    ['total_interactions', 'period=day&metric_type=total_value'],
+    ['saves', 'period=day&metric_type=total_value'],
+    ['shares', 'period=day&metric_type=total_value'],
+    ['follows_and_unfollows', 'period=day&metric_type=total_value&breakdown=follow_type'],
+    ['follower_demographics', 'period=lifetime&metric_type=total_value&timeframe=this_month&breakdown=country']
+  ];
+  const account = {};
+  for (const [m, extra] of tries) {
+    const r = await graph(a.base + '/' + ig.id + '/insights?metric=' + m + '&' + extra, token);
+    account[m] = r.ok ? 'ok' : (metaError(r).message || 'error ' + r.status);
+  }
+  const prof = await graph(a.base + '/' + ig.id + '?fields=followers_count,media_count', token);
+  const media = await graph(a.base + '/' + ig.id + '/media?fields=id,media_product_type,timestamp&limit=1', token);
+  let post = 'no posts';
+  const m = media.ok && media.body && media.body.data && media.body.data[0];
+  if (m) {
+    const r = await graph(a.base + '/' + m.id + '/insights?metric=reach,views,saved,shares,likes,comments,total_interactions', token);
+    post = r.ok ? (r.body.data || []).map(x => x.name).join(', ') : (metaError(r).message || 'error ' + r.status);
+  }
+  return res.status(200).json({ account: ig.username, profile: prof.ok ? prof.body : metaError(prof), insights: account, latestPost: post });
+}
+
 /* ------------------------------------------------------------------ router */
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -322,6 +363,7 @@ async function handler(req, res) {
       }
       if (action === 'check') return check(req, res);
       if (action === 'subscribe') return subscribe(req, res);
+      if (action === 'insights_check') return insightsCheck(req, res);
       if (action === 'run') return run(req, res);
       if (action === 'email_campaigns') {
         if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });

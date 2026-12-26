@@ -85,3 +85,10 @@ test('instagram: the admin pages are coach only and the repo holds no keys for t
   assert.match(common, /is_coach/);
   assert.match(common, /aal2/);
 });
+
+test('instagram: the insights check needs the key', async () => {
+  process.env.IG_VERIFY_TOKEN = 'k';
+  const r = res();
+  await ig({ method: 'GET', headers: {}, query: { action: 'insights_check', key: 'nope' } }, r);
+  assert.equal(r.code, 403);
+});
