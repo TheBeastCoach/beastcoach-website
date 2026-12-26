@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emails | Beast Coach</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="admin-bar" id="bar"></header>
+<main class="admin-wrap" id="app"><p class="muted">Loading...</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin-common.js"></script>
+<script>
+/* Emails (/emails): every email we have, in one list. Coach only: the Supabase functions check is_coach()
+   (coaching admin + authenticator code). Nothing here sends email. */
+const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '' };
+const esc = AdminCommon.esc;
+const PRODUCT = { 'discipline-path': 'Discipline Path', 'challenge-support': 'Challenge support' };
+const WEEK = 7 * 86400000;
+
+function srcLabel(s) {
+  if (s.indexOf('Bought ') === 0) { const p = s.slice(7); return 'Bought ' + (PRODUCT[p] || p.replace(/-/g, ' ')); }
+  return s;
+}
+function isNew(r) { return E.seenAt ? new Date(r.first_seen) > new Date(E.seenAt) : false; }
+function isWeek(r) { return Date.now() - new Date(r.first_seen).getTime() < WEEK; }
+function has(r, p) { return (r.sources || []).some(s => s.indexOf(p) === 0); }
+function fmt(t) {
+  if (!t) return '';
+  return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(t));
+}
+function fmtTime(t) {
+  return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(t));
+}
+
+const FILTERS = [
+  ['all', 'All', () => true],
+  ['new', 'New', r => isNew(r)],
+  ['week', 'This week', r => isWeek(r)],
+  ['account', 'Accounts', r => has(r, 'Account')],
+  ['challenge', 'Challenge', r => has(r, 'Challenge')],
+  ['paid', 'Paid', r => has(r, 'Bought') || has(r, 'Customer') || has(r, 'Coaching client')],
+  ['unsub', 'Opted out', r => r.unsubscribed]
+];
+function shown() {
+  const f = FILTERS.find(x => x[0] === E.filter)[2];
+  const q = E.q.trim().toLowerCase();
+  return E.rows.filter(r => f(r) && (!q || r.email.indexOf(q) >= 0 || String(r.name || '').toLowerCase().indexOf(q) >= 0));
+}
+
+async function load() {
+  E.error = ''; render();
+  const sb = AdminCommon.sb;
+  const [list, seen] = await Promise.all([sb.rpc('admin_email_list'), sb.rpc('admin_emails_seen')]);
+  if (list.error || seen.error) {
+    const msg = (list.error || seen.error).message || '';
+    E.error = /function|does not exist|schema cache/i.test(msg)
+      ? 'The Emails set-up hasn\'t been run in Supabase yet.'
+      : 'Could not load the emails. ' + msg;
+    return render();
+  }
+  E.rows = list.data || []; E.seenAt = seen.data;
+  if (E.rows.some(isNew)) E.filter = 'new';
+  render();
+  sb.rpc('admin_mark_emails_seen');   // next visit counts "new" from now
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (E.error) {
+    app.innerHTML = `<div class="card"><h3>Could not load</h3><p class="muted">${esc(E.error)}</p><button class="btn-ghost" data-act="reload">Try again</button></div>`;
+    return;
+  }
+  if (!E.rows) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
+  const all = E.rows, nNew = all.filter(isNew).length, nWeek = all.filter(isWeek).length;
+  const list = shown();
+  const sendable = list.filter(r => !r.unsubscribed);
+  app.innerHTML = `
+    <div class="head-row"><h1>Emails</h1></div>
+    <div class="stats">
+      <div class="stat"><b>${all.length}</b><span>Total</span></div>
+      <div class="stat ${nNew ? 'stat-hot' : ''}"><b>${nNew}</b><span>New since last look</span></div>
+      <div class="stat"><b>${nWeek}</b><span>This week</span></div>
+    </div>
+    <p class="mini" style="margin:-6px 0 18px">${E.seenAt ? 'You last looked ' + esc(fmtTime(E.seenAt)) + '.' : 'First visit: from next time, new emails since your last look show here.'}</p>
+    <div class="filter-row" role="tablist">${FILTERS.map(f => {
+      const n = all.filter(f[2]).length;
+      return `<button class="filter ${E.filter === f[0] ? 'on' : ''}" data-act="filter" data-f="${f[0]}" role="tab" aria-selected="${E.filter === f[0]}">${f[1]} <span>${n}</span></button>`;
+    }).join('')}</div>
+    <input type="search" id="q" placeholder="Search email or name" value="${esc(E.q)}" autocomplete="off" style="margin:0 0 12px">
+    <div class="export-row">
+      <button data-act="copy" ${sendable.length ? '' : 'disabled'}>Copy ${sendable.length} email${sendable.length === 1 ? '' : 's'}</button>
+      <button class="btn-ghost" data-act="csv" ${list.length ? '' : 'disabled'}>Download CSV</button>
+    </div>
+    ${list.length < sendable.length || list.some(r => r.unsubscribed) ? '<p class="mini">People who opted out are left out of Copy.</p>' : ''}
+    <div id="rows">${rowsHtml(list)}</div>`;
+}
+function rowsHtml(list) {
+  if (!list.length) return '<p class="muted" style="margin-top:16px">Nobody here yet.</p>';
+  return list.slice(0, 500).map(r => `<div class="em">
+      <div class="em-top"><b>${esc(r.email)}</b>${isNew(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</div>
+      <div class="em-meta">${r.name ? esc(r.name) + ' · ' : ''}joined ${esc(fmt(r.first_seen))}${has(r, 'Account') && !r.confirmed ? ' · email not confirmed' : ''}</div>
+      <div class="chips">${(r.sources || []).map(s => `<span class="chip">${esc(srcLabel(s))}</span>`).join('')}</div>
+    </div>`).join('') + (list.length > 500 ? `<p class="mini">Showing the newest 500 of ${list.length}. Copy and CSV include all of them.</p>` : '');
+}
+
+function csv(list) {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['email', 'name', 'joined', 'sources', 'email_confirmed', 'opted_out'].join(',')];
+  list.forEach(r => lines.push([q(r.email), q(r.name), q(fmt(r.first_seen)), q((r.sources || []).map(srcLabel).join('; ')), r.confirmed ? 'yes' : 'no', r.unsubscribed ? 'yes' : 'no'].join(',')));
+  return lines.join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+  }
+}
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'reload') return load();
+  if (act === 'filter') { E.filter = b.dataset.f; return render(); }
+  if (act === 'copy') {
+    const list = shown().filter(r => !r.unsubscribed);
+    const ok = await copyText(list.map(r => r.email).join(', '));
+    return AdminCommon.toast(ok ? 'Copied ' + list.length + ' emails' : 'Could not copy. Try Download CSV.');
+  }
+  if (act === 'csv') {
+    const blob = new Blob([csv(shown())], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'beast-coach-emails-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id !== 'q') return;
+  E.q = ev.target.value;
+  const list = shown();
+  document.getElementById('rows').innerHTML = rowsHtml(list);
+  const c = document.querySelector('[data-act=copy]'); const n = list.filter(r => !r.unsubscribed).length;
+  if (c) { c.textContent = 'Copy ' + n + ' email' + (n === 1 ? '' : 's'); c.disabled = !n; }
+});
+
+AdminCommon.start({ page: 'emails', onReady: load });
+</script>
+</body>
+</html>
