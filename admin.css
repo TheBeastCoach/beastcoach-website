@@ -396,3 +396,9 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);bo
 .an-sgrid span{font-size:11px;color:var(--muted);line-height:1.2}
 .an-reel-b .an-live,.an-live{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--lime);color:var(--on-accent);font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px}
 .an-empty{padding:22px 18px;border-radius:20px;border:1px dashed var(--line-strong);color:var(--muted);text-align:center;margin:0 0 14px;line-height:1.5}
+
+/* ---------------------------------------------------------------- reply templates (/replies) */
+.tpl-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.tpl{min-height:40px;padding:8px 14px;font-size:14px;background:none;border:1px solid var(--line-strong);color:var(--ink-soft)}
+.tpl.on{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+#app .mini-link{min-height:0;font-size:13px;padding:0;display:inline;background:none;border:0;border-radius:0;color:var(--lime);text-decoration:underline;font-weight:700}

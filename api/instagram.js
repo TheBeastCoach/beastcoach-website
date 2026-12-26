@@ -82,11 +82,38 @@ async function igAccount(token) {
 
 // Lower case, punctuation to spaces, single spaces: "Recipe please!!" -> "recipe please"
 function normalise(s) { return ' ' + String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }
+// Typos allowed per keyword word: short words must match exactly, longer ones can be a letter or two off,
+// so "recipie", "reciepe", "resipe" and "recipes" all count for "recipe".
+function allowedTypos(word) { return word.length >= 6 ? 2 : word.length >= 4 ? 1 : 0; }
+// Edit distance where swapping two neighbouring letters counts as one change ("reciepe").
+function typoDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      rowMin = Math.min(rowMin, d[i][j]);
+    }
+    if (rowMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+function closeWord(word, key) { return word === key || typoDistance(word, key, allowedTypos(key)) <= allowedTypos(key); }
 function matchesKeywords(text, keywords) {
-  const words = (keywords || []).map(k => normalise(k)).filter(k => k.trim());
-  if (!words.length) return true; // no keywords: any comment on the reel
-  const t = normalise(text);
-  return words.some(k => t.includes(k));
+  const keys = (keywords || []).map(k => normalise(k).trim()).filter(Boolean);
+  if (!keys.length) return true; // no keywords: any comment on the reel
+  const t = normalise(text), words = t.trim().split(' ').filter(Boolean);
+  return keys.some(k => {
+    if (t.includes(' ' + k + ' ')) return true;
+    const kw = k.split(' ');
+    for (let i = 0; i + kw.length <= words.length; i++) if (kw.every((w, j) => closeWord(words[i + j], w))) return true;
+    return false;
+  });
 }
 function pick(list) {
   const xs = (list || []).map(x => String(x || '').trim()).filter(Boolean);
@@ -421,4 +448,4 @@ async function handler(req, res) {
   }
 }
 
-module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, normalise, randomDelayMs, retryDelayMs });
+module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, typoDistance, normalise, randomDelayMs, retryDelayMs });
