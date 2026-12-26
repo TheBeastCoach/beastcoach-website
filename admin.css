@@ -104,3 +104,4 @@ textarea{resize:vertical;line-height:1.45}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);visibility:hidden;background:var(--ink);color:var(--ground);padding:12px 18px;border-radius:999px;font-weight:700;transition:transform .25s;z-index:100;max-width:90vw}
 .toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+.btn-activity{display:flex;width:100%;justify-content:center;margin:18px 0 14px}

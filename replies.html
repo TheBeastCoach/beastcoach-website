@@ -86,8 +86,8 @@ function listHtml() {
     <button class="btn-big" data-act="new">+ New auto reply</button>
     <h2 class="sub">Your reels</h2>
     ${cards || '<p class="muted">No auto replies yet. Tap New auto reply to set up your first reel.</p>'}
-    <p class="mini">Tap a reel to change its keywords, DM or wait time. When you switch a reel over from ManyChat, turn ManyChat off for that reel: Instagram only allows one DM per comment.</p>
-    <button class="btn-ghost" data-act="activity">See activity</button>`;
+    <button class="btn-ghost btn-activity" data-act="activity">See activity</button>
+    <p class="mini">Tap a reel to change its keywords, DM or wait time. When you switch a reel over from ManyChat, turn ManyChat off for that reel: Instagram only allows one DM per comment.</p>`;
 }
 function shortCaption(c) {
   const t = String(c || '').replace(/\s+/g, ' ').trim();
