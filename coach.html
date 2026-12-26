@@ -51,6 +51,10 @@ a{color:var(--lime)}a:hover{color:var(--ink)}
 .demo-bar-user{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
 .demo-bar .note{font-size:15px;color:var(--muted);overflow-wrap:anywhere;min-width:0;text-align:right}
 .demo-bar .brand-mark{min-height:44px}
+.admin-switch{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line);order:3;width:100%}
+.admin-switch a{flex:1;text-align:center;padding:10px 14px;border-radius:999px;color:var(--ink-soft);text-decoration:none;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.admin-switch a[aria-current="page"]{background:var(--lime);color:var(--on-accent)}
+@media(min-width:900px){.admin-switch{order:0;width:auto}.admin-switch a{flex:none}}
 .demo-bar .tag{color:var(--ink-soft);border-color:var(--line-strong)}
 
 /* Tags and status pills: pills, 1px lines, 14px */
@@ -444,6 +448,9 @@ setInterval(() => {
    Data
    ========================================================================== */
 async function enterApp() {
+  // Came from an admin page (/replies or /admin) to sign in: go straight back there.
+  const next = new URLSearchParams(location.search).get('next');
+  if (next === 'replies' || next === 'admin') { location.replace('/' + next); return; }
   C.screen = 'app';
   try { await loadAll(); } catch (err) { C.screen = 'app'; toast(friendly(err)); }
   render();
@@ -565,6 +572,7 @@ function custOk(email) {
 function render() {
   const bar = document.getElementById('coachBar');
   bar.innerHTML = `<div class="demo-bar-brand"><span class="brand-mark"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-coach" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-coach)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></span><span class="tag tag-pill">COACH</span></div>
+    ${C.screen === 'app' ? '<nav class="admin-switch" aria-label="Admin areas"><a href="/coach" aria-current="page">Coaching portal</a><a href="/replies">Beast Coach Replies</a></nav>' : ''}
     <div class="demo-bar-user"><span class="note">${C.user ? esc(C.user.email || '') : ''}</span>
     ${C.user ? '<button class="btn-ghost btn-sm" data-act="signOut" id="signOutBtn">Sign out</button>' : ''}</div>`;
   const app = document.getElementById('app');

@@ -1,14 +1,24 @@
-// Instagram auto reply: one server function (Vercel's free plan allows 12 in total).
-// GET  /api/instagram?hub.mode=subscribe...      Meta's one-time webhook check (hub.verify_token must equal IG_VERIFY_TOKEN)
-// POST /api/instagram                            Meta sends new comments and DMs here; each is checked against META_APP_SECRET and saved to ig_events
-// GET  /api/instagram?action=check               shows which Instagram account IG_ACCESS_TOKEN belongs to (never the token)
-// GET  /api/instagram?action=subscribe&key=...   turns on comment and DM webhooks for that account (key = IG_VERIFY_TOKEN)
+// Instagram auto reply ("Beast Coach Replies"): one server function (Vercel's free plan allows 12 in total).
+//
+// From Meta:
+//   GET  /api/instagram?hub.mode=subscribe...       one-time webhook check (hub.verify_token must equal IG_VERIFY_TOKEN)
+//   POST /api/instagram                             new comments and DMs; checked against META_APP_SECRET, saved to ig_events,
+//                                                   and a comment that matches a rule is queued with a random send time
+// From the Supabase timer (every minute):
+//   GET  /api/instagram?action=run&key=...          sends the queued DMs (and comment replies) that are due (key = IG_VERIFY_TOKEN)
+// Setup helpers:
+//   GET  /api/instagram?action=check                which Instagram account IG_ACCESS_TOKEN belongs to (never the token)
+//   GET  /api/instagram?action=subscribe&key=...    turns on comment and DM webhooks for that account
+// From the admin page (/replies), signed in as the coach with MFA (checked with is_coach()):
+//   GET  ?action=rules | media[&after=] | activity     POST ?action=rule_save | rule_delete
 const crypto = require('crypto');
-const { svc } = require('./_coaching.js');
+const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 
 const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
+const MAX_SEND_PER_RUN = 25;
 
+/* ------------------------------------------------------------------ helpers */
 function readRawBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
@@ -26,11 +36,13 @@ function validSignature(raw, header, secret) {
   return crypto.timingSafeEqual(Buffer.from(given, 'hex'), Buffer.from(expected, 'hex'));
 }
 
-async function getJson(url, token, method) {
+async function graph(url, token, method, body) {
   try {
-    const r = await fetch(url, { method: method || 'GET', headers: { Authorization: 'Bearer ' + token } });
-    let body = null; try { body = await r.json(); } catch (e) { body = null; }
-    return { ok: r.ok, status: r.status, body };
+    const opts = { method: method || 'GET', headers: { Authorization: 'Bearer ' + token } };
+    if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    const r = await fetch(url, opts);
+    let data = null; try { data = await r.json(); } catch (e) { data = null; }
+    return { ok: r.ok, status: r.status, body: data };
   } catch (e) { return { ok: false, status: 0, body: { error: { message: e.message } } }; }
 }
 
@@ -39,14 +51,235 @@ function metaError(r) {
   return e ? { message: e.message, type: e.type, code: e.code } : { status: r && r.status };
 }
 
+let accountCache = null;
 async function igAccount(token) {
-  const fb = await getJson(GRAPH + '/me/assigned_instagram_accounts?fields=id,username', token);
-  if (fb.ok && fb.body && Array.isArray(fb.body.data) && fb.body.data.length) return { via: 'unified', accounts: fb.body.data.map(a => ({ id: a.id, username: a.username || null })) };
-  const ig = await getJson(IG_GRAPH + '/me?fields=user_id,username', token);
-  if (ig.ok && ig.body && ig.body.username) return { via: 'instagram', accounts: [{ id: ig.body.user_id || ig.body.id, username: ig.body.username }] };
-  return { error: { unified: metaError(fb), instagram: metaError(ig) } };
+  if (accountCache && accountCache.token === token) return accountCache.value;
+  let value;
+  const fb = await graph(GRAPH + '/me/assigned_instagram_accounts?fields=id,username', token);
+  if (fb.ok && fb.body && Array.isArray(fb.body.data) && fb.body.data.length) {
+    value = { via: 'unified', base: GRAPH, accounts: fb.body.data.map(a => ({ id: String(a.id), username: a.username || null })) };
+  } else {
+    const ig = await graph(IG_GRAPH + '/me?fields=user_id,username', token);
+    if (ig.ok && ig.body && ig.body.username) value = { via: 'instagram', base: IG_GRAPH, accounts: [{ id: String(ig.body.user_id || ig.body.id), username: ig.body.username }] };
+    else return { error: { unified: metaError(fb), instagram: metaError(ig) } };
+  }
+  accountCache = { token, value };
+  return value;
 }
 
+// Lower case, punctuation to spaces, single spaces: "Recipe please!!" -> "recipe please"
+function normalise(s) { return ' ' + String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '; }
+function matchesKeywords(text, keywords) {
+  const words = (keywords || []).map(k => normalise(k)).filter(k => k.trim());
+  if (!words.length) return true; // no keywords: any comment on the reel
+  const t = normalise(text);
+  return words.some(k => t.includes(k));
+}
+function pick(list) {
+  const xs = (list || []).map(x => String(x || '').trim()).filter(Boolean);
+  return xs.length ? xs[Math.floor(Math.random() * xs.length)] : null;
+}
+function randomDelayMs(minM, maxM) {
+  let a = Math.max(0, Number(minM) || 0), b = Math.max(0, Number(maxM) || 0);
+  if (b < a) [a, b] = [b, a];
+  return Math.round((a + Math.random() * (b - a)) * 60000);
+}
+
+/* ------------------------------------------------------------------ the coach (admin page) */
+async function isCoach(req) {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!token) return false;
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/is_coach', {
+      method: 'POST', headers: { apikey: PUBLISHABLE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
+    });
+    if (!r.ok) return false;
+    return (await r.json()) === true;
+  } catch (e) { return false; }
+}
+
+const RULE_COLS = 'id,media_id,media_caption,media_thumb,media_permalink,keywords,dm_text,reply_on,replies,delay_min,delay_max,active,created_at,updated_at';
+
+async function adminRules(req, res) {
+  const rules = (await svc('GET', 'ig_rules?select=' + RULE_COLS + '&order=created_at.desc')) || [];
+  const since = new Date(Date.now() - 31 * 86400000).toISOString();
+  const recent = (await svc('GET', 'ig_queue?select=rule_id,status,sent_at,created_at&created_at=gte.' + encodeURIComponent(since) + '&limit=10000')) || [];
+  const melDay = t => new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Melbourne' }).format(new Date(t));
+  const today = melDay(Date.now());
+  const monthStart = Date.now() - 30 * 86400000;
+  const stats = { today: 0, month: 0, waiting: 0 };
+  const perRule = {};
+  for (const q of recent) {
+    perRule[q.rule_id] = perRule[q.rule_id] || { sent: 0, waiting: 0, failed: 0 };
+    if (q.status === 'sent') {
+      perRule[q.rule_id].sent++;
+      const t = new Date(q.sent_at || q.created_at).getTime();
+      if (melDay(t) === today) stats.today++;
+      if (t >= monthStart) stats.month++;
+    } else if (q.status === 'queued' || q.status === 'sending') { perRule[q.rule_id].waiting++; stats.waiting++; }
+    else if (q.status === 'failed') perRule[q.rule_id].failed++;
+  }
+  const acc = process.env.IG_ACCESS_TOKEN ? await igAccount(process.env.IG_ACCESS_TOKEN) : { error: true };
+  return res.status(200).json({
+    connected: !acc.error, account: acc.error ? null : acc.accounts[0].username,
+    stats, rules: rules.map(r => ({ ...r, counts: perRule[r.id] || { sent: 0, waiting: 0, failed: 0 } }))
+  });
+}
+
+async function adminMedia(req, res) {
+  const token = process.env.IG_ACCESS_TOKEN;
+  const acc = token ? await igAccount(token) : null;
+  if (!acc || acc.error) return res.status(502).json({ error: 'not_connected' });
+  const ig = acc.accounts[0];
+  const q = req.query || {};
+  let url = acc.base + '/' + ig.id + '/media?fields=id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,timestamp&limit=24';
+  if (q.after) url += '&after=' + encodeURIComponent(q.after);
+  const r = await graph(url, token);
+  if (!r.ok) return res.status(502).json({ error: 'meta', meta: metaError(r) });
+  const items = (r.body.data || []).map(m => ({
+    id: String(m.id), caption: m.caption || '', type: m.media_product_type || m.media_type,
+    thumb: m.thumbnail_url || (m.media_type === 'IMAGE' || m.media_type === 'CAROUSEL_ALBUM' ? m.media_url : null),
+    permalink: m.permalink || null, timestamp: m.timestamp || null
+  }));
+  const after = r.body.paging && r.body.paging.next && r.body.paging.cursors ? r.body.paging.cursors.after : null;
+  return res.status(200).json({ items, after });
+}
+
+async function adminActivity(req, res) {
+  const rows = (await svc('GET', 'ig_queue?select=id,rule_id,media_id,username,comment_text,status,send_at,sent_at,error,reply_text,created_at&order=created_at.desc&limit=100')) || [];
+  return res.status(200).json({ rows });
+}
+
+function cleanList(x, max) {
+  return (Array.isArray(x) ? x : String(x || '').split(',')).map(s => String(s || '').trim()).filter(Boolean).slice(0, max);
+}
+
+async function adminRuleSave(req, res, body) {
+  const b = body || {};
+  const mediaId = String(b.media_id || '').trim();
+  const dm = String(b.dm_text || '').trim();
+  if (!/^\d+$/.test(mediaId)) return res.status(400).json({ error: 'Pick a reel first.' });
+  if (!dm) return res.status(400).json({ error: 'Write the DM first.' });
+  if (dm.length > 1000) return res.status(400).json({ error: 'The DM is too long (1000 characters at most).' });
+  let dmin = Math.round(Number(b.delay_min)), dmax = Math.round(Number(b.delay_max));
+  if (!isFinite(dmin) || dmin < 0) dmin = 2;
+  if (!isFinite(dmax) || dmax < 0) dmax = 6;
+  if (dmin > 1440) dmin = 1440;
+  if (dmax > 1440) dmax = 1440;
+  if (dmax < dmin) [dmin, dmax] = [dmax, dmin];
+  const row = {
+    media_id: mediaId,
+    media_caption: String(b.media_caption || '').slice(0, 300),
+    media_thumb: b.media_thumb ? String(b.media_thumb).slice(0, 2000) : null,
+    media_permalink: b.media_permalink ? String(b.media_permalink).slice(0, 500) : null,
+    keywords: cleanList(b.keywords, 30).map(k => k.slice(0, 60)),
+    dm_text: dm,
+    reply_on: !!b.reply_on,
+    replies: cleanList(b.replies, 3).map(r => r.slice(0, 300)),
+    delay_min: dmin, delay_max: dmax,
+    active: b.active !== false,
+    updated_at: new Date().toISOString()
+  };
+  if (row.reply_on && !row.replies.length) return res.status(400).json({ error: 'Add at least one comment reply, or switch replies off.' });
+  let saved;
+  if (b.id) saved = await svc('PATCH', 'ig_rules?id=eq.' + Number(b.id), row, 'return=representation');
+  else saved = await svc('POST', 'ig_rules?on_conflict=media_id', row, 'resolution=merge-duplicates,return=representation');
+  return res.status(200).json({ rule: saved && saved[0] });
+}
+
+async function adminRuleDelete(req, res, body) {
+  const id = Number(body && body.id);
+  if (!id) return res.status(400).json({ error: 'missing id' });
+  await svc('DELETE', 'ig_rules?id=eq.' + id, undefined, 'return=minimal');
+  return res.status(200).json({ deleted: true });
+}
+
+/* ------------------------------------------------------------------ webhook */
+async function queueComment(v) {
+  const token = process.env.IG_ACCESS_TOKEN;
+  if (!token || !v || !v.id || !v.media || !v.media.id || !v.from) return;
+  const acc = await igAccount(token);
+  if (acc.error) return;
+  const me = acc.accounts[0];
+  if (String(v.from.id) === me.id || (v.from.username && me.username && v.from.username.toLowerCase() === me.username.toLowerCase())) return; // never reply to ourselves
+  const rules = (await svc('GET', 'ig_rules?select=id,keywords,delay_min,delay_max&active=is.true&media_id=eq.' + encodeURIComponent(String(v.media.id)) + '&limit=1')) || [];
+  const rule = rules[0];
+  if (!rule || !matchesKeywords(v.text, rule.keywords)) return;
+  const row = {
+    rule_id: rule.id, media_id: String(v.media.id), comment_id: String(v.id),
+    ig_user_id: String(v.from.id), username: v.from.username || null, comment_text: String(v.text || '').slice(0, 500),
+    send_at: new Date(Date.now() + randomDelayMs(rule.delay_min, rule.delay_max)).toISOString(), status: 'queued'
+  };
+  try { await svc('POST', 'ig_queue', row, 'return=minimal'); }
+  catch (e) { if (e.status !== 409) throw e; } // already queued for this comment, or this person already got this reel's DM
+}
+
+async function webhook(req, res, raw) {
+  if (!validSignature(raw, req.headers['x-hub-signature-256'], process.env.META_APP_SECRET)) {
+    console.error('instagram webhook: bad or missing signature');
+    return res.status(401).json({ error: 'bad_signature' });
+  }
+  let body;
+  try { body = JSON.parse(raw.toString('utf8')); } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
+  const rows = [], comments = [];
+  for (const entry of (body.entry || [])) {
+    for (const change of (entry.changes || [])) {
+      rows.push({ field: change.field || null, payload: change });
+      if (change.field === 'comments') comments.push(change.value);
+    }
+    for (const msg of (entry.messaging || [])) rows.push({ field: 'messaging', payload: msg });
+  }
+  if (!rows.length) rows.push({ field: body.object || null, payload: body });
+  try { await svc('POST', 'ig_events', rows, 'return=minimal'); }
+  catch (e) { console.error('instagram webhook: could not save event', e.message); }
+  for (const v of comments) {
+    try { await queueComment(v); } catch (e) { console.error('instagram webhook: could not queue', e.message); }
+  }
+  return res.status(200).json({ received: rows.length });
+}
+
+/* ------------------------------------------------------------------ sender (every minute) */
+async function run(req, res) {
+  const q = req.query || {};
+  if (!process.env.IG_VERIFY_TOKEN || q.key !== process.env.IG_VERIFY_TOKEN) return res.status(403).json({ error: 'forbidden' });
+  const token = process.env.IG_ACCESS_TOKEN;
+  if (!token) return res.status(500).json({ error: 'IG_ACCESS_TOKEN is not set' });
+  const acc = await igAccount(token);
+  if (acc.error) return res.status(502).json({ error: 'not_connected', ...acc.error });
+  const me = acc.accounts[0];
+  const now = new Date().toISOString();
+  // Anything stuck in "sending" for 10 minutes (a crash mid-send) is marked failed rather than sent twice.
+  const stale = new Date(Date.now() - 10 * 60000).toISOString();
+  await svc('PATCH', 'ig_queue?status=eq.sending&send_at=lt.' + encodeURIComponent(stale), { status: 'failed', error: 'Stopped while sending' }, 'return=minimal').catch(() => {});
+  const due = (await svc('GET', 'ig_queue?select=id,comment_id,rule_id,ig_rules(dm_text,reply_on,replies,active)&status=eq.queued&send_at=lte.' + encodeURIComponent(now) + '&order=send_at.asc&limit=' + MAX_SEND_PER_RUN)) || [];
+  let sent = 0, failed = 0, skipped = 0;
+  for (const item of due) {
+    const claimed = await svc('PATCH', 'ig_queue?id=eq.' + item.id + '&status=eq.queued', { status: 'sending' }, 'return=representation');
+    if (!claimed || !claimed.length) continue; // another run took it
+    const rule = item.ig_rules;
+    if (!rule || !rule.active) { await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'skipped', error: 'Auto reply switched off' }, 'return=minimal'); skipped++; continue; }
+    const dm = await graph(acc.base + '/' + me.id + '/messages', token, 'POST', { recipient: { comment_id: item.comment_id }, message: { text: rule.dm_text } });
+    let replyText = null, replyErr = null;
+    if (rule.reply_on) {
+      replyText = pick(rule.replies);
+      if (replyText) {
+        const rr = await graph(acc.base + '/' + item.comment_id + '/replies', token, 'POST', { message: replyText });
+        if (!rr.ok) replyErr = 'Comment reply: ' + (metaError(rr).message || rr.status);
+      }
+    }
+    if (dm.ok) {
+      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'sent', sent_at: new Date().toISOString(), reply_text: replyText, error: replyErr }, 'return=minimal');
+      sent++;
+    } else {
+      await svc('PATCH', 'ig_queue?id=eq.' + item.id, { status: 'failed', reply_text: replyText, error: ('DM: ' + (metaError(dm).message || dm.status) + (replyErr ? ' | ' + replyErr : '')).slice(0, 500) }, 'return=minimal');
+      failed++;
+    }
+  }
+  return res.status(200).json({ due: due.length, sent, failed, skipped });
+}
+
+/* ------------------------------------------------------------------ setup helpers */
 async function check(req, res) {
   const token = process.env.IG_ACCESS_TOKEN;
   if (!token) return res.status(500).json({ connected: false, error: 'IG_ACCESS_TOKEN is not set in Vercel' });
@@ -63,47 +296,50 @@ async function subscribe(req, res) {
   const a = await igAccount(token);
   if (a.error) return res.status(502).json({ error: 'no_instagram_account', ...a.error });
   const ig = a.accounts[0];
-  const base = a.via === 'unified' ? GRAPH : IG_GRAPH;
-  const sub = await getJson(base + '/' + ig.id + '/subscribed_apps?subscribed_fields=comments,messages', token, 'POST');
-  const now = await getJson(base + '/' + ig.id + '/subscribed_apps', token);
+  const sub = await graph(a.base + '/' + ig.id + '/subscribed_apps?subscribed_fields=comments,messages', token, 'POST');
+  const now = await graph(a.base + '/' + ig.id + '/subscribed_apps', token);
   const ok = !!(sub.ok && sub.body && sub.body.success);
   return res.status(ok ? 200 : 502).json({ account: ig.username, subscribed: ok, result: sub.body, current: now.body });
 }
 
-async function webhook(req, res) {
-  const raw = await readRawBody(req);
-  if (!validSignature(raw, req.headers['x-hub-signature-256'], process.env.META_APP_SECRET)) {
-    console.error('instagram webhook: bad or missing signature');
-    return res.status(401).json({ error: 'bad_signature' });
-  }
-  let body;
-  try { body = JSON.parse(raw.toString('utf8')); } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
-  const rows = [];
-  for (const entry of (body.entry || [])) {
-    for (const change of (entry.changes || [])) rows.push({ field: change.field || null, payload: change });
-    for (const msg of (entry.messaging || [])) rows.push({ field: 'messaging', payload: msg });
-  }
-  if (!rows.length) rows.push({ field: body.object || null, payload: body });
-  try { await svc('POST', 'ig_events', rows, 'return=minimal'); }
-  catch (e) { console.error('instagram webhook: could not save', e.message); }
-  // Always answer quickly: Meta retries, then turns the webhook off if we keep failing.
-  return res.status(200).json({ received: rows.length });
-}
-
+/* ------------------------------------------------------------------ router */
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const q = req.query || {};
-  if (req.method === 'POST') return webhook(req, res);
-  if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' });
-  if (q['hub.mode'] !== undefined) {
-    const ok = q['hub.mode'] === 'subscribe' && process.env.IG_VERIFY_TOKEN && q['hub.verify_token'] === process.env.IG_VERIFY_TOKEN;
-    if (!ok) return res.status(403).send('Forbidden');
-    res.setHeader('Content-Type', 'text/plain');
-    return res.status(200).send(String(q['hub.challenge'] || ''));
+  const action = q.action || '';
+  try {
+    if (req.method === 'GET') {
+      if (q['hub.mode'] !== undefined) {
+        const ok = q['hub.mode'] === 'subscribe' && process.env.IG_VERIFY_TOKEN && q['hub.verify_token'] === process.env.IG_VERIFY_TOKEN;
+        if (!ok) return res.status(403).send('Forbidden');
+        res.setHeader('Content-Type', 'text/plain');
+        return res.status(200).send(String(q['hub.challenge'] || ''));
+      }
+      if (action === 'check') return check(req, res);
+      if (action === 'subscribe') return subscribe(req, res);
+      if (action === 'run') return run(req, res);
+      if (['rules', 'media', 'activity'].includes(action)) {
+        if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
+        if (action === 'rules') return adminRules(req, res);
+        if (action === 'media') return adminMedia(req, res);
+        return adminActivity(req, res);
+      }
+      return res.status(404).json({ error: 'not_found' });
+    }
+    if (req.method === 'POST') {
+      const raw = await readRawBody(req);
+      if (!action) return webhook(req, res, raw);
+      if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
+      let body = {}; try { body = raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
+      if (action === 'rule_save') return adminRuleSave(req, res, body);
+      if (action === 'rule_delete') return adminRuleDelete(req, res, body);
+      return res.status(404).json({ error: 'not_found' });
+    }
+    return res.status(405).json({ error: 'method_not_allowed' });
+  } catch (e) {
+    console.error('instagram:', action || req.method, e.message);
+    return res.status(500).json({ error: 'server_error', message: e.message });
   }
-  if (q.action === 'check') return check(req, res);
-  if (q.action === 'subscribe') return subscribe(req, res);
-  return res.status(404).json({ error: 'not_found' });
 }
 
-module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature });
+module.exports = Object.assign(handler, { config: { api: { bodyParser: false } }, validSignature, matchesKeywords, normalise, randomDelayMs });

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beast Coach Replies</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<header class="admin-bar" id="bar"></header>
+<main class="admin-wrap" id="app"><p class="muted">Loading...</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin-common.js"></script>
+<script>
+/* Beast Coach Replies (/replies): the Instagram auto reply admin. Coach only (is_coach: admin + authenticator code).
+   All reads and writes go through /api/instagram with the coach's own session token. */
+const R = { view: 'list', data: null, edit: null, media: [], mediaAfter: null, mediaLoading: false, activity: null, saving: false };
+
+function api(action, opts) {
+  opts = opts || {};
+  const url = '/api/instagram?action=' + action + (opts.query || '');
+  return AdminCommon.session().then(s => fetch(url, {
+    method: opts.body ? 'POST' : 'GET',
+    headers: Object.assign({ Authorization: 'Bearer ' + (s ? s.access_token : '') }, opts.body ? { 'Content-Type': 'application/json' } : {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  })).then(async r => {
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error && j.error !== 'server_error' ? j.error : (j.message || 'Something went wrong (' + r.status + ')'));
+    return j;
+  });
+}
+
+const esc = AdminCommon.esc, toast = AdminCommon.toast;
+
+async function load() {
+  try { R.data = await api('rules'); } catch (e) { R.data = null; R.error = e.message; }
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (R.view === 'edit') { app.innerHTML = editHtml(); bindEdit(); return; }
+  if (R.view === 'activity') { app.innerHTML = activityHtml(); return; }
+  app.innerHTML = listHtml();
+}
+
+/* ---------------------------------------------------------------- list */
+function listHtml() {
+  if (!R.data) return `<div class="card"><h3>Could not load</h3><p class="muted">${esc(R.error || '')}</p><button class="btn-ghost" data-act="reload">Try again</button></div>`;
+  const d = R.data;
+  const badge = d.connected
+    ? `<span class="conn on"><span class="dot"></span>Connected${d.account ? ' as @' + esc(d.account) : ''}</span>`
+    : `<span class="conn off"><span class="dot"></span>Not connected</span>`;
+  const cards = d.rules.map(r => {
+    const kws = (r.keywords || []).length ? r.keywords.map(k => `<span class="chip">${esc(k)}</span>`).join('') : '<span class="chip">any comment</span>';
+    const thumb = r.media_thumb ? `<img src="${esc(r.media_thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+    const bits = [`${r.counts.sent} DM${r.counts.sent === 1 ? '' : 's'} sent`];
+    if (r.counts.waiting) bits.push(`${r.counts.waiting} waiting`);
+    if (r.counts.failed) bits.push(`<span class="err-text">${r.counts.failed} failed</span>`);
+    bits.push(r.active ? `wait ${r.delay_min} to ${r.delay_max} min` : 'paused');
+    if (r.reply_on) bits.push('replies under comment');
+    return `<button class="rule-card${r.active ? '' : ' off'}" data-act="open" data-id="${r.id}">
+      <span class="rule-thumb">${thumb}</span>
+      <span class="rule-body">
+        <span class="rule-top"><span class="rule-title">${esc(shortCaption(r.media_caption))}</span><span class="pill ${r.active ? 'pill-on' : 'pill-off'}">${r.active ? 'On' : 'Off'}</span></span>
+        <span class="chips">${kws}</span>
+        <span class="rule-meta">${bits.join(' · ')}</span>
+      </span></button>`;
+  }).join('');
+  return `<section class="head-row"><h1>Auto replies</h1>${badge}</section>
+    <div class="stats">
+      <div class="stat"><b>${d.stats.today}</b><span>DMs today</span></div>
+      <div class="stat"><b>${d.stats.month}</b><span>Last 30 days</span></div>
+      <div class="stat"><b>${d.stats.waiting}</b><span>Waiting</span></div>
+    </div>
+    <button class="btn-big" data-act="new">+ New auto reply</button>
+    <h2 class="sub">Your reels</h2>
+    ${cards || '<p class="muted">No auto replies yet. Tap New auto reply to set up your first reel.</p>'}
+    <p class="mini">Tap a reel to change its keywords, DM or wait time. When you switch a reel over from ManyChat, turn ManyChat off for that reel: Instagram only allows one DM per comment.</p>
+    <button class="btn-ghost" data-act="activity">See activity</button>`;
+}
+function shortCaption(c) {
+  const t = String(c || '').replace(/\s+/g, ' ').trim();
+  if (!t) return 'Reel';
+  return t.length > 48 ? t.slice(0, 46) + '…' : t;
+}
+
+/* ---------------------------------------------------------------- edit */
+function blankRule() {
+  return { id: null, media_id: '', media_caption: '', media_thumb: '', media_permalink: '', keywords: [], dm_text: '', reply_on: false, replies: ['', '', ''], delay_min: 2, delay_max: 6, active: true };
+}
+function openEdit(rule) {
+  R.edit = rule ? JSON.parse(JSON.stringify(rule)) : blankRule();
+  while (R.edit.replies.length < 3) R.edit.replies.push('');
+  R.view = 'edit';
+  render();
+  if (!R.media.length) loadMedia();
+}
+async function loadMedia(more) {
+  if (R.mediaLoading) return;
+  R.mediaLoading = true; paintReels();
+  try {
+    const j = await api('media', { query: more && R.mediaAfter ? '&after=' + encodeURIComponent(R.mediaAfter) : '' });
+    R.media = more ? R.media.concat(j.items) : j.items;
+    R.mediaAfter = j.after;
+  } catch (e) { toast('Could not load your reels: ' + e.message); }
+  R.mediaLoading = false; paintReels();
+}
+function reelsHtml() {
+  const e = R.edit;
+  const used = new Set((R.data ? R.data.rules : []).filter(r => r.id !== e.id).map(r => r.media_id));
+  let items = R.media.slice();
+  if (e.media_id && !items.some(m => m.id === e.media_id)) items.unshift({ id: e.media_id, caption: e.media_caption, thumb: e.media_thumb, permalink: e.media_permalink });
+  const tiles = items.map(m => {
+    const sel = m.id === e.media_id, taken = used.has(m.id);
+    return `<button class="reel${sel ? ' sel' : ''}" data-act="pickReel" data-id="${esc(m.id)}" aria-label="${esc(shortCaption(m.caption))}${sel ? ', selected' : ''}${taken ? ', already has an auto reply' : ''}" ${taken ? 'disabled' : ''}>
+      ${m.thumb ? `<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="reel-none">No preview</span>'}
+      ${sel ? '<span class="tick" aria-hidden="true">✓</span>' : ''}${taken ? '<span class="taken">In use</span>' : ''}</button>`;
+  }).join('');
+  const more = R.mediaAfter ? `<button class="reel reel-more" data-act="moreReels">${R.mediaLoading ? 'Loading…' : 'Older reels'}</button>` : '';
+  return tiles + more + (!items.length && R.mediaLoading ? '<p class="muted">Loading your reels…</p>' : '');
+}
+function paintReels() { const el = document.getElementById('reelRow'); if (el) el.innerHTML = reelsHtml(); }
+
+function editHtml() {
+  const e = R.edit;
+  const rep = (i) => `<div class="field"><label for="rep${i}">Reply ${i + 1}</label><input id="rep${i}" data-rep="${i}" value="${esc(e.replies[i] || '')}" maxlength="300"></div>`;
+  return `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">‹ Back</button><h1>${e.id ? 'Edit auto reply' : 'New auto reply'}</h1></div>
+    <section class="step"><h2><span class="num">1</span> Pick the reel</h2>
+      <div class="reel-row" id="reelRow">${reelsHtml()}</div>
+      <p class="mini">Newest first. Swipe left for older reels, then tap one.</p></section>
+    <section class="step"><h2><span class="num">2</span> Keywords</h2>
+      <div class="field"><label for="kw">When a comment has any of these words</label>
+      <input id="kw" value="${esc((e.keywords || []).join(', '))}" placeholder="recipe, recipes, send"></div>
+      <p class="mini">Separate with commas. Capitals and extra words don't matter, so "Recipe please!" counts. "recipe" doesn't match "recipes", so add both. Leave empty to reply to every comment.</p></section>
+    <section class="step"><h2><span class="num">3</span> The DM</h2>
+      <div class="field"><label for="dm">Paste your link straight into the text</label>
+      <textarea id="dm" rows="5" maxlength="1000" placeholder="Here's the recipe like you asked…">${esc(e.dm_text)}</textarea></div></section>
+    <section class="step"><h2><span class="num">4</span> Wait before sending</h2>
+      <div class="wait-row"><label for="dmin">Between</label><input id="dmin" inputmode="numeric" value="${esc(e.delay_min)}"><label for="dmax">and</label><input id="dmax" inputmode="numeric" value="${esc(e.delay_max)}"><span>minutes</span></div>
+      <p class="mini">A random time in this range, so it doesn't look automatic.</p></section>
+    <section class="box">
+      <div class="switch-row"><div><b>Also reply under the comment</b><span class="mini">3 versions, picked at random.</span></div>
+        <button class="switch${e.reply_on ? ' on' : ''}" role="switch" aria-checked="${e.reply_on}" aria-label="Also reply under the comment" data-act="toggleReply"><span></span></button></div>
+      <div id="reps" ${e.reply_on ? '' : 'hidden'}>${rep(0)}${rep(1)}${rep(2)}</div></section>
+    <section class="box"><div class="switch-row"><div><b>Auto reply is ${e.active ? 'on' : 'off'}</b><span class="mini">Each person gets one DM per reel.</span></div>
+      <button class="switch${e.active ? ' on' : ''}" role="switch" aria-checked="${e.active}" aria-label="Auto reply on" data-act="toggleActive"><span></span></button></div></section>
+    <p class="error-text" id="editErr" role="alert"></p>
+    <button class="btn-big" data-act="save" ${R.saving ? 'disabled' : ''}>${R.saving ? 'Saving…' : 'Save'}</button>
+    ${e.id ? '<button class="btn-ghost danger" data-act="delete">Delete this auto reply</button>' : ''}`;
+}
+function readForm() {
+  const e = R.edit, v = id => (document.getElementById(id) || {}).value;
+  e.keywords = String(v('kw') || '').split(',').map(s => s.trim()).filter(Boolean);
+  e.dm_text = v('dm') || '';
+  e.delay_min = v('dmin'); e.delay_max = v('dmax');
+  [0, 1, 2].forEach(i => { const el = document.getElementById('rep' + i); if (el) e.replies[i] = el.value; });
+}
+function bindEdit() {}
+
+/* ---------------------------------------------------------------- activity */
+function activityHtml() {
+  const rows = R.activity;
+  const label = { queued: 'Waiting', sending: 'Sending', sent: 'Sent', failed: 'Failed', skipped: 'Skipped' };
+  const fmt = t => t ? new Date(t).toLocaleString('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  const list = rows === null ? '<p class="muted">Loading…</p>' : (rows.length ? rows.map(r => `<div class="act">
+      <div class="act-top"><b>@${esc(r.username || 'someone')}</b><span class="pill pill-${esc(r.status)}">${label[r.status] || esc(r.status)}</span></div>
+      <div class="act-text">"${esc(r.comment_text || '')}"</div>
+      <div class="mini">${r.status === 'sent' ? 'Sent ' + fmt(r.sent_at) : (r.status === 'queued' ? 'Sends ' + fmt(r.send_at) : fmt(r.created_at))}${r.reply_text ? ' · replied "' + esc(r.reply_text) + '"' : ''}</div>
+      ${r.error ? `<div class="mini err-text">${esc(r.error)}</div>` : ''}</div>`).join('') : '<p class="muted">Nothing yet. When someone comments a keyword on a reel with an auto reply, it shows here.</p>');
+  return `<div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">‹ Back</button><h1>Activity</h1></div>${list}`;
+}
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click', async ev => {
+  const t = ev.target.closest('[data-act]'); if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'reload') { R.data = null; render(); return load(); }
+  if (act === 'new') return openEdit(null);
+  if (act === 'open') return openEdit(R.data.rules.find(r => String(r.id) === t.dataset.id));
+  if (act === 'back') { R.view = 'list'; R.edit = null; render(); return load(); }
+  if (act === 'activity') { R.view = 'activity'; R.activity = null; render(); try { R.activity = (await api('activity')).rows; } catch (e) { R.activity = []; toast(e.message); } return render(); }
+  if (act === 'moreReels') return loadMedia(true);
+  if (act === 'pickReel') {
+    readForm();
+    const m = R.media.find(x => x.id === t.dataset.id) || {};
+    Object.assign(R.edit, { media_id: t.dataset.id, media_caption: m.caption || R.edit.media_caption, media_thumb: m.thumb || R.edit.media_thumb, media_permalink: m.permalink || R.edit.media_permalink });
+    return paintReels();
+  }
+  if (act === 'toggleReply') { readForm(); R.edit.reply_on = !R.edit.reply_on; return render(); }
+  if (act === 'toggleActive') { readForm(); R.edit.active = !R.edit.active; return render(); }
+  if (act === 'save') {
+    readForm();
+    const err = document.getElementById('editErr');
+    if (!R.edit.media_id) { err.textContent = 'Pick a reel first.'; return; }
+    if (!R.edit.dm_text.trim()) { err.textContent = 'Write the DM first.'; return; }
+    R.saving = true; render();
+    try {
+      await api('rule_save', { body: R.edit });
+      R.saving = false; toast('Saved'); R.view = 'list'; R.edit = null; render(); return load();
+    } catch (e) { R.saving = false; render(); document.getElementById('editErr').textContent = e.message; }
+    return;
+  }
+  if (act === 'delete') {
+    if (!confirm('Delete this auto reply? Comments on this reel will stop getting DMs.')) return;
+    try { await api('rule_delete', { body: { id: R.edit.id } }); toast('Deleted'); R.view = 'list'; R.edit = null; render(); return load(); }
+    catch (e) { toast(e.message); }
+  }
+});
+
+AdminCommon.start({ page: 'replies', onReady: load });
+</script>
+</body>
+</html>
