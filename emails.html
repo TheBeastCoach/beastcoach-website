@@ -21,13 +21,31 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/admin-common.js"></script>
+<script src="/email-blocks.js"></script>
+<script src="/recipes-public.js"></script>
 <script>
-/* Emails (/emails): every email we have, in one list. Coach only: the Supabase functions check is_coach()
-   (coaching admin + authenticator code). Nothing here sends email. */
-const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '', sel: new Set() };
+/* Emails (/emails): every email we have, in one list, and the email writer. Coach only: the Supabase functions and
+   /api/instagram's email actions check is_coach() (coaching admin + authenticator code).
+   Sending: the server re-checks every address against this list, leaves out opted-out people, and the timer sends
+   at most 80 a day (Resend's free plan). The preview uses the same email-blocks.js as the real send. */
+const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '', sel: new Set(),
+  view: 'list', camps: null, subject: '', blocks: [], picking: null, busy: false, sentInfo: null, showPreview: false, testMsg: null };
 const esc = AdminCommon.esc;
+const EB = window.EmailBlocks;
 const PRODUCT = { 'discipline-path': 'Discipline Path', 'challenge-support': 'Challenge support' };
 const WEEK = 7 * 86400000;
+const DRAFT_KEY = 'bc-email-draft';
+const SITE = EB.SITE;
+const GALLERY = [
+  { url: EB.STEFAN, label: 'You' },
+  { url: SITE + '/app-img/food-health-poster.jpg', label: 'Meals' },
+  { url: SITE + '/app-img/home-tour-poster.jpg', label: 'Home' },
+  { url: SITE + '/app-img/workouts-poster.jpg', label: 'Workouts' },
+  { url: SITE + '/app-img/protein-scan-poster.jpg', label: 'Protein scan' },
+  { url: SITE + '/app-img/pantry-shopping-poster.jpg', label: 'Pantry' },
+  { url: SITE + '/app-img/challenges-poster.jpg', label: 'Challenges' }
+];
+const RECIPE_LIST = (typeof RECIPES !== 'undefined' ? RECIPES : []).slice().sort((a, b) => String(b.dateAdded || '').localeCompare(String(a.dateAdded || '')));
 
 function srcLabel(s) {
   if (s.indexOf('Bought ') === 0) { const p = s.slice(7); return 'Bought ' + (PRODUCT[p] || p.replace(/-/g, ' ')); }
@@ -59,6 +77,18 @@ function shown() {
   return E.rows.filter(r => f(r) && (!q || r.email.indexOf(q) >= 0 || String(r.name || '').toLowerCase().indexOf(q) >= 0));
 }
 
+function api(action, body) {
+  return AdminCommon.session().then(s => fetch('/api/instagram?action=' + action, {
+    method: body ? 'POST' : 'GET',
+    headers: Object.assign({ Authorization: 'Bearer ' + (s ? s.access_token : '') }, body ? { 'Content-Type': 'application/json' } : {}),
+    body: body ? JSON.stringify(body) : undefined
+  })).then(async r => {
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error && j.error !== 'server_error' ? j.error : (j.message || 'Something went wrong (' + r.status + ')'));
+    return j;
+  });
+}
+
 async function load() {
   E.error = ''; render();
   const sb = AdminCommon.sb;
@@ -74,6 +104,12 @@ async function load() {
   if (E.rows.some(isNew)) E.filter = 'new';
   render();
   sb.rpc('admin_mark_emails_seen');   // next visit counts "new" from now
+  loadCamps();
+}
+async function loadCamps() {
+  try { E.camps = (await api('email_campaigns')).campaigns; }
+  catch (e) { E.camps = { error: e.message }; }
+  if (E.view === 'list') { const el = document.getElementById('camps'); if (el) el.innerHTML = campsHtml(); }
 }
 
 function render() {
@@ -83,9 +119,10 @@ function render() {
     return;
   }
   if (!E.rows) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
+  if (E.view === 'compose') return renderCompose();
+  if (E.view === 'sent') return renderSent();
   const all = E.rows, nNew = all.filter(isNew).length, nWeek = all.filter(isWeek).length;
   const list = shown();
-  const sendable = list.filter(r => !r.unsubscribed);
   app.innerHTML = `
     <div class="head-row"><h1>Emails</h1></div>
     <div class="stats">
@@ -101,6 +138,8 @@ function render() {
     <input type="search" id="q" placeholder="Search email or name" value="${esc(E.q)}" autocomplete="off" style="margin:0 0 12px">
     <div id="selall">${selAllHtml(list)}</div>
     <div id="rows">${rowsHtml(list)}</div>
+    <h2 class="sub" style="margin-top:28px">Sent emails</h2>
+    <div id="camps">${campsHtml()}</div>
     <div id="selbar"></div>`;
   renderBar();
 }
@@ -109,21 +148,25 @@ function selAllHtml(list) {
   const all = list.every(r => E.sel.has(r.email));
   return `<label class="sel-all"><input type="checkbox" data-act="selall" ${all ? 'checked' : ''}><span>${all ? 'Untick' : 'Tick'} all ${list.length} shown</span></label>`;
 }
-// Copy and CSV work on the ticked people. With nobody ticked, the bar offers everyone shown.
+// Copy, CSV and Write email work on the ticked people. With nobody ticked, the bar offers everyone shown.
 function target() {
   if (E.sel.size) return E.rows.filter(r => E.sel.has(r.email));
   return shown();
 }
+function sendable() { return target().filter(r => !r.unsubscribed); }
+// The people an email goes to: only those ticked by hand, never "everyone shown", and never anyone opted out.
+function recipients() { return E.rows.filter(r => E.sel.has(r.email) && !r.unsubscribed); }
 function renderBar() {
   const bar = document.getElementById('selbar'); if (!bar) return;
   const t = target(), n = t.filter(r => !r.unsubscribed).length, out = t.length - n;
   const who = E.sel.size ? `<b>${E.sel.size} ticked</b>` : `<b>Everyone shown (${t.length})</b>`;
   bar.innerHTML = t.length ? `<div class="sel-bar">
-      <div class="sel-info">${who}${out ? `<span>${out} opted out, left out of Copy</span>` : ''}</div>
+      <div class="sel-top"><div class="sel-info">${who}${out ? `<span>${out} opted out, left out</span>` : ''}</div>
+        ${E.sel.size ? '<button class="btn-ghost btn-sm" data-act="clear" aria-label="Untick everyone">Clear</button>' : ''}</div>
       <div class="sel-btns">
-        <button data-act="copy" ${n ? '' : 'disabled'}>Copy ${n}</button>
+        <button data-act="write" ${E.sel.size && recipients().length ? '' : 'disabled'}>${E.sel.size ? 'Write email' : 'Tick to email'}</button>
+        <button class="btn-ghost" data-act="copy" ${n ? '' : 'disabled'}>Copy</button>
         <button class="btn-ghost" data-act="csv">CSV</button>
-        ${E.sel.size ? '<button class="btn-ghost" data-act="clear" aria-label="Untick everyone">Clear</button>' : ''}
       </div>
     </div>` : '';
 }
@@ -135,33 +178,216 @@ function rowsHtml(list) {
       <span class="em-top"><b>${esc(r.email)}</b>${isNew(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</span>
       <span class="em-meta">${r.name ? esc(r.name) + ' · ' : ''}joined ${esc(fmt(r.first_seen))}${has(r, 'Account') && !r.confirmed ? ' · email not confirmed' : ''}</span>
       <span class="chips">${(r.sources || []).map(s => `<span class="chip">${esc(srcLabel(s))}</span>`).join('')}</span>
+      <button type="button" class="linkish" data-act="optout" data-email="${esc(r.email)}" data-out="${r.unsubscribed ? '0' : '1'}">${r.unsubscribed ? 'Undo opt-out' : 'Mark opted out'}</button>
       </span>
     </label>`).join('') + (list.length > 500 ? `<p class="mini">Showing the newest 500 of ${list.length}. Copy and CSV include all of them.</p>` : '');
 }
-
-function csv(list) {
-  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const lines = [['email', 'name', 'joined', 'sources', 'email_confirmed', 'opted_out'].join(',')];
-  list.forEach(r => lines.push([q(r.email), q(r.name), q(fmt(r.first_seen)), q((r.sources || []).map(srcLabel).join('; ')), r.confirmed ? 'yes' : 'no', r.unsubscribed ? 'yes' : 'no'].join(',')));
-  return lines.join('\n');
+function campsHtml() {
+  if (!E.camps) return '<p class="muted">Loading...</p>';
+  if (E.camps.error) return `<p class="muted">${/relation|does not exist|schema/i.test(E.camps.error) ? 'Sending isn\'t set up in Supabase yet.' : 'Could not load sent emails.'}</p>`;
+  if (!E.camps.length) return '<p class="muted">Nothing sent yet.</p>';
+  return E.camps.map(c => {
+    const k = c.counts || {}, waiting = (k.queued || 0) + (k.sending || 0);
+    return `<div class="camp"><div class="em-top"><b>${esc(c.subject)}</b></div>
+      <div class="em-meta">${esc(fmtTime(c.created_at))} · ${c.total} ${c.total === 1 ? 'person' : 'people'}</div>
+      <div class="chips"><span class="chip">${k.sent || 0} sent</span>${waiting ? `<span class="chip chip-wait">${waiting} waiting</span>` : ''}${k.failed ? `<span class="chip chip-fail">${k.failed} failed</span>` : ''}${k.skipped ? `<span class="chip">${k.skipped} opted out</span>` : ''}</div></div>`;
+  }).join('') + '<p class="mini">Up to 80 go out a day. The rest send automatically the next day, from 11am Melbourne time.</p>';
 }
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch (e) {
-    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+
+/* ---------------------------------------------------------------- the writer */
+const PRESETS = {
+  bignews: () => [{ kind: 'heading', text: '' }, { kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'appscreen', ...EB.KINDS.find(k => k.kind === 'appscreen').make() }, { kind: 'button', label: '', url: SITE }, { kind: 'signoff' }],
+  letter: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }],
+  thanks: () => [{ kind: 'thanks', heading: 'Thank you, {name}', text: '' }, { kind: 'signoff' }],
+  invite: () => [{ kind: 'heading', text: '' }, { kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'challenge', ...EB.KINDS.find(k => k.kind === 'challenge').make() }, { kind: 'calendar', ...EB.KINDS.find(k => k.kind === 'calendar').make() }, { kind: 'signoff' }],
+  blank: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }]
+};
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ subject: E.subject, blocks: E.blocks })); } catch (e) {} }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d && Array.isArray(d.blocks)) return d; } catch (e) {} return null; }
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function kindLabel(k) { const x = EB.KINDS.find(z => z.kind === k); return x ? x.label : k; }
+
+function previewName() {
+  const p = recipients().find(r => r.name);
+  return p ? String(p.name).trim().split(/\s+/)[0] : 'Amy';
+}
+function renderCompose() {
+  const app = document.getElementById('app');
+  const n = recipients().length;
+  const started = E.blocks.length > 0;
+  app.innerHTML = `
+    <div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">Back</button><h1 style="font-size:34px">Write email</h1></div>
+    <p class="muted" style="margin:-8px 0 18px">To <b style="color:var(--ink)">${n} ${n === 1 ? 'person' : 'people'}</b>. Each gets their own copy from Stefan at Beast Coach, and replies come to you.</p>
+    ${started ? '' : `<div class="box"><b style="color:var(--ink)">Start from</b>
+      <div class="preset-row">
+        <button class="btn-ghost" data-act="preset" data-p="bignews">Big news</button>
+        <button class="btn-ghost" data-act="preset" data-p="letter">Plain letter</button>
+        <button class="btn-ghost" data-act="preset" data-p="invite">Invitation</button>
+        <button class="btn-ghost" data-act="preset" data-p="thanks">Thank you</button>
+        <button class="btn-ghost" data-act="preset" data-p="blank" style="grid-column:1 / -1">Blank</button>
+      </div></div>`}
+    ${started ? `
+    <div class="field"><label for="subj">Subject</label><input id="subj" data-f="subject" maxlength="200" value="${esc(E.subject)}" placeholder="What the email is about"></div>
+    <p class="mini" style="margin:-4px 0 16px">Type {name} anywhere and it becomes each person's first name, or "there" when we don't know it.</p>
+    <div id="blocks">${E.blocks.map(blockHtml).join('')}</div>
+    <div id="addmenu">${E.picking === 'add' ? addMenuHtml() : '<button class="btn-ghost add-btn" data-act="addopen">+ Add block</button>'}</div>
+    <div class="compose-actions">
+      <button class="btn-ghost" data-act="preview">${E.showPreview ? 'Hide preview' : 'Preview'}</button>
+      <button class="btn-ghost" data-act="test" ${E.busy ? 'disabled' : ''}>${E.busy === 'test' ? 'Sending...' : 'Send test to me'}</button>
+    </div>
+    ${E.testMsg ? `<p class="test-msg ${E.testMsg.ok ? 'ok' : 'bad'}" role="status">${esc(E.testMsg.text)}</p>` : ''}
+    <div id="preview">${E.showPreview ? previewHtml() : ''}</div>
+    <button class="btn-ghost send-btn" data-act="sendask" ${E.busy || !n ? 'disabled' : ''}>Send...</button>
+    <button class="btn-ghost danger" data-act="discard" style="margin-top:4px">Start again</button>` : ''}
+    <div id="confirm"></div>`;
+  if (E.showPreview) sizePreview();
+}
+function addMenuHtml() {
+  return `<div class="box"><div class="switch-row"><b>Add a block</b><button class="btn-ghost btn-sm" data-act="addclose">Close</button></div>
+    <div class="kind-grid">${EB.KINDS.map(k => `<button class="btn-ghost kind" data-act="add" data-k="${k.kind}">${esc(k.label)}</button>`).join('')}</div></div>`;
+}
+function f(i, key, label, opts) {
+  opts = opts || {};
+  const b = E.blocks[i], v = b[key] == null ? '' : b[key];
+  const id = 'b' + i + '-' + key;
+  if (opts.area) return `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" data-i="${i}" data-f="${key}" rows="${opts.rows || 4}" placeholder="${esc(opts.ph || '')}">${esc(v)}</textarea></div>`;
+  if (opts.select) return `<div class="field"><label for="${id}">${label}</label><select id="${id}" data-i="${i}" data-f="${key}">${opts.select.map(o => `<option value="${esc(o[0])}" ${String(v) === o[0] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" data-i="${i}" data-f="${key}" type="${opts.type || 'text'}" value="${esc(v)}" placeholder="${esc(opts.ph || '')}" ${opts.type === 'number' ? 'min="0" max="365" inputmode="numeric"' : ''}></div>`;
+}
+function picHtml(i, key, label) {
+  const v = E.blocks[i][key] || '';
+  const open = E.picking === i + ':' + key;
+  return `<div class="field"><label>${label}</label>
+    <div class="pic-row">
+      ${v ? `<img class="pic-now" src="${esc(v)}" alt="">` : '<span class="pic-now pic-empty">No picture</span>'}
+      <div class="pic-btns">
+        <label class="btn btn-ghost btn-sm upl">Upload<input type="file" accept="image/*" data-act="upload" data-i="${i}" data-f="${key}" hidden></label>
+        <button class="btn-ghost btn-sm" data-act="pickopen" data-i="${i}" data-f="${key}">${open ? 'Close' : 'Choose'}</button>
+      </div>
+    </div>
+    ${open ? `<div class="gallery">${GALLERY.map(g => `<button class="gal" data-act="pick" data-i="${i}" data-f="${key}" data-url="${esc(g.url)}"><img src="${esc(g.url)}" alt=""><span>${esc(g.label)}</span></button>`).join('')}</div>` : ''}
+  </div>`;
+}
+function blockHtml(b, i) {
+  const last = E.blocks.length - 1;
+  let body = '';
+  switch (b.kind) {
+    case 'heading': body = f(i, 'text', 'Heading', { area: true, rows: 2, ph: 'The big line at the top' }); break;
+    case 'text': body = f(i, 'text', 'Text', { area: true, rows: 6 }); break;
+    case 'calendar': body = f(i, 'date', 'Day', { type: 'date' }) + f(i, 'note', 'Line under the date', { ph: 'Join any time before then' }); break;
+    case 'challenge':
+      body = f(i, 'type', 'Type', { select: Object.keys(EB.TYPES).map(k => [k, k === 'custom' ? 'Something else' : EB.TYPES[k].name]) }) +
+        (b.type === 'custom' ? f(i, 'customType', 'Type name (shows as "... challenge")', { ph: 'For example Sleep' }) : '') +
+        f(i, 'title', 'Title', { ph: '30 days of...' }) +
+        `<div class="two">${f(i, 'days', 'Days', { type: 'number' })}${f(i, 'start', 'Starts', { type: 'date' })}</div>` +
+        f(i, 'price', 'Price', { ph: 'Free' }) + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
+    case 'thanks': body = f(i, 'heading', 'Big line', { ph: 'Thank you, {name}' }) + f(i, 'text', 'Your message', { area: true, rows: 5 }); break;
+    case 'quote': body = f(i, 'text', 'Quote', { area: true, rows: 3 }) + `<div class="two">${f(i, 'name', 'Name')}${f(i, 'role', 'Under the name')}</div>` + picHtml(i, 'photo', 'Photo'); break;
+    case 'discipline': body = '<p class="mini">Shows the Discipline Path card: 8 steps, $37, included with Core and The Beast.</p>' + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
+    case 'coaching': body = '<p class="mini">Shows Essential $110, Core $299 and The Beast $699.</p>' + f(i, 'spots', 'Spots left (leave empty to hide)', { ph: 'For example 3' }) + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
+    case 'recipe': body = f(i, 'id', 'Recipe', { select: [['', 'Choose a recipe']].concat(RECIPE_LIST.map(r => [r.id, r.title])) }) + f(i, 'kcal', 'Line under the name', { ph: 'About 300 kcal a serve' }) + f(i, 'button', 'Button'); break;
+    case 'appscreen': body = picHtml(i, 'image', 'Screen') + f(i, 'bold', 'Bold start', { ph: 'Plan your meals.' }) + f(i, 'text', 'Rest of the line', { area: true, rows: 2 }); break;
+    case 'community': body = `<div class="two">${f(i, 'number', 'Number', { ph: '40,075' })}${f(i, 'unit', 'Under the number')}</div>` + f(i, 'caption', 'Line under the ring', { area: true, rows: 2 }); break;
+    case 'picture': body = picHtml(i, 'image', 'Picture') + f(i, 'alt', 'Describe it (for screen readers)'); break;
+    case 'button': body = `<div class="two">${f(i, 'label', 'Button')}${f(i, 'url', 'Link')}</div>`; break;
+    case 'signoff': body = '<p class="mini">Your photo, "Stefan" and "Founder, Beast Coach".</p>'; break;
   }
+  return `<div class="blk" id="blk-${i}">
+    <div class="blk-head"><b>${esc(kindLabel(b.kind))}</b>
+      <span class="blk-tools">
+        <button class="icon-btn" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move up">&#8593;</button>
+        <button class="icon-btn" data-act="down" data-i="${i}" ${i === last ? 'disabled' : ''} aria-label="Move down">&#8595;</button>
+        <button class="icon-btn" data-act="del" data-i="${i}" aria-label="Delete block">&#10005;</button>
+      </span></div>
+    ${body}
+  </div>`;
+}
+function previewHtml() {
+  return `<div class="pv-wrap"><p class="mini" style="margin:0 0 8px">How it looks for ${esc(previewName())}:</p><iframe id="pv" title="Email preview" sandbox="allow-same-origin" srcdoc="${esc(EB.render(E.blocks, { first: previewName(), subject: E.subject }).html)}"></iframe></div>`;
+}
+function sizePreview() {
+  const fr = document.getElementById('pv'); if (!fr) return;
+  fr.onload = () => { try { fr.style.height = (fr.contentDocument.documentElement.scrollHeight + 4) + 'px'; } catch (e) {} };
+}
+let pvTimer = null;
+function refreshPreview() {
+  if (!E.showPreview) return;
+  clearTimeout(pvTimer);
+  pvTimer = setTimeout(() => { const el = document.getElementById('preview'); if (el) { el.innerHTML = previewHtml(); sizePreview(); } }, 400);
 }
 
+// Phone photos: shrink to 1200px wide JPEG, then upload to the coach-only email-images bucket.
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / img.naturalWidth), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('Could not read that picture')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that picture. Try a JPEG or PNG.')); };
+    img.src = url;
+  });
+}
+async function upload(file, i, key) {
+  AdminCommon.toast('Uploading...');
+  try {
+    const blob = await shrink(file);
+    const path = new Date().toISOString().slice(0, 10) + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+    const st = AdminCommon.sb.storage.from('email-images');
+    const up = await st.upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw new Error(/bucket|not found/i.test(up.error.message) ? 'Sending isn\'t set up in Supabase yet.' : up.error.message);
+    E.blocks[i][key] = st.getPublicUrl(path).data.publicUrl;
+    E.picking = null; saveDraft(); renderCompose(); AdminCommon.toast('Picture added');
+  } catch (e) { AdminCommon.toast(e.message); }
+}
+
+function openCompose() {
+  if (!E.sel.size || !recipients().length) return;
+  const d = loadDraft();
+  E.view = 'compose'; E.subject = d ? d.subject || '' : ''; E.blocks = d ? d.blocks : []; E.picking = null; E.showPreview = false;
+  render(); window.scrollTo(0, 0);
+}
+const TYPE_TO_CONFIRM = 50;
+function confirmHtml(n) {
+  const typed = n >= TYPE_TO_CONFIRM;
+  return `<div class="sheet-back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cf-h">
+    <h2 id="cf-h" class="sheet-q">Are you sure you want to send this to ${n} ${n === 1 ? 'person' : 'people'}?</h2>
+    <p class="muted">Subject: <b style="color:var(--ink)">${esc(E.subject)}</b></p>
+    ${typed ? `<div class="field"><label for="cf-n">Type ${n} to confirm</label><input id="cf-n" inputmode="numeric" autocomplete="off" data-confirm="${n}"></div>` : ''}
+    ${n > 80 ? `<p class="muted">Up to 80 go out today. The rest send automatically over the next ${Math.ceil(n / 80) - 1} day${Math.ceil(n / 80) - 1 === 1 ? '' : 's'}.</p>` : '<p class="muted">They go out within a couple of minutes.</p>'}
+    <div class="sheet-btns"><button class="btn-ghost" data-act="sendno">Cancel</button><button data-act="sendyes" ${typed ? 'disabled' : ''}>Send</button></div>
+  </div></div>`;
+}
+function renderSent() {
+  const s = E.sentInfo || {};
+  document.getElementById('app').innerHTML = `<div class="card"><h3>On its way</h3>
+    <p>${s.queued} ${s.queued === 1 ? 'email is' : 'emails are'} queued.${s.queued > s.dailyCap ? ' Up to ' + s.dailyCap + ' go out today and the rest over the next days.' : ' They go out within a couple of minutes.'}</p>
+    ${s.optedOut ? `<p class="muted">${s.optedOut} opted out, so left out.</p>` : ''}
+    <button data-act="done">Back to emails</button></div>`;
+}
+
+/* ---------------------------------------------------------------- events */
+function readyToSend() {
+  if (!E.subject.trim()) { AdminCommon.toast('Add a subject line first'); document.getElementById('subj')?.focus(); return false; }
+  try { EB.clean(E.blocks); } catch (e) { AdminCommon.toast(e.message); return false; }
+  const html = EB.render(E.blocks, { first: 'x' }).html;
+  if (!E.blocks.some(b => b.kind !== 'signoff') || !/<tr><td style="padding:0 0 22px 0;">/.test(html)) { AdminCommon.toast('The email is empty'); return false; }
+  return true;
+}
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
+  if (act === 'upload') return;                 // the file input handles itself
+  if (b.closest('label.em') && act === 'optout') ev.preventDefault();
   if (act === 'reload') return load();
   if (act === 'filter') { E.filter = b.dataset.f; return render(); }
   if (act === 'tick' || act === 'selall') return;   // handled on change
   if (act === 'clear') { E.sel.clear(); return refreshList(); }
   if (act === 'copy') {
-    const list = target().filter(r => !r.unsubscribed);
+    const list = sendable();
     const ok = await copyText(list.map(r => r.email).join(', '));
     return AdminCommon.toast(ok ? 'Copied ' + list.length + ' emails' : 'Could not copy. Try Download CSV.');
   }
@@ -170,6 +396,67 @@ document.addEventListener('click', async ev => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'beast-coach-emails-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return;
+  }
+  if (act === 'optout') {
+    const email = b.dataset.email, out = b.dataset.out === '1';
+    const r = await AdminCommon.sb.rpc('admin_set_optout', { p_email: email, p_out: out });
+    if (r.error) return AdminCommon.toast(/function|schema/i.test(r.error.message) ? 'Sending isn\'t set up in Supabase yet.' : r.error.message);
+    const row = E.rows.find(x => x.email === email); if (row) row.unsubscribed = out;
+    if (out) E.sel.delete(email);
+    AdminCommon.toast(out ? 'Marked opted out' : 'Opt-out removed');
+    return refreshList();
+  }
+  if (act === 'write') return openCompose();
+  if (act === 'back') { E.view = 'list'; render(); return loadCamps(); }
+  if (act === 'done') { E.view = 'list'; E.sel.clear(); render(); return loadCamps(); }
+  if (act === 'preset') { E.blocks = PRESETS[b.dataset.p](); saveDraft(); return renderCompose(); }
+  if (act === 'discard') { E.subject = ''; E.blocks = []; clearDraft(); return renderCompose(); }
+  if (act === 'addopen') { E.picking = 'add'; return renderCompose(); }
+  if (act === 'addclose') { E.picking = null; return renderCompose(); }
+  if (act === 'add') {
+    const k = EB.KINDS.find(z => z.kind === b.dataset.k);
+    const nb = Object.assign({ kind: k.kind }, k.make());
+    const so = E.blocks.findIndex(x => x.kind === 'signoff');
+    if (so >= 0 && k.kind !== 'signoff') E.blocks.splice(so, 0, nb); else E.blocks.push(nb);   // new blocks go above the sign-off
+    E.picking = null; saveDraft(); renderCompose(); refreshPreview();
+    const i = E.blocks.indexOf(nb); document.getElementById('blk-' + i)?.scrollIntoView({ block: 'center' });
+    return;
+  }
+  if (act === 'up' || act === 'down' || act === 'del') {
+    const i = +b.dataset.i;
+    if (act === 'del') E.blocks.splice(i, 1);
+    else { const j = act === 'up' ? i - 1 : i + 1; [E.blocks[i], E.blocks[j]] = [E.blocks[j], E.blocks[i]]; }
+    saveDraft(); renderCompose(); refreshPreview(); return;
+  }
+  if (act === 'pickopen') { const k = b.dataset.i + ':' + b.dataset.f; E.picking = E.picking === k ? null : k; return renderCompose(); }
+  if (act === 'pick') { E.blocks[+b.dataset.i][b.dataset.f] = b.dataset.url; E.picking = null; saveDraft(); renderCompose(); return refreshPreview(); }
+  if (act === 'preview') { E.showPreview = !E.showPreview; renderCompose(); if (E.showPreview) document.getElementById('preview').scrollIntoView({ block: 'start' }); return; }
+  if (act === 'test') {
+    if (!readyToSend()) return;
+    E.busy = 'test'; E.testMsg = null; renderCompose();
+    try { const r = await api('email_test', { subject: E.subject, blocks: E.blocks }); E.testMsg = { ok: true, text: 'Test sent to ' + r.to + '. Check your inbox, and your spam folder the first time.' }; }
+    catch (e) { E.testMsg = { ok: false, text: 'The test did not send: ' + e.message }; }
+    E.busy = false; return renderCompose();
+  }
+  if (act === 'sendask') {
+    if (!readyToSend()) return;
+    document.getElementById('confirm').innerHTML = confirmHtml(recipients().length);
+    (document.getElementById('cf-n') || document.querySelector('[data-act=sendno]')).focus();   // Cancel has focus, never Send
+    return;
+  }
+  if (act === 'sendno') { document.getElementById('confirm').innerHTML = ''; return; }
+  if (act === 'sendyes') {
+    const cf = document.getElementById('cf-n');
+    if (cf && cf.value.trim() !== cf.dataset.confirm) return;
+    const list = recipients();
+    document.getElementById('confirm').innerHTML = '';
+    E.busy = true; renderCompose();
+    try {
+      E.sentInfo = await api('email_send', { subject: E.subject, blocks: E.blocks, emails: list.map(r => r.email) });
+      clearDraft(); E.subject = ''; E.blocks = []; E.busy = false; E.view = 'sent'; render(); window.scrollTo(0, 0);
+    } catch (e) { E.busy = false; renderCompose(); AdminCommon.toast(e.message); }
+    return;
   }
 });
 function refreshList() {
@@ -179,9 +466,16 @@ function refreshList() {
   renderBar();
 }
 document.addEventListener('input', ev => {
-  if (ev.target.id !== 'q') return;
-  E.q = ev.target.value;
-  refreshList();
+  const t = ev.target;
+  if (t.id === 'q') { E.q = t.value; return refreshList(); }
+  if (t.id === 'cf-n') { const b = document.querySelector('[data-act=sendyes]'); if (b) b.disabled = t.value.trim() !== t.dataset.confirm; return; }
+  if (E.view !== 'compose') return;
+  if (t.dataset.f === 'subject' && t.dataset.i === undefined) { E.subject = t.value; saveDraft(); return refreshPreview(); }
+  if (t.dataset.i !== undefined && t.tagName !== 'SELECT' && t.type !== 'file') {
+    const blk = E.blocks[+t.dataset.i]; if (!blk) return;
+    blk[t.dataset.f] = t.type === 'number' ? (t.value === '' ? 0 : Number(t.value)) : t.value;
+    saveDraft(); refreshPreview();
+  }
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
@@ -196,7 +490,33 @@ document.addEventListener('change', ev => {
     list.forEach(r => t.checked ? E.sel.add(r.email) : E.sel.delete(r.email));
     return refreshList();
   }
+  if (t.dataset.act === 'upload' && t.files && t.files[0]) return upload(t.files[0], +t.dataset.i, t.dataset.f);
+  if (E.view === 'compose' && t.tagName === 'SELECT' && t.dataset.i !== undefined) {
+    const i = +t.dataset.i, blk = E.blocks[i];
+    blk[t.dataset.f] = t.value;
+    if (blk.kind === 'recipe' && t.dataset.f === 'id') {
+      const r = RECIPE_LIST.find(x => x.id === t.value);
+      blk.title = r ? r.title : ''; blk.image = r && r.image ? '/' + String(r.image).replace(/^\//, '') : '';
+      if (r && r.kcal && !blk.kcal) blk.kcal = 'About ' + r.kcal + ' kcal' + (r.basis ? ' ' + r.basis : '');
+    }
+    saveDraft(); renderCompose(); refreshPreview();
+    if (blk.kind === 'challenge' && t.dataset.f === 'type' && t.value === 'custom') { const c = document.getElementById('b' + i + '-customType'); if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); } }
+  }
 });
+
+function csv(list) {
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['email', 'name', 'joined', 'sources', 'email_confirmed', 'opted_out'].join(',')];
+  list.forEach(r => lines.push([q(r.email), q(r.name), q(fmt(r.first_seen)), q((r.sources || []).map(srcLabel).join('; ')), r.confirmed ? 'yes' : 'no', r.unsubscribed ? 'yes' : 'no'].join(',')));
+  return lines.join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove(); return ok;
+  }
+}
 
 AdminCommon.start({ page: 'emails', onReady: load });
 </script>
