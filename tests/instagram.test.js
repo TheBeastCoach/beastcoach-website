@@ -23,12 +23,12 @@ test('instagram: signature check accepts only Meta-signed bodies', () => {
   assert.equal(ig.validSignature(raw, 'sha256=abc', 'secret'), false);
 });
 
-test('instagram: keywords match whole words, any case, ignoring punctuation and extra words', () => {
+test('instagram: keywords match words (and close spellings), any case, ignoring punctuation and extra words', () => {
   assert.equal(ig.matchesKeywords('Recipe please!!', ['recipe']), true);
   assert.equal(ig.matchesKeywords('RECIPE', ['recipe', 'send']), true);
   assert.equal(ig.matchesKeywords('can you send it', ['send it']), true);
   assert.equal(ig.matchesKeywords('nice one', ['recipe']), false);
-  assert.equal(ig.matchesKeywords('recipes', ['recipe']), false);
+  assert.equal(ig.matchesKeywords('recipes', ['recipe']), true, 'close spellings and plurals count now');
   assert.equal(ig.matchesKeywords('anything at all', []), true, 'no keywords means any comment');
 });
 
