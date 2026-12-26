@@ -29,7 +29,7 @@
    Sending: the server re-checks every address against this list, leaves out opted-out people, and the timer sends
    at most 80 a day (Resend's free plan). The preview uses the same email-blocks.js as the real send. */
 const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '', sel: new Set(),
-  view: 'list', camps: null, subject: '', blocks: [], picking: null, busy: false, sentInfo: null, showPreview: false };
+  view: 'list', camps: null, subject: '', blocks: [], picking: null, busy: false, sentInfo: null, showPreview: false, testMsg: null };
 const esc = AdminCommon.esc;
 const EB = window.EmailBlocks;
 const PRODUCT = { 'discipline-path': 'Discipline Path', 'challenge-support': 'Challenge support' };
@@ -229,8 +229,9 @@ function renderCompose() {
     <div id="addmenu">${E.picking === 'add' ? addMenuHtml() : '<button class="btn-ghost add-btn" data-act="addopen">+ Add block</button>'}</div>
     <div class="compose-actions">
       <button class="btn-ghost" data-act="preview">${E.showPreview ? 'Hide preview' : 'Preview'}</button>
-      <button class="btn-ghost" data-act="test" ${E.busy ? 'disabled' : ''}>Send test to me</button>
+      <button class="btn-ghost" data-act="test" ${E.busy ? 'disabled' : ''}>${E.busy === 'test' ? 'Sending...' : 'Send test to me'}</button>
     </div>
+    ${E.testMsg ? `<p class="test-msg ${E.testMsg.ok ? 'ok' : 'bad'}" role="status">${esc(E.testMsg.text)}</p>` : ''}
     <div id="preview">${E.showPreview ? previewHtml() : ''}</div>
     <button class="btn-big" data-act="sendask" ${E.busy || !n ? 'disabled' : ''}>Send to ${n} ${n === 1 ? 'person' : 'people'}</button>
     <button class="btn-ghost danger" data-act="discard" style="margin-top:4px">Start again</button>` : ''}
@@ -272,7 +273,7 @@ function blockHtml(b, i) {
     case 'calendar': body = f(i, 'date', 'Day', { type: 'date' }) + f(i, 'note', 'Line under the date', { ph: 'Join any time before then' }); break;
     case 'challenge':
       body = f(i, 'type', 'Type', { select: Object.keys(EB.TYPES).map(k => [k, k === 'custom' ? 'Something else' : EB.TYPES[k].name]) }) +
-        (b.type === 'custom' ? f(i, 'customType', 'Type name', { ph: 'For example Sleep' }) : '') +
+        (b.type === 'custom' ? f(i, 'customType', 'Type name (shows as "... challenge")', { ph: 'For example Sleep' }) : '') +
         f(i, 'title', 'Title', { ph: '30 days of...' }) +
         `<div class="two">${f(i, 'days', 'Days', { type: 'number' })}${f(i, 'start', 'Starts', { type: 'date' })}</div>` +
         f(i, 'price', 'Price', { ph: 'Free' }) + `<div class="two">${f(i, 'button', 'Button')}${f(i, 'url', 'Button link')}</div>`; break;
@@ -425,9 +426,9 @@ document.addEventListener('click', async ev => {
   if (act === 'preview') { E.showPreview = !E.showPreview; renderCompose(); if (E.showPreview) document.getElementById('preview').scrollIntoView({ block: 'start' }); return; }
   if (act === 'test') {
     if (!readyToSend()) return;
-    E.busy = true; renderCompose();
-    try { const r = await api('email_test', { subject: E.subject, blocks: E.blocks }); AdminCommon.toast('Test sent to ' + r.to); }
-    catch (e) { AdminCommon.toast(e.message); }
+    E.busy = 'test'; E.testMsg = null; renderCompose();
+    try { const r = await api('email_test', { subject: E.subject, blocks: E.blocks }); E.testMsg = { ok: true, text: 'Test sent to ' + r.to + '. Check your inbox, and your spam folder the first time.' }; }
+    catch (e) { E.testMsg = { ok: false, text: 'The test did not send: ' + e.message }; }
     E.busy = false; return renderCompose();
   }
   if (act === 'sendask') { if (!readyToSend()) return; document.getElementById('confirm').innerHTML = confirmHtml(sendable().length); document.querySelector('[data-act=sendyes]').focus(); return; }
@@ -482,6 +483,7 @@ document.addEventListener('change', ev => {
       if (r && r.kcal && !blk.kcal) blk.kcal = 'About ' + r.kcal + ' kcal' + (r.basis ? ' ' + r.basis : '');
     }
     saveDraft(); renderCompose(); refreshPreview();
+    if (blk.kind === 'challenge' && t.dataset.f === 'type' && t.value === 'custom') { const c = document.getElementById('b' + i + '-customType'); if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); } }
   }
 });
 

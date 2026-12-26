@@ -178,3 +178,6 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);bo
 .sheet h2{margin:0 0 12px}
 .sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 @media(min-width:600px){.sheet-back{align-items:center}.sheet{border-radius:22px}}
+.test-msg{margin:-4px 0 14px;padding:12px 14px;border-radius:14px;font-size:15px;font-weight:600}
+.test-msg.ok{background:rgba(198,244,50,.1);color:var(--lime);border:1px solid rgba(198,244,50,.35)}
+.test-msg.bad{background:rgba(255,92,92,.1);color:var(--error);border:1px solid var(--error)}
