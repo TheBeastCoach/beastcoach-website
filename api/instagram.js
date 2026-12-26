@@ -15,9 +15,11 @@
 // From the Emails page (/emails), also coach only: see api/_email-campaigns.js
 //   GET  ?action=email_campaigns                       POST ?action=email_test | email_send
 // The timer (action=run) also sends queued emails, after the Instagram replies.
+// From the Content page (/content), coach only: GET ?action=content_insights&id=<item>; the timer refreshes linked reels daily.
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 const Emails = require('./_email-campaigns.js');
+const Content = require('./_content.js');
 
 const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
@@ -282,7 +284,8 @@ async function run(req, res) {
     }
   }
   const emails = await Emails.processOutbox();
-  return res.status(200).json({ due: due.length, sent, failed, skipped, emails });
+  const content = await Content.refreshDaily({ igAccount, graph });
+  return res.status(200).json({ due: due.length, sent, failed, skipped, emails, content });
 }
 
 /* ------------------------------------------------------------------ setup helpers */
@@ -365,6 +368,10 @@ async function handler(req, res) {
       if (action === 'subscribe') return subscribe(req, res);
       if (action === 'insights_check') return insightsCheck(req, res);
       if (action === 'run') return run(req, res);
+      if (action === 'content_insights') {
+        if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
+        return Content.insightsNow(req, res, { igAccount, graph });
+      }
       if (action === 'email_campaigns') {
         if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
         return Emails.campaigns(req, res);

@@ -1,0 +1,57 @@
+// Content hub (/content): coach-only tables and screenshots, and the live reel numbers.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const ig = require('../api/instagram.js');
+const Content = require('../api/_content.js');
+const ROOT = path.join(__dirname, '..');
+
+test('content hub SQL: coach-only tables, private screenshots, nothing for anon', () => {
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase', 'content-hub.sql'), 'utf8');
+  for (const t of ['content_items', 'content_insights']) {
+    assert.match(sql, new RegExp('alter table public\\.' + t + ' enable row level security'));
+    assert.match(sql, new RegExp('revoke all on public\\.' + t + ' from anon'));
+  }
+  assert.match(sql, /"content: coach full access" on public\.content_items for all to authenticated\s+using \(public\.is_coach\(\)\) with check \(public\.is_coach\(\)\)/);
+  assert.match(sql, /values \('content-images', 'content-images', false,/, 'screenshots bucket is private');
+  for (const op of ['select', 'insert', 'delete']) assert.match(sql, new RegExp('for ' + op + ' to authenticated[\\s\\S]{0,80}bucket_id = \'content-images\' and public\\.is_coach\\(\\)'));
+  assert.match(sql, /check \(status in \('idea', 'rough', 'draft', 'complete', 'launched'\)\)/);
+});
+
+test('content hub page: noindex, coach sign-in, no secrets, no em or en dashes, calendar leaves ideas out', () => {
+  const h = fs.readFileSync(path.join(ROOT, 'content.html'), 'utf8');
+  assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
+  assert.match(h, /AdminCommon\.start\(\{ page: 'content'/);
+  assert.doesNotMatch(h, /service_role|sb_secret_/);
+  assert.doesNotMatch(h, /\u2014|\u2013/);
+  assert.match(h, /function onCalendar\(it\) \{ return it\.status !== 'idea' && itemDate\(it\); \}/);
+});
+
+function res() {
+  return { code: 0, body: null, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, send(b) { this.body = b; return this; } };
+}
+test('content hub: live reel numbers refuse anyone without a coach session', async () => {
+  const r = res();
+  await ig({ method: 'GET', headers: {}, query: { action: 'content_insights', id: '1' } }, r);
+  assert.equal(r.code, 401);
+});
+
+test('content hub: reel numbers fall back to one metric at a time when Instagram refuses the set', async () => {
+  const calls = [];
+  const graph = async url => {
+    calls.push(url);
+    if (url.includes('?fields=')) return { ok: true, status: 200, body: { like_count: 12, comments_count: 3, permalink: 'https://instagram.com/p/x' } };
+    if (url.includes('metric=views,')) return { ok: false, status: 400, body: { error: { message: 'bad metric' } } };
+    const m = /metric=(\w+)$/.exec(url)[1];
+    if (m === 'total_interactions') return { ok: false, status: 400, body: { error: { message: 'not for this reel' } } };
+    return { ok: true, status: 200, body: { data: [{ name: m, values: [{ value: 7 }] }] } };
+  };
+  const out = await Content.fetchMediaInsights(graph, 'https://g', 't', '123');
+  assert.equal(out.numbers.views, 7);
+  assert.equal(out.numbers.likes, 7, 'insights value wins over the basic count when both come back');
+  assert.equal(out.numbers.comments, 7);
+  assert.equal(out.numbers.total_interactions, undefined);
+  assert.equal(out.error, null);
+  assert.equal(out.meta.permalink, 'https://instagram.com/p/x');
+});
