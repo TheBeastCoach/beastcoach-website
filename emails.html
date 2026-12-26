@@ -24,7 +24,7 @@
 <script>
 /* Emails (/emails): every email we have, in one list. Coach only: the Supabase functions check is_coach()
    (coaching admin + authenticator code). Nothing here sends email. */
-const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '' };
+const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '', sel: new Set() };
 const esc = AdminCommon.esc;
 const PRODUCT = { 'discipline-path': 'Discipline Path', 'challenge-support': 'Challenge support' };
 const WEEK = 7 * 86400000;
@@ -99,20 +99,44 @@ function render() {
       return `<button class="filter ${E.filter === f[0] ? 'on' : ''}" data-act="filter" data-f="${f[0]}" role="tab" aria-selected="${E.filter === f[0]}">${f[1]} <span>${n}</span></button>`;
     }).join('')}</div>
     <input type="search" id="q" placeholder="Search email or name" value="${esc(E.q)}" autocomplete="off" style="margin:0 0 12px">
-    <div class="export-row">
-      <button data-act="copy" ${sendable.length ? '' : 'disabled'}>Copy ${sendable.length} email${sendable.length === 1 ? '' : 's'}</button>
-      <button class="btn-ghost" data-act="csv" ${list.length ? '' : 'disabled'}>Download CSV</button>
-    </div>
-    ${list.length < sendable.length || list.some(r => r.unsubscribed) ? '<p class="mini">People who opted out are left out of Copy.</p>' : ''}
-    <div id="rows">${rowsHtml(list)}</div>`;
+    <div id="selall">${selAllHtml(list)}</div>
+    <div id="rows">${rowsHtml(list)}</div>
+    <div id="selbar"></div>`;
+  renderBar();
+}
+function selAllHtml(list) {
+  if (!list.length) return '';
+  const all = list.every(r => E.sel.has(r.email));
+  return `<label class="sel-all"><input type="checkbox" data-act="selall" ${all ? 'checked' : ''}><span>${all ? 'Untick' : 'Tick'} all ${list.length} shown</span></label>`;
+}
+// Copy and CSV work on the ticked people. With nobody ticked, the bar offers everyone shown.
+function target() {
+  if (E.sel.size) return E.rows.filter(r => E.sel.has(r.email));
+  return shown();
+}
+function renderBar() {
+  const bar = document.getElementById('selbar'); if (!bar) return;
+  const t = target(), n = t.filter(r => !r.unsubscribed).length, out = t.length - n;
+  const who = E.sel.size ? `<b>${E.sel.size} ticked</b>` : `<b>Everyone shown (${t.length})</b>`;
+  bar.innerHTML = t.length ? `<div class="sel-bar">
+      <div class="sel-info">${who}${out ? `<span>${out} opted out, left out of Copy</span>` : ''}</div>
+      <div class="sel-btns">
+        <button data-act="copy" ${n ? '' : 'disabled'}>Copy ${n}</button>
+        <button class="btn-ghost" data-act="csv">CSV</button>
+        ${E.sel.size ? '<button class="btn-ghost" data-act="clear" aria-label="Untick everyone">Clear</button>' : ''}
+      </div>
+    </div>` : '';
 }
 function rowsHtml(list) {
   if (!list.length) return '<p class="muted" style="margin-top:16px">Nobody here yet.</p>';
-  return list.slice(0, 500).map(r => `<div class="em">
-      <div class="em-top"><b>${esc(r.email)}</b>${isNew(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</div>
-      <div class="em-meta">${r.name ? esc(r.name) + ' · ' : ''}joined ${esc(fmt(r.first_seen))}${has(r, 'Account') && !r.confirmed ? ' · email not confirmed' : ''}</div>
-      <div class="chips">${(r.sources || []).map(s => `<span class="chip">${esc(srcLabel(s))}</span>`).join('')}</div>
-    </div>`).join('') + (list.length > 500 ? `<p class="mini">Showing the newest 500 of ${list.length}. Copy and CSV include all of them.</p>` : '');
+  return list.slice(0, 500).map(r => `<label class="em ${E.sel.has(r.email) ? 'em-sel' : ''}">
+      <input type="checkbox" class="em-tick" data-act="tick" data-email="${esc(r.email)}" ${E.sel.has(r.email) ? 'checked' : ''} aria-label="Tick ${esc(r.email)}">
+      <span class="em-body">
+      <span class="em-top"><b>${esc(r.email)}</b>${isNew(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</span>
+      <span class="em-meta">${r.name ? esc(r.name) + ' · ' : ''}joined ${esc(fmt(r.first_seen))}${has(r, 'Account') && !r.confirmed ? ' · email not confirmed' : ''}</span>
+      <span class="chips">${(r.sources || []).map(s => `<span class="chip">${esc(srcLabel(s))}</span>`).join('')}</span>
+      </span>
+    </label>`).join('') + (list.length > 500 ? `<p class="mini">Showing the newest 500 of ${list.length}. Copy and CSV include all of them.</p>` : '');
 }
 
 function csv(list) {
@@ -134,25 +158,44 @@ document.addEventListener('click', async ev => {
   const act = b.dataset.act;
   if (act === 'reload') return load();
   if (act === 'filter') { E.filter = b.dataset.f; return render(); }
+  if (act === 'tick' || act === 'selall') return;   // handled on change
+  if (act === 'clear') { E.sel.clear(); return refreshList(); }
   if (act === 'copy') {
-    const list = shown().filter(r => !r.unsubscribed);
+    const list = target().filter(r => !r.unsubscribed);
     const ok = await copyText(list.map(r => r.email).join(', '));
     return AdminCommon.toast(ok ? 'Copied ' + list.length + ' emails' : 'Could not copy. Try Download CSV.');
   }
   if (act === 'csv') {
-    const blob = new Blob([csv(shown())], { type: 'text/csv' });
+    const blob = new Blob([csv(target())], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'beast-coach-emails-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 });
+function refreshList() {
+  const list = shown();
+  document.getElementById('rows').innerHTML = rowsHtml(list);
+  document.getElementById('selall').innerHTML = selAllHtml(list);
+  renderBar();
+}
 document.addEventListener('input', ev => {
   if (ev.target.id !== 'q') return;
   E.q = ev.target.value;
-  const list = shown();
-  document.getElementById('rows').innerHTML = rowsHtml(list);
-  const c = document.querySelector('[data-act=copy]'); const n = list.filter(r => !r.unsubscribed).length;
-  if (c) { c.textContent = 'Copy ' + n + ' email' + (n === 1 ? '' : 's'); c.disabled = !n; }
+  refreshList();
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.dataset.act === 'tick') {
+    if (t.checked) E.sel.add(t.dataset.email); else E.sel.delete(t.dataset.email);
+    t.closest('.em').classList.toggle('em-sel', t.checked);
+    document.getElementById('selall').innerHTML = selAllHtml(shown());
+    return renderBar();
+  }
+  if (t.dataset.act === 'selall') {
+    const list = shown();
+    list.forEach(r => t.checked ? E.sel.add(r.email) : E.sel.delete(r.email));
+    return refreshList();
+  }
 });
 
 AdminCommon.start({ page: 'emails', onReady: load });
