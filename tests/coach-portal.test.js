@@ -724,7 +724,17 @@ test('coach.html: noindex, no secret keys, and not linked from any page on the s
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.doesNotMatch(html, /service_role|sb_secret_|SUPABASE_SERVICE_ROLE/);
   assert.doesNotMatch(html, /\u2014|\u2013/, 'no em or en dashes');
-  const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'coach.html');
+  // The coach-only admin pages (also noindex, and only usable when signed in as the coach) may link to it.
+  const ADMIN = ['admin.html', 'replies.html'];
+  const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html') && f !== 'coach.html' && !ADMIN.includes(f));
   const linking = pages.filter(f => /href="\/coach(\.html)?["?#]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
-  assert.deepEqual(linking, [], 'no page links to /coach');
+  assert.deepEqual(linking, [], 'no public page links to /coach');
+  for (const f of ADMIN) {
+    const a = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.match(a, /<meta name="robots" content="noindex, nofollow">/, f + ' is noindex');
+    assert.doesNotMatch(a, /service_role|sb_secret_|SUPABASE_SERVICE_ROLE/, f + ' has no secret keys');
+  }
+  // No public page links to the admin pages either.
+  const toAdmin = pages.filter(f => /href="\/(admin|replies)(\.html)?["?#]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  assert.deepEqual(toAdmin, [], 'no public page links to /admin or /replies');
 });
