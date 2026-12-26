@@ -27,6 +27,9 @@ create table if not exists public.content_items (
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
+-- Added later: the open loop (curiosity loop) box. Safe to run again.
+alter table public.content_items add column if not exists open_loop text not null default '' check (char_length(open_loop) <= 1000);
+
 create index if not exists content_items_planned on public.content_items (planned_date);
 create index if not exists content_items_media on public.content_items (media_id) where media_id is not null;
 

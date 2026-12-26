@@ -55,3 +55,28 @@ test('content hub: reel numbers fall back to one metric at a time when Instagram
   assert.equal(out.error, null);
   assert.equal(out.meta.permalink, 'https://instagram.com/p/x');
 });
+
+test('content hub Claude: refuses anyone without a coach session', async () => {
+  const { Readable } = require('stream');
+  const req = Readable.from([Buffer.from('{"mode":"review","item":{"hook":"x"}}')]); req.method = 'POST'; req.headers = {}; req.query = { action: 'content_ai' };
+  const r = res(); await ig(req, r);
+  assert.equal(r.code, 401);
+});
+
+test('content hub Claude: prompts carry Stefan\'s rules, replies are parsed and lose any dashes', () => {
+  const A = Content._ai;
+  assert.match(A.VOICE, /fragile/);
+  assert.match(A.VOICE, /SHORT/);
+  assert.match(A.VOICE, /No hashtags, no emojis, no "follow me"/);
+  assert.match(A.VOICE, /Australian spelling/);
+  assert.match(A.VOICE, /Never use em dashes or en dashes/);
+  const p = A.promptFor('field', 'hook', A.cleanItem({ hook: 'Forgot your oats?', note: 'n' }));
+  assert.match(p, /Focus only on the Hook/);
+  assert.match(p, /under 12 words/);
+  assert.match(A.promptFor('review', null, A.cleanItem({ note: 'n' })), /"fragile"/);
+  const out = A.noDashes(A.parseJson('Sure! {"feedback": "Good \u2014 but long", "suggestions": ["a \u2013 b"]} thanks'));
+  assert.equal(out.feedback, 'Good, but long');
+  assert.deepEqual(out.suggestions, ['a, b']);
+  assert.throws(() => A.parseJson('no json here'));
+  assert.equal(A.cleanItem({ script: 'x'.repeat(30000) }).script.length, 20000);
+});

@@ -82,3 +82,83 @@ async function refreshDaily(ig) {
 }
 
 module.exports = { insightsNow, refreshDaily, fetchMediaInsights, melbourneDay };
+
+/* ------------------------------------------------------------------ Claude: feedback on an idea */
+// POST ?action=content_ai (coach only). { mode: 'review' | 'field', field?: 'hook'|'open_loop'|'script'|'caption', item: {...} }
+// Returns suggestions only. The page never replaces Stefan's words unless he taps "Use this".
+// Counts against the coach's own Beast AI day limit (coach_ai_use_coach, 200 a day).
+const AI_MODEL = 'claude-sonnet-5-5';
+const FIELDS = { hook: 'Hook', open_loop: 'Open loop', script: 'Script', caption: 'Caption' };
+const LIMITS = { title: 200, type: 40, note: 4000, hook: 1000, open_loop: 1000, script: 20000, caption: 2200, keyword: 120 };
+
+const VOICE = `You help Stefan Botha (@stefanhealth_, Melbourne, Australia) sharpen short-form fitness and nutrition videos (Instagram reels) before he films them.
+Stefan lost 70kg and is building Beast Coach. His audience already knows the basics of fitness and nutrition.
+
+How Stefan wants feedback:
+- Lead with where the idea is fragile: a hook that overclaims, a claim someone could call out in the comments, a loop the script never pays off, the real reason something works if the script credits the wrong thing. Be specific and honest, not flattering.
+- Hooks are SHORT and tight. Never frame well-known information as a secret or revelation ("what nobody tells you", "what they don't want you to know", "what X is really doing"). Write as an informed peer sharing a real take, not a teacher unveiling something.
+- The open loop is the question the viewer stays to have answered. It must be paid off in the script, ideally near the end.
+- Captions sound natural and human, like his own: "Forgot to make your overnight oats? I'm the same. I stumbled on this one by accident..." No hashtags, no emojis, no "follow me" lines. If there is a comment keyword, end with a plain invitation to comment it, like "Want the full recipe and steps? Comment recipe and I'll send it to you."
+- Keep his voice. Improve, don't replace his personality with generic copy.
+- Australian spelling (flavour, colour, fibre, yoghurt). Never use em dashes or en dashes; use commas, full stops or "to".
+- No medical claims or promises of results.`;
+
+function cleanItem(item) {
+  const out = {};
+  for (const k of Object.keys(LIMITS)) out[k] = String((item && item[k]) || '').slice(0, LIMITS[k]);
+  return out;
+}
+function describe(it) {
+  return Object.entries({ Name: it.title, Type: it.type, 'Rough note': it.note, Hook: it.hook, 'Open loop': it.open_loop, Script: it.script, Caption: it.caption, 'Comment keyword': it.keyword })
+    .map(([k, v]) => k + ':\n' + (v.trim() ? v.trim() : '(empty)')).join('\n\n');
+}
+function promptFor(mode, field, it) {
+  if (mode === 'field') {
+    const name = FIELDS[field];
+    return `Here is a video idea. Focus only on the ${name}, but read everything so your suggestions fit the rest.\n\n${describe(it)}\n\n` +
+      `Reply with JSON only, no other text, in exactly this shape:\n{"feedback": "2 to 4 sentences on what works and what is weak in the ${name}, most important first", "suggestions": ["option 1", "option 2", "option 3"]}\n` +
+      (field === 'script' ? 'Give 1 suggestion only for the script: one full rewrite. ' : 'Give 3 different options. ') +
+      (field === 'open_loop' ? 'Each open loop option is one line: the question or promise the viewer stays for.' : '') +
+      (field === 'hook' ? 'Each hook option is under 12 words.' : '') + ' If the box is empty, write it from the rough note and the rest.';
+  }
+  return `Here is a video idea Stefan has roughed out. Review it as a whole: does the hook earn the watch, does the open loop get paid off, does the script deliver, does the caption fit?\n\n${describe(it)}\n\n` +
+    `Reply with JSON only, no other text, in exactly this shape:\n{"overall": "2 to 4 sentences, the biggest issue first", "fragile": ["each claim or line someone could call out, and why; empty list if none"], ` +
+    `"fields": {"hook": {"feedback": "1 to 2 sentences", "suggestion": "one better version"}, "open_loop": {"feedback": "...", "suggestion": "..."}, "script": {"feedback": "...", "suggestion": "a full rewrite, or empty if it is already strong"}, "caption": {"feedback": "...", "suggestion": "..."}}}\n` +
+    'Where a box is empty, suggest one from the rest of the idea.';
+}
+function parseJson(text) {
+  const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) throw new Error('Claude did not reply in the expected shape');
+  return JSON.parse(s.slice(a, b + 1));
+}
+const noDashes = v => typeof v === 'string' ? v.replace(/\s*[\u2014\u2013]\s*/g, ', ') : Array.isArray(v) ? v.map(noDashes) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noDashes(x)])) : v;
+
+async function aiAssist(req, res, body) {
+  const mode = body && body.mode === 'field' ? 'field' : 'review';
+  const field = body && body.field;
+  if (mode === 'field' && !FIELDS[field]) return res.status(400).json({ error: 'Unknown box' });
+  const it = cleanItem(body && body.item);
+  if (!Object.values(it).some(v => v.trim())) return res.status(400).json({ error: 'Write a rough note or a hook first, so Claude has something to work with.' });
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) return res.status(500).json({ error: 'Claude is not set up (ANTHROPIC_API_KEY)' });
+  const lim = await svc('POST', 'rpc/coach_ai_use_coach', { p_limit: 200 }).catch(() => null);
+  const row = Array.isArray(lim) ? lim[0] : lim;
+  if (row && row.allowed === false) return res.status(429).json({ error: 'That is the Beast AI limit for today. It resets at midnight.' });
+  let r;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: AI_MODEL, max_tokens: mode === 'review' || field === 'script' ? 2500 : 900, system: VOICE, messages: [{ role: 'user', content: promptFor(mode, field, it) }] })
+    });
+  } catch (e) { return res.status(502).json({ error: 'Could not reach Claude. Try again in a moment.' }); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) return res.status(502).json({ error: 'Claude is busy. Try again in a moment.', detail: j && j.error && j.error.message });
+  const text = (j && j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+  let out;
+  try { out = noDashes(parseJson(text)); } catch (e) { return res.status(502).json({ error: 'Claude replied in an odd shape. Try again.' }); }
+  return res.status(200).json({ mode, field: mode === 'field' ? field : null, result: out });
+}
+
+module.exports.aiAssist = aiAssist;
+module.exports._ai = { promptFor, parseJson, noDashes, cleanItem, VOICE };

@@ -15,7 +15,8 @@
 // From the Emails page (/emails), also coach only: see api/_email-campaigns.js
 //   GET  ?action=email_campaigns                       POST ?action=email_test | email_send
 // The timer (action=run) also sends queued emails, after the Instagram replies.
-// From the Content page (/content), coach only: GET ?action=content_insights&id=<item>; the timer refreshes linked reels daily.
+// From the Content page (/content), coach only: GET ?action=content_insights&id=<item>, POST ?action=content_ai (Claude feedback);
+// the timer refreshes linked reels daily.
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 const Emails = require('./_email-campaigns.js');
@@ -392,6 +393,7 @@ async function handler(req, res) {
       if (action === 'rule_save') return adminRuleSave(req, res, body);
       if (action === 'rule_delete') return adminRuleDelete(req, res, body);
       if (action === 'email_test') return Emails.test(req, res, body);
+      if (action === 'content_ai') return Content.aiAssist(req, res, body);
       if (action === 'email_send') return Emails.send(req, res, body);
       return res.status(404).json({ error: 'not_found' });
     }
