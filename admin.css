@@ -181,3 +181,5 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);bo
 .test-msg{margin:-4px 0 14px;padding:12px 14px;border-radius:14px;font-size:15px;font-weight:600}
 .test-msg.ok{background:rgba(198,244,50,.1);color:var(--lime);border:1px solid rgba(198,244,50,.35)}
 .test-msg.bad{background:rgba(255,92,92,.1);color:var(--error);border:1px solid var(--error)}
+.send-btn{width:100%;min-height:54px;margin:4px 0 12px;font-size:17px}
+.sheet-q{font-family:var(--body);text-transform:none;font-size:22px;line-height:1.25;font-weight:700}

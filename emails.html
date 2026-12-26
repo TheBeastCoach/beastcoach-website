@@ -154,6 +154,8 @@ function target() {
   return shown();
 }
 function sendable() { return target().filter(r => !r.unsubscribed); }
+// The people an email goes to: only those ticked by hand, never "everyone shown", and never anyone opted out.
+function recipients() { return E.rows.filter(r => E.sel.has(r.email) && !r.unsubscribed); }
 function renderBar() {
   const bar = document.getElementById('selbar'); if (!bar) return;
   const t = target(), n = t.filter(r => !r.unsubscribed).length, out = t.length - n;
@@ -162,7 +164,7 @@ function renderBar() {
       <div class="sel-top"><div class="sel-info">${who}${out ? `<span>${out} opted out, left out</span>` : ''}</div>
         ${E.sel.size ? '<button class="btn-ghost btn-sm" data-act="clear" aria-label="Untick everyone">Clear</button>' : ''}</div>
       <div class="sel-btns">
-        <button data-act="write" ${n ? '' : 'disabled'}>Write email</button>
+        <button data-act="write" ${E.sel.size && recipients().length ? '' : 'disabled'}>${E.sel.size ? 'Write email' : 'Tick to email'}</button>
         <button class="btn-ghost" data-act="copy" ${n ? '' : 'disabled'}>Copy</button>
         <button class="btn-ghost" data-act="csv">CSV</button>
       </div>
@@ -206,12 +208,12 @@ function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
 function kindLabel(k) { const x = EB.KINDS.find(z => z.kind === k); return x ? x.label : k; }
 
 function previewName() {
-  const p = sendable().find(r => r.name);
+  const p = recipients().find(r => r.name);
   return p ? String(p.name).trim().split(/\s+/)[0] : 'Amy';
 }
 function renderCompose() {
   const app = document.getElementById('app');
-  const n = sendable().length;
+  const n = recipients().length;
   const started = E.blocks.length > 0;
   app.innerHTML = `
     <div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">Back</button><h1 style="font-size:34px">Write email</h1></div>
@@ -235,7 +237,7 @@ function renderCompose() {
     </div>
     ${E.testMsg ? `<p class="test-msg ${E.testMsg.ok ? 'ok' : 'bad'}" role="status">${esc(E.testMsg.text)}</p>` : ''}
     <div id="preview">${E.showPreview ? previewHtml() : ''}</div>
-    <button class="btn-big" data-act="sendask" ${E.busy || !n ? 'disabled' : ''}>Send to ${n} ${n === 1 ? 'person' : 'people'}</button>
+    <button class="btn-ghost send-btn" data-act="sendask" ${E.busy || !n ? 'disabled' : ''}>Send...</button>
     <button class="btn-ghost danger" data-act="discard" style="margin-top:4px">Start again</button>` : ''}
     <div id="confirm"></div>`;
   if (E.showPreview) sizePreview();
@@ -343,17 +345,20 @@ async function upload(file, i, key) {
 }
 
 function openCompose() {
-  if (!sendable().length) return;
+  if (!E.sel.size || !recipients().length) return;
   const d = loadDraft();
   E.view = 'compose'; E.subject = d ? d.subject || '' : ''; E.blocks = d ? d.blocks : []; E.picking = null; E.showPreview = false;
   render(); window.scrollTo(0, 0);
 }
+const TYPE_TO_CONFIRM = 50;
 function confirmHtml(n) {
+  const typed = n >= TYPE_TO_CONFIRM;
   return `<div class="sheet-back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cf-h">
-    <h2 id="cf-h">Send to ${n} ${n === 1 ? 'person' : 'people'}?</h2>
+    <h2 id="cf-h" class="sheet-q">Are you sure you want to send this to ${n} ${n === 1 ? 'person' : 'people'}?</h2>
     <p class="muted">Subject: <b style="color:var(--ink)">${esc(E.subject)}</b></p>
+    ${typed ? `<div class="field"><label for="cf-n">Type ${n} to confirm</label><input id="cf-n" inputmode="numeric" autocomplete="off" data-confirm="${n}"></div>` : ''}
     ${n > 80 ? `<p class="muted">Up to 80 go out today. The rest send automatically over the next ${Math.ceil(n / 80) - 1} day${Math.ceil(n / 80) - 1 === 1 ? '' : 's'}.</p>` : '<p class="muted">They go out within a couple of minutes.</p>'}
-    <div class="sheet-btns"><button class="btn-ghost" data-act="sendno">Cancel</button><button data-act="sendyes">Send</button></div>
+    <div class="sheet-btns"><button class="btn-ghost" data-act="sendno">Cancel</button><button data-act="sendyes" ${typed ? 'disabled' : ''}>Send</button></div>
   </div></div>`;
 }
 function renderSent() {
@@ -434,13 +439,21 @@ document.addEventListener('click', async ev => {
     catch (e) { E.testMsg = { ok: false, text: 'The test did not send: ' + e.message }; }
     E.busy = false; return renderCompose();
   }
-  if (act === 'sendask') { if (!readyToSend()) return; document.getElementById('confirm').innerHTML = confirmHtml(sendable().length); document.querySelector('[data-act=sendyes]').focus(); return; }
+  if (act === 'sendask') {
+    if (!readyToSend()) return;
+    document.getElementById('confirm').innerHTML = confirmHtml(recipients().length);
+    (document.getElementById('cf-n') || document.querySelector('[data-act=sendno]')).focus();   // Cancel has focus, never Send
+    return;
+  }
   if (act === 'sendno') { document.getElementById('confirm').innerHTML = ''; return; }
   if (act === 'sendyes') {
+    const cf = document.getElementById('cf-n');
+    if (cf && cf.value.trim() !== cf.dataset.confirm) return;
+    const list = recipients();
     document.getElementById('confirm').innerHTML = '';
     E.busy = true; renderCompose();
     try {
-      E.sentInfo = await api('email_send', { subject: E.subject, blocks: E.blocks, emails: sendable().map(r => r.email) });
+      E.sentInfo = await api('email_send', { subject: E.subject, blocks: E.blocks, emails: list.map(r => r.email) });
       clearDraft(); E.subject = ''; E.blocks = []; E.busy = false; E.view = 'sent'; render(); window.scrollTo(0, 0);
     } catch (e) { E.busy = false; renderCompose(); AdminCommon.toast(e.message); }
     return;
@@ -455,6 +468,7 @@ function refreshList() {
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.id === 'q') { E.q = t.value; return refreshList(); }
+  if (t.id === 'cf-n') { const b = document.querySelector('[data-act=sendyes]'); if (b) b.disabled = t.value.trim() !== t.dataset.confirm; return; }
   if (E.view !== 'compose') return;
   if (t.dataset.f === 'subject' && t.dataset.i === undefined) { E.subject = t.value; saveDraft(); return refreshPreview(); }
   if (t.dataset.i !== undefined && t.tagName !== 'SELECT' && t.type !== 'file') {
