@@ -96,3 +96,10 @@ test('content hub Claude chat: playbook first, best videos included, curiosity h
   assert.equal(starter, A.DEFAULT_PLAYBOOK);
   assert.match(A.DEFAULT_PLAYBOOK, /Sometimes it's not what you have in the meals, it's what you have in between/);
 });
+
+test('content hub import: refuses anyone without a coach session', async () => {
+  const { Readable } = require('stream');
+  const req = Readable.from([Buffer.from('{}')]); req.method = 'POST'; req.headers = {}; req.query = { action: 'content_import' };
+  const r = res(); await ig(req, r);
+  assert.equal(r.code, 401);
+});

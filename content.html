@@ -95,7 +95,8 @@ function render() {
   const weekCount = C.items.filter(i => { const d = itemDate(i); return d && d >= thisWeek && d < nextWeek; }).length;
   app.innerHTML = `
     <div class="head-row" style="align-items:flex-end"><h1>Content</h1><span class="muted" style="font-size:14px">${C.items.length} ${C.items.length === 1 ? 'idea' : 'ideas'} · ${weekCount} this week</span></div>
-    <button class="pb-link" data-act="openpb">My playbook <span>What works for you, read by Claude</span></button>
+    <div class="two" style="margin:0 0 14px"><button class="pb-link" data-act="openpb" style="margin:0">My playbook <span>What works for you, read by Claude</span></button><button class="pb-link" data-act="importask" style="margin:0">Import from Instagram <span>Bring in your posted reels</span></button></div>
+    <div id="confirm"></div>
     <button class="btn-big" data-act="new">+ New idea</button>
     <div class="seg" role="tablist">${['upcoming', 'month', 'board'].map(v => `<button role="tab" aria-selected="${C.view === v}" class="${C.view === v ? 'on' : ''}" data-act="view" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
     <div class="filter-row">${['all'].concat(types()).map(t => `<button class="filter ${C.type === t ? 'on' : ''}" data-act="type" data-t="${esc(t)}">${t === 'all' ? 'All' : esc(t)}</button>`).join('')}</div>
@@ -449,6 +450,13 @@ document.addEventListener('click', async ev => {
   }
   if (act === 'back') { await flush(); C.view = 'upcoming'; C.edit = null; history.replaceState(null, '', '/content'); return render(); }
   if (act === 'openpb') { ev.preventDefault(); return openPlaybook(); }
+  if (act === 'importask') { document.getElementById('confirm').innerHTML = `<div class="sheet-back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="imp-h"><h2 id="imp-h" class="sheet-q">Bring in your last 50 reels?</h2><p class="muted">They come in as Launched, with the caption, posted date and a link to the reel. Reels already in here are skipped. Numbers for the last 90 days fill in over the next few minutes.</p><div class="sheet-btns"><button class="btn-ghost" data-act="sendno">Cancel</button><button data-act="importgo">Import</button></div></div></div>`; document.querySelector('[data-act=sendno]').focus(); return; }
+  if (act === 'sendno') { const c = document.getElementById('confirm'); if (c) c.innerHTML = ''; return; }
+  if (act === 'importgo') {
+    b.disabled = true; b.textContent = 'Importing...';
+    try { const j = await apiPost('content_import', { max: 50 }); document.getElementById('confirm').innerHTML = ''; AdminCommon.toast(j.added ? 'Added ' + j.added + ' reels' + (j.skipped ? ', ' + j.skipped + ' were already here' : '') : 'No new reels to add'); C.items = null; render(); return load(); }
+    catch (e) { document.getElementById('confirm').innerHTML = ''; return AdminCommon.toast(e.message); }
+  }
   if (act === 'pbback') { C.view = C.prevView === 'edit' && cur() ? 'edit' : 'upcoming'; return render(); }
   if (act === 'pbsave') {
     const v = document.getElementById('pb').value.slice(0, 8000);
