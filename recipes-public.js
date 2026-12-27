@@ -757,7 +757,7 @@ const RECIPES = [
       "omega",
       "chocolate"
     ],
-    "label": "14g of fibre a serve"
+    "label": "470mg+ magnesium a tub"
   },
   {
     "id": "five-minute-overnight-oats-bowl",

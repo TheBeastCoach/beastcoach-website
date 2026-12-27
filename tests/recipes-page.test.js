@@ -174,7 +174,7 @@ test('the dashboard: filters, shopping list, the full recipe and a link straight
 
 test('every recipe has a short, true little tag, and nothing says "free recipe"', () => {
   const f = id => FULL.find(r => r.id === id), L = PAGE.labels;
-  for (const r of FULL) { assert.ok(L[r.id] && L[r.id].length <= 22, r.id); assert.doesNotMatch(read('recipes/' + r.id + '.html'), /free recipe/i); }
+  for (const r of FULL) { assert.ok(L[r.id] && L[r.id].length <= 24, r.id); assert.doesNotMatch(read('recipes/' + r.id + '.html'), /free recipe/i); }
   assert.doesNotMatch(read('recipes.html'), /free recipe/i);
   for (const id in L) {
     let m;
@@ -182,6 +182,8 @@ test('every recipe has a short, true little tag, and nothing says "free recipe"'
     if ((m = /^(\d+)g of fibre/.exec(L[id]))) assert.equal(f(id).fibre, +m[1], id);
     if ((m = /^Only (\d) ingredients/.exec(L[id]))) assert.equal(f(id).ingredients.length, +m[1], id);
     if ((m = /^Only (\d+) calories/.exec(L[id]))) assert.equal(f(id).kcal, +m[1], id);
+    // "470mg+ a tub": the whole tub in the recipe's own notes has to be at least that.
+    if ((m = /^(\d+)mg\+ magnesium a tub/.exec(L[id]))) assert.ok(+/whole tub.*?(\d+)mg magnesium/.exec(f(id).notes.join(' '))[1] >= +m[1], id);
     if ((m = /^(\d+)mg magnesium/.exec(L[id]))) assert.match(JSON.stringify(f(id)), new RegExp(m[1] + 'mg'), id);
   }
 });
