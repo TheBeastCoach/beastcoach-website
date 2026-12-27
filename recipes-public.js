@@ -556,5 +556,21 @@ const RECIPES = [
     "difficulty": "Easy",
     "healthScore": 8,
     "dateAdded": "2026-12-25"
+  },
+  {
+    "id": "five-minute-overnight-oats-bowl",
+    "title": "Five Minute Overnight Oats Bowl",
+    "image": "recipe-img/five-minute-overnight-oats-bowl.jpg",
+    "meal": [
+      "breakfast"
+    ],
+    "line": "Overnight oats in about five minutes, for the mornings you forgot to make them. 16g of fibre a bowl.",
+    "basis": "per serve",
+    "kcal": 370,
+    "protein": 15,
+    "fibre": 16,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-27"
   }
 ];

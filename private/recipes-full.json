@@ -1964,5 +1964,68 @@
     "blurb": "Ninja Creami chocolate ice cream made from seeds and cacao, with about 245mg of magnesium a serve.",
     "basis": "per serve",
     "teaser": "Thick Ninja Creami chocolate ice cream with about 245mg of magnesium a serve."
+  },
+  {
+    "id": "five-minute-overnight-oats-bowl",
+    "meal": [
+      "breakfast"
+    ],
+    "chip": "Five Minute Overnight Oats",
+    "image": "recipe-img/five-minute-overnight-oats-bowl.jpg",
+    "title": "Five Minute Overnight Oats Bowl",
+    "desc": "Forgot to make your overnight oats? Hot water soaks the chia and oats, two ice cubes cool it straight down, and it's ready in about five minutes. Chia, oats, Greek yoghurt, berries and cacao nibs, with 16g of fibre a bowl.",
+    "ingredients": [
+      "30g chia seeds",
+      "½ cup boiling water, plus a little extra for the oats",
+      "30g rolled oats",
+      "2 ice cubes",
+      "10g honey (about 1½ tsp), or more to your liking",
+      "30ml unsweetened almond milk",
+      "50g low fat Greek yoghurt",
+      "25 to 30g frozen berries or fruit",
+      "5g cacao nibs",
+      "Protein powder (optional, not included in the numbers)"
+    ],
+    "instructions": [
+      "Add the chia seeds to a bowl, pour in half a cup of boiling water and stir for about 30 seconds until the chia expands.",
+      "Add the rolled oats and top up with a little more hot water so the oats are moist.",
+      "Add two ice cubes and stir until they melt.",
+      "Stir in the honey and almond milk. If you're adding protein powder, add it now.",
+      "Top with the Greek yoghurt, frozen berries and cacao nibs."
+    ],
+    "notes": [
+      "For when you forget to make your overnight oats the night before. Remember this hack.",
+      "Stir the chia in the boiling water first, for a good 30 seconds. That's what makes it go thick so fast.",
+      "Numbers are approximate. A 30g scoop of protein powder adds roughly 22 to 25g protein and about 115 kcal."
+    ],
+    "macros": [
+      [
+        "~370",
+        "kcal"
+      ],
+      [
+        "~15g",
+        "Protein"
+      ],
+      [
+        "~30g",
+        "Net carbs (16g fibre)"
+      ],
+      [
+        "~14g",
+        "Fat"
+      ]
+    ],
+    "kcal": 370,
+    "protein": 15,
+    "fibre": 16,
+    "carbs": 30,
+    "fat": 14,
+    "difficulty": "Easy",
+    "healthScore": 9,
+    "dateAdded": "2026-12-27",
+    "blurb": "Overnight oats in about five minutes, for the mornings you forgot to make them.",
+    "basis": "per serve",
+    "teaser": "Overnight oats in about five minutes, for the mornings you forgot to make them. 16g of fibre a bowl."
   }
 ]
