@@ -86,6 +86,8 @@
 
   .form-msg { margin-top: 12px; font-size: 16px; min-height: 18px; display: none; color: var(--ink); }
   .form-msg.visible { display: block; }
+  .form-match { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); } .form-match:empty { display: none; } .form-match.ok { color: var(--lime); }
+  .form-show { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--ink); } .form-show input { width: 22px; height: 22px; accent-color: var(--lime); }
   .form-msg.form-msg--err { color: var(--ink); }
 
   .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
@@ -471,7 +473,9 @@
     <div class="card">
       <form class="auth-form" id="reset-form">
         <input type="password" class="form-input" id="reset-password" placeholder="New password" required autocomplete="new-password" minlength="6">
-        <input type="password" class="form-input" id="reset-password-confirm" placeholder="Confirm new password" required autocomplete="new-password" minlength="6">
+        <input type="password" class="form-input" id="reset-password-confirm" placeholder="Same password again" required autocomplete="new-password" minlength="6">
+        <p class="form-match" id="reset-match" role="status"></p>
+        <label class="form-show"><input type="checkbox" id="reset-show"> Show what I typed</label>
         <button type="submit" class="btn-primary">Set new password</button>
       </form>
       <p class="form-msg" id="reset-status"></p>
@@ -1316,7 +1320,7 @@ function startGuest() {
   const h = window.location.hash.replace("#", "").toLowerCase();
   if (wantsAccountForm()) {
     document.body.classList.remove("booting");
-    if (h === "login") document.getElementById("tab-signin").click();
+    if (h === "login" || /[?&]next=(program|my-coach)\b/.test(window.location.search)) document.getElementById("tab-signin").click();
     return;
   }
   document.body.classList.add("guest");
@@ -1357,11 +1361,32 @@ function showStatus(el, msg, isError) {
   el.classList.toggle("form-msg--err", !!isError);
 }
 
+function clearStatus(el) { el.textContent = ""; el.classList.remove("visible", "form-msg--err"); }
+// Every account form goes through here. The last message is cleared before anything is sent, so an old error can never
+// sit there while a new try is running, and the button always comes back, even with no connection.
+async function sendForm(form, status, work) {
+  const btn = form.querySelector("button[type=submit]"), label = btn.textContent;
+  clearStatus(status);
+  btn.disabled = true; btn.textContent = "One second\u2026";
+  let timer;
+  try {
+    await Promise.race([work(), new Promise((_, no) => { timer = setTimeout(() => no(new Error("slow")), 20000); })]);
+  } catch (e) {
+    showStatus(status, "That didn't go through. Check your connection and try again.", true);
+  }
+  clearTimeout(timer);
+  btn.disabled = false; btn.textContent = label;
+}
+// Start typing again and the old message goes away.
+[[signupForm, authStatus], [signinForm, authStatus], [forgotForm, forgotStatus], [resetForm, resetStatus]].forEach(([f, el]) => f.addEventListener("input", () => clearStatus(el)));
+
 tabSignup.addEventListener("click", () => {
+  clearStatus(authStatus);
   tabSignup.classList.add("active"); tabSignin.classList.remove("active");
   signupForm.style.display = "flex"; signinForm.style.display = "none";
 });
 tabSignin.addEventListener("click", () => {
+  clearStatus(authStatus);
   tabSignin.classList.add("active"); tabSignup.classList.remove("active");
   signinForm.style.display = "flex"; signupForm.style.display = "none";
 });
@@ -1371,10 +1396,8 @@ signupForm.addEventListener("submit", async (e) => {
   const name = document.getElementById("signup-name").value.trim();
   const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
-  const btn = signupForm.querySelector("button");
-  btn.disabled = true;
+  await sendForm(signupForm, authStatus, async () => {
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: SITE_URL } });
-  btn.disabled = false;
   if (error) {
     showStatus(authStatus, error.message || "Something went wrong.", true);
   } else if (data.session) {
@@ -1382,21 +1405,21 @@ signupForm.addEventListener("submit", async (e) => {
   } else {
     showStatus(authStatus, "Check your email to confirm your account, then log in. Can't find it? Check your spam/junk folder.", false);
   }
+  });
 });
 
 signinForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("signin-email").value.trim();
   const password = document.getElementById("signin-password").value;
-  const btn = signinForm.querySelector("button");
-  btn.disabled = true;
+  await sendForm(signinForm, authStatus, async () => {
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  btn.disabled = false;
   if (error) {
     showStatus(authStatus, error.message || "Couldn't log in.", true);
   } else if (data.user) {
     enterPortal(data.user);
   }
+  });
 });
 
 signoutBtn.addEventListener("click", async () => {
@@ -1411,36 +1434,45 @@ forgotBack.addEventListener("click", () => { showView("auth"); });
 forgotForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("forgot-email").value.trim();
-  const btn = forgotForm.querySelector("button");
-  btn.disabled = true;
+  await sendForm(forgotForm, forgotStatus, async () => {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
-  btn.disabled = false;
   if (error) {
     showStatus(forgotStatus, error.message || "Something went wrong.", true);
   } else {
     showStatus(forgotStatus, "Check your email for a link to reset your password. Can't find it? Check your spam/junk folder.", false);
   }
+  });
 });
+
+const resetPw1 = document.getElementById("reset-password"), resetPw2 = document.getElementById("reset-password-confirm"), resetMatch = document.getElementById("reset-match");
+function checkMatch() {
+  const a = resetPw1.value, b = resetPw2.value, same = a === b;
+  resetMatch.textContent = !b ? "" : same ? "They match" : a.indexOf(b) === 0 ? "" : "Not the same yet";
+  resetMatch.classList.toggle("ok", same);
+}
+resetForm.addEventListener("input", checkMatch);
+document.getElementById("reset-show").addEventListener("change", (e) => { resetPw1.type = resetPw2.type = e.target.checked ? "text" : "password"; });
 
 resetForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const pw1 = document.getElementById("reset-password").value;
-  const pw2 = document.getElementById("reset-password-confirm").value;
-  if (pw1 !== pw2) {
-    showStatus(resetStatus, "Passwords don't match.", true);
+  const pw1 = resetPw1.value;
+  if (pw1 !== resetPw2.value) {
+    resetMatch.textContent = "";
+    showStatus(resetStatus, "Those two aren't the same. Tick \"Show what I typed\" to check them.", true);
     return;
   }
-  const btn = resetForm.querySelector("button");
-  btn.disabled = true;
-  const { data, error } = await sb.auth.updateUser({ password: pw1 });
-  btn.disabled = false;
-  if (error) {
-    showStatus(resetStatus, error.message || "Couldn't update your password.", true);
-  } else {
+  await sendForm(resetForm, resetStatus, async () => {
+    const { data, error } = await sb.auth.updateUser({ password: pw1 });
+    if (error) {
+      showStatus(resetStatus, /different from the old/i.test(error.message || "") ? "That's your old password. Choose a new one, or go back and log in with it." : (error.message || "Couldn't update your password."), true);
+      return;
+    }
     inPasswordRecovery = false;
+    // The email link already signed them in, so clear that or the dashboard thinks they are inside and stays on this screen.
+    portalUserId = null;
     showStatus(resetStatus, "Password updated. Taking you to your dashboard.", false);
-    setTimeout(() => enterPortal(data.user), 1200);
-  }
+    setTimeout(() => enterPortal(data.user), 900);
+  });
 });
 
 // The free month tile: everyone sees it, signed in or not, with the real count from the database.
@@ -1469,7 +1501,7 @@ function recipeIntent() {
 function enterPortal(user) {
   // Came from /my-coach while signed out: take them back there now that they are signed in.
   const nextPage = new URLSearchParams(window.location.search).get("next");
-  if (nextPage === "my-coach" || nextPage === "free") {
+  if (nextPage === "my-coach" || nextPage === "free" || nextPage === "program") {
     window.location.replace("/" + nextPage);
     return;
   }
