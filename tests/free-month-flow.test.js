@@ -132,7 +132,7 @@ test.before(async () => {
   db = new PGlite();
   const shim = /const SHIM = `([\s\S]*?)`;/.exec(read('tests/coaching-portal-rls.test.js'))[1].replace('email_confirmed_at timestamptz', 'email_confirmed_at timestamptz, raw_user_meta_data jsonb');
   await db.exec(shim);
-  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'email-campaigns', 'free-month', 'free-month-2']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
+  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'email-campaigns', 'free-month', 'free-month-2', 'free-month-3']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
   for (const [n, name] of [[1, 'Sam Lee'], [2, 'Bo Chan'], [3, 'Kim Ray'], [4, 'Ana Diaz']]) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), name.split(' ')[0].toLowerCase() + '@example.com', { full_name: name }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
   await db.query('insert into public.coaching_admins (user_id) values ($1)', [COACH]);
@@ -175,7 +175,10 @@ async function look(page, name) {   // fits the phone, and a picture if asked fo
   await page.waitForTimeout(150);
   const wide = await page.evaluate(() => { const w = document.documentElement.clientWidth; return [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.position === 'fixed' || r.right <= w + 1) return false; for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)) return false; return true; }).map(e => e.tagName + '.' + e.className).slice(0, 4); });
   assert.deepEqual(wide, [], name + ': nothing is wider than the phone');
-  if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true });
+  if (process.env.SHOTS) {
+    await page.evaluate(() => { const s = document.createElement('style'); s.id = 'flat'; s.textContent = 'html:has(body.has-nav),body.has-nav,body.has-nav #scroller{height:auto!important;overflow:visible!important;display:block!important}'; document.head.appendChild(s); });
+    await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true }); await page.evaluate(() => document.getElementById('flat').remove());
+  }
 }
 const pop = async (p, name) => { await p.waitForTimeout(900); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, name + '.png') }); };
 const text = p => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
@@ -242,9 +245,10 @@ test('claim, all the questions, the plan is built, and every promised thing work
   // how to do it
   await p.locator('[data-act="howTo"]').first().click(); await p.waitForSelector('.sheet'); await look(p, 'howto'); await p.click('.sheet button[data-act="closeSheet"]');
   // today: text, photo, typed
-  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="photo"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await done(p, 'Two eggs on toast'); await see(p, 'So far: 2 meals');
+  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="photo"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.');
+  await see(p, '380 kcal'); await act(p, 'portion', '[data-by="10"]'); await see(p, '418 kcal'); await see(p, '110%'); await act(p, 'portion', '[data-by="-10"]'); await act(p, 'portion', '[data-by="-10"]'); await see(p, '342 kcal'); await see(p, '90%'); await look(p, 'got-less'); await act(p, 'portion', '[data-by="10"]'); await see(p, '380 kcal'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await done(p, 'Two eggs on toast'); await see(p, 'So far: 2 meals');
   await act(p, 'addMode', '[data-m="photo"]'); await p.setInputFiles('#mealPhoto', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
-  await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await done(p, 'Steak and salad'); await see(p, 'So far: 3 meals');
+  await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#gotMeal'); await see(p, 'Steak and salad'); await look(p, 'got'); await act(p, 'saveDescribe'); await done(p, 'Steak and salad'); await see(p, 'So far: 3 meals');
   // the test client trains 6 days, so Sunday is a rest day: no dead button, just the boxes
   if (await p.locator('[data-act="woMode"][data-m="other"]').count()) await act(p, 'woMode', '[data-m="other"]'); else await see(p, 'Nothing in your plan for this day');
   assert.match(await p.getAttribute('#wo-what', 'placeholder'), /30 minutes full body exercise/);
@@ -263,12 +267,18 @@ test('claim, all the questions, the plan is built, and every promised thing work
   assert.ok(Math.abs(en.body - bmr * 1.15 * en.part) < 3, 'the body burns through the day'); assert.equal(en.train, 100);
   assert.ok(Math.abs(en.steps - (8000 * 83.6 * 0.00057 - 100)) < 1, 'the logged walk is not counted twice'); assert.equal(en.eaten, 1425);
   assert.ok(Math.abs(en.gap - (en.body + en.steps + en.train - en.eaten)) < 0.01); await see(p, 'How this works'); await look(p, 'today');
-  await p.evaluate(() => window.scrollTo(0, 900)); await act(p, 'tab', '[data-tab="log"]'); assert.equal(await p.evaluate(() => scrollY), 0, 'a new tab starts at the top'); await look(p, 'log-full'); await act(p, 'tab', '[data-tab="today"]');
+  await p.evaluate(() => { document.getElementById('scroller').scrollTop = 900; });
+  // the page scrolls inside itself, so the menu never moves and Safari's toolbar stays put; one tap is enough even mid scroll
+  const menu = await p.evaluate(() => { const r = document.querySelector('.tabs').getBoundingClientRect(); return { inner: document.getElementById('scroller').scrollTop, body: document.documentElement.scrollHeight - innerHeight, gap: innerHeight - r.bottom, node: (window.__nav = document.querySelector('.tab[data-tab="log"]')) && 1 }; });
+  assert.ok(menu.inner > 500); assert.ok(menu.body <= 0, 'the body itself does not scroll'); assert.equal(Math.round(menu.gap), 0);
+  await p.evaluate(() => { document.getElementById('scroller').scrollTo({ top: 200, behavior: 'smooth' }); }); await p.touchscreen.tap(...(await p.evaluate(() => { const r = window.__nav.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }))); await see(p, 'Log it');
+  assert.ok(await p.evaluate(() => window.__nav === document.querySelector('.tab[data-tab="log"]')), 'the menu buttons are never replaced'); await act(p, 'tab', '[data-tab="log"]'); assert.equal(await p.evaluate(() => scrollY + document.getElementById('scroller').scrollTop), 0, 'a new tab starts at the top'); await look(p, 'log-full'); await act(p, 'tab', '[data-tab="today"]');
   await p.locator('[data-act="deleteWorkout"]').click(); await see(p, 'Delete this workout?'); await pop(p, 'delete'); await p.click('#askNo'); assert.equal((await root('select count(*)::int n from public.coaching_workout_logs'))[0].n, 1, 'nothing goes without a yes');
   await p.locator('[data-act="deleteMeal"]').nth(1).click(); await see(p, 'Two eggs on toast'); await act(p, 'confirmYes'); await see(p, 'Meal deleted.'); assert.equal((await root('select count(*)::int n from public.coaching_meal_logs'))[0].n, 2);
-  await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings'); assert.doesNotMatch(await text(p), /marketing/i);
+  await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings');
+  const sent = []; await p.route('**/api/coaching-checkout', r => { sent.push(r.request().postDataJSON()); return r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"Test stop"}' }); });
+  await act(p, 'takeOffer'); await see(p, 'Tick the box'); assert.equal(sent.length, 0); await p.check('#renewAgree'); await act(p, 'takeOffer'); await see(p, 'Test stop'); assert.equal(sent[0].offer, true); assert.equal(sent[0].plan, 'basic'); assert.doesNotMatch(await text(p), /marketing/i);
   await p.reload(); await see(p, 'Your free month');
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.tabs')).position), 'fixed', 'the tabs sit at the bottom on a phone');
   if (process.env.SHOTS) {
     await p.evaluate(() => { S.building = { meals: 'now', training: 'wait' }; render(); }); await p.waitForTimeout(900); await look(p, 'building'); await p.evaluate(() => { S.building = null; render(); });
     await p.setViewportSize({ width: 1200, height: 900 }); await p.waitForTimeout(1000); await p.screenshot({ path: path.join(process.env.SHOTS, 'desktop.png') }); await p.setViewportSize({ width: 390, height: 844 });

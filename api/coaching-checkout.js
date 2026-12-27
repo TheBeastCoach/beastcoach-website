@@ -1,6 +1,6 @@
 // Starts a Stripe Checkout session for a coaching plan (POST /api/coaching-checkout).
 // Body: { plan, name, email, agreeTerms, agreeHealth, news, renew, offer }.
-// offer: the one-off $30 for 12 weeks, only for a signed-in person whose free month ran to its end.
+// offer: the one-off $30 for 12 weeks, only for a signed-in person on a free month, or whose free month ran to its end.
 // Optional header Authorization: Bearer <the signed-in user's token>, needed only for renew (renewal discount, drop to Basic).
 // The browser never sends a price. The price, the discount and the capacity check are all decided here.
 const {
@@ -43,7 +43,7 @@ module.exports = async function handler(req, res) {
     let yes = false;
     try { yes = plan === 'basic' && await svc('POST', 'rpc/free_offer_for', { p_user_id: user.id }) === true; }
     catch (e) { console.error('offer check failed:', e.message); return send(res, 503, { error: 'busy', message: 'Please try again in a moment.' }); }
-    if (!yes) return send(res, 403, { error: 'no_offer', message: 'This offer is for people who have just finished their free month.' });
+    if (!yes) return send(res, 403, { error: 'no_offer', message: 'This offer is for people on their free month, or who have just finished it.' });
     email = String(user.email).trim().toLowerCase();
     offer = true;
   } else if (b.renew === true) {
@@ -83,7 +83,7 @@ module.exports = async function handler(req, res) {
       : '12 weeks of coaching, paid up front',
     customer_email: email,
     success_url: site + '/my-coach?paid=1&session_id={CHECKOUT_SESSION_ID}',
-    cancel_url: site + '/work-with-me?checkout=cancelled#plans',
+    cancel_url: site + (offer ? '/my-coach' : '/work-with-me?checkout=cancelled#plans'),
     'metadata[plan]': plan,
     'metadata[name]': name.slice(0, 80),
     'metadata[email]': email,

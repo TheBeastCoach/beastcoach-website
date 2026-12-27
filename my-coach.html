@@ -34,10 +34,10 @@ a{color:var(--lime)}a:hover{color:var(--ink)}
 .wrap>main{padding-top:24px}
 /* Buttons: pills, 44px and taller. Primary is lime, ghost and danger are outline. */
 button,.btn{font-family:var(--body);font-size:16px;font-weight:700;line-height:1.2;min-height:52px;padding:14px 26px;border:2px solid var(--lime);border-radius:999px;background:var(--lime);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;white-space:normal;cursor:pointer;box-sizing:border-box;max-width:100%}
-button:hover:not(:disabled),.btn:hover{filter:brightness(1.06)}
+@media(hover:hover){button:hover:not(:disabled),.btn:hover{filter:brightness(1.06)}}
 button:disabled{opacity:.5;cursor:not-allowed}
 .btn-ghost,.btn-danger{background:transparent;color:var(--ink);border:2px solid var(--line-strong)}
-.btn-ghost:hover,.btn-danger:hover{background:transparent;color:var(--lime);border-color:var(--lime);filter:none}
+@media(hover:hover){.btn-ghost:hover,.btn-danger:hover{background:transparent;color:var(--lime);border-color:var(--lime);filter:none}}
 .btn-sm{min-height:44px;padding:10px 18px;font-size:15px}
 .btn-block{width:100%}
 /* Form fields: raised surface, line-strong border, lime focus ring */
@@ -79,13 +79,13 @@ label{display:block;font-family:var(--body);font-weight:700;font-size:15px;color
 /* Tabs: lime underline on the active tab */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
 .tab{flex:1 1 auto;min-height:48px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--muted);font:700 15px/1 var(--body);white-space:nowrap;cursor:pointer;filter:none}
-.tab:hover{color:var(--ink);filter:none}
+@media(hover:hover){.tab:hover{color:var(--ink);filter:none}}
 .tab.on,.tab.is-active,.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lime)}
 /* Segmented choices (the same look as the tabs' pills, one row) */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--surface-raised);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:12px}
 .seg.one{grid-auto-columns:1fr}
 .seg button{background:transparent;border:0;color:var(--ink-soft);font-size:15px;font-weight:700;padding:8px 6px;min-height:44px;border-radius:999px;white-space:normal;line-height:1.15}
-.seg button:hover{background:var(--surface);color:var(--ink);filter:none}
+@media(hover:hover){.seg button:hover{background:var(--surface);color:var(--ink);filter:none}}
 .seg button.on{background:var(--ink);color:var(--on-accent)}
 .add-card .seg{margin-top:4px}
 /* Tags and status pills */
@@ -127,7 +127,7 @@ label{display:block;font-family:var(--body);font-weight:700;font-size:15px;color
 .tz-results{max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
 .tz-group{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--lime);margin:16px 0 4px}
 .tz-opt{display:block;width:100%;text-align:left;min-height:44px;padding:10px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
-.tz-opt:hover{color:var(--lime);background:none;filter:none}
+@media(hover:hover){.tz-opt:hover{color:var(--lime);background:none;filter:none}}
 details>summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;display:flex;align-items:center}
 /* Charts */
 .chart{width:100%;height:auto;display:block;margin:10px 0}
@@ -182,6 +182,19 @@ label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 .day-ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:15px;color:var(--muted)}
 .day-ring .in span{margin-top:8px}
 .day-ring .in b{font-family:var(--display);font-weight:900;font-size:68px;line-height:.9;color:var(--ink)}
+.ring-left{text-align:center;margin:-6px 0 22px;font-size:16px;color:var(--muted)}
+.ring-left b{color:var(--ink);font-size:18px}
+.got{border:1px solid var(--line-strong);border-radius:20px;background:var(--surface-raised);padding:20px 18px}
+.got h3{font-size:30px;margin:0 0 4px}
+.got .big-num{font-size:52px;margin-bottom:16px}
+.got-n{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.got-n span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.got-n .ic{width:26px;height:26px;color:var(--t)}
+.got-n b{font-family:var(--display);font-weight:800;font-size:26px;line-height:1;color:var(--ink)}
+.portion{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.portion div{text-align:center;font-size:14px;color:var(--muted)}
+.portion b{display:block;font-family:var(--display);font-weight:800;font-size:32px;line-height:1;color:var(--ink)}
+.portion button{width:56px;height:56px;min-height:56px;padding:0;flex:none;font-size:28px;line-height:1}
 .macros{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 .macro .n{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--ink)}
 .macro .n .ic{color:var(--t);width:20px;height:20px}
@@ -201,7 +214,7 @@ label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 /* Ways to log a meal */
 .ways{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 18px}
 .ways button{flex-direction:column;gap:8px;min-height:0;padding:12px 2px 10px;border:1px solid var(--line);border-radius:18px;background:var(--surface-raised);color:var(--ink-soft);font-size:14px;font-weight:700;line-height:1.15;justify-content:flex-start}
-.ways button:hover:not(:disabled){filter:none;border-color:var(--t)}
+@media(hover:hover){.ways button:hover:not(:disabled){filter:none;border-color:var(--t)}}
 .ways button.on{color:var(--ink);border-color:var(--t);background:color-mix(in srgb,var(--t) 9%,var(--surface))}
 /* Meals */
 .food{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -246,7 +259,7 @@ label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 .ai-busy .loader{--s:34px;margin:0}
 .toast{bottom:calc(var(--nav-h) + 18px)}
 .txt-link{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--lime);font:inherit;font-weight:700;text-decoration:underline;border-radius:4px}
-.txt-link:hover:not(:disabled){filter:none;color:var(--ink)}
+@media(hover:hover){.txt-link:hover:not(:disabled){filter:none;color:var(--ink)}}
 button .loader{margin:0}
 .done-sheet{text-align:center;padding:30px 24px calc(28px + env(safe-area-inset-bottom))}
 .done-sheet h2{font-size:42px;margin:0 0 8px}
@@ -267,10 +280,18 @@ button .loader{margin:0}
 @keyframes sheetUp{from{translate:0 40px;opacity:0}}
 .tab .ic{display:block}
 .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button,.btn,.chip,label{touch-action:manipulation}
+button{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){opacity:.75}
+@media(hover:none){.tab:not(.on):hover{color:var(--muted)}}
 /* On a phone the tabs sit at the bottom, like the app */
 @media(max-width:699px){
-  body.has-nav{--nav-h:calc(66px + env(safe-area-inset-bottom));padding-bottom:var(--nav-h)}
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:90;margin:0;gap:0;padding:0 6px env(safe-area-inset-bottom);background:var(--ground-alt);border-top:1px solid var(--line);border-bottom:0;overflow:visible}
+  /* The page scrolls inside #scroller, not the body. On an iPhone that keeps Safari's own toolbar still. When it slides
+     away, Safari takes the first tap near the bottom for itself, and a tap while the page is gliding only stops it. */
+  html:has(body.has-nav){height:100%;overflow:hidden}
+  body.has-nav{--nav-h:calc(66px + env(safe-area-inset-bottom));display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  body.has-nav #scroller{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .tabs{position:relative;flex:none;z-index:90;margin:0;gap:0;padding:0 6px env(safe-area-inset-bottom);background:var(--ground-alt);border-top:1px solid var(--line);border-bottom:0;overflow:visible}
   .tab{flex:1 1 0;flex-direction:column;gap:5px;min-height:66px;padding:0;margin:0;border:0;font-size:12px}
   .tab .ic{width:25px;height:25px}
   .tab.on{color:var(--lime);border:0}
@@ -286,6 +307,7 @@ button .loader{margin:0}
 </style>
 </head>
 <body>
+<div id="scroller">
 <header class="top-bar">
   <div class="top-bar-inner">
     <a class="logo brand-mark" href="/" aria-label="Beast Coach home"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-hdr" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-hdr)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></a>
@@ -378,10 +400,10 @@ function dayRing(eaten, target) {
   // The dot sits in a small gap ahead of the line, as it does in the logo.
   const GAP = 0.055, arc = full ? 1 : Math.max(0, Math.min(1 - 2 * GAP, pct)), at = (full ? 0 : arc + (arc > 0 ? GAP : 0)) * 2 * Math.PI - Math.PI / 2;
   const left = Math.round(target - eaten), over = pct > 1.1;
-  return `<div class="day-ring ${over ? 'over' : ''}" role="img" aria-label="${Math.round(eaten)} of ${target} kcal eaten">
+  return `<div class="day-ring ${over ? 'over' : ''}" role="img" aria-label="${Math.round(eaten)} of ${target} kcal eaten, ${Math.abs(left)} ${left < 0 ? 'over' : 'left'}">
     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="${R}"/>${arc > 0 ? `<circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${(arc * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
       ${full ? '' : `<circle cx="${(100 + R * Math.cos(at)).toFixed(1)}" cy="${(100 + R * Math.sin(at)).toFixed(1)}" r="13" fill="var(--surface)"/><circle class="dot" cx="${(100 + R * Math.cos(at)).toFixed(1)}" cy="${(100 + R * Math.sin(at)).toFixed(1)}" r="9"/>`}</svg>
-    <div class="in"><b>${Math.abs(left).toLocaleString('en-AU')}</b><span>kcal ${left < 0 ? 'over' : 'left'}</span></div></div>`;
+    <div class="in"><b>${Math.round(eaten).toLocaleString('en-AU')}</b><span>kcal eaten</span></div></div>`;
 }
 function macroTile(k, val, target) {
   const pct = target ? Math.min(100, Math.round(val / target * 100)) : 0;
@@ -742,6 +764,19 @@ async function loadCoachWhatsapp() {
   const { data, error } = await sb.rpc('get_coach_whatsapp');
   if (!error && typeof data === 'string') S.coachWa = data;
 }
+// A returning client's checkout: the server checks they are signed in and finished, and sets the price.
+async function startCheckout(plan, offer) {
+  const agree = document.getElementById('renewAgree');
+  if (!agree || !agree.checked) { toast('Tick the box to agree to the terms and the health information first.'); return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { toast('Please sign in again.'); return; }
+  const r = await fetch('/api/coaching-checkout', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify({ plan, name: S.cur.name || '', email: session.user.email, agreeTerms: true, agreeHealth: true, news: false, renew: !offer, offer: !!offer }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.url) { toast(d.message || 'Could not start checkout. Please try again.'); return; }
+  window.location.href = d.url;
+}
 async function loadAll() {
   const { data: rowsData, error } = await sb.from('coaching_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false });
   if (error) throw error;
@@ -794,9 +829,20 @@ async function loadDay() {
 /* ==========================================================================
    Rendering entry point
    ========================================================================== */
+const NAV = document.createElement('nav');
+NAV.className = 'tabs'; NAV.setAttribute('aria-label', 'My Coach');
+const PHONE = window.matchMedia('(max-width:699px)');
+// Under the page on a phone, above it on a computer.
+function placeNav() {
+  const app = document.getElementById('app');
+  if (PHONE.matches) { if (NAV.parentNode !== document.body) document.body.appendChild(NAV); }
+  else if (NAV.nextElementSibling !== app) app.parentNode.insertBefore(NAV, app);
+}
+PHONE.addEventListener('change', () => { if (document.body.classList.contains('has-nav')) placeNav(); });
+function toTop() { window.scrollTo(0, 0); document.getElementById('scroller').scrollTop = 0; }
 function render() {
   const app = document.getElementById('app');
-  document.body.classList.remove('has-nav');
+  document.body.classList.remove('has-nav'); NAV.remove();
   if (S.building) { app.innerHTML = buildingHtml(); return; }
   if (S.basicTargets && S.cur && S.cur.tier === 'basic') { app.innerHTML = targetsHtml(S.basicTargets); return; }
   document.getElementById('signOutBtn').style.display = S.user ? '' : 'none';
@@ -805,10 +851,13 @@ function render() {
   if (S.redo) { app.innerHTML = basicFormHtml(); return; }
   const body = S.tab === 'plan' ? planHtml() : S.tab === 'progress' ? progressHtml() : S.tab === 'settings' ? settingsHtml() : S.tab === 'log' ? logHtml() : todayHtml();
   const tabs = [['today', 'Today', 'home'], ['log', 'Log', 'plus'], ['plan', 'My plan', 'calendar'], ['progress', 'Progress', 'chart'], ['settings', 'Settings', 'cog']];
-  const nav = `<nav class="tabs" aria-label="My Coach">${tabs.map(([k, l, i]) => `<button class="tab ${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''} data-act="tab" data-tab="${k}">${ic(i)}${l}</button>`).join('')}</nav>`;
+  // The menu is made once and only its highlight changes, so a tap is never lost to the page redrawing under it.
+  if (!NAV.firstChild) NAV.innerHTML = tabs.map(([k, l, i]) => `<button type="button" class="tab" data-act="tab" data-tab="${k}">${ic(i)}${l}</button>`).join('');
+  NAV.querySelectorAll('.tab').forEach(b => { const on = b.dataset.tab === S.tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  placeNav();
   const title = { log: 'Log it', plan: 'My plan', progress: 'Progress', settings: 'Settings' }[S.tab];
   const head = !title || S.cur.tier === 'beast' ? statusHeader() : `<h1 class="page-title">${title}</h1>`;
-  app.innerHTML = nav + head + statusNotice() + body;
+  app.innerHTML = head + statusNotice() + body;
   document.body.classList.add('has-nav');
   // The ring draws itself the first time a day is seen, not on every tap.
   const seen = S.tab + S.day; document.body.classList.toggle('still', S.seenRing === seen); S.seenRing = seen;
@@ -867,7 +916,7 @@ async function buildPlan(parts) {
     catch (err) { S.building[key[p]] = 'fail'; failed = err.message; }
   }
   S.building = null; S.planDay = null; S.tab = 'plan'; S.wo = null;
-  await loadAll(); S.day = clientToday(S.cur); await loadDay(); render(); window.scrollTo(0, 0);
+  await loadAll(); S.day = clientToday(S.cur); await loadDay(); render(); toTop();
   toast(failed || 'Your plan is ready.');
 }
 const HEALTH_WAIT = 'You told us about a health condition or an injury, so Stefan checks that first. This part is built once he has cleared you. You can log everything in the meantime.';
@@ -920,7 +969,7 @@ function statusHeader() {
   const free = r.is_free && week && r.status === 'active';
   return `<section class="hero slim"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="min-width:0"><div class="eyebrow">${esc(PLAN_NAMES[r.tier] || 'Coaching')} plan</div>
       <h1>${first ? 'Hi ' + esc(first) : 'Hi'}</h1></div>${free ? `<div class="left-count"><b>${left}</b>day${left === 1 ? '' : 's'} left</div>` : r.status === 'active' ? '' : `<span class="pill">${esc(STATUS_LABEL[r.status] || r.status)}</span>`}</div>
-      ${free ? `<p class="muted" style="margin:10px 0 0">Your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">Week ${week} of 12.${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
+      ${free ? `<p class="muted" style="margin:10px 0 0">Your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">${r.auto_end ? '' : `Week ${week} of 12.`}${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
       ${showWa ? `<div style="margin-top:12px"><a class="btn btn-primary" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">Message Stefan on WhatsApp</a></div>` : ''}
     </section>`;
 }
@@ -1375,7 +1424,7 @@ function todayHtml() {
   const t = r.targets;
   return checkinCard() + dayNavHtml()
     + (!editable ? `<div class="ro-note">${esc(readOnlyDayText(day))}</div>` : '')
-    + (!editable && !meals.length && ['finished', 'cancelled'].includes(r.status) ? '' : `<div class="card" id="dayTotals">${t ? dayRing(tot.calories, t.calories) + `<p class="muted" style="text-align:center;margin:-8px 0 20px">${Math.round(tot.calories).toLocaleString('en-AU')} of ${Number(t.calories).toLocaleString('en-AU')} kcal eaten</p>` : `<p class="muted">Your targets will appear here once Stefan has set them.</p><p><b class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</b></p>`}<div class="macros">${['protein', 'carbs', 'fat', 'fibre'].map(k => macroTile(k, Math.round(tot[k]), t ? t[k] : null)).join('')}</div></div>`) + `
+    + (!editable && !meals.length && ['finished', 'cancelled'].includes(r.status) ? '' : `<div class="card" id="dayTotals">${t ? dayRing(tot.calories, t.calories) + `<p class="ring-left"><b>${Math.abs(Math.round(t.calories - tot.calories)).toLocaleString('en-AU')} kcal ${tot.calories > t.calories ? 'over' : 'left'}</b> of ${Number(t.calories).toLocaleString('en-AU')}</p>` : `<p class="muted">Your targets will appear here once Stefan has set them.</p><p><b class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</b></p>`}<div class="macros">${['protein', 'carbs', 'fat', 'fibre'].map(k => macroTile(k, Math.round(tot[k]), t ? t[k] : null)).join('')}</div></div>`) + `
     ${deficitCard()}
     ${editable ? '<div class="log-pair"><button data-act="goLog" data-to="addMealCard">' + ic('nourish') + 'Log a meal</button><button class="btn-ghost" data-act="goLog" data-to="logWorkout">' + ic('dumbbell') + 'Log a workout</button></div>' : ''}
     <div class="card">${ih('nourish', 'Meals', 'pink')}${meals.length ? meals.map(m => mealRow(m, editable)).join('') : '<p class="muted">No meals logged for this day yet.</p>'}</div>
@@ -1433,19 +1482,23 @@ function planPick() {
   return meals.map((m, i) => `<div class="food" style="align-items:center">${mealTile(m)}<div class="hd" style="align-items:center"><div style="min-width:0"><div class="mini">${esc(m.label)}, ${m.calories} kcal</div><b>${esc(m.name)}</b></div>
     <button class="btn-sm" data-act="logPlan" data-i="${i}">Log</button></div></div>`).join('');
 }
+// Beast AI's numbers at the portion they chose. 100% is the meal as described.
+function portioned(r) { const v = {}; NUT.forEach(k => { v[k] = Math.round((Number(r[k]) || 0) * r.portion / 100); }); return v; }
 function describePanel(photo) {
   const r = S.describe;
-  const result = r ? `<div class="note-box stack">
-      <div class="field" style="margin:0"><label for="r-name">Name</label><input id="r-name" value="${esc(r.name)}"></div>
-      <div class="grid2">${['calories', 'protein', 'carbs', 'fat', 'fibre'].map(k => `<div class="field" style="margin:0"><label for="r-${k}">${NUT_LABEL[k]}</label><input id="r-${k}" type="number" min="0" value="${r[k]}"></div>`).join('')}</div>
-      ${r.note ? `<div class="mini">${esc(r.note)}</div>` : ''}
-      <div class="row" style="justify-content:flex-start"><button data-act="saveDescribe">Save meal</button><button class="btn-ghost" data-act="clearDescribe">Start over</button></div></div>` : '';
+  if (r) {
+    const v = portioned(r);
+    return `<div class="got" id="gotMeal"><h3>${esc(r.name)}</h3><div class="big-num">${v.calories.toLocaleString('en-AU')} kcal</div>
+      <div class="got-n">${['protein', 'carbs', 'fat', 'fibre'].map(k => `<span class="t-${NUT_IC[k][1]}">${ic(NUT_IC[k][0])}<b>${v[k]}g</b>${NUT_LABEL[k]}</span>`).join('')}</div>
+      <div class="portion"><button type="button" class="btn-ghost" data-act="portion" data-by="-10" aria-label="10% less" ${r.portion <= 10 ? 'disabled' : ''}>&minus;</button><div aria-live="polite"><b>${r.portion}%</b>${r.portion === 100 ? 'normal portion' : r.portion < 100 ? 'smaller portion' : 'bigger portion'}</div><button type="button" class="btn-ghost" data-act="portion" data-by="10" aria-label="10% more" ${r.portion >= 300 ? 'disabled' : ''}>+</button></div>
+      ${r.note ? `<p class="mini">${esc(r.note)}</p>` : ''}
+      <button class="btn-block" data-act="saveDescribe">Log this meal</button><button class="btn-ghost btn-block" data-act="clearDescribe" style="margin-top:10px">Start over</button></div>`;
+  }
   const words = `<div class="field"><label for="describe">${photo ? 'Anything I should know? (optional)' : 'What did you eat?'}</label>
       <textarea id="describe" data-state="describe" maxlength="${photo ? 300 : 600}" placeholder="${photo ? 'e.g. Cooked in butter, I left half the rice' : 'e.g. Two slices of toast with peanut butter and a banana'}">${esc(S.describeText || '')}</textarea></div>`;
-  return `${photo && !r ? photoField('mealPhoto', 'A photo of your meal', S.mealPhoto, 'Photo ready. Tap Calculate now.', 'Get the whole plate in, from above if you can.') : ''}
+  return `${photo ? photoField('mealPhoto', 'A photo of your meal', S.mealPhoto, 'Photo ready. Tap Calculate now.', 'Get the whole plate in, from above if you can.') : ''}
     ${words}
-    ${r ? '' : '<button class="btn-block" data-act="calculate">Calculate now</button>'}
-    ${result}
+    <button class="btn-block" data-act="calculate">Calculate now</button>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Enter the numbers yourself</summary>
       <div class="grid2" style="margin-top:10px"><div class="field wide" style="grid-column:1/-1"><label for="m-name">Meal name</label><input id="m-name"></div>
         ${['calories', 'protein', 'carbs', 'fat', 'fibre'].map(k => `<div class="field"><label for="m-${k}">${NUT_LABEL[k]}</label><input id="m-${k}" type="number" min="0"></div>`).join('')}</div>
@@ -1485,7 +1538,7 @@ const METS = [[/table tennis|ping pong/, 4], [/water polo/, 10], [/paddle ?board
   [/climb|boulder/, 7], [/ski|snowboard|skat/, 6.5], [/surf|kayak|canoe/, 5], [/danc|zumba|aerobic/, 6], [/pilates|barre/, 3], [/hot yoga|power yoga|vinyasa/, 4], [/yoga|tai chi/, 2.5], [/stretch|mobility|foam/, 2.3], [/garden|mow|lawn|yard/, 4], [/clean|housework|vacuum/, 3.3],
   [/weight|gym|strength|lift|resistance|kettlebell|body ?weight|upper|lower|push|pull|legs?\b|full body|calisthenic|push ?up|squat/, 5], [/trampolin|play/, 4]];
 function weightOn(day) {
-  const w = (S.weighIns || []).filter(x => x.client_id === S.cur.id && x.weigh_date <= day).sort((a, b) => (a.weigh_date < b.weigh_date ? 1 : -1))[0];
+  const w = (S.weighIns || []).filter(x => x.weigh_date <= day).sort((a, b) => (a.weigh_date < b.weigh_date ? 1 : -1))[0];
   return Number(w && w.kg) || Number((S.cur.onboarding || {}).weightKg) || 75;
 }
 // "30 minutes", "1.5 hours", "half an hour" and "1h 20" typed in words.
@@ -1794,7 +1847,9 @@ function pastDaysHtml() {
     <p class="mini" style="margin-top:0">From your activation, newest first, in your own days. The last 7 days are open; tap a day to open it.</p>${body || '<p class="muted">Nothing logged yet.</p>'}</section>`;
 }
 function progressHtml() {
-  const ordered = S.rows.slice().sort((a, b) => (isCurrentRow(b) - isCurrentRow(a)) || (b.start_date || '').localeCompare(a.start_date || ''));
+  // A free month they bought on from has handed its history to the new plan, so there is nothing to show for it.
+  const used = r => isCurrentRow(r) || !r.is_free || [S.mealsAll, S.workoutsAll, S.steps, S.weighIns].some(l => l.some(x => x.client_id === r.id));
+  const ordered = S.rows.filter(used).sort((a, b) => (isCurrentRow(b) - isCurrentRow(a)) || (b.start_date || '').localeCompare(a.start_date || ''));
   const unitBtns = `<div class="seg" role="group" aria-label="Weight unit" style="margin:0"><button class="${S.unit !== 'lb' ? 'on' : ''}" aria-pressed="${S.unit !== 'lb'}" data-act="unit" data-u="kg">kg</button><button class="${S.unit === 'lb' ? 'on' : ''}" aria-pressed="${S.unit === 'lb'}" data-act="unit" data-u="lb">lb</button></div>`;
   const notice = S.loadProblems && S.loadProblems.length ? `<div class="hl-red" style="margin-bottom:12px"><b>Part of your history could not be loaded</b> (${esc([...new Set(S.loadProblems)].join(', '))}). <button class="btn-ghost btn-sm" data-act="refreshProgress">Try again</button></div>` : '';
   const blocks = ordered.map(r => progressBlock(r, isCurrentRow(r))).join('');
@@ -1806,7 +1861,13 @@ function settingsHtml() {
   const bill = r.is_free ? `<div class="card">${ih('calendar', 'Your free month')}<p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
     : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
     : '<div class="card">' + ih('calendar', 'Your Basic plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic</button></div>';
-  const basicCard = basic ? bill + (r.status === 'active' ? '<div class="card">' + ih('profile', 'Your answers', 'cyan') + '<p>Changed weight, goal, food or training days? Update your answers and your targets change with them.</p><button class="btn-ghost" data-act="redoAnswers">Change my answers</button></div>' : '') : '';
+  const keep = r.is_free && r.status === 'active' ? `<div class="card add-card" id="offerCard">${ih('calendar', 'Keep your spot')}
+      <p>Busy few days coming up? Buy your next 12 weeks now for half price and the 48 hour rule stops.</p>
+      <div class="offer-price"><b>$30</b><span>AUD, instead of <s>$60</s></span></div>
+      <p>One payment, no recurring payment. Your free days still count, and the 12 weeks go on top. Your plan and everything you've logged stay as they are.</p>
+      <label class="check" style="margin-bottom:12px"><input type="checkbox" id="renewAgree"><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
+      <button class="btn-block" data-act="takeOffer">Keep my spot for $30</button></div>` : '';
+  const basicCard = basic ? keep + bill + (r.status === 'active' ? '<div class="card">' + ih('profile', 'Your answers', 'cyan') + '<p>Changed weight, goal, food or training days? Update your answers and your targets change with them.</p><button class="btn-ghost" data-act="redoAnswers">Change my answers</button></div>' : '') : '';
   return `${basicCard}<div class="card">${ih('bin', 'Delete my coaching data', 'pink')}
       <p class="muted">This deletes your plan, meals, workouts, steps, weigh-ins and check-ins from Beast Coach. Your purchase record is kept for tax, and your email choice is respected.</p>
       ${S.confirmDelete
@@ -1927,11 +1988,11 @@ document.addEventListener('change', (e) => {
   if (el.dataset.f && formOpen()) { onboardField(el); if (el.dataset.f === 'heightUnit') return; return; }
   if (el.hasAttribute('data-wo-skip')) { S.wo.ex[Number(el.dataset.woSkip)].skipped = el.checked; render(); return; }
   if (el.dataset.state === 'mealPhoto' && el.files && el.files[0]) {
-    resizePhoto(el.files[0]).then(img => { S.mealPhoto = img; render(); toast('Photo ready. Tap Calculate now.'); }).catch(err => toast(friendly(err)));
+    resizePhoto(el.files[0]).then(img => { S.mealPhoto = img; render(); }).catch(err => toast(friendly(err)));
     return;
   }
   if (el.dataset.state === 'fridge' && el.files && el.files[0]) {
-    resizePhoto(el.files[0]).then(img => { S.build = Object.assign(S.build || {}, { image: img, items: null }); render(); toast('Photo ready. Tap Get meal ideas.'); })
+    resizePhoto(el.files[0]).then(img => { S.build = Object.assign(S.build || {}, { image: img, items: null }); render(); })
       .catch(err => toast(friendly(err)));
     return;
   }
@@ -1988,8 +2049,8 @@ const actions = {
   },
   buildMeals() { return buildPlan(['mealplan']); },
   buildTraining() { return buildPlan(['training']); },
-  redoAnswers() { S.redo = true; saveDraft(draftFromAnswers(S.cur.onboarding)); render(); window.scrollTo(0, 0); },
-  redoStop() { localStorage.removeItem(DRAFT_KEY()); S.redo = false; render(); window.scrollTo(0, 0); },
+  redoAnswers() { S.redo = true; saveDraft(draftFromAnswers(S.cur.onboarding)); render(); toTop(); },
+  redoStop() { localStorage.removeItem(DRAFT_KEY()); S.redo = false; render(); toTop(); },
   // From My plan: always logs to today, whichever day of the plan is showing.
   async ateMeal(el) {
     const p = S.plans[S.cur.id], m = ((p.plan.meals || {})[S.planDay || dowNum(clientToday(S.cur))] || [])[Number(el.dataset.i)];
@@ -2011,7 +2072,7 @@ const actions = {
     if (!r.ok || !d.url) { toast(d.message || 'Could not open billing right now.'); return; }
     window.location.href = d.url;
   },
-  tab(el) { S.tab = el.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'progress') reloadProgress(); },
+  tab(el) { S.tab = el.dataset.tab; render(); toTop(); if (S.tab === 'progress') reloadProgress(); },
   unit(el) { S.unit = el.dataset.u === 'lb' ? 'lb' : 'kg'; render(); },
   refreshProgress() { reloadProgress(); },
   editMeal(el) { S.editId = el.dataset.id; render(); },
@@ -2040,18 +2101,16 @@ const actions = {
     const text = String(S.describeText || '').trim();
     if (text.length < 2 && !S.mealPhoto) { toast('Describe what you ate, or add a photo first.'); return; }
     if (S.addMode === 'photo' && !S.mealPhoto) { toast('Add a photo first, or use Describe it.'); return; }
-    S.describe = await callAi(S.mealPhoto ? { mode: 'photo', image: S.mealPhoto, text: text.slice(0, 300) } : { mode: 'log', text: text.slice(0, 600) }).then(r => Object.assign({}, r, { name: String(r.name || 'Meal').slice(0, 80) }));
+    S.describe = await callAi(S.mealPhoto ? { mode: 'photo', image: S.mealPhoto, text: text.slice(0, 300) } : { mode: 'log', text: text.slice(0, 600) }).then(r => Object.assign({}, r, { name: String(r.name || 'Meal').slice(0, 80), portion: 100 }));
     render();
   },
   dropPhoto(el) { if (el.dataset.w === 'fridge') S.build = Object.assign(S.build || {}, { image: null, items: null }); else S.mealPhoto = null; render(); },
   goLog(el) { S.tab = 'log'; render(); const box = document.getElementById(el.dataset.to); if (box) box.scrollIntoView({ block: 'start' }); },
+  portion(el) { if (!S.describe) return; const by = Number(el.dataset.by); S.describe.portion = Math.max(10, Math.min(300, S.describe.portion + by)); render(); const b = document.querySelector(`[data-act="portion"][data-by="${by}"]`); if (b) b.focus({ preventScroll: true }); },
   clearDescribe() { S.describe = null; S.mealPhoto = null; render(); },
   async saveDescribe() {
     const r = S.describe; if (!r) return;
-    const v = k => Math.max(0, Math.round(Number(document.getElementById('r-' + k).value) || 0));
-    const name = (document.getElementById('r-name').value || r.name || 'Meal').trim().slice(0, 80);
-    const vals = { calories: v('calories'), protein: v('protein'), carbs: v('carbs'), fat: v('fat'), fibre: v('fibre') };
-    const edited = ['calories', 'protein', 'carbs', 'fat', 'fibre'].some(k => vals[k] !== r[k]);
+    const name = r.name, vals = portioned(r), edited = r.portion !== 100;
     const row = Object.assign({ log_date: S.day, name, source: 'ai', entry_text: S.describeText || (S.mealPhoto ? 'From a photo' : null),
       ai: { calories: r.calories, protein: r.protein, carbs: r.carbs, fat: r.fat, fibre: r.fibre }, edited }, vals);
     // Cleared only once it is saved, so a failed save loses nothing.
@@ -2172,9 +2231,9 @@ const actions = {
     const d = draft(); const tier = S.cur.tier;
     const errs = obErrors(d, d.step, tier);
     if (Object.keys(errs).length) { showErrors(errs); return; }
-    saveDraft(Object.assign(d, { step: Math.min(6, d.step + 1) })); render(); window.scrollTo(0, 0);
+    saveDraft(Object.assign(d, { step: Math.min(6, d.step + 1) })); render(); toTop();
   },
-  obBack() { const d = draft(); saveDraft(Object.assign(d, { step: Math.max(1, d.step - 1) })); render(); window.scrollTo(0, 0); },
+  obBack() { const d = draft(); saveDraft(Object.assign(d, { step: Math.max(1, d.step - 1) })); render(); toTop(); },
   async obSubmit() {
     const d = draft();
     const errs = obErrors(d, 6, 'coached');
@@ -2200,7 +2259,7 @@ const actions = {
     localStorage.removeItem(DRAFT_KEY());
     S.redo = false; S.basicTargets = res.targets;
     await loadAll(); S.day = clientToday(S.cur); await loadDay();
-    render(); window.scrollTo(0, 0);
+    render(); toTop();
     toast(redo ? 'Answers saved. Here are your new targets.' : 'Your daily targets are ready.');
   }
 };
@@ -2248,7 +2307,8 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session || !session.user) { window.location.replace('/dashboard?next=my-coach'); return; }
   S.session = session; S.user = session.user;
-  if (new URLSearchParams(window.location.search).get('paid')) setTimeout(() => toast('Thank you. Your plan is being set up, and it appears here within a minute.'), 400);
+  const paid = new URLSearchParams(window.location.search).get('paid');
+  if (paid) setTimeout(() => toast('Thank you. Your plan is being set up, and it appears here within a minute.'), 400);
   try {
     await sb.rpc('claim_coaching');
   } catch (e) { /* the claim is also done on the dashboard; a failure here is not fatal */ }
@@ -2262,6 +2322,11 @@ async function boot() {
   S.day = clientToday(S.cur);
   await loadDay();
   render();
+  // Back from paying during a free month: the new plan arrives a few seconds later, so look for it.
+  for (let i = 0; paid && S.cur && S.cur.is_free && i < 10; i++) {
+    await new Promise(r => setTimeout(r, 3000)); await loadAll();
+    if (S.cur && !S.cur.is_free) { S.day = clientToday(S.cur); await loadDay(); render(); toast('All sorted. Your next 12 weeks are locked in.'); }
+  }
 }
 boot();
 </script>
@@ -2278,5 +2343,6 @@ boot();
 
   </div>
 </footer>
+</div>
 </body>
 </html>

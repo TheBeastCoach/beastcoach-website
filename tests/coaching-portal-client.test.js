@@ -354,8 +354,9 @@ test('Describe it: Calculate now asks Beast AI through the server, with the user
   await page.click('button[data-act="addMode"][data-m="describe"]');
   await page.fill('#describe', 'Two eggs on toast with butter');
   await page.click('button[data-act="calculate"]');
-  await page.waitForSelector('#r-calories');
-  assert.equal(await page.inputValue('#r-calories'), '380');
+  await page.waitForSelector('#gotMeal');
+  assert.match(await txt(page, '#gotMeal'), /380 kcal/);
+  assert.equal(await page.locator('#gotMeal input').count(), 0, 'the numbers are shown, not boxes');
   assert.equal(backend.ai[0].auth, 'Bearer token-user-1', 'the signed-in user\'s token is sent to the server');
   assert.equal(backend.ai[0].body.mode, 'log');
   await page.click('button[data-act="saveDescribe"]');

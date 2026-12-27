@@ -39,8 +39,7 @@ test.before(async () => {
   for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2']) await db.exec(read('supabase/' + f + '.sql'));
   await db.exec(read('supabase/free-month.sql'));
   await db.exec(read('supabase/free-month.sql'));   // safe to run twice
-  await db.exec(read('supabase/free-month-2.sql'));
-  await db.exec(read('supabase/free-month-2.sql'));
+  for (const f of ['free-month-2', 'free-month-2', 'free-month-3', 'free-month-3']) await db.exec(read('supabase/' + f + '.sql'));
   for (let n = 1; n <= 40; n++) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), `Person${n}@Example.com`, { full_name: 'Person ' + n }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
   await db.query('insert into public.coaching_admins (user_id) values ($1)', [COACH]);
@@ -154,7 +153,9 @@ test('paying clients never expire by themselves here', async () => {
 
 test('after 30 days: the half price offer once, carrying on with the same answers and plan, ending by itself', async () => {
   assert.equal(await one(svc('select public.free_offer_for($1)', [uid(5)])), true);
-  assert.equal(await one(svc('select public.free_offer_for($1)', [uid(1)])), false, 'not while the month is running');
+  assert.equal(await one(svc('select public.free_offer_for($1)', [uid(1)])), true, 'also while the month is running');
+  assert.equal(await one(svc('select public.free_offer_for($1)', [uid(3)])), false, 'not before they have started');
+  assert.equal(await one(svc('select public.free_offer_for($1)', [uid(30)])), false, 'not for someone already paying');
   const old = (await row(5)).id;
   await root('insert into public.coaching_plans (client_id, version, is_current, plan) values ($1, 1, true, $2)', [old, { meals: { 1: [] }, training: 'Mon: Full body' }]);
   const buy = () => one(svc("select public.coaching_create_from_purchase('cs_offer', 'person5@example.com', 'Person 5', 'basic', 3000, 'aud', false, 'x', 'pi_1', 'cus_1', null, current_date)"));
@@ -172,6 +173,28 @@ test('after 30 days: the half price offer once, carrying on with the same answer
   await svc('select public.coaching_finish_due()');
   assert.equal((await row(5)).status, 'finished');
   assert.equal(await one(svc('select public.free_offer_for($1)', [uid(5)])), false);
+});
+
+test('half price part way through: the free days left go on top, everything logged comes along, and it is never cancelled for being quiet', async () => {
+  await claim(8); await onboard(8);
+  const f = await row(8);
+  await root("update public.coaching_clients set start_date = start_date - 9, end_date = end_date - 9, activated_at = activated_at - interval '9 days' where id = $1", [f.id]);
+  const log = "(client_id, log_date, %) values ($1, (now() at time zone 'Australia/Melbourne')::date, $2)";
+  await as(uid(8), "insert into public.coaching_meal_logs (client_id, log_date, name, calories, source) values ($1, (now() at time zone 'Australia/Melbourne')::date, 'Toast', 300, 'typed')", [f.id]);
+  await as(uid(8), 'insert into public.coaching_step_logs ' + log.replace('%', 'steps'), [f.id, 4000]);
+  await as(uid(8), 'insert into public.coaching_weigh_ins ' + log.replace('log_date', 'weigh_date').replace('%', 'kg'), [f.id, 80]);
+  await root('insert into public.coaching_plans (client_id, version, is_current, plan) values ($1, 1, true, $2)', [f.id, { training: 'Mon: Legs' }]);
+  assert.equal((await one(svc("select public.coaching_create_from_purchase('cs_mid', 'person8@example.com', 'P', 'basic', 3000, 'aud', false, 'x', 'pi_8', 'cus_8', null, current_date)"))).ok, true);
+  for (let i = 0; i < 2; i++) assert.equal((await one(svc("select public.coaching_continue_basic('cs_mid', true)"))).continued, true, 'safe when Stripe sends it twice');
+  const n = await row(8);
+  assert.notEqual(n.id, f.id); assert.equal(n.status, 'active'); assert.equal(n.is_free, false); assert.equal(n.auto_end, true);
+  assert.equal(Math.round((n.end_date - n.start_date) / 864e5), 30 + 84, 'the whole free month, then 12 weeks');
+  for (const [t, c] of [['meal_logs', 1], ['step_logs', 1], ['weigh_ins', 1]]) assert.equal((await as(uid(8), `select * from public.coaching_${t} where client_id = $1`, [n.id])).length, c, t);
+  await as(uid(8), "insert into public.coaching_meal_logs (client_id, log_date, name, calories, source) values ($1, (now() at time zone 'Australia/Melbourne')::date - 1, 'Late', 300, 'typed')", [n.id]);
+  const list = await one(coach('select public.coach_free_list()'));
+  assert.equal(list.people.find(p => p.id === f.id).bought, true); assert.equal(list.people.find(p => p.id === n.id), undefined, 'no longer on the free list, so it cannot be cancelled there');
+  assert.equal((await one(coach('select public.coach_free_cancel($1)', [n.id]))).ok, false);
+  assert.equal(await one(svc('select public.free_offer_for($1)', [uid(8)])), false, 'half price once');
 });
 
 test('buying during a free month: the bought plan takes over, and a paid open plan is still refused', async () => {
