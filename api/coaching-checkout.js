@@ -83,7 +83,7 @@ module.exports = async function handler(req, res) {
       : '12 weeks of coaching, paid up front',
     customer_email: email,
     success_url: site + '/my-coach?paid=1&session_id={CHECKOUT_SESSION_ID}',
-    cancel_url: site + (offer ? '/my-coach' : '/work-with-me?checkout=cancelled#plans'),
+    cancel_url: offer ? site + '/my-coach' : site + '/work-with-me?checkout=cancelled#plans',
     'metadata[plan]': plan,
     'metadata[name]': name.slice(0, 80),
     'metadata[email]': email,

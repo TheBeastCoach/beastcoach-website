@@ -163,6 +163,7 @@ test('the half price 12 weeks: signed in only, only after a finished free month,
   assert.equal(res.statusCode, 200, JSON.stringify(res.body));
   const body = called(calls, 'checkout/sessions')[0].body;
   assert.match(body, /mode=payment/); assert.match(body, /unit_amount%5D=3000/); assert.doesNotMatch(body, /recurring|subscription/);
+  assert.match(decodeURIComponent(body), /cancel_url=[^&]*\/my-coach(&|$)/, 'backing out returns to My Coach');
   assert.match(body, /customer_email=free\.sam%40example\.com/, 'the signed in email, not the one typed in');
   // the offer cannot be used to get another plan cheaper
   calls = mock({ user, offer: true });
