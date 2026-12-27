@@ -28,13 +28,12 @@
    /api/instagram's email actions check is_coach() (coaching admin + authenticator code).
    Sending: the server re-checks every address against this list, leaves out opted-out people, and the timer sends
    at most 80 a day (Resend's free plan). The preview uses the same email-blocks.js as the real send. */
-const E = { rows: null, seenAt: null, filter: 'all', q: '', error: '', sel: new Set(),
+const E = { rows: null, seenAt: null, filter: 'all', free: 'any', key: 'bc-email-draft', q: '', error: '', sel: new Set(),
   view: 'list', camps: null, subject: '', blocks: [], picking: null, busy: false, sentInfo: null, showPreview: false, testMsg: null };
 const esc = AdminCommon.esc;
 const EB = window.EmailBlocks;
 const PRODUCT = { 'discipline-path': 'Discipline Path', 'challenge-support': 'Challenge support' };
 const WEEK = 7 * 86400000;
-const DRAFT_KEY = 'bc-email-draft';
 const SITE = EB.SITE;
 const GALLERY = [
   { url: EB.STEFAN, label: 'You' },
@@ -62,8 +61,22 @@ function fmtTime(t) {
   return new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Melbourne', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(t));
 }
 
+// Free month people (Basic Beast): their own filter, and a second row to narrow it down.
+function isFree(r) { return has(r, 'Free month:'); }
+function newFree(r) { return !!(r.free_at && E.seenAt && new Date(r.free_at) > new Date(E.seenAt)); }
+const FREE_FILTERS = [
+  ['any', 'Everyone', () => true],
+  ['newest', 'New', r => newFree(r)],
+  ['now', 'On it now', r => has(r, 'Free month: on it')],
+  ['quiet', 'Quiet 48 hours', r => has(r, 'Free month: quiet')],
+  ['removed', 'Removed', r => has(r, 'Free month: removed')],
+  ['finished', 'Finished', r => has(r, 'Free month: finished')],
+  ['bought', 'Bought', r => has(r, 'Free month: bought')],
+  ['wait', 'Waitlist', r => has(r, 'Free month: waitlist')]
+];
 const FILTERS = [
   ['all', 'All', () => true],
+  ['free', 'Free month', r => isFree(r)],
   ['new', 'New', r => isNew(r)],
   ['week', 'This week', r => isWeek(r)],
   ['account', 'Accounts', r => has(r, 'Account')],
@@ -73,8 +86,8 @@ const FILTERS = [
 ];
 function shown() {
   const f = FILTERS.find(x => x[0] === E.filter)[2];
-  const q = E.q.trim().toLowerCase();
-  return E.rows.filter(r => f(r) && (!q || r.email.indexOf(q) >= 0 || String(r.name || '').toLowerCase().indexOf(q) >= 0));
+  const q = E.q.trim().toLowerCase(), f2 = E.filter === 'free' ? FREE_FILTERS.find(x => x[0] === E.free)[2] : () => true;
+  return E.rows.filter(r => f(r) && f2(r) && (!q || r.email.indexOf(q) >= 0 || String(r.name || '').toLowerCase().indexOf(q) >= 0));
 }
 
 function api(action, body) {
@@ -102,9 +115,22 @@ async function load() {
   }
   E.rows = list.data || []; E.seenAt = seen.data;
   if (E.rows.some(isNew)) E.filter = 'new';
+  fromFreePlaces();
   render();
   sb.rpc('admin_mark_emails_seen');   // next visit counts "new" from now
   loadCamps();
+}
+// Came from the Free places screen: tick those people and start from the right email. It has its own draft, so an email
+// that was already being written is left alone. Nothing is sent here.
+function fromFreePlaces() {
+  let to = null;
+  try { to = JSON.parse(sessionStorage.getItem('bc-email-to') || 'null'); sessionStorage.removeItem('bc-email-to'); } catch (e) {}
+  if (!to || !PRESETS[to.preset]) return;
+  const want = to.emails ? r => to.emails.includes(r.email) : r => has(r, 'Free month: waitlist');
+  E.sel = new Set(E.rows.filter(want).map(r => r.email));
+  E.filter = 'free'; E.free = to.emails ? 'any' : 'wait';
+  if (!recipients().length) return AdminCommon.toast(E.sel.size ? 'They have opted out of emails.' : 'Not found on the email list.');
+  E.key = 'bc-email-draft-free'; E.subject = SUBJECTS[to.preset] || ''; E.blocks = PRESETS[to.preset](); E.view = 'compose'; E.showPreview = true;
 }
 async function loadCamps() {
   try { E.camps = (await api('email_campaigns')).campaigns; }
@@ -130,11 +156,14 @@ function render() {
       <div class="stat ${nNew ? 'stat-hot' : ''}"><b>${nNew}</b><span>New since last look</span></div>
       <div class="stat"><b>${nWeek}</b><span>This week</span></div>
     </div>
+    ${all.some(newFree) && E.filter !== 'free' ? `<div class="card free-new"><b>${all.filter(newFree).length} new for the free month</b><button class="btn-sm" data-act="freeNew">Show them</button></div>` : ''}
     <p class="mini" style="margin:-6px 0 18px">${E.seenAt ? 'You last looked ' + esc(fmtTime(E.seenAt)) + '.' : 'First visit: from next time, new emails since your last look show here.'}</p>
     <div class="filter-row" role="tablist">${FILTERS.map(f => {
       const n = all.filter(f[2]).length;
       return `<button class="filter ${E.filter === f[0] ? 'on' : ''}" data-act="filter" data-f="${f[0]}" role="tab" aria-selected="${E.filter === f[0]}">${f[1]} <span>${n}</span></button>`;
     }).join('')}</div>
+    ${E.filter === 'free' ? `<div class="filter-row" aria-label="Free month">${FREE_FILTERS.map(f => { const n = all.filter(r => isFree(r) && f[2](r)).length;
+      return `<button class="filter ${E.free === f[0] ? 'on' : ''}" data-act="freeFilter" data-f="${f[0]}" aria-pressed="${E.free === f[0]}">${f[1]} <span>${n}</span></button>`; }).join('')}</div>` : ''}
     <input type="search" id="q" placeholder="Search email or name" value="${esc(E.q)}" autocomplete="off" style="margin:0 0 12px">
     <div id="selall">${selAllHtml(list)}</div>
     <div id="rows">${rowsHtml(list)}</div>
@@ -175,9 +204,9 @@ function rowsHtml(list) {
   return list.slice(0, 500).map(r => `<label class="em ${E.sel.has(r.email) ? 'em-sel' : ''}">
       <input type="checkbox" class="em-tick" data-act="tick" data-email="${esc(r.email)}" ${E.sel.has(r.email) ? 'checked' : ''} aria-label="Tick ${esc(r.email)}">
       <span class="em-body">
-      <span class="em-top"><b>${esc(r.email)}</b>${isNew(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</span>
+      <span class="em-top"><b>${esc(r.email)}</b>${isNew(r) || newFree(r) ? '<span class="pill pill-on">New</span>' : ''}${r.unsubscribed ? '<span class="pill pill-failed">Opted out</span>' : ''}</span>
       <span class="em-meta">${r.name ? esc(r.name) + ' · ' : ''}joined ${esc(fmt(r.first_seen))}${has(r, 'Account') && !r.confirmed ? ' · email not confirmed' : ''}</span>
-      <span class="chips">${(r.sources || []).map(s => `<span class="chip">${esc(srcLabel(s))}</span>`).join('')}</span>
+      <span class="chips">${(r.sources || []).map(s => `<span class="chip ${s.indexOf('Free month:') === 0 ? 'chip-free' : ''}">${esc(srcLabel(s))}</span>`).join('')}</span>
       <button type="button" class="linkish" data-act="optout" data-email="${esc(r.email)}" data-out="${r.unsubscribed ? '0' : '1'}">${r.unsubscribed ? 'Undo opt-out' : 'Mark opted out'}</button>
       </span>
     </label>`).join('') + (list.length > 500 ? `<p class="mini">Showing the newest 500 of ${list.length}. Copy and CSV include all of them.</p>` : '');
@@ -200,11 +229,16 @@ const PRESETS = {
   letter: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }],
   thanks: () => [{ kind: 'thanks', heading: 'Thank you, {name}', text: '' }, { kind: 'signoff' }],
   invite: () => [{ kind: 'heading', text: '' }, { kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'challenge', ...EB.KINDS.find(k => k.kind === 'challenge').make() }, { kind: 'calendar', ...EB.KINDS.find(k => k.kind === 'calendar').make() }, { kind: 'signoff' }],
-  blank: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }]
+  blank: () => [{ kind: 'text', text: 'Hi {name},\n\n' }, { kind: 'signoff' }],
+  remind: () => [{ kind: 'text', text: "Hi {name},\n\nYou haven't logged anything for a couple of days, so I wanted to check in. No stress, life gets busy.\n\nOne meal, a walk or your weight is enough to get going again. I keep the free spots for people who are using them, so if it stays quiet I'll need to pass yours on to someone who's waiting." }, { kind: 'button', label: 'Log something now', url: SITE + '/my-coach' }, { kind: 'text', text: "If you're stuck or something isn't working, just reply to this and tell me." }, { kind: 'signoff' }],
+  removed: () => [{ kind: 'text', text: "Hi {name},\n\nYou hadn't logged for a while, so I've opened your free spot up for someone else. No hard feelings, sometimes the timing just isn't right.\n\nIf you'd like to keep going, you still can. It's $5 AUD a week, which is $60 AUD every 12 weeks until you cancel. Same web app, and no 48 hour rule." }, { kind: 'button', label: 'Get 12 weeks for $60', url: SITE + '/basic-beast#buy' }, { kind: 'text', text: 'Use this same email address when you buy, so it links up with what you already set up.' }, { kind: 'signoff' }],
+  open: () => [{ kind: 'text', text: "Hi {name},\n\nYou asked me to tell you when a free month of Basic Beast opened up. One just has.\n\nYour meals and training built for you, plus all the tracking, free for 30 days. No card needed. First to claim it gets it, so if it's gone by the time you look, you're still on the list for the next one." }, { kind: 'button', label: 'Grab the spot', url: SITE + '/free' }, { kind: 'text', text: "Don't want these any more? Take yourself off the list at " + SITE + '/free?leave=1' }, { kind: 'signoff' }]
 };
-function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ subject: E.subject, blocks: E.blocks })); } catch (e) {} }
-function loadDraft() { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d && Array.isArray(d.blocks)) return d; } catch (e) {} return null; }
-function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+// The free month emails start with a subject too. All of it can be changed before sending.
+const SUBJECTS = { remind: 'Your free month is waiting for you', removed: 'Your free spot has been removed', open: 'A free spot just opened' };
+function saveDraft() { try { localStorage.setItem(E.key, JSON.stringify({ subject: E.subject, blocks: E.blocks })); } catch (e) {} }
+function loadDraft() { try { const d = JSON.parse(localStorage.getItem(E.key) || 'null'); if (d && Array.isArray(d.blocks)) return d; } catch (e) {} return null; }
+function clearDraft() { try { localStorage.removeItem(E.key); } catch (e) {} }
 function kindLabel(k) { const x = EB.KINDS.find(z => z.kind === k); return x ? x.label : k; }
 
 function previewName() {
@@ -217,7 +251,7 @@ function renderCompose() {
   const started = E.blocks.length > 0;
   app.innerHTML = `
     <div class="edit-top"><button class="btn-ghost btn-sm" data-act="back">Back</button><h1 style="font-size:34px">Write email</h1></div>
-    <p class="muted" style="margin:-8px 0 18px">To <b style="color:var(--ink)">${n} ${n === 1 ? 'person' : 'people'}</b>. Each gets their own copy from Stefan at Beast Coach, and replies come to you.</p>
+    <p class="muted" style="margin:-8px 0 18px">To <b style="color:var(--ink)">${n} ${n === 1 ? 'person' : 'people'}</b>${n <= 3 ? ' (' + esc(recipients().map(r => r.name || r.email).join(', ')) + ')' : ''}. Each gets their own copy from Stefan at Beast Coach, and replies come to you.</p>
     ${started ? '' : `<div class="box"><b style="color:var(--ink)">Start from</b>
       <div class="preset-row">
         <button class="btn-ghost" data-act="preset" data-p="bignews">Big news</button>
@@ -225,6 +259,11 @@ function renderCompose() {
         <button class="btn-ghost" data-act="preset" data-p="invite">Invitation</button>
         <button class="btn-ghost" data-act="preset" data-p="thanks">Thank you</button>
         <button class="btn-ghost" data-act="preset" data-p="blank" style="grid-column:1 / -1">Blank</button>
+      </div><b style="color:var(--ink);display:block;margin-top:18px">Free month</b>
+      <div class="preset-row">
+        <button class="btn-ghost" data-act="preset" data-p="remind">Reminder to log</button>
+        <button class="btn-ghost" data-act="preset" data-p="removed">Spot removed</button>
+        <button class="btn-ghost" data-act="preset" data-p="open" style="grid-column:1 / -1">Spot opened, for the waitlist</button>
       </div></div>`}
     ${started ? `
     <div class="field"><label for="subj">Subject</label><input id="subj" data-f="subject" maxlength="200" value="${esc(E.subject)}" placeholder="What the email is about"></div>
@@ -346,6 +385,7 @@ async function upload(file, i, key) {
 
 function openCompose() {
   if (!E.sel.size || !recipients().length) return;
+  E.key = 'bc-email-draft';
   const d = loadDraft();
   E.view = 'compose'; E.subject = d ? d.subject || '' : ''; E.blocks = d ? d.blocks : []; E.picking = null; E.showPreview = false;
   render(); window.scrollTo(0, 0);
@@ -383,7 +423,9 @@ document.addEventListener('click', async ev => {
   if (act === 'upload') return;                 // the file input handles itself
   if (b.closest('label.em') && act === 'optout') ev.preventDefault();
   if (act === 'reload') return load();
-  if (act === 'filter') { E.filter = b.dataset.f; return render(); }
+  if (act === 'filter') { E.filter = b.dataset.f; E.free = 'any'; return render(); }
+  if (act === 'freeFilter') { E.free = b.dataset.f; return render(); }
+  if (act === 'freeNew') { E.filter = 'free'; E.free = 'newest'; return render(); }
   if (act === 'tick' || act === 'selall') return;   // handled on change
   if (act === 'clear') { E.sel.clear(); return refreshList(); }
   if (act === 'copy') {
@@ -410,7 +452,7 @@ document.addEventListener('click', async ev => {
   if (act === 'write') return openCompose();
   if (act === 'back') { E.view = 'list'; render(); return loadCamps(); }
   if (act === 'done') { E.view = 'list'; E.sel.clear(); render(); return loadCamps(); }
-  if (act === 'preset') { E.blocks = PRESETS[b.dataset.p](); saveDraft(); return renderCompose(); }
+  if (act === 'preset') { E.blocks = PRESETS[b.dataset.p](); if (SUBJECTS[b.dataset.p]) E.subject = SUBJECTS[b.dataset.p]; saveDraft(); return renderCompose(); }
   if (act === 'discard') { E.subject = ''; E.blocks = []; clearDraft(); return renderCompose(); }
   if (act === 'addopen') { E.picking = 'add'; return renderCompose(); }
   if (act === 'addclose') { E.picking = null; return renderCompose(); }

@@ -112,3 +112,13 @@ Check with `tests/brand.test.js` before shipping a page.
 - Day cards: `.card` with the same rules as other cards.
 - Buttons: the three brand buttons, always pills, at least 44px tall.
 - Errors: see the Errors section above. Never orange.
+
+## Icons and nutrition colours (My Coach and /free)
+
+From Stefan's own icon set (the designer handover, December 2026).
+
+- Icons are outline only: a 24px grid, a 2px stroke, round ends, and the small solid dot from the logo. Do not mix in filled icons or emoji.
+- They live in `ICONS` in `my-coach.html` and take their colour from the page, so one drawing works in any colour. The question pictures are `app-img/art-*.svg`.
+- Each nutrient always has the same colour: protein `--lime`, carbs #38BDF8, fat #FBBF24, fibre #A78BFA. In My Coach these replace the lime and amber "on target" bars for nutrients. Steps keep lime and amber.
+- Other tile colours: pink #F472B6 (meals, fruit), green #4ADE80 (Meal Builder, vegetables, lunch).
+- The day's calories are the logo ring with the dot leading the line, in flat lime (amber when more than 10% over). The gradient stays for the logo, wordmark and loader.

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basic Beast: the web app that plans and tracks your day | Beast Coach</title>
+<meta name="description" content="Get accountable: meals and training built from your answers, plus quick logging for food, steps and workouts, and a live calorie deficit. Free for 30 days while spots last.">
+<link rel="canonical" href="https://www.beastcoach.fit/basic-beast">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.beastcoach.fit/basic-beast">
+<meta property="og:title" content="Test drive the Beast">
+<meta property="og:description" content="Get accountable for what you eat and how you move. Free for 30 days while spots last.">
+<meta property="og:image" content="https://www.beastcoach.fit/og-home.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand.css">
+<style>
+/* Basic Beast sales page. Tokens and the header and footer come from /brand.css. Icons and nutrition colours: docs/BRAND.md. */
+*,*::before,*::after{box-sizing:border-box}
+h1,h2,h3{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;color:var(--ink);margin:0;text-wrap:balance}
+h1{font-weight:900;font-size:clamp(68px,11vw,136px);line-height:.84}
+h2{font-size:clamp(42px,5.6vw,68px)}
+h3{font-size:32px;line-height:1}
+p{margin:0}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+section{padding:88px 24px;border-top:1px solid var(--line)}
+section.alt{background:var(--ground-alt)}
+.in{max-width:1120px;margin:0 auto}
+.body{font-size:18px;line-height:1.65;color:var(--ink-soft);max-width:560px;margin-top:18px}
+.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t-lime{--t:var(--lime)}.t-cyan{--t:#38BDF8}.t-amber{--t:#FBBF24}.t-purple{--t:#A78BFA}.t-green{--t:#4ADE80}.t-pink{--t:#F472B6}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 30px;border:2px solid var(--lime);border-radius:999px;background:var(--lime);color:var(--on-accent);font:700 17px/1.2 var(--body);text-decoration:none;text-align:center;cursor:pointer;touch-action:manipulation}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.btn:disabled{opacity:.55;cursor:default}
+@media(hover:hover){.btn:hover{filter:brightness(1.06);color:var(--on-accent)}.btn.ghost:hover{color:var(--lime);border-color:var(--lime);filter:none}}
+/* Hero */
+.hero{border-top:0;padding-top:72px}
+.hero .in{display:grid;grid-template-columns:1.1fr .9fr;gap:72px;align-items:center}
+.kind{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:18px}
+.kind span{color:var(--muted);font-weight:500}
+.hero .lead{font-size:20px;line-height:1.55;color:var(--ink-soft);max-width:520px;margin:24px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.spots{margin-top:16px;font-size:16px;color:var(--ink-soft);min-height:24px}
+.spots b{color:var(--amber)}
+/* The test drive */
+.drive{background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:26px 24px 24px;max-width:420px;width:100%;justify-self:end}
+.drive>p{text-align:center;font-weight:700;color:var(--ink)}
+.ring{position:relative;width:min(230px,62vw);aspect-ratio:1;margin:18px auto 10px}
+.ring svg{width:100%;height:100%;display:block;overflow:visible}
+.ring circle{fill:none;stroke-width:12}
+.ring .trk{stroke:var(--line)}
+.ring .arc{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.ring .dotw{transform-origin:100px 100px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ring .dotw circle{stroke:none}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+.ring .mid b{font-family:var(--display);font-weight:900;font-size:64px;line-height:.95;color:var(--ink)}
+.left{text-align:center;color:var(--muted);font-size:15px;margin-bottom:16px}
+.left b{color:var(--ink)}
+.mac{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:20px}
+.mac span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.mac .ic{color:var(--t);width:22px;height:22px}
+.mac b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--ink)}
+.eats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eat{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;min-height:76px;padding:12px 14px;text-align:left;border:1.5px solid var(--line-strong);border-radius:18px;background:var(--surface-raised);color:var(--ink);font:600 15px/1.25 var(--body);cursor:pointer;touch-action:manipulation}
+.eat b{font-family:var(--display);font-weight:800;font-size:20px;line-height:1;color:var(--muted)}
+.eat[aria-pressed="true"]{border-color:var(--lime);background:color-mix(in srgb,var(--lime) 13%,var(--surface))}
+.eat[aria-pressed="true"] b{color:var(--lime)}
+.press{position:absolute;left:14px;top:-34px;z-index:1;padding:5px 13px;border-radius:999px;background:var(--lime);color:var(--on-accent);font-size:14px;font-weight:700;pointer-events:none;animation:bob 1.3s ease-in-out infinite}
+.press::after{content:"";position:absolute;left:20px;bottom:-5px;width:11px;height:11px;background:var(--lime);transform:rotate(45deg)}
+.eats{position:relative;margin:44px 0 22px}
+.drive:not(.new) .eats{margin-top:20px}
+.drive.new .eat:nth-of-type(1){border-color:var(--lime);animation:glow 1.3s ease-in-out infinite}
+.drive:not(.new) .press{display:none}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes glow{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--lime) 22%,transparent)}}
+.hero .lead b{color:var(--ink)}
+/* Things to play with */
+.card{width:100%;max-width:460px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:24px 20px}
+.card .mini{margin-top:14px}
+.try-tag{font-weight:700;color:var(--t);margin-bottom:14px}
+.tryit label{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-transform:uppercase;color:var(--ink)}
+.tryit .mini{margin:10px 0 14px}
+.tryit textarea{display:block;width:100%;padding:14px 16px;border:1.5px solid var(--line-strong);border-radius:16px;background:var(--surface-raised);color:var(--ink);font:400 17px/1.5 var(--body);resize:vertical}
+.tryit:focus-within .press{animation:none}
+.tryit .btn{width:100%}
+.eg{display:block;min-height:44px;padding:8px 0;margin-bottom:6px;border:0;background:none;color:var(--lime);font:700 16px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tryit .err{margin:12px 0 0}
+#tryOut{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+#tryOut .big{font-family:var(--display);font-weight:900;font-size:60px;line-height:.95;color:var(--ink);margin:4px 0 14px}
+#tryOut h3{font-size:26px;overflow-wrap:anywhere}
+#tryOut ul{list-style:none;margin:0 0 4px;padding:0}
+#tryOut li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-soft);overflow-wrap:anywhere}
+#tryOut li b{white-space:nowrap;color:var(--ink)}
+#tryOut .btn{margin-top:16px}
+.taste{margin-top:32px;padding-left:18px;border-left:4px solid var(--lime)}
+.taste p{font-size:18px;line-height:1.5;color:var(--ink);font-weight:600}
+.taste a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.seg.two-up{grid-template-columns:1fr 1fr}
+.seg button{min-height:44px;padding:0;border:0;border-radius:999px;background:none;color:var(--ink-soft);font:700 14px var(--body);cursor:pointer;touch-action:manipulation}
+.seg button[aria-pressed="true"]{background:var(--t);color:var(--on-accent)}
+.daytot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 6px;color:var(--muted);font-size:15px}
+.daytot b{text-transform:uppercase;font-family:var(--display);font-weight:900;font-size:44px;line-height:1;color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--lime);border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.fold{border-top:1px solid var(--line)}
+.fold>button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;padding:14px 0;border:0;background:none;text-align:left;color:var(--ink);font:700 17px/1.3 var(--body);cursor:pointer;touch-action:manipulation}
+.fold>button small{grid-column:1;font-weight:500;font-size:14px;color:var(--muted)}
+.fold>button em{grid-column:2;grid-row:1/3;align-self:center;font-family:var(--display);font-style:normal;font-weight:800;font-size:22px;color:var(--t)}
+.fold.ate>button em{color:var(--lime)}
+.fold .in2{padding:0 0 18px;font-size:15px;line-height:1.55;color:var(--ink-soft)}
+.fold .in2 h4{margin:14px 0 4px;font:700 15px var(--body);color:var(--ink)}
+.fold .in2 ol,.fold .in2 ul{margin:0;padding-left:20px}
+.fold .mac{margin:14px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair button,.done{min-height:48px;border-radius:999px;border:2px solid var(--lime);background:var(--lime);color:var(--on-accent);font:700 15px var(--body);cursor:pointer;touch-action:manipulation}
+.pair button+button{background:none;border-color:var(--line-strong);color:var(--ink)}
+.done{width:100%;margin-top:14px;font-size:16px}
+.done[aria-pressed="true"]{background:none;color:var(--lime)}
+.en-top{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.en-top b{font-family:var(--display);font-weight:900;font-size:76px;line-height:.85;color:var(--ink)}
+.en-top span{font-size:15px;line-height:1.35;color:var(--muted);font-weight:600}
+.en-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink-soft)}
+.en-row .ic{color:var(--t);width:22px;height:22px}
+.en-row b{margin-left:auto;color:var(--ink);white-space:nowrap}
+.slide{display:flex;justify-content:space-between;margin-top:18px;font-size:15px;font-weight:700;color:var(--ink)}
+.card input[type=range]{width:100%;height:44px;margin:0;accent-color:#C6F432;cursor:pointer;touch-action:pan-y}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tog button{min-height:56px;padding:8px 12px;border:1.5px solid var(--line-strong);border-radius:16px;background:var(--surface-raised);color:var(--ink-soft);font:600 14px/1.3 var(--body);text-align:left;cursor:pointer;touch-action:manipulation}
+.tog button b{display:block;color:var(--muted)}
+.tog button[aria-pressed="true"]{border-color:var(--lime);color:var(--ink)}.tog button[aria-pressed="true"] b{color:var(--lime)}
+.play{margin:0 0 4px;padding:14px 18px;max-width:520px;border:1.5px solid var(--lime);border-radius:18px;font-size:17px;line-height:1.5;color:var(--ink-soft)}
+.play b{color:var(--lime)}
+.spot{position:relative}
+.egs{display:inline-block}
+.egs .press{left:calc(100% + 14px);top:7px;white-space:nowrap}
+.egs .press::after{left:-4px;bottom:9px}
+.tog.spot{margin-top:44px}
+.tog .press{left:auto;right:14px}
+.tog .press::after,.how .press::after,.pair .press::after{left:auto;right:20px}
+.how{padding-top:0}
+.how .press,.pair .press{left:auto;right:0}
+.pair{position:relative}
+.pair.hint{margin-top:44px}
+.pair .press{right:14px}
+.fold.how{position:relative;margin-top:38px}
+.card:not([data-new])>.spot .press,.card:not([data-new])>.egs .press{display:none}
+.card:not([data-new])>.tog.spot{margin-top:10px}
+/* What it is */
+.what{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:92px 1fr;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:0}.steps li:last-child{border-bottom:0}
+.steps img{width:92px;height:92px;display:block}
+.steps b{display:block;font-size:18px;color:var(--ink);margin-bottom:4px}
+/* What it does: the web app's own menu style, following you down the page */
+.menu{position:sticky;top:64px;z-index:40;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--ground-alt)}
+.menu .in{display:grid;grid-template-columns:repeat(5,1fr);max-width:620px}
+.menu a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 0 9px;font-size:13px;font-weight:700;color:var(--muted);text-decoration:none}
+.menu a .ic{width:24px;height:24px}
+.menu a.on{color:var(--lime)}
+.tab-sec{scroll-margin-top:136px}
+.menu+.tab-sec{border-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.flip>:first-child{order:2}
+.tab-name{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:var(--t);margin-bottom:14px}
+.tab-name .ic{width:28px;height:28px}
+.ticks{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+.ticks li{position:relative;padding-left:32px;font-size:16px;line-height:1.5;color:var(--ink-soft)}
+.ticks li::before{content:"";position:absolute;left:0;top:7px;width:17px;height:9px;border-left:2.6px solid var(--t);border-bottom:2.6px solid var(--t);transform:rotate(-45deg) scale(.8);border-radius:1px}
+.phone{margin:0 auto;width:min(300px,76vw);border-radius:38px;padding:8px;background:var(--surface-raised);border:1px solid color-mix(in srgb,var(--t) 45%,var(--line));}
+.phone img,.phone video{width:100%;height:auto;aspect-ratio:590/1277;object-fit:cover;object-position:top;display:block;border-radius:30px}
+/* Start */
+.way{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:32px 28px}
+.price{font-family:var(--display);font-weight:900;font-size:84px;line-height:.86;color:var(--ink);margin:18px 0 6px}
+.price small{font:600 17px/1.2 var(--body);color:var(--muted)}
+.way .ticks{margin:20px 0 26px}
+.way .btn{width:100%}
+.mini{font-size:15px;line-height:1.5;color:var(--muted)}
+.buy{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.buy label{display:block;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.buy input[type=text],.buy input[type=email]{width:100%;min-height:52px;padding:12px 16px;margin-bottom:14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-raised);color:var(--ink);font:400 16px var(--body)}
+.buy .tick{display:flex;gap:12px;align-items:flex-start;font-weight:500;color:var(--ink-soft);min-height:40px}
+.buy .tick input{width:22px;height:22px;margin:0;flex:none;accent-color:#C6F432}
+.err{color:var(--ink);font-weight:600;font-size:15px;margin:6px 0 12px}.err:empty{display:none}
+.give{max-width:640px;text-align:center}
+.give .body{margin:18px auto 0}
+.give .way{margin-top:34px;text-align:left}
+#freeWay{border:2px solid var(--lime);text-align:center}
+#freeWay .price{font-size:150px;margin:0 0 14px}
+#freeWay .ticks{max-width:400px;margin:26px auto 28px;text-align:left}
+#freeWay .spots{margin-top:18px;font-size:19px;font-weight:600}
+#freeWay .spots:empty{display:none}
+#freeWay .spots b{font-family:var(--display);font-weight:900;font-size:32px;line-height:1;vertical-align:-3px}
+.hl{color:var(--lime);font-weight:800}
+.nocard{display:inline-block;padding:9px 22px;border-radius:999px;background:var(--lime);color:var(--on-accent);font-size:21px;font-weight:800;line-height:1.2}
+.full{margin-top:22px;scroll-margin-top:90px}
+.full summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 22px;border:1px solid var(--line-strong);border-radius:26px;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink-soft);cursor:pointer;list-style:none;text-align:center;text-wrap:balance}
+.full summary::-webkit-details-marker{display:none}
+.full summary::after{content:"+";font-size:20px;line-height:1}
+.full[open] summary::after{content:"\2212"}
+.full .way{margin-top:12px}
+.full .mini{margin-top:12px}
+/* Me, questions, last word */
+.me{display:grid;grid-template-columns:220px 1fr;gap:40px;align-items:center;max-width:860px}
+.me img{width:220px;height:220px;object-fit:cover;object-position:top;border-radius:50%;display:block}
+.faq{max-width:760px}
+.faq h2{margin-bottom:26px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{padding:20px 0;font-size:18px;font-weight:700;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--lime);font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding:0 0 22px;font-size:17px;line-height:1.6;color:var(--ink-soft)}
+.last{text-align:center}
+.last .cta{justify-content:center;margin-top:28px}
+@media(max-width:860px){
+  section{padding:64px 24px}
+  .hero{padding-top:44px}
+  .hero .in,.what,.two{grid-template-columns:1fr;gap:44px}
+  .flip>:first-child{order:0}
+  .drive{justify-self:center}
+  .menu{padding:0 8px}
+  .menu a{font-size:12px}
+  .me{grid-template-columns:1fr;gap:24px}
+  .me img{width:150px;height:150px}
+  .cta .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.ring .arc,.ring .dotw,.bar i{transition:none}.press,.drive.new .eat:nth-of-type(1){animation:none}}
+</style>
+<script type="application/ld+json" id="seo-jsonld">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.beastcoach.fit/#organization",
+      "name": "Beast Coach",
+      "url": "https://www.beastcoach.fit/",
+      "logo": "https://www.beastcoach.fit/beastcoach-email-logo.png",
+      "founder": {
+        "@type": "Person",
+        "name": "Stefan Botha"
+      },
+      "sameAs": [
+        "https://www.instagram.com/stefanhealth_/",
+        "https://www.linkedin.com/in/stefan-botha/",
+        "https://www.tiktok.com/@beast_health_app"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.beastcoach.fit/#website",
+      "url": "https://www.beastcoach.fit/",
+      "name": "Beast Coach",
+      "publisher": {
+        "@id": "https://www.beastcoach.fit/#organization"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a href="/" class="brand-mark" aria-label="Beast Coach home"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-hdr" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-hdr)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></a>
+    <div class="site-nav-links"><a href="/work-with-me">Work With Me</a><a href="/">The App</a><a href="/discipline-path">Discipline Path</a><a href="/recipes">Recipes</a><a href="/dashboard">Dashboard</a><a href="/work-with-me" class="site-nav-cta">Work With Me</a></div>
+    <button class="site-nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu" onclick="toggleSiteMenu(this)">&#9776;</button>
+  </div>
+  <div class="site-nav-mobile" id="siteMenu"><a href="/work-with-me">Work With Me</a><a href="/">The App</a><a href="/discipline-path">Discipline Path</a><a href="/recipes">Recipes</a><a href="/dashboard">Dashboard</a></div>
+</nav>
+<script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
+<main>
+<section class="hero">
+  <div class="in">
+    <div>
+      <p class="kind">Basic Beast <span>web app</span></p>
+      <h1>Test drive<br><span class="text-gradient">the Beast</span></h1>
+      <p class="lead"><b>Want to be more accountable? Start here.</b> It builds your meals and your training. You log what you eat, your steps and your workouts. Then you can see, every day, if you did what you said you'd do.</p>
+      <p class="play"><b>Everything on this page works.</b> Press the buttons, type in a meal, move the sliders. Have a play and see how it works.</p>
+      <p class="spots" data-spots aria-live="polite"></p>
+    </div>
+    <div class="drive new" id="drive">
+      <p id="driveSay" aria-live="polite">Press a meal and watch the ring</p>
+      <div class="ring" role="img" aria-label="0 of 2,124 kcal eaten">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84"/><circle class="arc" cx="100" cy="100" r="84" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000" opacity="0" transform="rotate(-90 100 100)"/><g class="dotw"><circle cx="100" cy="16" r="13" fill="var(--surface)" style="fill:var(--surface)"/><circle cx="100" cy="16" r="9" style="fill:var(--lime)"/></g></svg>
+        <div class="mid"><b id="dEat">0</b><span>kcal eaten</span></div>
+      </div>
+      <p class="left" aria-live="polite"><b id="dLeft">2,124 kcal left</b> of 2,124</p>
+      <div class="eats" role="group" aria-label="Press a meal to log it"><span class="press" aria-hidden="true">Press me</span><button type="button" class="eat" aria-pressed="false" data-m="412,28,38,15,8"><span>Eggs on toast</span><b>412</b></button><button type="button" class="eat" aria-pressed="false" data-m="588,52,66,11,7"><span>Chicken rice bowl</span><b>588</b></button><button type="button" class="eat" aria-pressed="false" data-m="186,20,21,3,4"><span>Yoghurt and berries</span><b>186</b></button><button type="button" class="eat" aria-pressed="false" data-m="615,42,55,22,10"><span>Salmon and sweet potato</span><b>615</b></button></div>
+      <div class="mac"><span class="t-lime"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg><b id="d1">0g</b>Protein</span><span class="t-cyan"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 V7" stroke="currentColor"/><path d="M12 12 L8 8.5 M12 12 L16 8.5 M12 17 L8 13.5 M12 17 L16 13.5" stroke="currentColor"/><circle cx="12" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><b id="d2">0g</b>Carbs</span><span class="t-amber"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/></svg><b id="d3">0g</b>Fat</span><span class="t-purple"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg><b id="d4">0g</b>Fibre</span></div>
+      
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="try">
+  <div class="in two t-lime">
+    <div>
+      <h2>Now type what you ate</h2>
+      <p class="body">This is the real Beast AI from the web app. Write a meal the way you'd say it, and it works out the calories, protein, carbs, fat and fibre.</p>
+      <p class="body">No searching through lists. No scanning barcodes.</p>
+    </div>
+    <form class="card tryit" id="tryForm" novalidate data-new>
+      <label for="tryText">What did you eat?</label>
+      <p class="mini" id="tryHelp">Type anything here and test it. For example: 180 g of chicken breast cooked with olive oil, 150 g of brown rice, and broccoli.</p>
+      <textarea id="tryText" rows="4" maxlength="300" aria-describedby="tryHelp" placeholder="Type your meal here"></textarea>
+      <div class="spot egs"><span class="press" aria-hidden="true">Press me</span><button class="eg" type="button" id="tryEg">Use the example</button></div>
+      <button class="btn" type="submit" id="tryGo">Work it out</button>
+      <p class="err" id="tryErr" role="alert"></p>
+      <div id="tryOut" aria-live="polite" hidden></div>
+    </form>
+  </div>
+</section>
+
+<section>
+  <div class="in what">
+    <div>
+      <h2>So what is it?</h2>
+      <p class="body">Think of it as the planning and the tracking done in one place. Most of us know roughly what to do. The hard part is working out what that looks like on a Tuesday, then keeping track of it.</p>
+      <p class="body">Basic Beast does that part, and it keeps you accountable. The plan is there when you wake up, and at the end of the day the numbers tell you how it went. You're not guessing any more.</p>
+      <div class="cta" style="margin-top:28px"><a class="btn" data-cta href="/free">Claim my free month</a></div>
+      <div class="taste"><p>This is just a very small taster of what's coming in the Beast Coach app.</p><a href="/">See what's coming in the app</a></div>
+    </div>
+    <ol class="steps">
+      <li><img src="/app-img/art-you.svg" width="92" height="92" alt=""><div><b>Answer a few questions</b><p>About 3 minutes: your body, your goal, the food you like and the days you can train.</p></div></li>
+      <li><img src="/app-img/art-bowl.svg" width="92" height="92" alt=""><div><b>Get your plan</b><p>Beast AI builds seven days of meals and your training, usually in about a minute.</p></div></li>
+      <li><img src="/app-img/art-flag.svg" width="92" height="92" alt=""><div><b>Live your day and log it</b><p>Type it, snap it or pick it from your plan. The ring does the rest.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<div class="tour">
+<nav class="menu" aria-label="What it does"><div class="in"><a href="#tab-plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="2" stroke="currentColor"/><path d="M3 10 H21 M8 2.5 V6.5 M16 2.5 V6.5" stroke="currentColor"/><circle cx="12" cy="15.4" r="1.8" fill="currentColor" stroke="none"/></svg>Meals</a><a href="#tab-train"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Workouts</a><a href="#tab-log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 7.8 V16.2 M7.8 12 H16.2" stroke="currentColor"/></svg>Log</a><a href="#tab-deficit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg>Deficit</a><a href="#tab-progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg>Progress</a></div></nav>
+<section class="tab-sec t-amber" id="tab-plan">
+  <div class="in two">
+    <div>
+      <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="2" stroke="currentColor"/><path d="M3 10 H21 M8 2.5 V6.5 M16 2.5 V6.5" stroke="currentColor"/><circle cx="12" cy="15.4" r="1.8" fill="currentColor" stroke="none"/></svg>Meals</p>
+      <h2>Your next seven days, sorted</h2>
+      <p class="body">No more standing at the fridge wondering what to have. Beast AI builds a week of meals from the food you like, to fit your calories. Here's a sample week, so have a play with it.</p>
+      <ul class="ticks"><li>Three meals and two snacks a day</li><li>Foods you say you are allergic to are left out</li><li>Don't fancy it? Swap it</li><li>Ate it? One press logs it</li></ul>
+    </div>
+    <div class="card" id="planDemo"><p class="try-tag">Pick a day, open a meal, swap it</p><div class="seg" role="group" aria-label="Day of the week"><button type="button" data-day="0" aria-pressed="true">Mon</button><button type="button" data-day="1" aria-pressed="false">Tue</button><button type="button" data-day="2" aria-pressed="false">Wed</button><button type="button" data-day="3" aria-pressed="false">Thu</button><button type="button" data-day="4" aria-pressed="false">Fri</button><button type="button" data-day="5" aria-pressed="false">Sat</button><button type="button" data-day="6" aria-pressed="false">Sun</button></div><div id="planOut"></div><p class="mini">A sample week. Yours is built from your own answers.</p></div>
+  </div>
+</section>
+<section class="tab-sec t-cyan alt" id="tab-train">
+  <div class="in two flip">
+    <div>
+      <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Workouts</p>
+      <h2>Home or gym, your call</h2>
+      <p class="body">You get training for the days you can train and the gear you've got. Never done a goblet squat? Every exercise tells you how, step by step.</p>
+      <ul class="ticks"><li>Built for home or for the gym</li><li>How to do it, form tips, common mistakes and an easier version</li><li>Log a workout and see the calories you burnt, estimated</li><li>Log your steps too. They count towards your burn for the day</li></ul>
+    </div>
+    <div class="card" id="trainDemo"><p class="try-tag">Press an exercise to see how it's done</p><div class="seg two-up" role="group" aria-label="Where you train"><button type="button" data-where="home" aria-pressed="true">Home</button><button type="button" data-where="gym" aria-pressed="false">Gym</button></div><div id="trainOut"></div></div>
+  </div>
+</section>
+<section class="tab-sec t-lime" id="tab-log">
+  <div class="in two">
+    <div>
+      <p class="tab-name"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 7.8 V16.2 M7.8 12 H16.2" stroke="currentColor"/></svg>Log</p>
+      <h2>Say it or snap it</h2>
+      <p class="body">You've tried typing it. You can also take a photo. Logging food is the bit most people give up on, so I made it quick. Ate a bit more? Bump the portion up with one tap.</p>
+      <ul class="ticks"><li>Describe a meal, or take a photo of it</li><li>Portions up or down 10% at a time</li><li>Your steps, your weight and your workouts, all in the same place</li><li>Meal Builder: a photo of your fridge becomes a meal idea</li></ul>
+    </div>
+    <!-- VIDEO Log: when the recording is ready, save it as app-img/web-log.mp4 and add data-video="/app-img/web-log.mp4" to this figure. -->
+    <figure class="phone" data-tab="log"><img src="/app-img/web-log.jpg" width="590" height="1277" alt="The Log screen: two eggs on toast, 380 calories, with buttons to make the portion bigger or smaller" loading="lazy"></figure>
+  </div>
+</section>
+<section class="tab-sec t-pink alt" id="tab-deficit">
+  <div class="in two flip">
+    <div>
+      <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg>Calorie deficit</p>
+      <h2>Your deficit, live</h2>
+      <p class="body">Being in a deficit is how you lose weight, and most people are guessing. This tracks it through the day: what your body burns on its own (your BMR and daily life), plus your steps and workouts, minus the meals you log.</p>
+      <ul class="ticks"><li>Updates as the day goes on</li><li>Moves every time you log a meal, a workout or your steps</li><li>Worked out from your own age, height, weight and job</li><li>An estimate, not a lab test, so watch the pattern over weeks</li></ul>
+    </div>
+    <div class="card" id="defDemo" data-new><p class="try-tag">Slide the time and the steps, press the rest</p>
+      <div class="en-top"><b id="eGap">0</b><span id="eSay" aria-live="polite"></span></div>
+      <div class="en-row t-pink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 C12 20.5 3 15 3 8.8 C3 6 5 4 7.5 4 C9.4 4 11 5 12 6.7 C13 5 14.6 4 16.5 4 C19 4 21 6 21 8.8 C21 15 12 20.5 12 20.5 Z" stroke="currentColor"/><path d="M7 11.5 H9.5 L11 9 L13 14 L14.5 11.5 H17" stroke="currentColor"/></svg><span>Your body (BMR and daily life)</span><b id="eBody"></b></div>
+      <div class="en-row t-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg><span>Steps</span><b id="eSteps"></b></div>
+      <div class="en-row t-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg><span>Workouts</span><b id="eTrain"></b></div>
+      <div class="en-row t-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/></svg><span>Food</span><b id="eFood"></b></div>
+      <label class="slide" for="sTime"><span>Time of day</span><b id="lTime"></b></label><input type="range" id="sTime" min="6" max="24" step="0.5" value="15">
+      <label class="slide" for="sSteps"><span>Steps</span><b id="lSteps"></b></label><input type="range" id="sSteps" min="0" max="20000" step="500" value="6000">
+      <div class="tog spot" role="group" aria-label="What you logged"><span class="press" aria-hidden="true">Press me</span><button type="button" data-k="520" aria-pressed="true">Breakfast <b>520</b></button><button type="button" data-k="610" aria-pressed="false">Lunch <b>610</b></button><button type="button" data-k="680" aria-pressed="false">Dinner <b>680</b></button><button type="button" data-w="240" aria-pressed="false">45 min workout <b>240 burnt</b></button></div>
+      <p class="mini" id="eNote"></p></div>
+  </div>
+</section>
+<section class="tab-sec t-purple" id="tab-progress">
+  <div class="in two">
+    <div>
+      <p class="tab-name"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg>Progress</p>
+      <h2>See it add up</h2>
+      <p class="body">One day doesn't tell you much. A few weeks does. This is where your weight, your food, your steps and your workouts come together.</p>
+      <ul class="ticks"><li>Your weight trend, in kg or lb</li><li>Average calories and macros for the week</li><li>Average steps against your target</li><li>Every past day, so you can look back</li></ul>
+    </div>
+    <!-- VIDEO Progress: when the recording is ready, save it as app-img/web-progress.mp4 and add data-video="/app-img/web-progress.mp4" to this figure. -->
+    <figure class="phone" data-tab="progress"><img src="/app-img/web-progress.jpg" width="590" height="1277" alt="The Progress screen: a weight trend going from 84 kg down to 82.1 kg, and average daily steps" loading="lazy"></figure>
+  </div>
+</section>
+
+</div>
+
+<section class="alt" id="start">
+  <div class="in give">
+    <h2>This isn't a trial</h2>
+    <p class="body">I want you to have this for free. Zero dollars, <b class="hl">no card needed</b>, no catch. I'm giving it to 100 people, and you get 30 days to become accountable with what I think is one of the best products on the market.</p>
+    <div class="way t-lime" id="freeWay">
+      <p class="price">$0</p>
+      <p class="nocard">No card needed</p>
+      <ul class="ticks"><li>30 days of everything on this page</li><li>It ends by itself, so there's nothing to cancel</li><li>All I ask is that you log something every 48 hours. That's the accountable part</li></ul>
+      <a class="btn" id="freeBtn" href="/free">Claim my free month</a>
+      <p class="spots" data-spots></p>
+    </div>
+    <details class="full t-lime" id="buy">
+      <summary>Spots all full? Get 12 weeks for $60 AUD (just $5 a week)</summary>
+      <div class="way">
+        <p>That's less than a coffee a week. You get the same web app straight away, with no waiting for a spot and no 48 hour rule.</p>
+        <p class="mini">$60 AUD now, then every 12 weeks until you cancel. Cancel any time and keep it until your 12 weeks are up.</p>
+        <form class="buy" id="buyForm" novalidate>
+          <label for="bName">Your name</label><input type="text" id="bName" autocomplete="name" maxlength="80">
+          <label for="bEmail">Your email</label><input type="email" id="bEmail" autocomplete="email" maxlength="254">
+          <label class="tick"><input type="checkbox" id="bTerms"><span>I'm 18 or over and I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a>.</span></label>
+          <label class="tick"><input type="checkbox" id="bHealth"><span>I have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
+          <label class="tick"><input type="checkbox" id="bNews"><span>Send me news and offers by email. Optional. You can unsubscribe any time.</span></label>
+          <p class="err" id="bErr" role="alert"></p>
+          <button class="btn" type="submit" id="bGo">Continue to payment</button>
+          <p class="mini" style="margin-top:12px">You pay through Stripe. After that, make an account with the same email and you're in.</p>
+        </form>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section>
+  <div class="in me">
+    <img src="/founder-avatar.jpg" width="220" height="220" alt="Stefan Botha" loading="lazy">
+    <div>
+      <h2>Why I built it</h2>
+      <p class="body">I'm Stefan. In 2003 I weighed close to 147kg, and today I weigh 72kg. Along the way I couldn't find an app that let me log what I actually ate and plan my meals and training around my day. I'm a software engineer, so I built it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt"><div class="in faq"><h2>Good questions</h2><details><summary>Do I need to download anything?</summary><p>No. It is a web app, so it opens in your browser on your phone or your computer. On your phone you can add it to your home screen and open it like any other app.</p></details><details><summary>Is it really free?</summary><p>Yes. It isn't a trial that turns into a bill. You don't put a card in, so there is nothing to cancel and nothing can be charged. It ends by itself after 30 days.</p></details><details><summary>What happens after the 30 days?</summary><p>You decide. You can keep going on a paid plan, or leave it there. Your history stays in your account, and you can delete your data yourself any time.</p></details><details><summary>What is the 48 hour rule?</summary><p>Free spots are limited, so they go to people who use them. If you go 48 hours without logging anything, your spot can go to someone on the waiting list. One meal, one walk or one weigh-in counts.</p></details><details><summary>Can you see what I log?</summary><p>No. I can see when you last logged and on how many days, never what you ate, your weight, your steps or your workouts. If you tell us about an injury or a health condition, I see those answers so I can check before Beast AI builds that part of your plan.</p></details><details><summary>Do I get coaching from you?</summary><p>Not with this one. Basic Beast is the web app on its own, and Beast AI builds your plan from your answers. If you want me in your corner, <a href="/work-with-me">have a look at coaching</a>.</p></details><details><summary>How accurate is it?</summary><p>Calories from a photo or a description are a good estimate, not a measurement. The same goes for calories burnt. Use them to see the pattern over weeks, and check labels yourself if you have an allergy.</p></details><details><summary>What if I want to change my plan?</summary><p>Swap single meals whenever you like, or change your answers and your targets change with them. You can build a fresh plan up to 3 times every 30 days.</p></details><details><summary>Is there a limit on Beast AI?</summary><p>Yes, because it costs me money every time it runs. On a free month it reads up to 10 meals a day, which covers a normal day of eating. You can always type the numbers in yourself.</p></details><details><summary>Is this the Beast Coach app?</summary><p>It is a very small taster of it. The full app is coming to iPhone and Android in early 2027, with a lot more in it. <a href="/">See what is coming</a>.</p></details></div></section>
+
+<section class="last"><div class="in"><h2>Take it for a spin</h2><div class="cta"><a class="btn" data-cta href="/free">Claim my free month</a></div><p class="spots" data-spots></p></div></section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, fmt = function (n) { return n.toLocaleString('en-AU'); };
+  /* The test drive: tap a meal, the ring fills. The same ring as the Today screen. */
+  var T = 2124, eats = [].slice.call(document.querySelectorAll('.eat')), arc = document.querySelector('.ring .arc'), dot = document.querySelector('.ring .dotw'), ring = document.querySelector('.ring');
+  var SAY = ['Press a meal and watch the ring', 'That\'s one logged', 'See? Seconds.', 'Nearly there', 'That\'s a good day'];
+  function drive() {
+    var t = [0, 0, 0, 0, 0], n = 0;
+    eats.forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') { n++; b.dataset.m.split(',').forEach(function (v, i) { t[i] += Number(v); }); } });
+    var part = Math.min(.89, t[0] / T);
+    arc.style.strokeDashoffset = String(1000 - part * 1000); arc.style.opacity = n ? 1 : 0;
+    dot.style.transform = 'rotate(' + (n ? (part + .055) * 360 : 0) + 'deg)';
+    $('dEat').textContent = fmt(t[0]); $('dLeft').textContent = fmt(Math.abs(T - t[0])) + (t[0] > T ? ' kcal over' : ' kcal left');
+    [1, 2, 3, 4].forEach(function (i) { $('d' + i).textContent = t[i] + 'g'; });
+    ring.setAttribute('aria-label', fmt(t[0]) + ' of 2,124 kcal eaten'); $('driveSay').textContent = SAY[Math.min(n, 4)];
+  }
+  function press() { this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); $('drive').classList.remove('new'); drive(); }
+  eats.forEach(function (b) { b.addEventListener('click', press); });
+
+  /* Screen recordings: a figure with data-video plays it, muted and looping, only while it is on screen. */
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.phone[data-video]').forEach(function (f) {
+    var img = f.querySelector('img'), v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = img.currentSrc || img.src; v.setAttribute('aria-label', img.alt); if (calm) v.controls = true;
+    v.src = f.dataset.video; v.addEventListener('error', function () { if (v.parentNode) v.replaceWith(img); }); img.replaceWith(v);
+    if (!calm && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { if (e[0].isIntersecting) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause(); }, { threshold: .35 }).observe(f);
+  });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function macs(m) { return '<div class="mac"><span class="t-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg><b>' + m[0] + 'g</b>Protein</span><span class="t-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 V7" stroke="currentColor"/><path d="M12 12 L8 8.5 M12 12 L16 8.5 M12 17 L8 13.5 M12 17 L16 13.5" stroke="currentColor"/><circle cx="12" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><b>' + m[1] + 'g</b>Carbs</span><span class="t-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/></svg><b>' + m[2] + 'g</b>Fat</span><span class="t-purple"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg><b>' + m[3] + 'g</b>Fibre</span></div>'; }
+
+  ['tryForm', 'defDemo'].forEach(function (i) { ['click', 'input'].forEach(function (ev) { $(i).addEventListener(ev, function (e) { if (ev === 'input' || e.target.closest('button')) $(i).removeAttribute('data-new'); }); }); });
+
+  /* The real Beast AI, open to everyone: /api/demo-ai with try. The server holds the limits. */
+  var EG = '180 g of chicken breast cooked with olive oil, 150 g of brown rice, and broccoli', typed = null;
+  $('tryEg').addEventListener('click', function () { $('tryText').value = EG; $('tryGo').focus(); });
+  $('tryForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = $('tryText').value.trim(), go = $('tryGo'), bad = $('tryErr'), out = $('tryOut');
+    if (go.disabled) return;
+    if (text.length < 2) { bad.textContent = 'Type what you ate first, or use the example.'; return; }
+    bad.textContent = ''; out.hidden = true; go.disabled = true; go.textContent = 'Working it out...';
+    function end(m) { go.disabled = false; go.textContent = 'Work it out'; bad.textContent = m || ''; }
+    fetch('/api/demo-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ try: true, text: text }) })
+      .then(function (r) { return r.json().then(function (d) {
+        if (!r.ok) return end(d.error === 'not_food' ? 'That doesn\'t look like food. Try a meal, like two eggs on toast.' : d.message || 'Beast AI could not work that one out. Please try again.');
+        end(''); typed = d;
+        out.innerHTML = '<h3>' + esc(d.name) + '</h3><p class="big">' + fmt(d.calories) + ' kcal</p>' + macs([d.protein, d.carbs, d.fat, d.fibre].map(Number)) +
+          (d.items && d.items.length ? '<ul>' + d.items.map(function (i) { return '<li><span>' + esc(i.name) + (i.grams ? ', ' + Number(i.grams) + ' g' : '') + '</span><b>' + fmt(Number(i.calories)) + ' kcal</b></li>'; }).join('') + '</ul>' : '') +
+          (d.note ? '<p class="mini">' + esc(d.note) + '</p>' : '') + '<p class="mini">An estimate, not a measurement.</p><button class="btn ghost" type="button" id="tryRing">Add it to the ring</button>';
+        out.hidden = false; $('tryRing').addEventListener('click', addTyped);
+      }); }).catch(function () { end('Could not reach Beast AI. Please try again.'); });
+  });
+  function addTyped() {
+    var b = $('typedMeal');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'typedMeal'; b.className = 'eat'; b.style.gridColumn = '1 / -1'; document.querySelector('.eats').appendChild(b); eats.push(b); b.addEventListener('click', press); }
+    b.dataset.m = [typed.calories, typed.protein, typed.carbs, typed.fat, typed.fibre].join(','); b.innerHTML = '<span>' + esc(typed.name) + '</span><b>' + fmt(typed.calories) + '</b>';
+    b.setAttribute('aria-pressed', 'true'); $('drive').classList.remove('new'); drive();
+    $('drive').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  /* The sample week. Numbers come from the web app's own food table. [name, foods, how, kcal, protein, carbs, fat, fibre] */
+  var MEALS = {"B":[["Eggs on toast with spinach","3 eggs, 2 slices of bread, 40 g avocado, 40 g baby spinach, 80 g tomato","Scramble the eggs, toast the bread and wilt the spinach in the pan.",520,32,42,25,10],["Berry overnight oats","50 g rolled oats, dry, 200 g low fat Greek yoghurt, 120 g mixed berries, 10 g chia seeds, 150 g light milk","Stir it together and leave it in the fridge overnight.",515,35,64,13,13],["Banana and peanut butter porridge","45 g rolled oats, dry, 200 g light milk, 80 g banana, 10 g peanut butter, 120 g low fat Greek yoghurt","Cook the oats in the milk, then top with the banana and peanut butter.",483,29,62,13,7]],"S":[["Yoghurt and berries","200 g low fat Greek yoghurt, 120 g mixed berries","Spoon it into a bowl.",206,21,22,4,5],["Apple and almonds","160 g apple, 22 g almonds","Grab and go.",215,5,27,12,6],["Cottage cheese on rice cakes","150 g low fat cottage cheese, 2 rice cakes, 60 g tomato","Spread it on and add the tomato.",203,20,22,4,1],["Hummus and carrot sticks","60 g hummus, 150 g carrot","Cut the carrots and dip.",206,6,23,11,8]],"L":[["Chicken rice bowl","160 g chicken breast, cooked, 180 g white rice, cooked, 100 g broccoli, 60 g capsicum, 8 g olive oil","Pan fry the chicken and serve it over the rice with the veg.",621,57,62,15,5],["Tuna and potato salad","150 g tinned tuna in spring water, drained, 280 g potato, cooked, 60 g mixed salad leaves, 80 g tomato, 10 g olive oil","Mix it all in a big bowl with lemon.",522,44,61,12,7],["Turkey and avocado wrap","150 g turkey breast, cooked, 2 small wraps, 35 g avocado, 50 g mixed salad leaves, 60 g tomato","Fill it, roll it and toast it in the pan.",586,56,55,15,10]],"D":[["Salmon, sweet potato and greens","150 g salmon, cooked, 250 g sweet potato, cooked, 120 g green beans","Bake the salmon and sweet potato, then steam the greens.",572,42,60,19,12],["Beef mince pasta","150 g extra lean beef mince, cooked, 170 g pasta, cooked, 150 g tomato, 100 g zucchini","Brown the mince, add the tomato and toss it through the pasta.",573,53,62,13,6],["Chicken stir fry with noodles","180 g chicken breast, cooked, 200 g rice noodles, cooked, 80 g snow peas, 80 g capsicum, 60 g carrot, 10 g olive oil","Fry the chicken, add the veg, then toss in the noodles.",682,63,65,17,7],["Steak, potatoes and broccoli","160 g lean beef steak, cooked, 280 g potato, cooked, 150 g broccoli, 6 g olive oil","Pan fry the steak, roast the potatoes and steam the broccoli.",653,57,67,19,10]]};
+  var WEEK = [[0,0,0,1,0],[1,2,1,0,1],[2,1,2,3,2],[0,3,1,0,3],[1,1,0,2,1],[0,0,2,1,2],[2,2,1,0,0]];
+  var SLOT = [['B', 'Breakfast'], ['S', 'Morning snack'], ['L', 'Lunch'], ['S', 'Afternoon snack'], ['D', 'Dinner']], day = 0, openMeal = 0, ate = {}, freshPlan = true, TAG = '<span class="press" aria-hidden="true">Press me</span>';
+  function mealAt(i) { return MEALS[SLOT[i][0]][WEEK[day][i]]; }
+  function planShow() {
+    var tot = 0, eaten = 0; SLOT.forEach(function (s, i) { var k = mealAt(i)[3]; tot += k; if (ate[day + '-' + i]) eaten += k; });
+    $('planOut').innerHTML = '<div class="daytot"><b style="text-transform:none">' + fmt(tot) + ' kcal</b><span>' + (eaten ? fmt(eaten) + ' eaten' : 'planned') + '</span></div><div class="bar"><i style="width:' + Math.round(eaten / tot * 100) + '%"></i></div>' + SLOT.map(function (s, i) {
+      var m = mealAt(i), did = ate[day + '-' + i], on = openMeal === i;
+      return '<div class="fold' + (did ? ' ate' : '') + '"><button type="button" data-open="' + i + '" aria-expanded="' + on + '"><span>' + m[0] + '</span><small>' + s[1] + (did ? ', logged' : '') + '</small><em>' + m[3] + '</em></button>' + (on ? '<div class="in2"><p>' + m[1] + '.</p><p>' + m[2] + '</p>' + macs(m.slice(4)) + '<div class="pair' + (freshPlan ? ' hint">' + TAG : '">') + '<button type="button" data-ate="' + i + '" aria-pressed="' + !!did + '">' + (did ? 'Undo' : 'I ate this') + '</button><button type="button" data-swap="' + i + '">Swap it</button></div></div>' : '') + '</div>';
+    }).join('');
+  }
+  $('planDemo').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), d = b && b.dataset, sel; if (!b) return; freshPlan = false;
+    if (d.day) { day = Number(d.day); openMeal = 0; $('planDemo').querySelectorAll('[data-day]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); planShow(); return; }
+    if (d.open) { openMeal = openMeal === Number(d.open) ? -1 : Number(d.open); sel = '[data-open="' + d.open + '"]'; }
+    if (d.ate) { ate[day + '-' + d.ate] = !ate[day + '-' + d.ate]; sel = '[data-ate="' + d.ate + '"]'; }
+    if (d.swap) { var i = Number(d.swap), n = MEALS[SLOT[i][0]].length, twin = i === 1 ? 3 : i === 3 ? 1 : -1; do { WEEK[day][i] = (WEEK[day][i] + 1) % n; } while (twin > 0 && WEEK[day][i] === WEEK[day][twin]); ate[day + '-' + i] = false; sel = '[data-swap="' + i + '"]'; }
+    planShow(); if (sel) $('planOut').querySelector(sel).focus({ preventScroll: true });
+  });
+  planShow();
+
+  /* The sample workout, with the web app's own exercise guides. */
+  var WORK = {"home":[{"n":"Goblet squat","s":"3 sets of 12","w":"The legs and glutes. The easiest squat to learn.","d":["Hold one dumbbell or kettlebell upright against your chest with both hands.","Stand with your feet a little wider than shoulder width.","Sit down between your legs, keeping your chest up and elbows inside your knees.","Stand back up through your heels."],"t":["Keep the weight close to your chest.","Go only as low as you can control."],"m":["Letting the weight drop forward.","Rounding your back."],"e":"Do it with no weight, sitting onto a chair and standing back up."},{"n":"Push-up","s":"3 sets of 10","w":"Chest, shoulders, triceps and the core.","d":["Start in a plank with your hands just outside your shoulders.","Keep your body in one straight line from head to heels.","Lower your chest towards the floor, elbows at about 45 degrees.","Push the floor away until your arms are straight."],"t":["Squeeze your glutes and brace your stomach.","Look at the floor just in front of your hands."],"m":["Hips sagging or bottom raised in the air.","Flaring your elbows straight out to the sides."],"e":"Push up with your hands on a bench or kitchen counter, or with your knees on the floor."},{"n":"Dumbbell row","s":"3 sets of 12","w":"The back and the lats.","d":["Put one knee and one hand on a bench, with your back flat and parallel to the floor.","Hold a dumbbell in the other hand, arm hanging straight down.","Pull the dumbbell up towards your hip, with your elbow close to your body.","Lower slowly until your arm is straight."],"t":["Keep your back still. Do not twist.","Squeeze your shoulder blade at the top."],"m":["Rotating your body to lift the weight.","Pulling the dumbbell out to the side instead of towards your hip."],"e":"Use a lighter dumbbell, or rest your hand on a sturdy chair and row with less weight."},{"n":"Glute bridge","s":"3 sets of 15","w":"The glutes and hamstrings.","d":["Lie on your back with your knees bent and feet flat on the floor, hip width apart.","Brace your stomach.","Push through your heels and lift your hips until your body is in a line from shoulders to knees.","Squeeze your glutes at the top, then lower slowly."],"t":["Keep your ribs down.","Drive through your heels, not your toes."],"m":["Arching your lower back at the top.","Pushing up with your lower back instead of your glutes."],"e":"Lift only a few centimetres, and build up the height over time."},{"n":"Plank","s":"3 sets of 30 seconds","w":"The deep core and stomach muscles.","d":["Place your forearms on the floor, elbows under your shoulders.","Lift your body so you are straight from head to heels.","Squeeze your glutes and brace your stomach, as if bracing for a punch.","Hold for the time given, breathing normally."],"t":["Keep your neck in line with your spine.","Stop when your form breaks, even if the time is not finished."],"m":["Hips sagging towards the floor.","Holding your breath."],"e":"Keep your knees on the floor, or put your hands on a bench."}],"gym":[{"n":"Leg press","s":"3 sets of 12","w":"The legs and glutes, with your back supported.","d":["Sit in the machine with your back flat against the pad.","Place your feet hip width apart in the middle of the platform.","Release the safety catches and lower the platform until your knees are near your chest, not past it.","Push back up without locking your knees."],"t":["Keep your lower back on the pad.","Keep your knees in line with your toes."],"m":["Locking your knees hard at the top.","Letting your lower back lift off the pad."],"e":"Use a lighter weight, or do squats to a chair."},{"n":"Dumbbell press","s":"3 sets of 10","w":"Chest, shoulders and triceps, with each arm working on its own.","d":["Lie on a bench holding a dumbbell in each hand at chest height, palms facing forward.","Press both dumbbells up until your arms are straight above your chest.","Lower them slowly until your elbows are a little below the bench.","Repeat, keeping the movement smooth."],"t":["Keep your feet flat and your back pressed into the bench.","Breathe out as you press up."],"m":["Crashing the dumbbells together at the top.","Arching your back off the bench."],"e":"Use lighter dumbbells, or press with your back on a stable chair."},{"n":"Lat pulldown","s":"3 sets of 12","w":"The lats and the biceps.","d":["Sit at the machine and hook your thighs under the pads.","Hold the bar a little wider than your shoulders.","Pull the bar down to your upper chest, leading with your elbows.","Let the bar rise slowly until your arms are straight."],"t":["Lean back slightly, about 10 to 15 degrees.","Think of pulling your elbows into your back pockets."],"m":["Pulling the bar behind your neck.","Using your body to swing the bar down."],"e":"Use a lighter weight, or do band pull-downs."},{"n":"Romanian deadlift","s":"3 sets of 10","w":"The back of the legs (hamstrings) and the glutes.","d":["Stand holding a barbell or dumbbells in front of your thighs.","Keep a soft bend in your knees.","Push your hips back and let the weight slide down your legs.","Stop when you feel a stretch in your hamstrings, then stand up by pushing your hips forward."],"t":["Keep your back flat and your chest up.","Keep the weight close to your legs."],"m":["Rounding your lower back.","Turning it into a squat by bending the knees too much."],"e":"Use dumbbells held at your sides, or practise the hip movement holding a broom handle against your back."},{"n":"Plank","s":"3 sets of 30 seconds","w":"The deep core and stomach muscles.","d":["Place your forearms on the floor, elbows under your shoulders.","Lift your body so you are straight from head to heels.","Squeeze your glutes and brace your stomach, as if bracing for a punch.","Hold for the time given, breathing normally."],"t":["Keep your neck in line with your spine.","Stop when your form breaks, even if the time is not finished."],"m":["Hips sagging towards the floor.","Holding your breath."],"e":"Keep your knees on the floor, or put your hands on a bench."}]}, where = 'home', openEx = -1, didIt = false, freshTrain = true;
+  function list(t, a) { return '<' + t + '>' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</' + t + '>'; }
+  function trainShow() {
+    $('trainOut').innerHTML = '<div class="daytot" style="margin-top:18px"><b>Full body</b><span>about 45 min</span></div>' + WORK[where].map(function (x, i) {
+      return '<div class="fold' + (freshTrain && !i ? ' how">' + TAG : '">') + '<button type="button" data-ex="' + i + '" aria-expanded="' + (openEx === i) + '"><span>' + x.n + '</span><small>' + x.s + '</small><em style="font-size:18px">' + (openEx === i ? 'Close' : 'How to') + '</em></button>' + (openEx === i ? '<div class="in2"><h4>What it works</h4><p>' + x.w + '</p><h4>Step by step</h4>' + list('ol', x.d) + '<h4>Form tips</h4>' + list('ul', x.t) + '<h4>Common mistakes</h4>' + list('ul', x.m) + '<h4>Easier version</h4><p>' + x.e + '</p></div>' : '') + '</div>';
+    }).join('') + '<button type="button" class="done" data-done aria-pressed="' + didIt + '">' + (didIt ? 'Logged. About 240 kcal burnt' : 'Log this workout') + '</button><p class="mini">Estimated for someone who weighs 80 kg and trains for 45 minutes. Yours uses your weight and your time.</p>';
+  }
+  $('trainDemo').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), sel; if (!b) return; freshTrain = false;
+    if (b.dataset.where) { where = b.dataset.where; openEx = -1; didIt = false; $('trainDemo').querySelectorAll('[data-where]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); }
+    else if (b.dataset.ex) { openEx = openEx === Number(b.dataset.ex) ? -1 : Number(b.dataset.ex); sel = '[data-ex="' + b.dataset.ex + '"]'; }
+    else { didIt = !didIt; sel = '[data-done]'; }
+    trainShow(); if (sel) $('trainOut').querySelector(sel).focus({ preventScroll: true });
+  });
+  trainShow();
+
+  /* The live deficit, with the same sums as the Today screen: a man of 40, 178 cm and 80 kg with a desk job. */
+  var FULL = (10 * 80 + 6.25 * 178 - 5 * 40 + 5) * 1.15, togs = [].slice.call(document.querySelectorAll('.tog button'));
+  function ten(n) { return fmt(Math.round(n / 10) * 10); }
+  function deficit() {
+    var t = Number($('sTime').value), st = Number($('sSteps').value), food = 0, train = 0;
+    togs.forEach(function (b) { if (b.getAttribute('aria-pressed') === 'true') { food += Number(b.dataset.k || 0); train += Number(b.dataset.w || 0); } });
+    var body = FULL * t / 24, steps = st * 80 * 0.00057, gap = body + steps + train - food, h = Math.floor(t) % 24;
+    var clock = t === 24 ? 'midnight' : (h % 12 || 12) + (t % 1 ? ':30' : '') + (h < 12 ? 'am' : 'pm');
+    $('lTime').textContent = clock; $('sTime').setAttribute('aria-valuetext', clock); $('lSteps').textContent = fmt(st);
+    $('eBody').textContent = '+ ' + ten(body); $('eSteps').textContent = '+ ' + ten(steps); $('eTrain').textContent = '+ ' + ten(train); $('eFood').textContent = '- ' + ten(food);
+    $('eGap').textContent = ten(Math.abs(gap)); $('eSay').innerHTML = 'kcal ' + (gap >= 0 ? 'under' : 'over') + '<br>as of ' + clock;
+    $('eNote').textContent = gap > 1000 ? 'That is a big gap. Eating closer to your target is easier to keep up.' : gap < 0 ? 'Over early in the day is normal. Breakfast goes in before the burning is done.' : 'Sample numbers for a 40 year old man who weighs 80 kg and works at a desk. Yours use your own.';
+  }
+  ['sTime', 'sSteps'].forEach(function (i) { $(i).addEventListener('input', deficit); });
+  togs.forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); deficit(); }); });
+  deficit();
+
+  /* Smooth scrolling only when a menu link is pressed. Set on the whole page, it fights the phone's own scroll when the keyboard opens. */
+  document.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function (e) {
+    e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); history.replaceState(null, '', a.hash);
+  }); });
+  /* The menu lights up the screen you are reading about. */
+  var links = [].slice.call(document.querySelectorAll('.menu a'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var a = links.filter(function (l) { return l.hash === '#' + e.target.id; })[0]; if (a) a.classList.toggle('on', e.isIntersecting); }); }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('.tab-sec').forEach(function (s) { io.observe(s); });
+  }
+
+  /* Free spots, live. The free month always comes first. With none left it offers the waiting list. */
+  function spots(p) {
+    var on = p && p.open && p.left > 0, none = p && p.open && p.left <= 0, go = on || !p ? 'Claim my free month' : 'Join the waiting list';
+    document.querySelectorAll('[data-cta], #freeBtn').forEach(function (a) { a.textContent = go; });
+    // Spots can open in batches, so the total only shows once it is the full 100.
+    document.querySelectorAll('[data-spots]').forEach(function (s) {
+      s.innerHTML = on ? '<b>' + p.left + (p.limit >= 100 ? ' of ' + p.limit : '') + '</b> free ' + (p.left === 1 && p.limit < 100 ? 'spot' : 'spots') + ' left' + (p.limit >= 100 ? '' : ' right now') : none ? 'All the free spots are taken right now.' : p ? 'Free months are closed right now.' : '';
+    });
+  }
+  fetch('https://jgbcgbdbmqtsozwlllfj.supabase.co/rest/v1/rpc/free_places', { method: 'POST', headers: { apikey: 'sb_publishable_3AdpZhYhif9JeP3rvmY2-Q_MuhFMGiw', 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { return r.ok ? r.json() : null; }).then(spots).catch(function () { spots(null); });
+
+  /* Buying */
+  var form = $('buyForm'), err = $('bErr'), go = $('bGo');
+  if (window.location.hash === '#buy') { $('buy').open = true; $('buy').scrollIntoView(); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('bName').value.trim(), email = $('bEmail').value.trim();
+    var bad = name.length < 2 ? 'Enter your name.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Enter a valid email.' : !$('bTerms').checked ? 'Please agree to the terms to continue.' : !$('bHealth').checked ? 'Please confirm you have read the health information.' : '';
+    err.textContent = bad; if (bad) return;
+    go.disabled = true; go.textContent = 'Taking you to payment...';
+    function stop(m) { go.disabled = false; go.textContent = 'Continue to payment'; err.textContent = m; }
+    fetch('/api/coaching-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: 'basic', from: 'basic-beast', name: name, email: email, agreeTerms: true, agreeHealth: true, news: $('bNews').checked }) })
+      .then(function (r) { return r.json().then(function (d) { if (r.ok && d.url) window.location.href = d.url; else stop(d.message || 'Something went wrong. Please try again.'); }); })
+      .catch(function () { stop('Could not reach checkout. Please try again.'); });
+  });
+  if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') { $('buy').open = true; err.textContent = 'Checkout was cancelled. Nothing has been charged.'; }
+})();
+</script>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <a href="/" class="brand-mark" aria-label="Beast Coach home"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-ftr" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-ftr)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></a>
+    <nav class="site-footer-links" aria-label="Legal"><a href="/terms">Terms</a><a href="/privacy-policy">Privacy</a><a href="/coaching-terms">Coaching terms</a><a href="/changes">You asked, I changed it</a></nav>
+    <div class="site-footer-social">
+      <a href="https://www.instagram.com/beast.health.app" aria-label="Beast Coach on Instagram" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.25" fill="currentColor"/></svg></a>
+      <a href="https://www.tiktok.com/@beast_health_app" aria-label="Beast Coach on TikTok" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M16.6 3h-3.3v12.6a2.7 2.7 0 1 1-2.7-2.7c.2 0 .4 0 .6.1V9.6a6 6 0 1 0 5.4 6V8.9a7.6 7.6 0 0 0 4.4 1.4V7a4.4 4.4 0 0 1-4.4-4z" fill="currentColor"/></svg></a>
+    </div>
+    <p class="site-footer-note">© 2026 Beast Coach</p>
+    <p class="site-footer-note">Stefan Botha, founder of Beast Coach, is based in Melbourne. He lost 70kg, reached his goal in March 2026, and has kept it off since.</p>
+    <p class="site-footer-note">Online coaching. General fitness and nutrition guidance, not medical advice.</p>
+
+  </div>
+</footer>
+</body>
+</html>

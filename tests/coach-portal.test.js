@@ -671,7 +671,7 @@ test('notes: private, saved as you type', SKIP, async () => {
 test('a Basic client: plan, status and billing only, with no logs, plan editor or notes', SKIP, async () => {
   const { ctx, page } = await open(SIGNED_IN_AAL2());
   await openClient(page, 'Bo Basic');
-  assert.match(await txt(page, '#app'), /Basic clients log privately/);
+  assert.match(await txt(page, '#app'), /Basic Beast clients log privately/);
   assert.equal(await page.locator('button.tab:has-text("Logs")').count(), 0);
   assert.equal((await calls(page)).filter(c => c.table === 'coaching_meal_logs' && c.filters.includes('client_id=5')).length, 0, 'no Basic logs are read');
   await ctx.close();

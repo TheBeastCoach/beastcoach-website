@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     rows = await svc('GET', 'coaching_clients?select=stripe_customer_id&user_id=eq.' + encodeURIComponent(user.id) + '&tier=eq.basic&status=eq.active&order=created_at.desc&limit=1');
   } catch (e) { return res.status(503).json({ error: 'busy', message: 'Please try again in a moment.' }); }
   const customer = rows && rows[0] && rows[0].stripe_customer_id;
-  if (!customer) return res.status(404).json({ error: 'no_basic', message: 'You do not have an active Basic plan.' });
+  if (!customer) return res.status(404).json({ error: 'no_basic', message: 'You do not have an active Basic Beast plan.' });
   try {
     const portal = await stripeCall('POST', 'billing_portal/sessions', { customer, return_url: siteUrl() + '/my-coach' });
     return res.status(200).json({ url: portal.url });

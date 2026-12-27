@@ -31,7 +31,7 @@ test('coaching-terms.html: refunds keep the policy and say nothing takes away Co
 
 test('coaching-terms.html: plans, prices, billing, refunds, pausing, WhatsApp hours, renewal and Basic after 12 weeks', () => {
   const t = text(read('coaching-terms.html'));
-  assert.match(t, /\$2\.50 a week, billed as \$30 every 12 weeks/);
+  assert.match(t, /\$5 a week, billed as \$60 every 12 weeks/);
   assert.match(t, /\$110 for 12 weeks, paid up front/);
   assert.match(t, /\$299 for 12 weeks, paid up front/);
   assert.match(t, /\$699 for 12 weeks, paid up front/);
@@ -40,7 +40,11 @@ test('coaching-terms.html: plans, prices, billing, refunds, pausing, WhatsApp ho
   assert.match(t, /Core and The Beast can be paused for up to 2 weeks/);
   assert.match(t, /reply within 2 hours during Australian business hours, Melbourne time/);
   assert.match(t, /renew at 20% off/);
-  assert.match(t, /drop to Basic for \$30 every 12 weeks/);
+  assert.match(t, /drop to Basic Beast for \$60 every 12 weeks/);
+  assert.match(t, /30 days of Basic Beast for free, one per person/);
+  assert.match(t, /Log something at least every 48 hours/);
+  assert.match(t, /\$30, half price\. That is one payment and it does not renew/);
+  assert.match(t, /If you joined at \$30 every 12 weeks, you stay on that price/);
 });
 
 test('coaching-health.html: a coach, not a dietitian, nutritionist or doctor; general guidance; see a doctor first', () => {
@@ -58,6 +62,8 @@ test('coaching-privacy.html: what is collected, who sees it, AI providers, expor
   assert.match(t, /meals, steps, workouts and weigh-ins/);
   assert.match(t, /Stefan can see your onboarding answers and your logs/);
   assert.match(t, /nobody at Beast Coach can see your meals, steps, workouts or weigh-ins/);
+  assert.match(t, /when you last opened Beast Coach and last logged, and on how many days/);
+  assert.match(t, /without your name or email/);
   assert.match(t, /meal text and meal photos you send to Beast AI are sent to an AI provider/);
   assert.match(t, /Export or delete your data/);
   assert.match(t, /customer record/);
@@ -85,8 +91,8 @@ test('coaching.html: every price is written in Australian dollars, with the AUD 
   const bare = [...t.matchAll(/\$\d+(?:\.\d+)?(?![\d.])(?! AUD)/g)].map(m => m[0] + ' @ ' + t.slice(Math.max(0, m.index - 30), m.index + 12));
   assert.deepEqual(bare, [], 'bare prices: ' + bare.join(' | '));
   assert.match(t, /\$299 AUD for 12 weeks/);
-  assert.match(t, /\$2\.50 AUD a week/);
-  assert.match(t, /\$30 AUD billed every 12 weeks/);
+  assert.match(t, /\$5 AUD a week/);
+  assert.match(t, /\$60 AUD billed every 12 weeks/);
 });
 
 test('The Beast: WhatsApp reply hours in Melbourne time, and overseas video calls are booked to suit both zones (sales page and terms)', () => {

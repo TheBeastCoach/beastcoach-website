@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const path = require('path');
 
 const handler = require(path.join(__dirname, '..', 'api', 'coach-ai.js'));
-const { limitMessage, CLIENT_LIMIT, SHARED_LIMIT } = handler._test;
+const { limitMessage } = handler._test;
 const TOKEN = 'eyJhbGciOiJIUzI1NiJ9.test-access-token';
 
 function makeRes() {
@@ -36,7 +36,10 @@ function mockFetch(routes) {
     if (u.includes('/rest/v1/coaching_clients')) return routes.plan ? routes.plan() : jsonResponse(200, [{ id: 7 }]);
     if (u.includes('/rest/v1/coaching_admins')) return routes.admins ? routes.admins() : jsonResponse(200, []);
     if (u.includes('/rest/v1/rpc/coach_ai_use_coach')) return routes.coachLimit ? routes.coachLimit() : jsonResponse(200, [{ allowed: true, reason: 'ok' }]);
-    if (u.includes('/rest/v1/rpc/coach_ai_use')) return routes.limit ? routes.limit() : jsonResponse(200, [{ allowed: true, reason: 'ok' }]);
+    if (u.includes('/rest/v1/rpc/coach_ai_gate')) return routes.limit ? routes.limit() : jsonResponse(200, { allowed: true, reason: 'ok', call_id: 55 });
+    if (u.includes('/rest/v1/rpc/coach_ai_cost')) return jsonResponse(200, null);
+    if (u.includes('/rest/v1/rpc/basic_save_plan')) return jsonResponse(200, { ok: true, plan: Object.assign({}, routes.saved, body.p_part) });
+    if (u.includes('/rest/v1/coaching_plans')) return jsonResponse(200, routes.saved ? [{ plan: routes.saved }] : []);
     if (u.includes('api.anthropic.com')) {
       return routes.ai ? routes.ai(body) : jsonResponse(200, { content: [{ text: JSON.stringify({ name: 'Eggs on toast', calories: 380, protein: 18, carbs: 30, fat: 19, fibre: 4, items: [], note: 'Standard portions.', confidence: 'high' }) }] });
     }
@@ -84,7 +87,7 @@ test('a signed-in user with no active coaching plan: 403, and no Anthropic call'
   await handler(req(), res);
   assert.equal(res.statusCode, 403);
   assert.equal(res.body.error, 'no_active_plan');
-  assert.equal(called(calls, 'rpc/coach_ai_use'), 0, 'the limit is not used up either');
+  assert.equal(called(calls, 'rpc/coach_ai_gate'), 0, 'the limit is not used up either');
   assert.equal(called(calls, 'api.anthropic.com'), 0);
 });
 
@@ -97,7 +100,7 @@ test('the plan is read with the user\'s own token (row level security applies), 
 });
 
 test('over the client limit: 429 client_limit with a friendly message, and no Anthropic call', async () => {
-  const calls = mockFetch({ limit: () => jsonResponse(200, [{ allowed: false, reason: 'client' }]) });
+  const calls = mockFetch({ limit: () => jsonResponse(200, { allowed: false, reason: 'client' }) });
   const res = makeRes();
   await handler(req(), res);
   assert.equal(res.statusCode, 429);
@@ -107,7 +110,7 @@ test('over the client limit: 429 client_limit with a friendly message, and no An
 });
 
 test('over the shared daily cap: 429 shared_limit with a friendly message, and no Anthropic call', async () => {
-  const calls = mockFetch({ limit: () => jsonResponse(200, [{ allowed: false, reason: 'shared' }]) });
+  const calls = mockFetch({ limit: () => jsonResponse(200, { allowed: false, reason: 'shared' }) });
   const res = makeRes();
   await handler(req(), res);
   assert.equal(res.statusCode, 429);
@@ -116,21 +119,17 @@ test('over the shared daily cap: 429 shared_limit with a friendly message, and n
   assert.equal(called(calls, 'api.anthropic.com'), 0);
 });
 
-test('the limit is counted for this client, with the 40 and 300 numbers', async () => {
-  const calls = mockFetch({});
+test('the limit is counted for this client, by the kind of call, and the cost of the call is recorded', async () => {
+  const calls = mockFetch({ ai: () => jsonResponse(200, { usage: { input_tokens: 1000, output_tokens: 200 }, content: [{ type: 'text', text: '{"name":"Eggs","calories":380,"protein":18,"carbs":30,"fat":19,"fibre":4,"items":[],"note":"","confidence":"high"}' }] }) });
   await handler(req(), makeRes());
-  const rpc = calls.find(c => c.url.includes('rpc/coach_ai_use'));
-  assert.equal(rpc.body.p_client_id, 7);
-  assert.equal(rpc.body.p_client_limit, 40);
-  assert.equal(rpc.body.p_shared_limit, 300);
-  assert.equal(CLIENT_LIMIT, 40);
-  assert.equal(SHARED_LIMIT, 300);
+  assert.deepEqual(calls.find(c => c.url.includes('rpc/coach_ai_gate')).body, { p_client_id: 7, p_kind: 'log' });
+  assert.deepEqual(calls.find(c => c.url.includes('rpc/coach_ai_cost')).body, { p_call_id: 55, p_micro_usd: 2000 });
 });
 
 test('the limit is counted before the AI is called', async () => {
   const calls = mockFetch({});
   await handler(req(), makeRes());
-  const rpcAt = calls.findIndex(c => c.url.includes('rpc/coach_ai_use'));
+  const rpcAt = calls.findIndex(c => c.url.includes('rpc/coach_ai_gate'));
   const aiAt = calls.findIndex(c => c.url.includes('api.anthropic.com'));
   assert.ok(rpcAt >= 0 && aiAt > rpcAt);
 });
@@ -151,7 +150,7 @@ test('the day mode is coach-only: a client gets 403 coach_only, and no AI call o
   assert.equal(res.statusCode, 403);
   assert.equal(res.body.error, 'coach_only');
   assert.equal(called(calls, 'api.anthropic.com'), 0);
-  assert.equal(called(calls, '/rpc/coach_ai_use'), 0, 'no counter is touched');
+  assert.equal(called(calls, '/rpc/coach_ai_gate'), 0, 'no counter is touched');
 });
 
 test('an unreachable usage counter: 503 busy, and no Anthropic call (the limit must hold)', async () => {
@@ -207,7 +206,7 @@ test('coach (in coaching_admins, aal2): the meal plan builder returns numbers pe
   assert.equal(res.body.meals[0].label, 'Breakfast');
   const counter = calls.find(c => c.url.includes('/rpc/coach_ai_use_coach'));
   assert.deepEqual(counter.body, { p_limit: 200 });
-  assert.equal(calls.filter(c => /\/rpc\/coach_ai_use$/.test(c.url)).length, 0, 'the client and shared counters are not touched');
+  assert.equal(calls.filter(c => /\/rpc\/coach_ai_gate$/.test(c.url)).length, 0, 'the client and shared counters are not touched');
   assert.equal(called(calls, 'status=eq.active'), 0, 'no client plan lookup (the client\'s own active plan is not used)');
   const adminCall = calls.find(c => c.url.includes('/rest/v1/coaching_admins'));
   assert.equal(adminCall.headers.Authorization, 'Bearer ' + COACH_TOKEN, 'the admin list is read with the coach\'s own token');
@@ -322,4 +321,70 @@ test('the protein rule for each answer, and nothing at all for the demo (no answ
   assert.match(proteinRule({ answer: 'open' }), /You may suggest protein powder/);
   assert.match(proteinRule({ answer: 'yes', brand: 'Brand X' }), /"Brand X"/);
   assert.match(proteinRule({ answer: null }), /Never suggest/);
+});
+
+/* ---------------------------------------------------------------- Basic: photo, meal plan, training plan, swap */
+const Plans = require('../api/_plans.js');
+const OB = { version: '2', sex: 'Male', age: 34, weightKg: 84, heightCm: 182, goalKind: 'fatloss', proteinPowder: 'open', likedFoods: ['Chicken'], allergyList: ['Peanuts'], allergies: '', avoid: '', diet: 'No restrictions',
+  mealsPerDay: '3 meals', cookTime: '15 min', trainingDays: ['Mon', 'Thu'], sessionLength: '30', place: 'Home', equipment: ['Dumbbells'], experience: 'Beginner', injuries: '', health: { heart: 'no', chest: 'no', other: 'no' } };
+const T = { calories: 2000, protein: 150, carbs: 200, fat: 60, fibre: 28 };
+const basic = o => () => jsonResponse(200, [Object.assign({ id: 7, tier: 'basic', onboarding: OB, targets: T, health_flag: false, health_cleared_at: null }, o)]);
+const claude = o => jsonResponse(200, { usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: JSON.stringify(o) }] });
+const go = async (body, routes) => { const calls = mockFetch(routes), res = makeRes(); await handler(req({ body }), res); return { calls, res }; };
+const dayOf = d => ({ d, m: Plans.slotsFor(T).map(() => ({ n: 'Chicken and rice', h: 'Cook it all.', i: [['chicken_breast', 150], ['rice', 150], ['broccoli', 100], ['peanut_butter', 40]] })) });
+
+test('meal plan: a full week is saved, every day near the calories, and an allergen the AI slips in is dropped', async () => {
+  const { calls, res } = await go({ mode: 'mealplan' }, { plan: basic(), ai: b => claude({ days: [1, 2, 3, 4, 5, 6, 7].map(dayOf) }) });
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  assert.deepEqual(Object.keys(res.body.plan.meals), ['1', '2', '3', '4', '5', '6', '7']);
+  assert.doesNotMatch(JSON.stringify(res.body.plan.meals), /peanut/i);
+  for (const day of Object.values(res.body.plan.meals)) assert.ok(Math.abs(day.reduce((a, m) => a + m.calories, 0) - 2000) <= 130);
+  const sent = calls.filter(c => c.url.includes('api.anthropic.com'));
+  assert.equal(sent.length, 3); assert.equal(called(calls, 'rpc/coach_ai_gate'), 1, 'one build is counted once');
+  assert.doesNotMatch(JSON.stringify(sent.map(c => c.body)), /client@example\.com|peanut_butter/, 'no email, and the allergen is never offered');
+});
+
+test('meal plan: if the AI answers nothing useful, nothing is saved and the person is told', async () => {
+  const { calls, res } = await go({ mode: 'mealplan' }, { plan: basic(), ai: () => claude({ days: [] }) });
+  assert.equal(res.statusCode, 502); assert.match(res.body.message, /try again/i);
+  assert.equal(called(calls, 'basic_save_plan'), 0);
+});
+
+test('training plan: always ends with a plan, even when the AI is down', async () => {
+  const { res } = await go({ mode: 'training' }, { plan: basic(), ai: () => jsonResponse(529, {}) });
+  assert.equal(res.statusCode, 200); assert.match(res.body.plan.training, /^Mon: /);
+});
+
+test('plans: Basic only, only with the full answers, and held while a health answer waits for Stefan', async () => {
+  const err = async (mode, o) => { const { res, calls } = await go({ mode }, { plan: basic(o), ai: () => claude({}) }); assert.equal(called(calls, 'api.anthropic.com'), 0); return res.body.error; };
+  assert.equal(await err('mealplan', { tier: 'core' }), 'basic_only');
+  assert.equal(await err('mealplan', { onboarding: { proteinPowder: 'no' } }), 'needs_answers');
+  assert.equal(await err('training', { health_flag: true }), 'health_check');
+  assert.equal(await err('mealplan', { health_flag: true, onboarding: Object.assign({}, OB, { health: { heart: 'no', chest: 'no', other: 'yes' } }) }), 'health_check');
+  const { res } = await go({ mode: 'mealplan' }, { plan: basic({ health_flag: true, onboarding: Object.assign({}, OB, { injuries: 'knee' }) }), ai: () => claude({ days: [1, 2, 3, 4, 5, 6, 7].map(dayOf) }) });
+  assert.equal(res.statusCode, 200, 'a sore knee does not hold the meals');
+});
+
+test('swap: changes only that meal, and refuses a meal that is not there', async () => {
+  const meals = Plans.readWeek({ days: [1, 2, 3, 4, 5, 6, 7].map(dayOf) }, OB, T, Plans.context(OB)).days, saved = { meals, training: 'Mon: x' };
+  const { res } = await go({ mode: 'swap', day: 2, index: 1 }, { plan: basic(), saved, ai: () => claude({ days: [{ d: 1, m: [{ n: 'Tuna and potato', h: 'Heat it.', i: [['tuna', 150], ['potato', 300], ['salad', 60], ['olive_oil', 10]] }] }] }) });
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  assert.notDeepEqual(res.body.plan.meals[2][1], meals[2][1]); assert.deepEqual(res.body.plan.meals[2][0], meals[2][0]); assert.deepEqual(res.body.plan.meals[3], meals[3]);
+  assert.ok(Math.abs(res.body.meal.calories - meals[2][1].calories) < 90, 'about the same calories');
+  for (const b of [{ day: 9, index: 0 }, { day: 1, index: 40 }, { day: '__proto__', index: 0 }, {}]) assert.equal((await go(Object.assign({ mode: 'swap' }, b), { plan: basic(), saved })).res.statusCode, 400);
+});
+
+test('photo: a meal photo gives the numbers; no food, a bad file and a huge file are refused', async () => {
+  const image = { type: 'image/jpeg', data: 'aGVsbG8=' };
+  let r = await go({ mode: 'photo', image, text: 'half eaten' }, { plan: basic(), ai: () => claude({ name: 'Pasta', calories: 600, protein: 25, carbs: 80, fat: 18, fibre: 6, items: [], note: 'x', confidence: 'medium' }) });
+  assert.equal(r.res.body.calories, 600); assert.equal(r.calls.find(c => c.url.includes('coach_ai_gate')).body.p_kind, 'log');
+  r = await go({ mode: 'photo', image }, { plan: basic(), ai: () => claude({ error: 'not_food' }) }); assert.equal(r.res.statusCode, 422);
+  for (const bad of [null, { type: 'image/svg+xml', data: 'aGVsbG8=' }, { type: 'image/jpeg', data: '<x>' }, { type: 'image/jpeg', data: 'a'.repeat(9e6) }]) {
+    r = await go({ mode: 'photo', image: bad }, { plan: basic() }); assert.equal(r.res.statusCode, 400); assert.equal(called(r.calls, 'coach_ai_gate'), 0);
+  }
+});
+
+test('free places at the spending limit are told plainly, and the AI is not called', async () => {
+  const { res, calls } = await go({ mode: 'mealplan' }, { plan: basic(), limit: () => jsonResponse(200, { allowed: false, reason: 'budget' }) });
+  assert.equal(res.statusCode, 429); assert.match(res.body.message, /taking a break for free spots/); assert.equal(called(calls, 'api.anthropic.com'), 0);
 });

@@ -345,3 +345,37 @@ test('exercise is behind the same demo key and daily cap', async () => {
   assert.equal(res.statusCode, 429);
   assert.equal(aiCalled, false);
 });
+
+// ---------------------------------------------------------------- the public box on /basic-beast
+function tryMock(o) {
+  const calls = { ai: 0, keys: [] };
+  global.fetch = async (url, opts) => {
+    const b = JSON.parse(opts.body);
+    if (String(url).includes('coaching_rate_hit')) {
+      calls.keys.push(b);
+      if (o.dbDown) return jsonResponse(500, {});
+      return jsonResponse(200, b.p_key === 'try:everyone' ? o.everyone !== false : o.person !== false);
+    }
+    if (String(url).includes('api.anthropic.com')) { calls.ai++; calls.system = b.system; return aiReply(o.reply || '{"name":"Eggs on toast","calories":380,"protein":20,"carbs":30,"fat":18,"fibre":4,"items":[],"note":"","confidence":"high"}'); }
+    throw new Error('unexpected ' + url);
+  };
+  return calls;
+}
+const tryIt = (text, extra) => call(Object.assign({ try: true, text }, extra), { noKey: true });
+
+test('public box: works with no key, meal text only, and counts the person and everyone', async () => {
+  setEnv(); const c = tryMock({});
+  const r = await tryIt('two eggs on toast', { mode: 'create', image: { data: 'x' } });
+  assert.equal(r.statusCode, 200); assert.equal(r.body.calories, 380); assert.equal(c.ai, 1);
+  assert.match(c.system, /careful nutritionist/, 'always the meal log, whatever else is asked for');
+  assert.deepEqual(c.keys.map(k => [k.p_limit, k.p_window_seconds]), [[5, 86400], [200, 86400]]);
+  assert.match(c.keys[0].p_key, /^try:[0-9a-f]{32}$/, 'no address kept');
+});
+test('public box: nothing reaches the AI over a limit, when limits cannot be checked, or with bad text', async () => {
+  setEnv();
+  for (const [o, text, status] of [[{ person: false }, 'eggs', 429], [{ everyone: false }, 'eggs', 429], [{ dbDown: true }, 'eggs', 503], [{}, '', 400], [{}, 'x'.repeat(301), 400]]) {
+    const c = tryMock(o), r = await tryIt(text); assert.equal(r.statusCode, status); assert.equal(c.ai, 0); assert.ok(r.body.message);
+  }
+  tryMock({ reply: '{"error":"not_food"}' }); assert.equal((await tryIt('a brick')).statusCode, 422);
+  tryMock({ reply: 'sorry' }); assert.equal((await tryIt('eggs')).statusCode, 502);
+});

@@ -1,9 +1,10 @@
 // Starts a Stripe Checkout session for a coaching plan (POST /api/coaching-checkout).
-// Body: { plan, name, email, agreeTerms, agreeHealth, news, renew }.
+// Body: { plan, name, email, agreeTerms, agreeHealth, news, renew, offer }.
+// offer: the one-off $30 for 12 weeks, only for a signed-in person on a free month, or whose free month ran to its end.
 // Optional header Authorization: Bearer <the signed-in user's token>, needed only for renew (renewal discount, drop to Basic).
 // The browser never sends a price. The price, the discount and the capacity check are all decided here.
 const {
-  PLANS, TERMS_VERSION, HEALTH_VERSION, RENEWAL_PERCENT, siteUrl, money, renewalCents, isEmail, clientIp,
+  PLANS, TERMS_VERSION, HEALTH_VERSION, RENEWAL_PERCENT, FREE_OFFER_CENTS, siteUrl, money, renewalCents, isEmail, clientIp,
   stripeCall, svc, anonRpc, userFromToken, userRead, underLimit
 } = require('./_coaching.js');
 
@@ -34,7 +35,18 @@ module.exports = async function handler(req, res) {
   // Returning clients (renew, or drop to Basic) must be signed in. Their email is the verified one, not the form's.
   let email = b.email.trim().toLowerCase();
   let discount = false;
-  if (b.renew === true) {
+  let offer = false;
+  if (b.offer === true) {
+    const token = (/^Bearer\s+(\S+)$/.exec((req.headers && req.headers.authorization) || '') || [])[1];
+    const user = token ? await userFromToken(token) : null;
+    if (!user) return send(res, 401, { error: 'sign_in', message: 'Please sign in to use this offer.' });
+    let yes = false;
+    try { yes = plan === 'basic' && await svc('POST', 'rpc/free_offer_for', { p_user_id: user.id }) === true; }
+    catch (e) { console.error('offer check failed:', e.message); return send(res, 503, { error: 'busy', message: 'Please try again in a moment.' }); }
+    if (!yes) return send(res, 403, { error: 'no_offer', message: 'This offer is for people on their free month, or who have just finished it.' });
+    email = String(user.email).trim().toLowerCase();
+    offer = true;
+  } else if (b.renew === true) {
     const token = (/^Bearer\s+(\S+)$/.exec((req.headers && req.headers.authorization) || '') || [])[1];
     const user = token ? await userFromToken(token) : null;
     if (!user) return send(res, 401, { error: 'sign_in', message: 'Please sign in to renew.' });
@@ -56,31 +68,33 @@ module.exports = async function handler(req, res) {
   }
 
   const P = PLANS[plan];
-  const cents = discount ? renewalCents(P.cents) : P.cents;
+  const cents = offer ? FREE_OFFER_CENTS : discount ? renewalCents(P.cents) : P.cents;
+  const mode = offer ? 'payment' : P.mode;
   const site = siteUrl();
   const params = {
-    mode: P.mode,
+    mode,
     'payment_method_types[0]': 'card',
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': 'aud',
     'line_items[0][price_data][unit_amount]': String(cents),
-    'line_items[0][price_data][product_data][name]': 'Beast Coach ' + P.name + (discount ? ' (renewal)' : ''),
-    'line_items[0][price_data][product_data][description]': plan === 'basic'
-      ? 'Basic: $30 AUD every 12 weeks, billed automatically'
+    'line_items[0][price_data][product_data][name]': 'Beast Coach ' + P.name + (offer ? ' (half price, 12 weeks)' : discount ? ' (renewal)' : ''),
+    'line_items[0][price_data][product_data][description]': offer ? 'One payment for 12 weeks. It does not renew.' : plan === 'basic'
+      ? 'Basic Beast: $60 AUD every 12 weeks, billed automatically'
       : '12 weeks of coaching, paid up front',
     customer_email: email,
     success_url: site + '/my-coach?paid=1&session_id={CHECKOUT_SESSION_ID}',
-    cancel_url: site + '/work-with-me?checkout=cancelled#plans',
+    cancel_url: offer ? site + '/my-coach' : b.from === 'basic-beast' ? site + '/basic-beast?checkout=cancelled#buy' : site + '/work-with-me?checkout=cancelled#plans',
     'metadata[plan]': plan,
     'metadata[name]': name.slice(0, 80),
     'metadata[email]': email,
     'metadata[news]': b.news === true ? 'yes' : 'no',
     'metadata[terms_version]': TERMS_VERSION,
     'metadata[health_version]': HEALTH_VERSION,
+    'metadata[offer]': offer ? 'free_month' : 'no',
     'metadata[renewal]': discount ? 'discount' : (b.renew === true ? 'basic_return' : 'no'),
     'metadata[discount_percent]': discount ? String(RENEWAL_PERCENT) : '0'
   };
-  if (P.mode === 'subscription') {
+  if (mode === 'subscription') {
     params['line_items[0][price_data][recurring][interval]'] = P.interval;
     params['line_items[0][price_data][recurring][interval_count]'] = String(P.intervalCount);
     params['subscription_data[metadata][plan]'] = plan;

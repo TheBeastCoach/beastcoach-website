@@ -30,6 +30,27 @@ async function settings() {
   return rows && rows[0] ? rows[0] : { gst_registered: false, abn: null };
 }
 
+// Gives back a checkout's payment in full. A subscription is stopped first, so it can never charge again.
+// Safe to run again if Stripe resends the event.
+async function giveBack(s, reason) {
+  const quiet = async (codes, job) => { try { return await job(); } catch (e) { if (!(e.stripe && e.stripe.error && codes.includes(e.stripe.error.code))) throw e; return null; } };
+  let pi = s.payment_intent || null;
+  if (s.mode === 'subscription') {
+    if (s.subscription) await quiet(['resource_missing'], () => stripeCall('DELETE', 'subscriptions/' + s.subscription));
+    if (!pi && s.invoice) {
+      const inv = await stripeCall('GET', 'invoices/' + s.invoice);
+      pi = inv.payment_intent || null;
+      if (!pi) {   // newer Stripe versions list the payment separately
+        const pays = await stripeCall('GET', 'invoice_payments?invoice=' + s.invoice);
+        const paid = ((pays && pays.data) || []).find(p => p.payment && p.payment.payment_intent);
+        pi = paid ? paid.payment.payment_intent : null;
+      }
+    }
+  }
+  if (!pi) { if (s.amount_total > 0) throw new Error('no payment found to refund for ' + s.id); return; }
+  await quiet(['charge_already_refunded'], () => stripeCall('POST', 'refunds', { payment_intent: pi, 'metadata[reason]': reason }));
+}
+
 // A checkout that paid for a plan: create the client, the customer record, the emails, and the Discipline Path (Core, Beast).
 async function onCheckoutCompleted(s) {
   const plan = s.metadata.plan;
@@ -45,9 +66,7 @@ async function onCheckoutCompleted(s) {
   });
   if (!paid.ok) {
     // The plan filled up, or the email already has an open plan, between checkout and now: refund in full.
-    if (s.mode === 'payment' && s.payment_intent) {
-      await stripeCall('POST', 'refunds', { payment_intent: s.payment_intent, 'metadata[reason]': paid.reason });
-    }
+    await giveBack(s, paid.reason);
     if (paid.reason === 'full') {
       await sendEmail('spot_filled', email, { name, plan, amountCents: cents });
       await sendEmailSafe('owner_refund', null, { name, email, plan, amountCents: cents, full: true,
@@ -61,11 +80,18 @@ async function onCheckoutCompleted(s) {
     }
     return;
   }
+  // Basic straight after a free month carries on with the same answers and plan. The half price 12 weeks ends by itself.
+  const oneOff = plan === 'basic' && s.mode === 'payment';
+  let continued = false;
+  if (plan === 'basic') {
+    const c = await svc('POST', 'rpc/coaching_continue_basic', { p_session_id: s.id, p_one_off: oneOff });
+    continued = !!(c && c.continued);
+  }
   if (paid.repeat) return;   // already handled on an earlier attempt: no second welcome, receipt or purchase
   const st = await settings();
   const today = melbToday();
-  await sendEmail('welcome', email, { name, plan });
-  await sendEmail('receipt', email, { name, plan, amountCents: cents, date: niceDate(today), settings: st, subscription: plan === 'basic' });
+  if (!continued) await sendEmail('welcome', email, { name, plan });
+  await sendEmail('receipt', email, { name, plan, amountCents: cents, date: niceDate(today), settings: st, subscription: s.mode === 'subscription' });
   if (PLANS[plan] && PLANS[plan].discipline) {
     // The Discipline Path unlocks for this email, in the same shape the course's own purchase flow writes.
     await svc('POST', 'purchases', {
@@ -173,4 +199,4 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'retry' });
   }
 };
-module.exports._test = { handle, onCheckoutCompleted, melbToday, addDays };
+module.exports._test = { giveBack, handle, onCheckoutCompleted, melbToday, addDays };

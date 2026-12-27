@@ -65,13 +65,15 @@ function button(href, label) {
 function welcome({ name, plan }) {
   const first = esc((name || '').split(' ')[0] || 'there');
   const site = siteUrl();
+  const builder = plan === 'basic' ? 'Beast AI uses them to build your meals and training.' : 'Stefan uses them to build your plan.';
+  const third = plan === 'basic' ? 'Your targets and your plan are ready straight after, and you can start logging that day.' : 'Stefan builds your plan and sets your start date. Logging opens when your plan is active.';
   const text = `Hi ${name || 'there'},
 
 Thanks for joining ${planName(plan)} with Beast Coach. Here is what happens next:
 
 1. Sign in or create your account at ${site}/dashboard with this email address. Use exactly this email, so your plan is linked to you.
-2. Open My Coach and answer the onboarding questions. Stefan uses them to build your plan.
-3. Stefan builds your plan and sets your start date. Logging opens when your plan is active.
+2. Open My Coach and answer the onboarding questions. ${builder}
+3. ${third}
 
 Reply to this email if you have a question.
 
@@ -81,8 +83,8 @@ Stefan`;
     + P('Thanks for joining ' + B(esc(planName(plan))) + '. Here is what happens next:')
     + `<ol style="margin:0 0 6px;padding-left:20px;font-family:${FONT};font-size:16px;line-height:1.55;color:${SOFT};">
 <li style="margin:0 0 10px;">Sign in or create your account at ${A(site + '/dashboard', 'beastcoach.fit/dashboard')} with ${B('this email address')}. Use exactly this email, so your plan is linked to you.</li>
-<li style="margin:0 0 10px;">Open My Coach and answer the onboarding questions. Stefan uses them to build your plan.</li>
-<li style="margin:0 0 10px;">Stefan builds your plan and sets your start date. Logging opens when your plan is active.</li>
+<li style="margin:0 0 10px;">Open My Coach and answer the onboarding questions. ${builder}</li>
+<li style="margin:0 0 10px;">${third}</li>
 </ol>`
     + button(site + '/dashboard#login', 'Sign in to Beast Coach')
     + P('Reply to this email if you have a question.', 'margin-top:20px;')
@@ -138,26 +140,26 @@ function basicRenewed({ name, amountCents, date, settings, endDate }) {
   const gst = gstLine(settings, amountCents);
   const text = `Hi ${name || 'there'},
 
-Your Basic plan has renewed. We took ${money(amountCents)} on ${date}. Your plan now runs to ${endDate}.
+Your Basic Beast plan has renewed. We took ${money(amountCents)} on ${date}. Your plan now runs to ${endDate}.
 
 ${gst.text}
 
 Manage or cancel any time from My Coach, Settings.
 
 Stefan`;
-  const html = layout('Basic renewed',
-    H('Basic has renewed', 28)
+  const html = layout('Basic Beast renewed',
+    H('Basic Beast has renewed', 28)
     + P('Hi ' + esc(name || 'there') + ', we took ' + B(esc(money(amountCents))) + ' on ' + esc(date) + '. Your plan now runs to ' + esc(endDate) + '.')
     + SMALL(esc(gst.text))
     + P('You can manage or cancel any time from My Coach, Settings.')
     + button(siteUrl() + '/my-coach', 'Open My Coach'));
-  return { subject: 'Your Basic plan has renewed', html, text };
+  return { subject: 'Your Basic Beast plan has renewed', html, text };
 }
 
 function basicFailed({ name }) {
   const text = `Hi ${name || 'there'},
 
-We could not take the latest payment for your Basic plan. Please update your card so your plan keeps running.
+We could not take the latest payment for your Basic Beast plan. Please update your card so your plan keeps running.
 
 Update it from My Coach, Settings: ${siteUrl()}/my-coach
 
@@ -166,26 +168,26 @@ If you have already fixed it, you can ignore this email.
 Stefan`;
   const html = layout('Please update your card',
     H('Please update your card', 28)
-    + P('Hi ' + esc(name || 'there') + ', we could not take the latest payment for your Basic plan. Please update your card so your plan keeps running.')
+    + P('Hi ' + esc(name || 'there') + ', we could not take the latest payment for your Basic Beast plan. Please update your card so your plan keeps running.')
     + button(siteUrl() + '/my-coach', 'Update my card')
     + SMALL('If you have already fixed it, you can ignore this email.', 'margin-top:14px;'));
-  return { subject: 'Please update your card for Basic', html, text };
+  return { subject: 'Please update your card for Basic Beast', html, text };
 }
 
 function basicCancelled({ name, endDate }) {
   const text = `Hi ${name || 'there'},
 
-Your Basic plan is cancelled. You can keep using it until ${endDate}. Your history stays in My Coach.
+Your Basic Beast plan is cancelled. You can keep using it until ${endDate}. Your history stays in My Coach.
 
-Thank you for training with Beast Coach. If you change your mind, you can start Basic again from the Work With Me page.
+Thank you for training with Beast Coach. If you change your mind, you can start Basic Beast again from the Work With Me page.
 
 Stefan`;
-  const html = layout('Basic is cancelled',
-    H('Basic is cancelled', 28)
-    + P('Hi ' + esc(name || 'there') + ', your Basic plan is cancelled. You can keep using it until ' + esc(endDate) + '. Your history stays in My Coach.')
+  const html = layout('Basic Beast is cancelled',
+    H('Basic Beast is cancelled', 28)
+    + P('Hi ' + esc(name || 'there') + ', your Basic Beast plan is cancelled. You can keep using it until ' + esc(endDate) + '. Your history stays in My Coach.')
     + P('Thank you for training with Beast Coach.')
     + P('Stefan', 'margin-bottom:0;'));
-  return { subject: 'Your Basic plan is cancelled', html, text };
+  return { subject: 'Your Basic Beast plan is cancelled', html, text };
 }
 
 // The client's duplicate payment: refunded, and how to sign in.
@@ -221,7 +223,7 @@ function ownerText(title, rows, tail) {
 // Every sale to Stefan (coaching, renewal, Drop to Basic, Discipline Path, donation) uses this one subject and heading.
 const SALE_TITLE = "You've received a sale";
 function ownerPurchase({ name, email, plan, amountCents, marketing, kind, date, reference }) {
-  const what = kind === 'renewal' ? 'renewal (20% off)' : kind === 'drop_to_basic' ? 'Drop to Basic' : 'new purchase';
+  const what = kind === 'renewal' ? 'renewal (20% off)' : kind === 'drop_to_basic' ? 'Drop to Basic Beast' : 'new purchase';
   const item = planName(plan) + ' coaching, ' + what;
   const rows = [['Item', item], ['Amount', money(amountCents)], ['Buyer email', email], ['Date', date || '-'],
     ['Stripe reference', reference || '-'], ['Name', name || '-'], ['Marketing emails ticked', marketing ? 'Yes' : 'No']];
@@ -244,14 +246,14 @@ function ownerRefund({ name, email, plan, amountCents, full, outcome }) {
     text: ownerText(full ? 'Refund done' : 'Partial refund', rows) };
 }
 function ownerBasicFailed({ name, email }) {
-  const rows = [['Email', email], ['Name', name || '-'], ['Plan', 'Basic'], ['What happened', 'The payment failed. The client has been emailed to update their card.']];
-  return { subject: 'Basic payment failed: ' + email, html: layout('Basic payment failed', ownerBox('Basic payment failed', rows)),
-    text: ownerText('Basic payment failed', rows) };
+  const rows = [['Email', email], ['Name', name || '-'], ['Plan', 'Basic Beast'], ['What happened', 'The payment failed. The client has been emailed to update their card.']];
+  return { subject: 'Basic Beast payment failed: ' + email, html: layout('Basic Beast payment failed', ownerBox('Basic Beast payment failed', rows)),
+    text: ownerText('Basic Beast payment failed', rows) };
 }
 function ownerBasicCancelled({ name, email }) {
-  const rows = [['Email', email], ['Name', name || '-'], ['Plan', 'Basic'], ['What happened', 'Cancelled. The plan is finished.']];
-  return { subject: 'Basic cancelled: ' + email, html: layout('Basic cancelled', ownerBox('Basic cancelled', rows)),
-    text: ownerText('Basic cancelled', rows) };
+  const rows = [['Email', email], ['Name', name || '-'], ['Plan', 'Basic Beast'], ['What happened', 'Cancelled. The plan is finished.']];
+  return { subject: 'Basic Beast cancelled: ' + email, html: layout('Basic Beast cancelled', ownerBox('Basic Beast cancelled', rows)),
+    text: ownerText('Basic Beast cancelled', rows) };
 }
 // The Discipline Path, and the donation (challenge support), are both sales: the item name says which.
 function ownerDiscipline({ item, email, amountCents, date, reference }) {

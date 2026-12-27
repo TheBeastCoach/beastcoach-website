@@ -96,7 +96,7 @@ test('logged out: the rating summary comes from the summary function, with no em
   const { ctx, page } = await openPage('/dashboard', { rpc: [{ avg_rating: 4.5, rating_count: 2, my_rating: null }], session: null });
   await page.evaluate(() => loadRatingFor('r1'));
   const calls = await callsOf(page);
-  const rpc = calls.find(c => c.kind === 'rpc');
+  const rpc = calls.find(c => c.kind === 'rpc' && c.name !== 'free_places');
   assert.ok(rpc, 'calls the summary function');
   assert.equal(rpc.name, 'recipe_rating_summary');
   assert.deepEqual(rpc.args, { p_recipe_id: 'r1' });
