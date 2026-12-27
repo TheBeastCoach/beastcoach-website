@@ -443,7 +443,7 @@ test('a renewal and a Drop to Basic are labelled as such in the purchase alert',
   const calls2 = mock({});
   await hook({ id: 'evt_basic_sub', type: 'checkout.session.completed', data: { object: { id: 'cs_b', mode: 'subscription', payment_intent: null, customer: 'cus_b',
     subscription: 'sub_basic_1', amount_total: 3000, currency: 'aud', metadata: { plan: 'basic', name: 'Bo', email: 'bo@example.com', news: 'no', renewal: 'basic_return' } } } });
-  assert.match(findEmail(calls2, OWNER).body.text, /Item: Basic coaching, Drop to Basic/);
+  assert.match(findEmail(calls2, OWNER).body.text, /Item: Basic Beast coaching, Drop to Basic Beast/);
 });
 
 test('a full refund of a Basic payment cancels the Stripe subscription first, then finishes the plan, and alerts Stefan', async () => {
@@ -486,10 +486,10 @@ test('a full refund of a Core payment alerts Stefan (refund done) and cancels th
 test('Basic payment failed and Basic cancelled each also alert Stefan', async () => {
   env(); const calls = mock({ clients: () => json(200, [{ id: 5, email: 'bo@example.com', name: 'Bo', end_date: '2027-03-01', status: 'active' }]) });
   await hook({ id: 'evt_f2', type: 'invoice.payment_failed', data: { object: { subscription: 'sub_1' } } });
-  assert.match(findEmail(calls, OWNER).body.subject, /Basic payment failed/);
+  assert.match(findEmail(calls, OWNER).body.subject, /Basic Beast payment failed/);
   const calls2 = mock({ clients: () => json(200, [{ id: 5, email: 'bo@example.com', name: 'Bo', end_date: '2027-03-01', status: 'active' }]) });
   await hook({ id: 'evt_c2', type: 'customer.subscription.deleted', data: { object: { id: 'sub_1' } } });
-  assert.match(findEmail(calls2, OWNER).body.subject, /Basic cancelled/);
+  assert.match(findEmail(calls2, OWNER).body.subject, /Basic Beast cancelled/);
 });
 
 test('owner alerts always go to Stefan, whatever address the caller passes', async () => {

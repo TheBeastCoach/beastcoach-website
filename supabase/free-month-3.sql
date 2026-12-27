@@ -76,4 +76,6 @@ do $$ begin
   execute replace(replace(pg_get_functiondef('public.update_basic_answers(jsonb)'::regprocedure), 'active Basic Beast plan', 'active Basic plan'), 'active Basic plan', 'active Basic Beast plan');
 end $$;
 
-select 'Done: people can buy their next 12 weeks during the free month' as result;
+select case when to_regprocedure('public.my_plan_builds()') is null
+            then 'STOP: the paste before this one (weight on any day) has not been run yet. Tell Claude.'
+            else 'Done: everything is ready to go live' end as result;
