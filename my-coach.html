@@ -338,7 +338,7 @@ const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAYS_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MELB = 'Australia/Melbourne';
 const LOG_BACK_DAYS = 3;
-const PLAN_NAMES = { basic: 'Basic', essential: 'Essential', core: 'Core', beast: 'The Beast' };
+const PLAN_NAMES = { basic: 'Basic Beast', essential: 'Essential', core: 'Core', beast: 'The Beast' };
 const NUT = ['calories', 'protein', 'carbs', 'fat', 'fibre'];
 const NUT_LABEL = { calories: 'Calories', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fibre: 'Fibre' };
 const ICONS = {
@@ -880,7 +880,7 @@ function targetsHtml(t) {
 }
 
 /* ==========================================================================
-   Basic: the plan Beast AI builds (the rules are on the server, in api/_plans.js)
+   Basic Beast: the plan Beast AI builds (the rules are on the server, in api/_plans.js)
    ========================================================================== */
 // Why part of the plan cannot be built yet: 'answers', 'health' or null.
 function planBlock(part) {
@@ -1002,15 +1002,15 @@ function freeDoneHtml(r) {
 function finishedNoticeHtml(r) {
   if (r.is_free) return freeDoneHtml(r);
   if (r.tier === 'basic') return `<div class="card" id="finishedCard"><h3>Your 12 weeks are finished</h3>
-    <p style="margin:8px 0 12px">Want to keep going? Basic is $60 AUD every 12 weeks, which is $5 a week. Your history stays below.</p>
+    <p style="margin:8px 0 12px">Want to keep going? Basic Beast is $60 AUD every 12 weeks, which is $5 a week. Your history stays below.</p>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" id="renewAgree"><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
-    <button data-act="dropBasic">Keep Basic for $60</button></div>`;
+    <button data-act="dropBasic">Keep Basic Beast for $60</button></div>`;
   const tier = r.tier;
   const renew = RENEW_CENTS[tier] ? `<button data-act="renewPlan">Renew ${esc(PLAN_NAMES[tier])} with ${RENEW_PERCENT}% off: ${esc(renewText(tier))}</button>` : '';
   return `<div class="card" id="finishedCard"><h3>Your 12 weeks are finished</h3>
-    <p style="margin:8px 0 12px">Keep your place with ${RENEW_PERCENT}% off, or drop to Basic at $60 AUD every 12 weeks. Your history stays below.</p>
+    <p style="margin:8px 0 12px">Keep your place with ${RENEW_PERCENT}% off, or drop to Basic Beast at $60 AUD every 12 weeks. Your history stays below.</p>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" id="renewAgree"><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
-    <div class="row" style="justify-content:flex-start">${renew}<button class="btn-ghost" data-act="dropBasic">Drop to Basic</button></div>
+    <div class="row" style="justify-content:flex-start">${renew}<button class="btn-ghost" data-act="dropBasic">Drop to Basic Beast</button></div>
     <p class="mini" style="margin:10px 0 0">Your payment goes through Stripe. You will see the exact amount before you pay.</p></div>`;
 }
 function statusNotice() {
@@ -1859,8 +1859,8 @@ function settingsHtml() {
   const r = S.cur;
   const basic = r && r.tier === 'basic';
   const bill = r.is_free ? `<div class="card">${ih('calendar', 'Your free month')}<p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
-    : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
-    : '<div class="card">' + ih('calendar', 'Your Basic plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic</button></div>';
+    : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic Beast plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
+    : '<div class="card">' + ih('calendar', 'Your Basic Beast plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic Beast</button></div>';
   const keep = r.is_free && r.status === 'active' ? `<div class="card add-card" id="offerCard">${ih('calendar', 'Keep your spot')}
       <p>Busy few days coming up? Buy your next 12 weeks now for half price and the 48 hour rule stops.</p>
       <div class="offer-price"><b>$30</b><span>AUD, instead of <s>$60</s></span></div>

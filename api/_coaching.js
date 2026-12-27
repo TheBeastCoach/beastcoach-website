@@ -16,7 +16,7 @@ const FREE_OFFER_CENTS = 3000;
 // Each plan: name, price in cents, and how Stripe takes it.
 // Basic is a subscription, one charge every 12 weeks ($60 from 2027; people who joined at $30 stay on $30 in Stripe). The others are paid once, up front, for 12 weeks.
 const PLANS = {
-  basic:    { name: 'Basic',     cents: 6000,  mode: 'subscription', interval: 'week', intervalCount: 12, discipline: false, capacity: false },
+  basic:    { name: 'Basic Beast',     cents: 6000,  mode: 'subscription', interval: 'week', intervalCount: 12, discipline: false, capacity: false },
   essential: { name: 'Essential', cents: 11000, mode: 'payment',     discipline: false, capacity: true },
   core:     { name: 'Core',      cents: 29900, mode: 'payment',      discipline: true,  capacity: true },
   beast:    { name: 'The Beast', cents: 69900, mode: 'payment',      discipline: true,  capacity: true }

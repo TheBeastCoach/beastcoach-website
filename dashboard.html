@@ -1503,7 +1503,7 @@ async function loadFreeTile() {
   try { const { data, error } = await sb.rpc("free_places"); p = error ? null : data; } catch (e) { p = null; }
   if (!p || !p.open || !(p.limit > 0)) return;
   const left = Number(p.left), limit = Number(p.limit), n = Math.min(100, limit), free = Math.round(left / limit * n), gone = left <= 0;
-  const html = '<h3>A month of Basic, on me</h3>' +
+  const html = '<h3>A month of Basic Beast, on me</h3>' +
     '<div class="free-count"><b>' + left + '</b><span>of ' + limit + ' spots left right now</span></div>' +
     '<div class="free-dots" role="img" aria-label="' + (limit - left) + ' spots taken, ' + left + ' left">' + Array.from({ length: n }, (_, i) => '<i class="' + (i >= n - free ? "free" : "") + '"></i>').join("") + '</div>' +
     '<p>' + (gone ? "All gone for now. Spots open up again when someone stops using theirs." : "Your meals, training, tracking and logging, all built for you, free for 30 days. No card needed.") + '</p>' +
@@ -1552,14 +1552,16 @@ function enterPortal(user) {
 async function checkCoaching() {
   const mine = document.getElementById("myCoachTile"), hire = document.getElementById("hireCoachTile");
   if (!mine || !hire || !sb) return;
-  const showFor = (linked) => {
+  const showFor = (linked, tier) => {
+    // Named after the plan they are on. The coached plans keep My Coach.
+    if (tier === "basic") mine.querySelector("h3").textContent = "Basic Beast plan";
     mine.style.display = linked ? "" : "none";
     hire.style.display = linked ? "none" : "";
   };
   try {
     const { data, error } = await sb.rpc("claim_coaching");
     if (error) { showFor(false); return; }
-    showFor(!!(data && data.linked));
+    showFor(!!(data && data.linked), data && data.tier);
   } catch (err) {
     showFor(false);
   }

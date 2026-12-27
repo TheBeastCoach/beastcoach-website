@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
     'line_items[0][price_data][unit_amount]': String(cents),
     'line_items[0][price_data][product_data][name]': 'Beast Coach ' + P.name + (offer ? ' (half price, 12 weeks)' : discount ? ' (renewal)' : ''),
     'line_items[0][price_data][product_data][description]': offer ? 'One payment for 12 weeks. It does not renew.' : plan === 'basic'
-      ? 'Basic: $60 AUD every 12 weeks, billed automatically'
+      ? 'Basic Beast: $60 AUD every 12 weeks, billed automatically'
       : '12 weeks of coaching, paid up front',
     customer_email: email,
     success_url: site + '/my-coach?paid=1&session_id={CHECKOUT_SESSION_ID}',

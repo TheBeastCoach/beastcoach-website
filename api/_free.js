@@ -14,7 +14,7 @@ const SUBJECT = 'A free spot just opened';
 function blocks() {
   return EmailBlocks.clean([
     { kind: 'text', text: 'Hi {name},' },
-    { kind: 'text', text: 'You asked me to tell you when a free month of Basic opened up. One just has.' },
+    { kind: 'text', text: 'You asked me to tell you when a free month of Basic Beast opened up. One just has.' },
     { kind: 'text', text: 'Your meals and training built for you, plus all the tracking, free for 30 days. No card needed. First to claim it gets it, so if it has gone by the time you look, you are still on the list for the next one.' },
     { kind: 'button', label: 'Grab the spot', url: siteUrl() + '/free' },
     { kind: 'signoff' },

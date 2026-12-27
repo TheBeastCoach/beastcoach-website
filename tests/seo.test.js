@@ -30,7 +30,7 @@ test('the homepage has Person, Service with four AUD offers, and a FAQPage match
   assert.equal(person.name, 'Stefan Botha');
   assert.equal(person.jobTitle, 'Online coach and founder of Beast Coach');
   const service = graph.find(n => n['@type'] === 'Service');
-  assert.deepEqual(service.offers.map(o => o.name), ['Basic', 'Essential', 'Core', 'The Beast']);
+  assert.deepEqual(service.offers.map(o => o.name), ['Basic Beast', 'Essential', 'Core', 'The Beast']);
   assert.ok(service.offers.every(o => o.priceCurrency === 'AUD'));
   const faq = graph.find(n => n['@type'] === 'FAQPage');
   const visible = [...html.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/g)]

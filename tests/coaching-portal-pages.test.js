@@ -120,6 +120,14 @@ test('dashboard: a signed-in client with a plan sees the My Coach tile, and it l
   await ctx.close();
 });
 
+test('dashboard: someone on Basic Beast sees the tile under that name, first in the grid', SKIP, async () => {
+  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: true, status: 'active', tier: 'basic' } });
+  await page.waitForFunction(() => document.getElementById('myCoachTile').style.display !== 'none');
+  assert.equal(await page.textContent('#myCoachTile h3'), 'Basic Beast plan');
+  assert.equal(await page.evaluate(() => document.querySelector('#view-dashboard .tile-grid .tile').id), 'myCoachTile');
+  await ctx.close();
+});
+
 test('dashboard: a signed-in user with no plan does not see the tile', SKIP, async () => {
   const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false, reason: 'no_plan_for_this_email' } });
   await page.waitForFunction(() => window.__calls && window.__calls.some(c => c.name === 'claim_coaching'));

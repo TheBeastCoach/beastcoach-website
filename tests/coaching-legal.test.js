@@ -40,8 +40,8 @@ test('coaching-terms.html: plans, prices, billing, refunds, pausing, WhatsApp ho
   assert.match(t, /Core and The Beast can be paused for up to 2 weeks/);
   assert.match(t, /reply within 2 hours during Australian business hours, Melbourne time/);
   assert.match(t, /renew at 20% off/);
-  assert.match(t, /drop to Basic for \$60 every 12 weeks/);
-  assert.match(t, /30 days of Basic for free, one per person/);
+  assert.match(t, /drop to Basic Beast for \$60 every 12 weeks/);
+  assert.match(t, /30 days of Basic Beast for free, one per person/);
   assert.match(t, /Log something at least every 48 hours/);
   assert.match(t, /\$30, half price\. That is one payment and it does not renew/);
   assert.match(t, /If you joined at \$30 every 12 weeks, you stay on that price/);

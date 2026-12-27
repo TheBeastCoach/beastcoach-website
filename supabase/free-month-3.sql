@@ -71,4 +71,9 @@ begin
   end if;
 end $$;
 
+-- 4. The plan's new name in the one message that mentions it.
+do $$ begin
+  execute replace(replace(pg_get_functiondef('public.update_basic_answers(jsonb)'::regprocedure), 'active Basic Beast plan', 'active Basic plan'), 'active Basic plan', 'active Basic Beast plan');
+end $$;
+
 select 'Done: people can buy their next 12 weeks during the free month' as result;
