@@ -48,6 +48,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/tools.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
@@ -523,7 +524,7 @@
       <a class="tile" id="advTile" data-nav="advent" style="border-color:var(--line-strong)"><h3>25 Day Advent Health Calendar</h3><p>New &middot; A new door opens each day, 1 to 25 December. Try the demo door now.</p></a>
       <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
       <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
-      <a class="tile" data-nav="study"><h3>The Walking Study</h3><p>The research behind my walking calorie estimate.</p></a>
+      <a class="tile" data-nav="study"><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></a>
       <a class="tile tile--img" id="appBetaTile" href="/#early-access" style="border-color:var(--line-strong)">
         <span class="tile-badge">Beta app coming soon</span>
         <img class="tile-shot" src="/dash-img/tile-beta.webp" width="780" height="520" alt="Inside the Beast Coach app: daily calories and macros" loading="lazy">
@@ -556,28 +557,30 @@
   </section>
 
   <!-- ===================== CALCULATOR (embedded) ===================== -->
-  <section class="view" id="view-calculator">
+  <section class="view tool" id="view-calculator">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
     <div class="gate-cover" id="calc-cover" role="button" aria-label="Create a free account to use the calculator"></div>
     <p class="guest-note">Preview only. Create a free account to use the calculator.</p>
     <h1 class="page-title">BMI &amp; Macro Calculator</h1>
     <p class="page-sub">Enter your stats, get your BMI, maintenance calories, and macros.</p>
 
-    <div class="card">
-      <label class="field-label">Sex</label>
+    <div class="t-card">
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/></svg></span><h2>About you</h2></div>
       <div class="toggle-row">
         <button type="button" class="toggle-btn active" data-sex="male">Male</button>
         <button type="button" class="toggle-btn" data-sex="female">Female</button>
       </div>
-
       <div class="row2">
-        <div><label class="field-label">Age</label><input type="number" class="form-input" id="calc-age" min="13" max="100"></div>
-        <div><label class="field-label">Weight (kg)</label><input type="number" class="form-input" id="calc-weight" step="0.1"></div>
+        <div><label class="field-label" for="calc-age">Age</label><input type="number" class="form-input" id="calc-age" min="13" max="100"></div>
+        <div><label class="field-label" for="calc-weight">Weight (kg)</label><input type="number" class="form-input" id="calc-weight" step="0.1"></div>
       </div>
-      <label class="field-label">Height (cm)</label>
+      <label class="field-label" for="calc-height">Height (cm)</label>
       <input type="number" class="form-input" id="calc-height" step="0.1">
-
-      <label class="field-label">Daily activity (job / lifestyle, no training)</label>
+      </div>
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2>Your day</h2></div>
+      <label class="field-label" for="calc-activity">Daily activity (job / lifestyle, no training)</label>
       <select class="form-input" id="calc-activity">
         <option value="1.15">Desk job, mostly sitting</option>
         <option value="1.25" selected>On your feet sometimes: teaching, service, errands</option>
@@ -585,40 +588,35 @@
       </select>
 
       <div class="row2">
-        <div><label class="field-label">Steps per day</label><input type="number" class="form-input" id="calc-steps" value="8000"></div>
-        <div><label class="field-label">Training sessions / week</label><input type="number" class="form-input" id="calc-sessions" min="0" max="14" value="3"></div>
+        <div><label class="field-label" for="calc-steps">Steps per day</label><input type="number" class="form-input" id="calc-steps" value="8000"></div>
+        <div><label class="field-label" for="calc-sessions">Training sessions / week</label><input type="number" class="form-input" id="calc-sessions" min="0" max="14" value="3"></div>
       </div>
-      <label class="field-label">Session intensity</label>
+      <label class="field-label" for="calc-intensity">Session intensity</label>
       <select class="form-input" id="calc-intensity">
         <option value="200">Light</option>
         <option value="350" selected>Moderate</option>
         <option value="500">Intense</option>
       </select>
-
-      <label class="field-label">Goal</label>
+      </div>
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21 V4" stroke="currentColor"/><path d="M6 4.5 L18 8 L6 12 Z" stroke="currentColor"/></svg></span><h2>Your goal</h2></div>
       <div class="toggle-row">
         <button type="button" class="toggle-btn active" data-goal="fatloss">Fat loss</button>
-        <button type="button" class="toggle-btn" data-goal="recomp">Tone / Recomp</button>
+        <button type="button" class="toggle-btn" data-goal="recomp">Tone</button>
         <button type="button" class="toggle-btn" data-goal="muscle">Muscle</button>
       </div>
-
-      <button type="button" class="btn-primary" id="calc-btn">Calculate</button>
+      </div>
+      <p class="t-err error-text" id="calc-err" role="alert"></p>
+      <button type="button" class="btn-primary" id="calc-btn" style="width:100%">Work out my numbers</button>
     </div>
 
-    <div class="card" id="calc-results" style="display:none;">
-      <h3>Your Numbers</h3>
-      <p id="calc-explainer" style="margin-bottom:14px;"></p>
-      <div class="result-grid">
-        <div class="result-box"><div class="val" id="res-bmi">-</div><div class="lbl">BMI</div></div>
-        <div class="result-box"><div class="val" id="res-calories">-</div><div class="lbl">Target kcal</div></div>
-        <div class="result-box"><div class="val" id="res-fibre">-</div><div class="lbl">Fibre</div></div>
-      </div>
-      <label class="field-label">Protein <span id="res-protein"></span></label>
-      <div class="bar-track"><div class="bar-fill protein" id="bar-protein"></div></div>
-      <label class="field-label">Carbs <span id="res-carbs"></span></label>
-      <div class="bar-track"><div class="bar-fill carbs" id="bar-carbs"></div></div>
-      <label class="field-label">Fat <span id="res-fat"></span></label>
-      <div class="bar-track"><div class="bar-fill fat" id="bar-fat"></div></div>
+    <div class="t-card" id="calc-results" style="display:none;scroll-margin-top:80px;">
+      <div class="t-head"><span class="t-ico h-green"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></span><h2>Your numbers</h2></div>
+      <div class="gauge"><svg viewBox="-14 -4 268 144" aria-hidden="true"><path d="M 26.03 127.70 A 94 94 0 0 1 33.99 92.07" stroke="#38BDF8"/><path d="M 35.95 87.91 A 94 94 0 0 1 88.78 41.34" stroke="#C6F432"/><path d="M 93.15 39.92 A 94 94 0 0 1 146.85 39.92" stroke="#FFC21F"/><path d="M 151.22 41.34 A 94 94 0 0 1 213.97 127.70" stroke="#F472B6"/><text x="9.6" y="82.1">18.5</text><text x="82.3" y="18.0">25</text><text x="157.7" y="18.0">30</text><circle class="dot" id="res-dot" cx="120" cy="36" r="13" style="transform:rotate(-90deg)"/></svg>
+          <div class="gauge-readout"><div class="bmi-number" id="res-bmi">-</div><div class="bmi-cat" id="res-bmicat"></div></div></div>
+      <div class="kcal"><p class="lbl">Target calories</p><div class="val"><span id="res-calories">-</span> <small>kcal / day</small></div>
+      <p class="explain" id="calc-explainer"></p></div>
+      <div class="nuts"><div class="nut h-lime"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg>Protein</div><div class="g" id="res-protein">-</div><div class="bar-track"><div class="bar-fill protein" id="bar-protein"></div></div></div><div class="nut h-cyan"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 V7" stroke="currentColor"/><path d="M12 12 L8 8.5 M12 12 L16 8.5 M12 17 L8 13.5 M12 17 L16 13.5" stroke="currentColor"/><circle cx="12" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg>Carbs</div><div class="g" id="res-carbs">-</div><div class="bar-track"><div class="bar-fill carbs" id="bar-carbs"></div></div></div><div class="nut h-amber"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/></svg>Fat</div><div class="g" id="res-fat">-</div><div class="bar-track"><div class="bar-fill fat" id="bar-fat"></div></div></div><div class="nut h-purple"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg>Fibre</div><div class="g" id="res-fibre">-</div><p class="note">At least this much</p></div></div>
     </div>
 
     <div class="dp-promo">
@@ -633,38 +631,39 @@
   </section>
 
   <!-- ===================== WALKING STUDY ===================== -->
-  <section class="view" id="view-study">
+  <section class="view tool" id="view-study">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
-    <h1 class="page-title">The Walking Study</h1>
+    <h1 class="page-title">The Walking Formula</h1>
     <p class="page-sub">Weyand et al. 2010 measured what it costs the body to walk. It found that cost per kilo is set mostly by how tall you are.</p>
 
-    <div class="card">
-      <h3>The study</h3>
-      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
-      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
-    </div>
-
-    <div class="formula-card">
-      <h3>The formula</h3>
-      <div class="eq">kcal = 0.94 &times; weight (kg) &times; distance &divide; height</div>
-      <p>Distance and height in the same unit. Result is calories above resting.</p>
-      <p>Example: 70 kg, 175 cm, 5 km is about 190 kcal.</p>
-    </div>
-
-    <div class="card">
-      <h3>What I built</h3>
-      <p>A walking calorie estimate based on that formula. It shows a range, not a single exact number, because the study reported about 9% average error.</p>
-      <div class="wk-row" style="margin-top:14px;">
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2>Work out your walk</h2></div>
+      <div class="wk-row">
         <div><label class="field-label" for="wk-w">Weight (kg)</label><input class="form-input" id="wk-w" type="number" inputmode="decimal" value="70"></div>
         <div><label class="field-label" for="wk-h">Height (cm)</label><input class="form-input" id="wk-h" type="number" inputmode="decimal" value="175"></div>
       </div>
       <label class="field-label" for="wk-d">Distance (km)</label>
-      <input class="form-input" id="wk-d" type="number" inputmode="decimal" value="5" style="margin-bottom:14px;">
-      <div class="wk-result"><div class="big"><span id="wk-mid">0</span><small>kcal</small></div><div class="rng" id="wk-rng"></div></div>
+      <input class="form-input" id="wk-d" type="number" inputmode="decimal" value="5">
+      <div class="wk-result" aria-live="polite"><div class="big"><span id="wk-mid">0</span><small>kcal</small></div><div class="rng" id="wk-rng"></div></div>
+      <p style="margin-top:14px">It shows a range, not a single exact number, because the study reported about 9% average error.</p>
     </div>
 
-    <div class="card">
-      <h3>Read this before you trust it</h3>
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3 H7 A2 2 0 0 0 5 5 V19 A2 2 0 0 0 7 21 H17 A2 2 0 0 0 19 19 V8 Z" stroke="currentColor"/><path d="M14 3 V8 H19 M9 13 H15 M9 17 H13" stroke="currentColor"/></svg></span><h3>The formula</h3></div>
+      <ol class="eqn" aria-label="kcal = 0.94 times weight in kg times distance divided by height"><li><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><b>0.94</b><span>kcal a kilo</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/></svg></span><b>70<small> kg</small></b><span>weight</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><b>5<small> km</small></b><span>distance</span></li><li><span class=sign aria-hidden=true>&divide;</span><span class="t-ico h-purple"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="7.5" width="19" height="9" rx="2" stroke="currentColor"/><path d="M7 7.5 V11.5 M11 7.5 V12.5 M15 7.5 V11.5 M19 7.5 V12.5" stroke="currentColor"/></svg></span><b>1.75<small> m</small></b><span>height</span></li></ol>
+      <div class="eq-out">about <b>190</b> kcal</div>
+      <p>Distance and height in the same unit. Result is calories above resting.</p>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></span><h3>The study</h3></div>
+      <div class="facts"><div><b>48</b>people</div><div><b>6</b>walking speeds</div><div><b>5 to 32</b>years old</div></div>
+      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
+      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/></svg></span><h3>Read this before you trust it</h3></div>
       <p>It counts walking only, not the calories you would burn sitting still, so it reads lower than most watches. The study covered ages 5 to 32 on flat, firm ground, so hills, soft ground, heavy loads and running are not covered.</p>
     </div>
   </section>
@@ -1848,9 +1847,12 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   const weightKg = parseFloat(document.getElementById("calc-weight").value);
   const heightCm = parseFloat(document.getElementById("calc-height").value);
   if (!age || !weightKg || !heightCm) {
-    alert("Please fill in age, weight, and height.");
+    const missing = [!age && "age", !weightKg && "weight", !heightCm && "height"].filter(Boolean);
+    document.getElementById("calc-err").textContent = "Add your " + missing.join(" and ") + " first.";
+    document.getElementById("calc-" + missing[0]).focus();
     return;
   }
+  document.getElementById("calc-err").textContent = "";
   const activityMult = parseFloat(document.getElementById("calc-activity").value);
   const steps = parseFloat(document.getElementById("calc-steps").value) || 0;
   const sessions = parseFloat(document.getElementById("calc-sessions").value) || 0;
@@ -1881,8 +1883,8 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   const totalG = proteinG + carbG + fatG;
 
   let explainer;
-  const maintenanceStr = `<strong>${Math.round(tdee)} kcal/day</strong>`;
-  const targetStr = `<strong>${Math.round(targetCalories)} kcal/day</strong>`;
+  const maintenanceStr = `<strong>${Math.round(tdee).toLocaleString("en-AU")} kcal/day</strong>`;
+  const targetStr = `<strong>${Math.round(targetCalories).toLocaleString("en-AU")} kcal/day</strong>`;
   if (g.delta < 0) {
     explainer = `Your maintenance is ${maintenanceStr}. For ${g.label.toLowerCase()}, eat ${Math.abs(g.delta)} kcal less: ${targetStr}. Expect to lose roughly ${weeklyKg.toFixed(2)} kg a week.`;
   } else if (g.delta > 0) {
@@ -1893,7 +1895,9 @@ document.getElementById("calc-btn").addEventListener("click", () => {
 
   document.getElementById("calc-explainer").innerHTML = explainer;
   document.getElementById("res-bmi").textContent = bmi.toFixed(1);
-  document.getElementById("res-calories").textContent = Math.round(targetCalories);
+  document.getElementById("res-calories").textContent = Math.round(targetCalories).toLocaleString("en-AU");
+  document.getElementById("res-bmicat").textContent = bmi < 18.5 ? "underweight" : bmi < 25 ? "normal range" : bmi < 30 ? "overweight" : "obese";
+  document.getElementById("res-dot").style.transform = "rotate(" + (-90 + (Math.max(15, Math.min(40, bmi)) - 15) / 25 * 180) + "deg)";
   document.getElementById("res-fibre").textContent = Math.round(fibreG) + "g";
   document.getElementById("res-protein").textContent = Math.round(proteinG) + "g";
   document.getElementById("res-carbs").textContent = Math.round(carbG) + "g";
@@ -1901,7 +1905,9 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   document.getElementById("bar-protein").style.width = (proteinG / totalG * 100).toFixed(1) + "%";
   document.getElementById("bar-carbs").style.width = (carbG / totalG * 100).toFixed(1) + "%";
   document.getElementById("bar-fat").style.width = (fatG / totalG * 100).toFixed(1) + "%";
-  document.getElementById("calc-results").style.display = "block";
+  const box = document.getElementById("calc-results");
+  box.style.display = "block";
+  box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 </script>
 

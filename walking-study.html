@@ -39,9 +39,9 @@
     } catch (e) {}
   })();
   </script>
-<title>The Walking Study | Beast Coach</title>
+<title>The Walking Formula | Beast Coach</title>
 <meta name="description" content="The research behind Beast Coach's walking calorie estimate, and the formula it uses. Sign up free to use the calculator.">
-<meta property="og:title" content="The Walking Study | Beast Coach">
+<meta property="og:title" content="The Walking Formula | Beast Coach">
 <meta property="og:description" content="How many calories does a walk really burn? The research and the formula.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -50,31 +50,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/tools.css">
 <style>
-  /* Walking study page only. Tokens and shared classes come from /brand.css. */
-  .walk-col { max-width: 680px; margin-left: auto; margin-right: auto; }
-  .walk h1 { font-size: clamp(48px, 8vw, 72px); line-height: .92; margin-bottom: 16px; }
-  .walk .lede { margin-bottom: 32px; }
-  .walk .card, .walk .panel { margin-bottom: 20px; }
-  .walk h3 { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: .95; text-transform: uppercase; color: var(--ink); margin-bottom: 10px; }
-  .walk .card p { font-size: 16px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 4px; }
-  .study-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--lime); }
-
-  .formula { background: var(--surface-raised); }
-  .formula .eq { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 6vw, 40px); line-height: 1; text-transform: uppercase; color: var(--ink); margin: 8px 0 14px; }
-  .formula p { font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 6px; }
-
+  /* Walking page only. The tool itself is styled in /tools.css. */
+  main.section { padding-top: 48px; }
+  .walk-col { max-width: 640px; }
+  .walk h1 { font-size: clamp(60px, 15vw, 104px); font-weight: 900; line-height: .84; margin-bottom: 18px; }
+  .walk .lede { margin-bottom: 28px; }
   .locked { position: relative; overflow: hidden; }
-  .locked .blur { filter: blur(5px); pointer-events: none; user-select: none; }
-  .locked .lock-over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 14px; background: rgba(20, 21, 17, .9); }
-  .locked .lock-over p { color: var(--ink); font-weight: 700; font-size: 16px; line-height: 1.45; max-width: 300px; margin: 0; }
-  .wk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
-  .field { background: var(--ground); border: 1px solid var(--line-strong); border-radius: 12px; padding: 12px; font-weight: 700; color: var(--ink); }
-  .field small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); }
-  .wk-result { background: var(--surface-raised); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-top: 14px; }
-  .wk-result .big { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: .9; text-transform: uppercase; color: var(--ink); }
-  .wk-result .big small { font-size: 22px; margin-left: 6px; }
-  .wk-result .rng { font-size: 15px; color: var(--muted); }
+  .locked .blur { pointer-events: none; user-select: none; opacity: .5; filter: blur(2px); }
+  .fake { min-height: 54px; box-sizing: border-box; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface-raised); color: var(--ink); font-weight: 600; font-size: 18px; margin-bottom: 16px; }
+  .locked .lock-over { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; gap: 14px; background: rgba(20, 21, 17, .72); }
+  .locked .lock-over p { color: var(--ink); font-weight: 700; font-size: 18px; line-height: 1.4; max-width: 280px; margin: 0; }
 </style>
 <script type="application/ld+json" id="seo-jsonld">
 {
@@ -121,42 +108,40 @@
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 
 <main class="section">
-  <div class="wrap walk walk-col">
-    <h1 class="h-display">The Walking Study</h1>
-    <p class="lede">Weyand et al. 2010 measured what it costs the body to walk. It found that cost per kilo is set mostly by how tall you are.</p>
+  <div class="wrap walk walk-col tool">
+    <h1 class="h-display">The walking <span class="text-gradient">formula</span></h1>
+    <p class="lede">How many calories does a walk really burn? Weyand et al. 2010 measured what it costs the body to walk. It found that cost per kilo is set mostly by how tall you are.</p>
 
-    <div class="card">
-      <h3>The study</h3>
-      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
-      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
-    </div>
-
-    <div class="panel formula">
-      <h3>The formula</h3>
-      <div class="eq">kcal = 0.94 &times; weight (kg) &times; distance &divide; height</div>
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3 H7 A2 2 0 0 0 5 5 V19 A2 2 0 0 0 7 21 H17 A2 2 0 0 0 19 19 V8 Z" stroke="currentColor"/><path d="M14 3 V8 H19 M9 13 H15 M9 17 H13" stroke="currentColor"/></svg></span><h2>The formula</h2></div>
+      <ol class="eqn" aria-label="kcal = 0.94 times weight in kg times distance divided by height"><li><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><b>0.94</b><span>kcal a kilo</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/></svg></span><b>70<small> kg</small></b><span>weight</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><b>5<small> km</small></b><span>distance</span></li><li><span class=sign aria-hidden=true>&divide;</span><span class="t-ico h-purple"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="7.5" width="19" height="9" rx="2" stroke="currentColor"/><path d="M7 7.5 V11.5 M11 7.5 V12.5 M15 7.5 V11.5 M19 7.5 V12.5" stroke="currentColor"/></svg></span><b>1.75<small> m</small></b><span>height</span></li></ol>
+      <div class="eq-out">about <b>190</b> kcal</div>
       <p>Distance and height in the same unit. Result is calories above resting.</p>
-      <p>Example: 70 kg, 175 cm, 5 km is about 190 kcal.</p>
     </div>
 
-    <div class="card locked">
+    <div class="t-card locked">
       <div class="blur" aria-hidden="true">
-        <h3>What I built</h3>
-        <p>A walking calorie estimate based on that formula, shown as a range.</p>
-        <div class="wk-row">
-          <div class="field"><small>Weight (kg)</small>70</div>
-          <div class="field"><small>Height (cm)</small>175</div>
-        </div>
-        <div class="field"><small>Distance (km)</small>5</div>
+        <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2>Work out your walk</h2></div>
+        <div class="wk-row"><div><span class="field-label">Weight (kg)</span><div class="fake">70</div></div><div><span class="field-label">Height (cm)</span><div class="fake">175</div></div></div>
+        <span class="field-label">Distance (km)</span><div class="fake">5</div>
         <div class="wk-result"><div class="big">188<small>kcal</small></div><div class="rng">Likely range 160 to 216 kcal</div></div>
       </div>
       <div class="lock-over">
-        <p>&#128274; Create a free account to use the calculator.</p>
+        <span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" stroke="currentColor"/><path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5" stroke="currentColor"/><circle cx="12" cy="15.7" r="1.8" fill="currentColor" stroke="none"/></svg></span>
+        <p>Create a free account to use the calculator.</p>
         <a class="btn-primary" href="/dashboard#study">Sign up free</a>
       </div>
     </div>
 
-    <div class="card">
-      <h3>Read this before you trust it</h3>
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></span><h2>The study</h2></div>
+      <div class="facts"><div><b>48</b>people</div><div><b>6</b>walking speeds</div><div><b>5 to 32</b>years old</div></div>
+      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
+      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/></svg></span><h2>Read this before you trust it</h2></div>
       <p>It counts walking only, not the calories you would burn sitting still, so it reads lower than most watches. The study covered ages 5 to 32 on flat, firm ground, so hills, soft ground, heavy loads and running are not covered.</p>
     </div>
   </div>

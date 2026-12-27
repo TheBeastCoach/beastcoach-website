@@ -129,3 +129,9 @@ From Stefan's own icon set (the designer handover, December 2026).
 - The road (`road()`) is the challenge's own signature: tarmac, a dashed line, lime for what has been walked, and a white dot for the person. Use it for the route only.
 - Scores use the logo ring as a meter (`meter()`), and streak badges are the logo ring in amber (`medal()`).
 - Three tabs in a fixed menu at the bottom. It is drawn once, outside the part of the page that redraws.
+
+## The free tools (/calculator, /walking-study and the same two inside /dashboard)
+
+- One stylesheet, `/tools.css`, scoped to `.tool`, so the public page and the dashboard version always match. Change it there, not in the pages.
+- BMI is a half circle scale with the logo's dot as the marker: under #38BDF8, normal `--lime`, over `--amber`, obese #F472B6. Never orange or red.
+- Nutrients use the same icons and colours as My Coach. The numbers are locked by `tests/tools-pages.test.js`.
