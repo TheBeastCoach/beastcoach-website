@@ -311,7 +311,7 @@ html{font-size:18px}
 .pg .ch-pickrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px;font-family:var(--body);font-weight:600;font-size:1rem;line-height:1.35;color:var(--ink);cursor:pointer}
 .pg .ch-pt{flex:1;min-width:0}
 .pg .ch-link{align-self:flex-start;margin-left:14px;background:var(--accent-soft);color:var(--accent-ink);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-family:var(--body);font-weight:800;font-size:.9rem;cursor:pointer}
-.pg .ch-addnew{background:var(--surface);border:2px dashed var(--lime);color:var(--on-accent);border-radius:14px;min-height:54px;font-family:var(--body);font-weight:800;font-size:1rem;cursor:pointer}
+.pg .ch-addnew{background:var(--surface);border:2px dashed var(--lime);color:var(--lime);border-radius:14px;min-height:54px;font-family:var(--body);font-weight:800;font-size:1rem;cursor:pointer}
 .pg .ch-note2{font-size:.95rem;color:var(--muted2);text-align:center;padding:4px 8px}
 .pg .ch-sub{font-size:1rem;color:var(--muted2);margin:-6px 0 2px}
 .pg .ch-addbar{position:sticky;bottom:12px;z-index:5;padding-top:6px}
@@ -752,6 +752,8 @@ html{font-size:18px}
 <div class="ch-h2">{{ch.browseTitle}}</div>
 <p class="ch-sub">{{ch.browseHint}}</p>
 <p class="ch-meta"><b>{{ch.pickLine}}</b></p>
+<label class="env-lab" style="display:block;margin:14px 0 18px">Write your own<span style="display:flex;gap:8px;margin-top:6px"><input class="ch-in" id="own-habit" type="text" maxlength="80" autocomplete="off" placeholder="Something small" value="{{ch.ownDraft}}" onChange="{{ch.onOwn}}"><button class="ch-add" type="button" onClick="{{ch.addOwn}}">Add</button></span></label>
+<p class="ch-meta"><b>Or pick from my list</b></p>
 <sc-for list="{{ch.groups}}" as="g" hint-placeholder-count="3">
 <details class="scn"><summary>{{g.name}}<span class="tkc">{{g.count}}</span></summary><div class="tkb ch-list">
 <sc-for list="{{g.items}}" as="o" hint-placeholder-count="4">
@@ -1830,7 +1832,14 @@ class Component extends DCLogic {
           nextDay: () => this.setState({ dayOff: this.state.dayOff + 1, addedToday: false, ticks: {}, s1Meals: [], s1Gen: null }),
           showBrowser,
           browseTitle: hasList ? 'Add a new habit' : 'Build your list',
-          browseHint: hasList ? 'Open a category and tick the habits you want to add. You can have up to 30.' : 'Open a category and tick the habits you want. Pick as many as you like, up to 30, then add them to your list.',
+          browseHint: hasList ? 'Write your own, or open a category and tick the ones you want to add. You can have up to 30.' : 'You choose these. Write your own, or open a category and tick the ones you want, up to 30.',
+          // Their own habit goes straight on the list, along with anything already ticked below.
+          ownDraft: s.ownDraft || '', onOwn: (e) => this.setState({ ownDraft: e.target.value }),
+          addOwn: () => {
+            const t = (this.state.ownDraft || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (!t) return;
+            const cur = this.state.myHabits, v = [...(this.state.selM || []), t].filter((x, i, a) => !cur.includes(x) && a.indexOf(x) === i);
+            this.setState({ ownDraft: '', ...(v.length ? { myHabits: [...cur, ...v].slice(0, MAXH), selM: [], showAdd: false, addedToday: true } : {}) });
+          },
           pickLine: selA.length + ' picked · ' + my.length + ' of 30 in your list',
           groups: KEPT.map(([name, items]) => ({
             name, count: items.length,

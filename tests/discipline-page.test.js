@@ -50,7 +50,7 @@ test('each answer names a step that is really on the page', SKIP, async () => {
 test('step one runs like the real one: a new habit each day, the old ones stay, then day 30', SKIP, async () => {
   const page = await open(390);
   const on = () => page.locator('.t1-d .on').count(), list = page.locator('#t1-l button'), pick = n => page.click('#t1-o button:nth-child(' + n + ')');
-  assert.equal(await page.locator('#t1-o button').count(), 4);
+  assert.equal(await page.locator('#t1-o > button').count(), 4);
   await pick(2);
   assert.equal(await page.locator('#t1-go').isVisible(), false, 'nothing to press until it is ticked');
   await page.click('#t1-x'); await pick(1);
@@ -89,4 +89,16 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots 
   await page.evaluate(() => document.querySelectorAll('.ps').forEach(d => { d.open = true; }));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   for (const r of await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight))) assert.ok(Math.abs(r - 720 / 1063) < 0.03, String(r));
+});
+
+test('they can write their own habit, and nothing typed is ever run as code', SKIP, async () => {
+  const page = await open(390);
+  await page.click('.t1-own button'); assert.equal(await page.locator('#t1-l button').count(), 0, 'empty does nothing');
+  await page.fill('#t1-mine', '<img src=x onerror=boom()> Call my sister'); await page.click('.t1-own button');
+  assert.match(await page.textContent('#t1-l button'), /Call my sister/);
+  assert.equal(await page.locator('#t1-l img').count(), 0);
+  await page.click('#t1-l button'); await page.click('#t1-go');
+  assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), 1);
+  assert.ok(await page.locator('#t1-mine').isVisible(), 'and again on day 2');
+  assert.deepEqual(page.errors, []);
 });

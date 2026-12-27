@@ -105,6 +105,12 @@ html{scroll-behavior:smooth}
 .t1-l button[data-day]::after{content:attr(data-day);margin-left:auto;flex:none;font:600 14px/1 var(--body);color:var(--muted)}
 .t1-l button[aria-checked="true"]{border-color:var(--lime);background:var(--ground)}
 .t1-l button[aria-checked="true"]::before{background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0C0A' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 L10.5 17 L18 8'/%3E%3C/svg%3E") center/19px no-repeat}
+.t1-own{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.t1-own label{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--ink)}
+.t1-own input{width:100%;min-width:0;min-height:54px;box-sizing:border-box;font-size:16px}
+.t1-o .t1-own button{width:auto;min-height:54px;padding:0 20px;justify-content:center;background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.t1-o .t1-own button::after{content:none}
+.t1-l button{overflow-wrap:anywhere}
 .t1-m{margin:16px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}.t1-m b{color:var(--ink)}
 .t1 .cta{margin-top:16px}
 .t1-x{display:block;min-height:44px;margin:6px auto 0;padding:0 12px;border:0;background:none;color:var(--lime);font:700 15px/1.3 var(--body);cursor:pointer}
@@ -242,7 +248,8 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <!-- step one, for real -->
 <section class="ds alt" id="try"><div class="dw">
 <h2 class="disp">Try step one. It's this small.</h2>
-<p class="lead">One new thing a day, and you keep the ones you've got. Here are your first three days.</p>
+<p class="lead">Part of this plan is creating a new identity, one small habit at a time. <b style="color:var(--ink)">You choose the habits.</b> Write your own, or pick from a list of more than 130 I've put together.</p>
+<p class="lead">Here are a few examples. Try your first three days.</p>
 <div class="t1" id="t1">
 <div class="t1-top"><p class="disp" id="t1-day">Day 1</p><span id="t1-of">of 30</span></div>
 <div class="t1-d" id="t1-d" role="img" aria-label="30 days, none done yet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -261,7 +268,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <h2 class="disp">Eight steps. You build every one.</h2>
 <p class="lead">It isn't a diet, and it isn't a book. Each step gives you something to do, and it stays yours. Tap one to look inside.</p>
 <div class="path">
-<details class="ps" id="step-1" open><summary><span class="no">1</span><span class="nm">Identity Reset<span class="tm">30 days</span></span></summary><div class="ps-b"><p>One small habit a day, picked by you. By day 30 you have proof you can trust yourself.</p><img class="shot" src="/dp-img/sales-identity.jpg" alt="The Identity Reset screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-1" open><summary><span class="no">1</span><span class="nm">Identity Reset<span class="tm">30 days</span></span></summary><div class="ps-b"><p>One small habit a day. Write your own, or pick from my list. By day 30 you have proof you can trust yourself.</p><img class="shot" src="/dp-img/sales-identity.jpg" alt="The Identity Reset screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
 <details class="ps" id="step-2"><summary><span class="no">2</span><span class="nm">Environment Reset<span class="tm">5 days</span></span></summary><div class="ps-b"><p>Room by room, you change what is in reach. It does half the work on the nights you have nothing left.</p><img class="shot" src="/dp-img/sales-environment.jpg" alt="The Environment Reset screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
 <details class="ps" id="step-3"><summary><span class="no">3</span><span class="nm">Social Playbook<span class="tm">7 days</span></span></summary><div class="ps-b"><p>Birthdays, family dinners, drinks with friends. You decide how you will handle them before you walk in, so you can enjoy being there.</p><img class="shot" src="/dp-img/sales-social.jpg" alt="The Social Playbook screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
 <details class="ps" id="step-4"><summary><span class="no">4</span><span class="nm">Reprogramming Your Taste Buds<span class="tm">About 12 weeks, alongside the rest</span></span></summary><div class="ps-b"><p>Food I used to love started to taste too sweet. This is why that happens, and how to help it along.</p><img class="shot" src="/dp-img/sales-taste.jpg" alt="The Reprogramming Your Taste Buds screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
@@ -389,7 +396,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     ["Same. So I started working out how I'd handle it before I got there. I didn't stop going. I just stopped deciding at the table.", 3, 'Social Playbook', 'You plan for the real ones: family, friends, drinks, work.'],
     ["When you're that tired, you eat what's in reach. So I stopped relying on willpower at night and changed what was in reach.", 2, 'Environment Reset', 'You go room by room, hardest one first.'],
     ["I used to wonder how I'd cook, walk and train when I barely had time to survive. My week changed once dinner stopped being a decision.", 5, 'Routine Build', 'You get a week you can fall into on the days you don\'t feel like it.'],
-    ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity Reset', 'One small habit a day, for 30 days.']
+    ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity Reset', 'One small habit a day for 30 days, and you choose them.']
   ];
   var q = [].slice.call(document.querySelectorAll('.wq button'));
   q.forEach(function (b) {
@@ -403,17 +410,17 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
   });
   // Step one: one new habit a day. What they have already ticked stays ticked, so it never looks like it was lost. Nothing is saved.
   var DAYS = [
-    { q: 'Pick one for today', o: [
+    { q: 'Choose one for today', o: [
       ['Charge my phone outside the bedroom', 'You sleep better, and your morning starts with you instead of a screen.'],
       ['No snooze tomorrow', 'It means the first promise of the day is one you kept.'],
       ['Put my shoes by the front door', 'You don\'t have to go anywhere. You\'ve just made it easier to.'],
       ['Water before coffee', 'It takes ten seconds, and it goes on top of something you already do.']] },
-    { q: 'Now add one for food', o: [
+    { q: 'Now add one. Maybe something for food', o: [
       ['Eat one meal at the table, no screen', 'You notice when you\'ve had enough. It\'s hard to notice in front of the TV.'],
       ['Walk for 5 minutes after dinner', 'It gets you out of the kitchen at the time it\'s hardest to leave it.'],
       ['Take the delivery apps off my home screen', 'You can still order. You just have to mean it.'],
       ['Cook a bit extra for tomorrow', 'Tomorrow, when you\'re tired, dinner is already sorted.']] },
-    { q: 'And one for your head', o: [
+    { q: 'One more. Maybe something for your head', o: [
       ['Unfollow an account that makes me feel worse about my body', 'You\'d never let a friend talk to you like that every morning.'],
       ['Say "I choose to", not "I have to"', 'Same walk, same dinner. It just stops being a punishment.'],
       ['Write down one thing I did well', 'You already keep a list of what went wrong. This is the other one.'],
@@ -443,11 +450,26 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
       b.addEventListener('click', function () { mine.push({ t: o[0], why: o[1], done: false }); draw(); $('t1-l').lastChild.focus({ preventScroll: true }); });
       $('t1-o').appendChild(b);
     });
+    if (!picked) own();
     $('t1-m').hidden = !picked;
     if (picked) $('t1-m').innerHTML = all ? ['<b>That\'s one.</b> You said you\'d do it, and you did.', '<b>Two days in a row.</b> The first one stays on your list, and you\'ve added another.', '<b>Three small things.</b> None of them was hard on the day you added it. That\'s the whole idea.'][day] : '';
     if (picked && !all) $('t1-m').textContent = mine[day].why;
     $('t1-go').hidden = !all; $('t1-go').textContent = last ? 'Show me day 30' : 'Go to day ' + (day + 2);
     $('t1-x').hidden = !picked || all; $('t1-x').textContent = 'Pick a different one';
+  }
+  // Their own habit: a plain text box under the examples.
+  function own() {
+    var f = document.createElement('form'), l = document.createElement('label'), i = document.createElement('input'), b = document.createElement('button');
+    f.className = 't1-own'; l.textContent = 'Or write your own'; l.htmlFor = 't1-mine';
+    i.id = 't1-mine'; i.type = 'text'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = 'Something small';
+    b.type = 'submit'; b.textContent = 'Add';
+    f.appendChild(l); f.appendChild(i); f.appendChild(b);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = i.value.trim(); if (!t) { i.focus(); return; }
+      i.blur(); mine.push({ t: t, why: 'Your own idea. If it feels almost too easy, it\'s the right size.', done: false }); draw();
+    });
+    $('t1-o').appendChild(f);
   }
   function top() { var y = $('t1').getBoundingClientRect().top; if (y < 70 || y > innerHeight / 2) window.scrollTo(0, y + window.scrollY - 80); }
   function finish() {
