@@ -16,7 +16,7 @@ const TT = 'https://www.tiktok.com/@beast_health_app';
 const BIO = 'Stefan Botha, founder of Beast Coach, is based in Melbourne. He lost 70kg, reached his goal in March 2026, and has kept it off since.';
 
 // Public pages: file, URL path, and whether they are in the sitemap. Logged-in and course pages are not listed.
-const PUBLIC = ['index', 'work-with-me', 'about', 'features', 'recipes', 'advent', 'challenge', 'beast-challenge', '30-day-challenge',
+const PUBLIC = ['index', 'basic-beast', 'work-with-me', 'about', 'features', 'recipes', 'advent', 'challenge', 'beast-challenge', '30-day-challenge',
   'walking-study', 'calculator', 'terms', 'privacy', 'privacy-policy', 'coaching-terms', 'coaching-health', 'coaching-privacy', 'discipline-path', 'changes'];
 const SKIP_SITEMAP = ['coach', 'my-coach', 'dashboard', 'coaching-demo', 'program', 'program-classic'];
 

@@ -78,7 +78,7 @@ test('homepage loads the brand fonts and no longer uses Bebas Neue or Manrope', 
 // program, program-classic, discipline-path) are not listed yet.
 const PUBLIC_PAGES = ['work-with-me.html', 'index.html', 'about.html', 'features.html', 'recipes.html', 'advent.html',
   'challenge.html', 'beast-challenge.html', '30-day-challenge.html', 'walking-study.html', 'calculator.html',
-  'terms.html', 'privacy.html', 'privacy-policy.html', 'coaching-terms.html', 'coaching-health.html', 'coaching-privacy.html'];
+  'basic-beast.html', 'terms.html', 'privacy.html', 'privacy-policy.html', 'coaching-terms.html', 'coaching-health.html', 'coaching-privacy.html'];
 const OLD_COLOURS = ['#1B3022', '#F59E0B', '#C5D3C8', '#b42318', '#1B1200', '#FF7A1A'];
 
 // Visible text only: drop scripts, styles and tags.

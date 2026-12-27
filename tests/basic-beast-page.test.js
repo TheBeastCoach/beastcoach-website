@@ -1,0 +1,100 @@
+// The Basic Beast sales page in a real browser at phone size: free spots open, all taken and closed, the ring people can try,
+// buying, a recording swapped in for a picture, and the copy.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { chromium } = require('playwright-core');
+
+const ROOT = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(ROOT, 'basic-beast.html'), 'utf8');
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json' };
+
+test('basic beast page: accurate basics, five tabs, no half price offer, no dashes', () => {
+  for (const t of ['today', 'log', 'plan', 'progress', 'settings']) {
+    assert.match(src, new RegExp('id="tab-' + t + '"')); assert.match(src, new RegExp('href="#tab-' + t + '"'));
+    assert.ok(fs.existsSync(path.join(ROOT, 'app-img', 'web-' + t + '.jpg')));
+  }
+  assert.doesNotMatch(src, /\$30|half price/i, 'the half price offer is only for people already on a free month');
+  assert.doesNotMatch(src, /[\u2013\u2014]/);
+  assert.match(src, /\$60 AUD, billed every 12 weeks/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /beastcoach\.fit\/basic-beast</);
+  assert.match(fs.readFileSync(path.join(ROOT, 'free.html'), 'utf8'), /href="\/basic-beast#start"/);
+});
+
+test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
+  if (!process.env.CHROME_PATH && !fs.existsSync('/usr/bin/google-chrome')) return t.skip('no browser');
+  const server = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index'; let f = path.join(ROOT, p); if (!path.extname(f)) f += '.html';
+    if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f));
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const shots = process.env.SHOTS;
+  async function open(places, width = 390, query = '') {
+    const ctx = await browser.newContext({ viewport: { width, height: width > 600 ? 900 : 844 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage(); page.errors = []; page.bought = [];
+    page.on('pageerror', e => page.errors.push(e.message));
+    await page.route('**/rpc/free_places', r => places ? r.fulfill({ json: places, headers: { 'access-control-allow-origin': '*' } }) : r.abort());
+    await page.route('**/api/coaching-checkout', r => { page.bought.push(r.request().postDataJSON()); r.fulfill({ json: { url: base + '/coaching-terms' } }); });
+    await page.goto(base + '/basic-beast' + query); await page.waitForTimeout(300);
+    return page;
+  }
+  const flat = async (page, w) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= w, 'no sideways scroll at ' + w);
+  const snap = async (page, name) => { if (!shots) return;
+    await page.evaluate(async () => { document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }); await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); });
+    await page.screenshot({ path: path.join(shots, name + '.png'), fullPage: true }); };
+  try {
+    await t.test('spots open: leads with the free month', async () => {
+      const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
+      assert.equal(await page.locator('.hero [data-cta]').textContent(), 'Claim my free month');
+      assert.equal(await page.locator('.hero [data-cta]').getAttribute('href'), '/free');
+      assert.match(await page.locator('.hero [data-spots]').textContent(), /68 of 100 free spots left/);
+      for (const b of await page.locator('.eat').all()) await b.click();
+      assert.equal(await page.locator('#dEat').textContent(), '1,801'); assert.equal(await page.locator('#dLeft').textContent(), '323 kcal left');
+      assert.equal(await page.locator('#d1').textContent(), '142g');
+      await page.locator('.eat').first().click(); assert.equal(await page.locator('#dEat').textContent(), '1,389');
+      await flat(page, 390); await snap(page, 'bb-phone');
+      const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src)); assert.deepEqual(broken, []);
+      assert.deepEqual(page.errors, []);
+      await page.evaluate(() => document.getElementById('tab-plan').scrollIntoView()); await page.waitForTimeout(300);
+      assert.equal(await page.locator('.menu a.on').textContent(), 'My plan', 'the menu follows the reader');
+      if (shots) await page.screenshot({ path: path.join(shots, 'bb-tab.png') });
+    });
+    await t.test('all taken: leads with starting now, waiting list still there', async () => {
+      const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
+      assert.equal(await page.locator('.hero [data-cta]').textContent(), 'Start today');
+      assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
+      assert.equal(await page.locator('.ways .way').first().getAttribute('id'), 'payWay');
+      if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-full.png') });
+    });
+    await t.test('closed, or the count cannot load: still makes sense', async () => {
+      assert.match(await (await open({ open: false, limit: 10, taken: 0, left: 10 })).locator('.hero [data-spots]').textContent(), /closed right now/);
+      const page = await open(null); assert.equal(await page.locator('.hero [data-cta]').getAttribute('href'), '#start'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
+    });
+    await t.test('buying: checks every box, then goes to payment', async () => {
+      const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
+      await page.click('#buyOpen'); await page.click('#bGo'); assert.equal(await page.locator('#bErr').textContent(), 'Enter your name.');
+      await page.fill('#bName', 'Alex Smith'); await page.fill('#bEmail', 'alex@example.com');
+      await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /agree to the terms/);
+      await page.check('#bTerms'); await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /health information/);
+      await page.check('#bHealth'); assert.equal(page.bought.length, 0);
+      await flat(page, 390); if (shots) await page.locator('#payWay').screenshot({ path: path.join(shots, 'bb-buy.png') });
+      await page.click('#bGo'); await page.waitForURL('**/coaching-terms');
+      assert.deepEqual(page.bought, [{ plan: 'basic', from: 'basic-beast', name: 'Alex Smith', email: 'alex@example.com', agreeTerms: true, agreeHealth: true, news: false }]);
+      const back = await open({ open: true, limit: 100, taken: 100, left: 0 }, 390, '?checkout=cancelled#start');
+      assert.match(await back.locator('#bErr').textContent(), /Nothing has been charged/);
+    });
+    await t.test('a missing recording falls back to the picture; small phones and desktop fit', async () => {
+      const ctx = await browser.newContext(); const page = await ctx.newPage();
+      await page.route('**/basic-beast', async r => r.fulfill({ contentType: 'text/html', body: src.replace('data-tab="today"', 'data-tab="today" data-video="/app-img/none.mp4"').replace('data-tab="log"', 'data-tab="log" data-video="/app-img/smart-logging.mp4"') }));
+      await page.goto(base + '/basic-beast'); await page.locator('#tab-today').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+      assert.equal(await page.locator('#tab-today figure img').count(), 1); assert.equal(await page.locator('#tab-log figure video').count(), 1);
+      await flat(await open({ open: true, limit: 100, taken: 32, left: 68 }, 320), 320);
+      const wide = await open({ open: true, limit: 100, taken: 32, left: 68 }, 1280); await flat(wide, 1280); await snap(wide, 'bb-desktop');
+    });
+  } finally { await browser.close(); server.close(); }
+});
