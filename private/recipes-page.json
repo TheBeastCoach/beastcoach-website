@@ -3,9 +3,9 @@
   "hero": [
     {
       "id": "cacao-chia-pumpkin-smoothie",
-      "tag": "Free recipe, on me",
-      "line": "Pepitas, chia and flax, blended with frozen strawberries.",
-      "button": "Open it free"
+      "tag": "Take a sneak peek",
+      "line": "Every recipe is laid out just like this one.",
+      "button": "Have a look"
     },
     {
       "id": "magnesium-hot-chocolate-powder",
@@ -209,5 +209,42 @@
     "chocolate",
     "fibre",
     "breakfast"
-  ]
+  ],
+  "labels": {
+    "ice-cream-sandwich": "No refined sugar",
+    "protein-jellies": "42g protein a batch",
+    "creme-brulee": "Fooled my family",
+    "cheeseburgers": "38g of protein",
+    "protein-waffles": "Kid approved",
+    "lamb-chimichurri": "Goes on everything",
+    "pb-replacement": "Half a gram of fat",
+    "choc-mousse": "49g of protein",
+    "chia-lemon-creatine-tonic": "5 minute drink",
+    "cacao-chia-pumpkin-smoothie": "43g of protein",
+    "spiced-pumpkin-latte-creami": "Tastes like cheating",
+    "zooper-dooper-protein-pops": "The kids go wild",
+    "blackberry-magnesium-smoothie": "250mg magnesium",
+    "quick-set-chia-seed-wraps": "2g net carbs",
+    "chia-oats-bowl": "Prep 3 in one go",
+    "strawberry-chia-pudding": "Only 3 ingredients",
+    "chia-pita-pocket": "Only 2 ingredients",
+    "pre-workout-rice-cake-banana": "My pre-gym snack",
+    "chia-seed-doritos": "Chip craving, sorted",
+    "microwave-brownie": "One mug, no oven",
+    "homemade-protein-powder": "Packed with minerals",
+    "strawberry-date-chia-jam": "No added sugar",
+    "magnesium-chocolate-bar": "Only 3 ingredients",
+    "thick-dreamy-hot-chocolate": "Only 45 calories",
+    "chocolate-psyllium-mug-cake": "Cooks in 60 seconds",
+    "magnesium-smoothie-cacao-nib": "256mg magnesium",
+    "two-ingredient-protein-powder": "No tub, no long label",
+    "magnesium-hot-chocolate-powder": "Over 8,000 comments",
+    "flourless-banana-bread-mug": "No flour, one mug",
+    "the-og-chia-hot-chocolate": "My very first recipe",
+    "protein-magnesium-drink": "280mg magnesium",
+    "chia-matcha-thick-drink": "No added sugar",
+    "chia-matcha-latte": "4g of omega 3",
+    "overnight-magnesium-chocolate-ice-cream": "14g of fibre a serve",
+    "five-minute-overnight-oats-bowl": "Ready in 5 minutes"
+  }
 }

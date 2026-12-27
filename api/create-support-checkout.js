@@ -21,9 +21,11 @@ module.exports = async function handler(req, res) {
   const secretKey = process.env.STRIPE_SECRET_KEY;
   if (!secretKey) { return res.status(500).json({ error: 'Stripe is not configured' }); }
 
-  const { email, from } = req.body || {};
+  const { email, from, recipe } = req.body || {};
   const base = returnBase(req.headers.origin);
   const fromDashboard = from === 'dashboard';
+  // From under a recipe: come back to that same recipe.
+  const back = from === 'recipe' && /^[a-z0-9-]{1,80}$/.test(String(recipe || '')) ? `${base}/recipes/${recipe}` : null;
 
   const params = new URLSearchParams();
   params.append('mode', 'payment');
@@ -34,8 +36,8 @@ module.exports = async function handler(req, res) {
   params.append('line_items[0][price_data][product_data][description]', 'Optional one-off $5 to help pay for building and maintaining the free Beast Coach tools and recipes.');
   params.append('line_items[0][price_data][unit_amount]', String(AMOUNT_CENTS));
   params.append('line_items[0][quantity]', '1');
-  params.append('success_url', fromDashboard ? `${base}/dashboard?donation=thanks` : `${base}/beast-challenge?support=thanks`);
-  params.append('cancel_url', fromDashboard ? `${base}/dashboard` : `${base}/beast-challenge`);
+  params.append('success_url', back ? `${back}?donation=thanks` : fromDashboard ? `${base}/dashboard?donation=thanks` : `${base}/beast-challenge?support=thanks`);
+  params.append('cancel_url', back ? back : fromDashboard ? `${base}/dashboard` : `${base}/beast-challenge`);
   params.append('metadata[product]', 'challenge-support');
   if (email && typeof email === 'string') {
     params.append('customer_email', email.trim());

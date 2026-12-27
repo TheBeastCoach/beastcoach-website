@@ -58,6 +58,12 @@
   /* ---------- Sign up, log in, unlock ---------- */
   const join = $('.rjoin'), lock = $('#recipe-lock'), stick = $('.rstick'), id = document.body.dataset.recipe || '';
   if (stick && join && 'IntersectionObserver' in window) new IntersectionObserver(e => stick.classList.toggle('away', e[0].isIntersecting || e[0].boundingClientRect.top < 0), { threshold: 0 }).observe(join);
+  // Back from Stripe after chipping in: say thanks, once, where they left off.
+  const q = new URLSearchParams(location.search);
+  if (q.get('donation') === 'thanks' && $('#recipe-shout')) {
+    const s = $('#recipe-shout'); s.innerHTML = U.shout(true); s.classList.remove('only-in'); $('.rpage-l').after(s);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   let sb = null;
   try { sb = window.supabase.createClient('https://jgbcgbdbmqtsozwlllfj.supabase.co', 'sb_publishable_3AdpZhYhif9JeP3rvmY2-Q_MuhFMGiw'); } catch (e) {}
   const msg = (t, bad) => { const m = $('#join-msg'); if (!m) return; m.textContent = t || ''; m.classList.toggle('form-msg--err', !!bad); };
@@ -65,6 +71,8 @@
 
   async function unlock(session, justNow) {
     document.body.classList.add('signed-in');
+    const give = $('#recipe-shout [data-shout]');
+    if (give) give.onclick = () => U.startShout(give, id, session.user && session.user.email);
     if (justNow) { const d = $('#recipe-done'); if (d) d.hidden = false; }
     if (!lock) return;
     const box = $('#recipe-full');

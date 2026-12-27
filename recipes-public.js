@@ -17,7 +17,8 @@ const RECIPES = [
     "dateAdded": "2026-10-13",
     "tags": [
       "chocolate"
-    ]
+    ],
+    "label": "No refined sugar"
   },
   {
     "id": "protein-jellies",
@@ -36,7 +37,8 @@ const RECIPES = [
     "dateAdded": "2026-10-13",
     "tags": [
       "protein"
-    ]
+    ],
+    "label": "42g protein a batch"
   },
   {
     "id": "creme-brulee",
@@ -55,7 +57,8 @@ const RECIPES = [
     "dateAdded": "2026-10-13",
     "tags": [
       "protein"
-    ]
+    ],
+    "label": "Fooled my family"
   },
   {
     "id": "cheeseburgers",
@@ -76,7 +79,8 @@ const RECIPES = [
     "tags": [
       "protein",
       "mains"
-    ]
+    ],
+    "label": "38g of protein"
   },
   {
     "id": "protein-waffles",
@@ -96,7 +100,8 @@ const RECIPES = [
     "tags": [
       "protein",
       "breakfast"
-    ]
+    ],
+    "label": "Kid approved"
   },
   {
     "id": "lamb-chimichurri",
@@ -116,7 +121,8 @@ const RECIPES = [
     "tags": [
       "light",
       "mains"
-    ]
+    ],
+    "label": "Goes on everything"
   },
   {
     "id": "pb-replacement",
@@ -135,7 +141,8 @@ const RECIPES = [
     "dateAdded": "2026-10-15",
     "tags": [
       "light"
-    ]
+    ],
+    "label": "Half a gram of fat"
   },
   {
     "id": "choc-mousse",
@@ -155,7 +162,8 @@ const RECIPES = [
     "tags": [
       "protein",
       "chocolate"
-    ]
+    ],
+    "label": "49g of protein"
   },
   {
     "id": "chia-lemon-creatine-tonic",
@@ -175,7 +183,8 @@ const RECIPES = [
     "tags": [
       "light",
       "smoothies"
-    ]
+    ],
+    "label": "5 minute drink"
   },
   {
     "id": "cacao-chia-pumpkin-smoothie",
@@ -201,7 +210,8 @@ const RECIPES = [
       "omega",
       "breakfast",
       "smoothies"
-    ]
+    ],
+    "label": "43g of protein"
   },
   {
     "id": "spiced-pumpkin-latte-creami",
@@ -220,7 +230,8 @@ const RECIPES = [
     "dateAdded": "2026-10-18",
     "tags": [
       "protein"
-    ]
+    ],
+    "label": "Tastes like cheating"
   },
   {
     "id": "zooper-dooper-protein-pops",
@@ -239,7 +250,8 @@ const RECIPES = [
     "dateAdded": "2026-10-20",
     "tags": [
       "light"
-    ]
+    ],
+    "label": "The kids go wild"
   },
   {
     "id": "blackberry-magnesium-smoothie",
@@ -264,7 +276,8 @@ const RECIPES = [
       "fibre",
       "breakfast",
       "smoothies"
-    ]
+    ],
+    "label": "250mg magnesium"
   },
   {
     "id": "quick-set-chia-seed-wraps",
@@ -288,7 +301,8 @@ const RECIPES = [
       "omega",
       "light",
       "mains"
-    ]
+    ],
+    "label": "2g net carbs"
   },
   {
     "id": "chia-oats-bowl",
@@ -313,7 +327,8 @@ const RECIPES = [
       "fibre",
       "omega",
       "breakfast"
-    ]
+    ],
+    "label": "Prep 3 in one go"
   },
   {
     "id": "strawberry-chia-pudding",
@@ -337,7 +352,8 @@ const RECIPES = [
       "fibre",
       "omega",
       "breakfast"
-    ]
+    ],
+    "label": "Only 3 ingredients"
   },
   {
     "id": "chia-pita-pocket",
@@ -361,7 +377,8 @@ const RECIPES = [
       "omega",
       "light",
       "mains"
-    ]
+    ],
+    "label": "Only 2 ingredients"
   },
   {
     "id": "pre-workout-rice-cake-banana",
@@ -380,7 +397,8 @@ const RECIPES = [
     "dateAdded": "2026-10-27",
     "tags": [
       "light"
-    ]
+    ],
+    "label": "My pre-gym snack"
   },
   {
     "id": "chia-seed-doritos",
@@ -399,7 +417,8 @@ const RECIPES = [
     "dateAdded": "2026-10-27",
     "tags": [
       "omega"
-    ]
+    ],
+    "label": "Chip craving, sorted"
   },
   {
     "id": "microwave-brownie",
@@ -419,7 +438,8 @@ const RECIPES = [
     "tags": [
       "chocolate",
       "light"
-    ]
+    ],
+    "label": "One mug, no oven"
   },
   {
     "id": "homemade-protein-powder",
@@ -440,7 +460,8 @@ const RECIPES = [
       "magnesium",
       "protein",
       "powder"
-    ]
+    ],
+    "label": "Packed with minerals"
   },
   {
     "id": "strawberry-date-chia-jam",
@@ -461,7 +482,8 @@ const RECIPES = [
     "tags": [
       "calm",
       "breakfast"
-    ]
+    ],
+    "label": "No added sugar"
   },
   {
     "id": "magnesium-chocolate-bar",
@@ -481,7 +503,8 @@ const RECIPES = [
     "tags": [
       "magnesium",
       "chocolate"
-    ]
+    ],
+    "label": "Only 3 ingredients"
   },
   {
     "id": "thick-dreamy-hot-chocolate",
@@ -501,7 +524,8 @@ const RECIPES = [
     "tags": [
       "chocolate",
       "light"
-    ]
+    ],
+    "label": "Only 45 calories"
   },
   {
     "id": "chocolate-psyllium-mug-cake",
@@ -524,7 +548,8 @@ const RECIPES = [
       "chocolate",
       "light",
       "breakfast"
-    ]
+    ],
+    "label": "Cooks in 60 seconds"
   },
   {
     "id": "magnesium-smoothie-cacao-nib",
@@ -549,7 +574,8 @@ const RECIPES = [
       "fibre",
       "breakfast",
       "smoothies"
-    ]
+    ],
+    "label": "256mg magnesium"
   },
   {
     "id": "two-ingredient-protein-powder",
@@ -570,7 +596,8 @@ const RECIPES = [
       "protein",
       "chocolate",
       "powder"
-    ]
+    ],
+    "label": "No tub, no long label"
   },
   {
     "id": "magnesium-hot-chocolate-powder",
@@ -592,7 +619,8 @@ const RECIPES = [
       "calm",
       "chocolate",
       "light"
-    ]
+    ],
+    "label": "Over 8,000 comments"
   },
   {
     "id": "flourless-banana-bread-mug",
@@ -614,7 +642,8 @@ const RECIPES = [
       "fibre",
       "light",
       "breakfast"
-    ]
+    ],
+    "label": "No flour, one mug"
   },
   {
     "id": "the-og-chia-hot-chocolate",
@@ -636,7 +665,8 @@ const RECIPES = [
       "omega",
       "chocolate",
       "light"
-    ]
+    ],
+    "label": "My very first recipe"
   },
   {
     "id": "protein-magnesium-drink",
@@ -659,7 +689,8 @@ const RECIPES = [
       "fibre",
       "omega",
       "chocolate"
-    ]
+    ],
+    "label": "280mg magnesium"
   },
   {
     "id": "chia-matcha-thick-drink",
@@ -680,7 +711,8 @@ const RECIPES = [
       "calm",
       "fibre",
       "omega"
-    ]
+    ],
+    "label": "No added sugar"
   },
   {
     "id": "chia-matcha-latte",
@@ -701,7 +733,8 @@ const RECIPES = [
       "calm",
       "fibre",
       "omega"
-    ]
+    ],
+    "label": "4g of omega 3"
   },
   {
     "id": "overnight-magnesium-chocolate-ice-cream",
@@ -723,7 +756,8 @@ const RECIPES = [
       "fibre",
       "omega",
       "chocolate"
-    ]
+    ],
+    "label": "14g of fibre a serve"
   },
   {
     "id": "five-minute-overnight-oats-bowl",
@@ -746,7 +780,8 @@ const RECIPES = [
       "fibre",
       "omega",
       "breakfast"
-    ]
+    ],
+    "label": "Ready in 5 minutes"
   }
 ];
 // The big three, the free recipe, the filters and the row order.

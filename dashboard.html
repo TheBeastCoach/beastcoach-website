@@ -506,11 +506,11 @@
     </div>
     <div class="donate-card" id="donate-card">
       <div class="donate-row">
-        <p id="donate-text"><strong>Everything here is free.</strong> If it's helped you, a one-off $5 donation helps pay for building and maintaining these tools and creating new recipes.</p>
-        <button type="button" class="btn-primary" id="donate-btn">Donate $5 once</button>
+        <p id="donate-text"><strong>Shout me the ingredients?</strong> Everything here is free, and always will be. If it's helped you, you can chip in $5 towards testing the next recipe. No pressure at all.</p>
+        <button type="button" class="btn-primary" id="donate-btn">Chip in $5</button>
       </div>
       <div class="donate-confirm" id="donate-confirm" hidden>
-        <p>You'll go to Stripe's secure checkout for a single $5 AUD donation. It doesn't unlock anything, and everything here stays free.</p>
+        <p>You'll go to Stripe's secure checkout for one $5 AUD payment. It never repeats, and everything here stays free either way.</p>
         <button type="button" class="btn-primary" id="donate-go">Continue to checkout</button>
         <button type="button" class="donate-cancel" id="donate-cancel">Cancel</button>
       </div>
@@ -710,6 +710,7 @@
       <div id="recipe-hero-placeholder" hidden></div>
     </div>
     <h1 class="h-display rpage-t" id="recipe-title"></h1>
+    <span class="rpage-tag" id="recipe-label"></span>
     <p class="rpage-l" id="recipe-desc"></p>
     <div id="recipe-macros"></div>
     <div id="recipe-badges"></div>
@@ -726,6 +727,7 @@
       <button class="btn-primary" id="add-to-list-btn">Add to shopping list</button>
       <button class="btn-primary btn-outline" id="print-recipe-btn"><svg class="print-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Print Recipe</button>
     </div>
+    <div id="recipe-shout"></div>
     <section class="rrow" id="recipe-more-like"></section>
   </section>
 
@@ -1016,6 +1018,10 @@ function openRecipe(id) {
   else { hero.removeAttribute("src"); hero.hidden = true; heroPlaceholder.hidden = false; }
   document.getElementById("recipe-title").textContent = r.title;
   document.getElementById("recipe-desc").textContent = r.line || "";
+  document.getElementById("recipe-label").textContent = r.label || "";
+  const shout = document.getElementById("recipe-shout");
+  shout.innerHTML = RecipeUI.shout();
+  shout.querySelector("[data-shout]").onclick = (e) => RecipeUI.startShout(e.currentTarget, id, currentUser && currentUser.email);
   document.getElementById("recipe-badges").innerHTML = badgeRowHTML(r);
   document.getElementById("recipe-macros").innerHTML = macroTilesHTML(r);
   document.getElementById("recipe-more-like").innerHTML = moreLikeHTML(r);
@@ -1694,7 +1700,7 @@ async function checkDonation(user) {
     const banner = document.createElement("p");
     banner.className = "form-msg visible";
     banner.style.marginBottom = "16px";
-    banner.textContent = "Thanks, your donation went through. Stripe will email you a receipt.";
+    banner.textContent = "Thank you, legend. Your $5 goes towards testing the next recipe. Stripe will email you a receipt.";
     document.getElementById("dash-greeting").insertAdjacentElement("afterend", banner);
     params.delete("donation");
     const q = params.toString();
@@ -1711,7 +1717,7 @@ async function checkDonation(user) {
     if (error) { console.error("Donation check failed:", error); return; }
     if (data && data.length > 0) {
       // Already donated: same card and button, thank-you wording
-      document.getElementById("donate-text").innerHTML = "<strong>Thanks for your support.</strong> If you'd like to chip in again, a one-off $5 helps keep these tools and recipes coming.";
+      document.getElementById("donate-text").innerHTML = "<strong>You've already chipped in. Thank you, legend.</strong> If you'd like to do it again, $5 goes towards testing the next recipe.";
     }
   } catch (err) {
     console.error("Donation check failed:", err);

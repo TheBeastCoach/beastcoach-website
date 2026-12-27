@@ -61,6 +61,7 @@ function publicRecord(r) {
     healthScore: r.healthScore == null ? null : r.healthScore,
     dateAdded: r.dateAdded || null,
     tags: tagsOf(r),
+    label: PAGE.labels[r.id] || null,
   };
 }
 
@@ -170,7 +171,7 @@ const SCRIPTS = `<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 // Why the recipes are locked, in Stefan's words. It sits right above the sign-up, so it is read first.
 const WHY = `<img src="/recipe-img/t/stefan.webp" alt="Stefan" width="56" height="56">
-      <div><p><b>These are my own recipes.</b> Some of them cost me $100 to make. I film every one, then keep refining it until I get it right. All I ask for is your email.</p>`;
+      <div><p><b>These recipes are my pride and joy.</b> They take a long time to refine, and they cost real money to test and make sure they're good. All I ask in return is your email. They're always free.</p>`;
 
 function joinPanel(title, button) {
   return `<section class="rjoin only-out" id="join" aria-labelledby="join-title">
@@ -204,7 +205,7 @@ function moreLike(r, list) {
 function teaserPage(r, site, list) {
   const title = escapeHtml(r.title), free = r.id === PAGE.free;
   const sentence = teaserLine(r), n = (r.ingredients || []).length, m = (r.instructions || []).length;
-  const metaDesc = free ? `${r.title}: the full recipe, free. ${sentence}` : `Recipe preview: ${r.title}. ${sentence} Sign up free to get the full recipe.`;
+  const metaDesc = free ? `${r.title}: a sneak peek at the full recipe. ${sentence}` : `Recipe preview: ${r.title}. ${sentence} Sign up free to get the full recipe.`;
   const pub = publicRecord(r);
   return `<!DOCTYPE html>
 <html lang="en">
@@ -223,7 +224,7 @@ ${site.header}
 <main class="rpage">
   <div class="rpage-ph"><a class="rback" href="/recipes">${U.ic('back')}All recipes</a>${r.image ? `<img src="${escapeHtml(assetPath(r.image))}" alt="${title}" fetchpriority="high">` : U.photo(r)}</div>
   <h1 class="h-display rpage-t">${title}</h1>
-  ${free ? '<span class="rpage-free">Free recipe, on me</span>' : ''}
+  ${free ? '<span class="rpage-free only-out">Sneak peek: every recipe looks like this</span>' : PAGE.labels[r.id] ? `<span class="rpage-tag">${escapeHtml(PAGE.labels[r.id])}</span>` : ''}
   <p class="rpage-l">${escapeHtml(sentence)}</p>
   <div id="recipe-numbers">${U.numbers(free ? r : pub)}</div>
   <div class="rdone" id="recipe-done" hidden>You're in. Every recipe is unlocked for you now, on this page and in your dashboard.</div>
@@ -236,6 +237,7 @@ ${free ? `  <div id="recipe-full">${U.full(r)}</div>
     ${joinPanel('Unlock this recipe', 'Unlock it free')}
   </div>`}
   <div class="ractions only-in"><a class="btn-outline" href="/dashboard#recipe=${escapeHtml(r.id)}">Rate it, print it or add it to your shopping list</a></div>
+  <div class="only-in" id="recipe-shout">${U.shout()}</div>
   ${moreLike(r, list)}
 </main>
 ${free ? '' : `<div class="rstick only-out"><a class="btn-primary" href="#join">${U.ic('lock')}Unlock this recipe free</a></div>`}
@@ -305,6 +307,7 @@ function main() {
   const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dupes.length) problems.push('duplicate ids: ' + dupes.join(', '));
   for (const h of PAGE.hero) if (!(recipes.find(r => r.id === h.id) || {}).image) problems.push('recipes-page.json: big recipe "' + h.id + '" is missing or has no photo');
+  for (const r of recipes) if (!PAGE.labels[r.id]) problems.push('recipes-page.json: "' + r.id + '" has no little tag in labels');
   if (!ids.includes(PAGE.free)) problems.push('recipes-page.json: free recipe "' + PAGE.free + '" does not exist');
   for (const k of Object.keys(PAGE.tags)) for (const id of PAGE.tags[k].ids || []) if (!ids.includes(id)) problems.push('recipes-page.json: ' + k + ' lists "' + id + '", which does not exist');
   for (const r of recipes) if (r.image && !fs.existsSync(path.join(ROOT, U.thumb(r.image)))) problems.push(r.id + ': small photo missing, run sh scripts/build-recipe-thumbs.sh');

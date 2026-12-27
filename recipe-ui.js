@@ -47,7 +47,7 @@
   }
   function card(r, o) {
     o = o || {};
-    const inner = '<span class="rc-ph">' + photo(r) + (o.free ? '<em class="rc-free">Free</em>' : '') + '</span><span class="rc-name">' + esc(r.title) + '</span><span class="rc-facts">' + esc(facts(r, o.tags)) + '</span>';
+    const inner = '<span class="rc-ph">' + photo(r) + (o.free ? '<em class="rc-tag peek">Sneak peek</em>' : r.label ? '<em class="rc-tag">' + esc(r.label) + '</em>' : '') + '</span><span class="rc-name">' + esc(r.title) + '</span><span class="rc-facts">' + esc(facts(r, o.tags)) + '</span>';
     const data = ' data-id="' + esc(r.id) + '" data-tags="' + esc((r.tags || []).join(',')) + '"';
     return o.pick
       ? '<div class="rc" data-recipe="' + esc(r.id) + '"' + data + '><a class="rc-go" href="#" role="button">' + inner + '</a><button type="button" class="rc-pick' + (o.picked ? ' on' : '') + '" data-select="' + esc(r.id) + '" aria-pressed="' + !!o.picked + '" aria-label="' + (o.picked ? 'Take ' : 'Add ') + esc(r.title) + (o.picked ? ' off' : ' to') + ' your shopping list">' + (o.picked ? '&check;' : '+') + '</button></div>'
@@ -89,5 +89,18 @@
   // His word is left out when it only repeats the line already under the name.
   const same = r => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').slice(0, 45); return !r.blurb || k(r.blurb) === k(r.teaser || r.desc); };
   const full = r => (same(r) ? '' : word(r.blurb)) + ingredients(r) + method(r) + extra(r);
-  return { ic, esc, tidy, num, src, thumb, numbers, photo, card, rows, chips, newest, ingredients, method, extra, word, full, facts };
+  // The donation. It only shows under a recipe someone has already opened, never beside the sign-up.
+  const shout = thanks => '<section class="rshout"><h2>' + (thanks ? 'Thank you, legend' : 'Shout me the ingredients?') + '</h2><p>' + (thanks ? 'Your $5 goes towards testing the next recipe. Stripe will email you a receipt, and you won\'t be charged again.' : 'Every recipe here is free, and always will be. If one of them has earned a spot in your kitchen, you can chip in $5 towards testing the next one. No pressure at all.') + '</p>' +
+    (thanks ? '' : '<button type="button" class="btn-outline" data-shout>Chip in $5</button><p class="rshout-s" role="status">One $5 AUD payment through Stripe. It never repeats.</p>') + '</section>';
+  async function startShout(btn, id, email) {
+    const was = btn.textContent, note = btn.parentNode.querySelector('.rshout-s');
+    btn.disabled = true; btn.textContent = 'Opening checkout…';
+    try {
+      const r = await fetch('/api/create-support-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email || undefined, from: 'recipe', recipe: id }) });
+      const j = await r.json();
+      if (!r.ok || !j.url) throw new Error('checkout');
+      location.href = j.url;
+    } catch (e) { note.textContent = 'Checkout did not open, and you have not been charged. Please try again in a moment.'; btn.disabled = false; btn.textContent = was; }
+  }
+  return { shout, startShout, ic, esc, tidy, num, src, thumb, numbers, photo, card, rows, chips, newest, ingredients, method, extra, word, full, facts };
 });

@@ -43,6 +43,7 @@ Run these from the repo root, in this order.
 1. Edit `private/recipes-full.json`. Add the new object, or change an existing one. Keep the JSON valid.
 2. Add the photo to `recipe-img/` (a `.jpg`, named after the slug). Set `image` to match.
    Then make its small version: `sh scripts/build-recipe-thumbs.sh`. Without it the build stops.
+   Give it a little tag in `labels` in `private/recipes-page.json` (about 20 characters, and true: "Ready in 5 minutes").
    Add the recipe's id to the filters it belongs in, in `private/recipes-page.json` (magnesium, anti-inflammatory
    foods, high protein and so on). That file also sets the big three on /recipes and the one free recipe.
    They only change when Stefan says so.

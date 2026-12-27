@@ -63,7 +63,7 @@ test('every recipe is still on the list, and every one but the free one is locke
     assert.ok(list.includes('href="/recipes/' + r.id + '"'), r.id);
     const p = read('recipes/' + r.id + '.html');
     assert.equal(p.includes('id="recipe-lock"'), r.id !== PAGE.free, r.id);
-    assert.ok(p.indexOf('cost me $100') > 0 && p.indexOf('cost me $100') < p.indexOf('id="join-up"'), r.id + ' reason first');
+    assert.ok(p.indexOf('my pride and joy') > 0 && p.indexOf('my pride and joy') < p.indexOf('id="join-up"'), r.id + ' reason first');
     assert.doesNotMatch(p.replace(/<script[\s\S]*?<\/script>/g, ''), /[–—]/, r.id + ' no long dashes');
   }
   assert.ok(read('recipes/' + PAGE.free + '.html').includes('class="rsteps"'), 'the free one has its method');
@@ -170,4 +170,47 @@ test('the dashboard: filters, shopping list, the full recipe and a link straight
   await page.evaluate(() => { showView('recipe-book'); return renderRecipeBook(); });
   assert.equal(await page.locator('#recipe-book-body .book-recipe').count(), FULL.length);
   await close(page);
+});
+
+test('every recipe has a short, true little tag, and nothing says "free recipe"', () => {
+  const f = id => FULL.find(r => r.id === id), L = PAGE.labels;
+  for (const r of FULL) { assert.ok(L[r.id] && L[r.id].length <= 22, r.id); assert.doesNotMatch(read('recipes/' + r.id + '.html'), /free recipe/i); }
+  assert.doesNotMatch(read('recipes.html'), /free recipe/i);
+  for (const id in L) {
+    let m;
+    if ((m = /^(\d+)g (?:of )?protein/.exec(L[id]))) assert.equal(Math.round(f(id).protein), +m[1], id);
+    if ((m = /^(\d+)g of fibre/.exec(L[id]))) assert.equal(f(id).fibre, +m[1], id);
+    if ((m = /^Only (\d) ingredients/.exec(L[id]))) assert.equal(f(id).ingredients.length, +m[1], id);
+    if ((m = /^Only (\d+) calories/.exec(L[id]))) assert.equal(f(id).kcal, +m[1], id);
+    if ((m = /^(\d+)mg magnesium/.exec(L[id]))) assert.match(JSON.stringify(f(id)), new RegExp(m[1] + 'mg'), id);
+  }
+});
+
+test('chipping in: hidden until a recipe is open, comes back to that recipe, and thanks them once', SKIP, async () => {
+  let page = await open('/recipes/' + LOCKED);
+  assert.equal(await page.locator('.rshout').isVisible(), false);
+  await close(page);
+  page = await open('/recipes/' + LOCKED, { in: true });
+  let body = null;
+  await page.route('**/api/create-support-checkout', r => { body = r.request().postDataJSON(); return r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }); });
+  await page.click('[data-shout]'); await page.waitForTimeout(200);
+  assert.deepEqual(body, { email: 'sam@example.com', from: 'recipe', recipe: LOCKED });
+  assert.match(await page.textContent('.rshout-s'), /not been charged/);
+  await close(page);
+  page = await open('/recipes/' + LOCKED + '?donation=thanks', { in: true });
+  assert.match(await page.textContent('.rshout'), /Thank you/);
+  assert.equal(await page.evaluate(() => location.search), '');
+  await close(page);
+});
+
+test('the checkout returns to the recipe, and never to an address someone made up', async () => {
+  const handler = require('../api/create-support-checkout.js'), old = global.fetch, key = process.env.STRIPE_SECRET_KEY;
+  process.env.STRIPE_SECRET_KEY = 'x'; let sent;
+  global.fetch = async (u, o) => { sent = new URLSearchParams(o.body); return { ok: true, json: async () => ({ url: 'https://checkout' }) }; };
+  const call = async body => { await handler({ method: 'POST', headers: { origin: 'https://www.beastcoach.fit' }, body }, { status() { return this; }, json() { return this; } }); return [sent.get('success_url'), sent.get('cancel_url'), sent.get('line_items[0][price_data][unit_amount]')]; };
+  try {
+    assert.deepEqual(await call({ from: 'recipe', recipe: LOCKED }), ['https://www.beastcoach.fit/recipes/' + LOCKED + '?donation=thanks', 'https://www.beastcoach.fit/recipes/' + LOCKED, '500']);
+    assert.match((await call({ from: 'recipe', recipe: '../../evil.com' }))[0], /\/beast-challenge\?support=thanks$/);
+    assert.match((await call({ from: 'dashboard' }))[0], /\/dashboard\?donation=thanks$/);
+  } finally { global.fetch = old; if (key === undefined) delete process.env.STRIPE_SECRET_KEY; else process.env.STRIPE_SECRET_KEY = key; }
 });
