@@ -122,3 +122,10 @@ From Stefan's own icon set (the designer handover, December 2026).
 - Each nutrient always has the same colour: protein `--lime`, carbs #38BDF8, fat #FBBF24, fibre #A78BFA. In My Coach these replace the lime and amber "on target" bars for nutrients. Steps keep lime and amber.
 - Other tile colours: pink #F472B6 (meals, fruit), green #4ADE80 (Meal Builder, vegetables, lunch).
 - The day's calories are the logo ring with the dot leading the line, in flat lime (amber when more than 10% over). The gradient stays for the logo, wordmark and loader.
+
+## Beast Challenge (/beast-challenge)
+
+- Same icon rules as My Coach. Each habit keeps one colour everywhere: steps and protein `--lime`, workout and water #38BDF8, meals #F472B6, sleep #A78BFA, alcohol-free #4ADE80. Streaks and badges are `--amber`.
+- The road (`road()`) is the challenge's own signature: tarmac, a dashed line, lime for what has been walked, and a white dot for the person. Use it for the route only.
+- Scores use the logo ring as a meter (`meter()`), and streak badges are the logo ring in amber (`medal()`).
+- Three tabs in a fixed menu at the bottom. It is drawn once, outside the part of the page that redraws.
