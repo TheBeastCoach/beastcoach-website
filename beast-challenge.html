@@ -494,6 +494,223 @@ body.inapp{background:var(--ground)}
 .d .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .faq summary{min-height:44px;display:flex;align-items:center}
 .disclaimer a{display:inline-flex;align-items:center;min-height:44px}
+/* ==========================================================================
+   Look and feel, December 2026. One colour per habit, the road, the logo ring as a meter, and the menu at the bottom.
+   ========================================================================== */
+.ic{width:24px;height:24px;flex:none;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.h-steps{--h:var(--lime)}.h-workout{--h:#38BDF8}.h-calories{--h:#F472B6}.h-protein{--h:var(--lime)}.h-water{--h:#38BDF8}.h-sleep{--h:#A78BFA}.h-alcohol{--h:#4ADE80}
+.d .ico{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--h,var(--lime)) 15%,var(--surface));color:var(--h,var(--lime))}
+.d .ico svg{stroke:none}
+.d .label{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--muted)}
+.d .label .ic{width:20px;height:20px;color:var(--lime)}
+.panel>.label,.supportbox>.label{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700}
+.wrap{padding-top:8px}
+.app-bar{height:52px}
+.btn.line{background:transparent;color:var(--ink);border:2px solid var(--line-strong)}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn.big{min-height:54px;font-size:17px}
+/* The menu */
+.bcnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ground-alt);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bcnav[hidden]{display:none}
+.bcnav>div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.bcnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;background:none;border:0;color:var(--muted);font:700 13px var(--body);cursor:pointer;touch-action:manipulation}
+.bcnav button[aria-current]{color:var(--lime)}
+body.inapp .site-footer{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body.inapp .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+body:has(.ob) .toast,body:has(.sheetfoot) .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.toast{width:max-content;border-radius:18px;text-align:center}
+/* The road */
+.roadx{position:relative;height:30px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 9px,#4A4D3E 9px 21px) 0 50%/auto 2px no-repeat,var(--ground);border:1px solid var(--line-strong)}
+.roadx i{position:absolute;inset:-1px auto -1px -1px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(11,12,10,.42) 9px 21px) 0 50%/auto 2px no-repeat,var(--lime)}
+.roadx b{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--ground);transform:translate(-50%,-50%)}
+/* The ring */
+.meter{position:relative;flex:none;width:118px;aspect-ratio:1}
+.meter svg{display:block;width:100%;height:100%;overflow:visible}
+.meter circle{fill:none;stroke-width:8}
+.meter .mt{stroke:var(--line)}.meter .mf{stroke:var(--lime);stroke-linecap:round}
+.meter .mg{fill:var(--surface);stroke:none}.meter .md{fill:var(--lime);stroke:none}
+.meter>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.meter b{font-family:var(--display);font-weight:900;font-size:44px;line-height:.9;color:var(--ink)}
+.meter small{font-size:13px;font-weight:600;color:var(--muted)}
+/* Today */
+.d .hello{gap:20px;padding:20px}
+.d .hello h1{font-size:38px;margin:0;overflow-wrap:anywhere}
+.d .hello p{margin-top:4px;line-height:1.35}
+.d .hello.perfect{border:2px solid transparent;background:linear-gradient(var(--surface-raised),var(--surface-raised)) padding-box,var(--brand-gradient) border-box}
+.d .hello.perfect .mg{fill:var(--surface-raised)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink)}
+.d .facts span{display:inline-flex;align-items:center;white-space:nowrap;gap:4px}
+.d .facts .hot{gap:0}.d .facts .hot .ic{width:18px;height:18px;margin-right:5px;color:var(--amber)}
+.d .why2{font-style:normal;color:var(--ink-soft);padding-left:14px;border-left:3px solid var(--lime)}
+.d .rsign{background:var(--surface);border-color:var(--line)}
+.d .rsign h2{font-size:28px;margin:6px 0 14px}
+.d .rsign .km{margin-top:10px}
+.d .chipk{background:none;padding:0}
+.d .signbody{padding-top:14px}
+.d .rsign .comm{background:var(--surface-raised);border:1px solid var(--line);font-weight:500}
+.d .days{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.d .days button{border:0;background:none;padding:0 4px;color:var(--ink-soft)}
+.d .days button[aria-pressed="true"]{background:var(--lime);color:var(--on-accent)}
+.d .days button:only-child{grid-column:1/-1}
+.d .days button:nth-child(2):last-child{grid-column:2/-1}
+.d .hhead{margin-top:10px}
+.d .hhead h2{font-size:34px}
+.d .count{background:none;padding:0;color:var(--muted)}
+.d .habit{border:1px solid var(--line)}
+.d .habit.done{border-color:var(--line)}
+.d .habit.open{border-color:var(--h)}
+.d .habit.done .ico{background:var(--h);color:var(--on-accent)}
+.d .hrow{padding:14px 14px 14px 12px;gap:13px;min-height:76px;border-radius:20px}
+.d .hrow:focus-visible{outline-offset:-3px}
+.d .hname{font-size:17px}
+.d .meta{line-height:1.35}
+.d .mini{background:var(--line)}
+.d .habit .mini i{background:var(--h)}
+.d .tickx{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:var(--on-accent)}
+.d .habit.done .tickx{background:var(--lime);border-color:var(--lime)}
+.d .tickx .ic{width:18px;height:18px;stroke-width:3}
+.d .chev{width:20px;height:20px}
+.d .pill.rest{background:none;border:1px solid var(--line-strong);color:var(--muted);font-size:13px;padding:1px 9px}
+.d .tog{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:98px;border:2px solid var(--line-strong);background:none}
+.d .tog .ic{width:18px;height:18px;stroke-width:3}
+.d .tog[aria-pressed="true"]{background:var(--lime);border-color:var(--lime)}
+.d .hint{display:block;background:none;padding:2px 4px;color:var(--muted);font-weight:500;font-size:15px}
+.d .restartx{align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--muted);font-weight:600;font-size:15px;cursor:pointer}
+.d .restartx .ic{width:18px;height:18px}
+/* Inside a habit */
+.d .body{padding:4px 16px 14px}
+.d .fld span{text-transform:none;letter-spacing:0;font-size:15px}
+.d .big{border-width:1px;border-color:var(--line-strong);font-size:52px;min-height:76px}
+.d .quick button,.d .mins button,.d .hq button{background:none;border:1.5px solid var(--line-strong);color:var(--ink)}
+.d .quick button:active{background:var(--surface-raised)}
+.d .mins button[aria-pressed="true"],.d .hq button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.d .sg button,.d .tiles button{border:1.5px solid var(--line-strong);background:none;font-size:16px}
+.d .sg button[aria-pressed="true"],.d .tiles button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.d .small{border:1px solid var(--line-strong);font-size:17px}
+.d .habit .goal .bar i,.d .habit .tot .bar i{background:var(--h)}
+.d .goal.hit .row span:last-child,.d .tot .tag{background:none;padding:0;color:var(--lime)}
+.d .primary{min-height:54px;font-size:17px}
+.d .entry{background:var(--surface-raised);border:1px solid var(--line);color:var(--ink)}
+.d .entry button{background:none;color:var(--muted)}
+.d .glass{border:1.5px solid var(--line-strong);background:none}
+.d .glass .wat{fill:#38BDF8}
+.d .glass[aria-pressed="true"]{border-color:#38BDF8;background:color-mix(in srgb,#38BDF8 10%,var(--surface));color:var(--ink)}
+.d .glass[aria-pressed="true"] .shell{stroke:#38BDF8}
+.d .extra button{background:none;border:1.5px solid var(--line-strong);color:var(--ink)}
+.d .night{background:var(--line)}.d .zone{background:#A78BFA;opacity:.75}.d .moon::after{background:var(--surface)}
+.d .status.ok,.d .status.no{background:none;padding:0}
+.d .sq{border-radius:50%}
+.d .stepper .sq.fill{background:none;border:1.5px solid var(--line-strong);color:var(--ink)}
+/* Progress */
+.d .sum{gap:18px}
+.d .sumtxt h2{font-size:32px;margin-top:6px}
+.d .sumtxt p{font-weight:500;font-size:15px;line-height:1.4}
+.bdgs,.d .bdgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.panel .bdgs{margin-top:4px}
+.bdg,.d .bdg{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--muted)}
+.medal{position:relative;width:100%;max-width:64px;aspect-ratio:1}
+.medal svg{width:100%;height:100%;display:block}
+.medal path{fill:none;stroke:var(--line-strong);stroke-width:9;stroke-linecap:round}.medal circle{fill:var(--line-strong)}
+.medal b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:23px;color:var(--muted)}
+.bdg.on .medal path{stroke:var(--amber)}.bdg.on .medal circle{fill:var(--amber)}.bdg.on .medal b,.bdg.on{color:var(--ink)}
+.d .nbt{font-weight:500;font-size:15px;color:var(--ink-soft)}
+.d .catch{background:var(--surface-raised);border:1px solid var(--line-strong);color:var(--ink)}
+.d .cal{gap:7px}
+.d .cal div{border-radius:12px;border-width:1.5px;min-width:0}
+.d .cal .s1{background:color-mix(in srgb,var(--lime) 18%,var(--surface));color:var(--ink)}
+.d .cal .s2{background:color-mix(in srgb,var(--lime) 48%,var(--surface));color:var(--ink)}
+.d .cal .miss{border:1.5px dashed var(--amber);color:var(--amber)}
+.d .cal .future{border:1.5px solid var(--line);opacity:1;color:var(--muted)}
+.d .cal .today{border:2px solid var(--ink)}
+.d .cal .mark::after{width:7px;height:7px;top:5px;right:5px}
+.d .cal .s2.mark::after,.d .cal .s3.mark::after{background:var(--on-accent)}
+.d{--c1:color-mix(in srgb,var(--lime) 18%,var(--surface));--c2:color-mix(in srgb,var(--lime) 48%,var(--surface))}
+.d .key{font-weight:500}
+.d canvas{border-radius:20px}
+.d .sharebtn{background:var(--lime);color:var(--on-accent);font-size:17px;min-height:54px}
+.d .win{background:none;padding:0;color:var(--ink-soft);font-weight:500;font-size:15px}
+.d .win a{color:var(--lime)!important}
+.d .tiles2 .tile{border:1px solid var(--line);background:var(--surface-raised);min-width:0}
+.d .tile .ico{display:grid;width:38px;height:38px;border-radius:12px;margin-bottom:12px;color:var(--h)}
+.d .tile .ico .ic{width:21px;height:21px}
+.d .tile span{font-weight:500}
+.d .comm{background:var(--surface-raised);border:1px solid var(--line);color:var(--ink-soft);font-weight:500}
+.d .comm b{color:var(--ink)}
+/* Route */
+.d .rt[aria-pressed="true"]{border-color:var(--lime);box-shadow:none;background:color-mix(in srgb,var(--lime) 8%,var(--surface))}
+.d .rt .rh{font-weight:500;font-size:14px}
+.d .here{background:none;color:var(--lime);padding:0}
+.d .lkb{bottom:calc(76px + env(safe-area-inset-bottom,0px));border:1.5px solid var(--lime)}
+.d .back{text-decoration:none}
+.d .meta{font-weight:500}
+/* Meals */
+.d .mcard{border:1px solid var(--line)}
+.d .mpic.drawn{background:color-mix(in srgb,var(--h) 13%,var(--surface));color:var(--h)}
+.d .mtile{justify-content:space-between}
+.d .mtile .ic{width:30px;height:30px;align-self:flex-end}
+.d .mtile b{display:block;color:var(--ink);font-size:46px}
+.d .mtile span{text-transform:none;letter-spacing:0;opacity:1}
+.d .mbadge{text-transform:none;letter-spacing:0;font-size:13px}
+.d .mtxt span,.d .mcount{font-weight:500}
+.d .sheet .mpic.drawn{aspect-ratio:16/7}
+.d .sheet .mtag{text-transform:none;letter-spacing:0;font-size:15px;font-weight:500}
+.d .sheet .mac{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+.d .sheet .tile b{text-transform:none;font-size:34px}
+.d .sheet .word{background:var(--surface);border-left:3px solid var(--lime);border-radius:0 14px 14px 0;color:var(--ink-soft)}
+.d .sheet .word b{text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+.d .dlgbox{border:1px solid var(--line-strong)}
+.d .dlgbox .calc2,.d .dlgbox .warn{border-radius:14px;background:var(--surface-raised);border:1px solid var(--line)}
+.d .dlgbox .calc2{color:var(--ink)}
+/* Intro */
+.hero .art{width:132px;height:132px;display:block}
+.hero .eyebrow{text-transform:none;letter-spacing:0;font-size:15px}
+.hero h1{font-weight:900;font-size:clamp(68px,20vw,96px);line-height:.84}
+.hero p{max-width:none}
+.chips span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px 7px 10px;background:none;color:var(--ink);font-weight:600}
+.chips .ic{width:18px;height:18px;color:var(--h)}
+.route{border-radius:16px;padding:12px 14px}
+.route[aria-pressed="true"]{border-color:var(--lime);box-shadow:none;background:color-mix(in srgb,var(--lime) 8%,var(--surface))}
+.supportbox{border:1px solid var(--line)}
+.donate-mini{border-color:var(--line)}
+.faq summary{list-style:none;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--lime);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+/* Sign-up questions */
+.ob .panel{background:none;border:0;padding:4px 0;gap:16px}
+.ob h2{font-size:42px}
+.ob.d{color:var(--ink-soft);display:block}
+.steps{gap:6px}.steps i{height:6px;border-radius:99px}
+.field label,.field .flabel{font-size:15px;color:var(--ink)}
+.ob .field input,.ob .field select{min-height:52px;font-size:17px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface)}
+.seg button{min-height:50px;font-size:15px;border:1.5px solid var(--line-strong)}
+.seg button[aria-pressed="true"]{background:var(--lime);color:var(--on-accent);border-color:var(--lime)}
+.day-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day-chips button{justify-content:center;padding:0;min-height:44px;border:1.5px solid var(--line-strong);background:none}
+.check{gap:13px;padding:12px 14px;border-radius:18px}
+.check>span:nth-child(2){flex:1;min-width:0;color:var(--ink)}
+.check:has(input:checked){border-color:var(--h);background:color-mix(in srgb,var(--h) 7%,var(--surface))}
+.check input{width:24px;height:24px;accent-color:#C6F432}
+.stat,.ob .stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{font-size:34px;text-transform:none;color:var(--ink)}
+.agree{border-radius:16px;font-size:15px}
+.agree input{width:24px;height:24px;accent-color:#C6F432}
+.ob .navrow{border-top:1px solid var(--line);margin:0 -16px;padding-left:16px;padding-right:16px}
+.ob .navrow .btn{min-height:54px;font-size:17px;flex:0 0 auto;padding:0 26px}
+.ob .navrow .btn:last-child{flex:1}
+.btn.alt{background:none;border:2px solid var(--line-strong)}
+.catchup{background:var(--surface);border:1px solid var(--line-strong);padding:14px 16px}
+.support-mini{border-radius:20px}
+@media (max-width:360px){.meter{width:96px}.meter b{font-size:36px}.d .hello,.d .sum{gap:14px}.d .hello h1{font-size:32px}.d .tog{min-width:80px;padding:0 10px}.d .card{padding:16px}.d .cal{gap:5px}}
+@media (min-width:760px){.bcnav button{flex-direction:row;gap:8px;font-size:15px}}
+.d .btn:not(.alt):not(.line){color:var(--on-accent)}
+.hero h1{font-size:clamp(52px,16.6vw,84px)}
+.d .mini{display:block}
+.d input.big{font-family:var(--display)!important;font-size:52px!important;font-weight:800!important;text-align:center;border-radius:16px;padding:8px 14px}
+.d input.big::placeholder{font-size:34px;color:var(--muted);text-transform:none}
+.d .dlgbox .big{font-size:44px}
+.d .sbtn.solid{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
 </style>
 <script type="application/ld+json" id="seo-jsonld">
 {
@@ -544,6 +761,7 @@ body.inapp{background:var(--ground)}
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 
 <div class="wrap"><div class="app-bar"><button class="nav-logo" id="home" aria-label="Beast Challenge intro page">BEAST <span>CHALLENGE</span></button><button id="signout" hidden>Sign out</button></div><div class="app" id="screen"><p class="loading">Loading…</p></div></div>
+<nav class="bcnav" id="bcnav" aria-label="Beast Challenge" hidden></nav>
 <div id="layer"></div>
 <div id="mlayer"></div>
 
@@ -680,21 +898,30 @@ async function loadCommunity(){
 
 // ---------- screens ----------
 const screen=document.getElementById("screen");
+// The menu is drawn once and only its state changes, so a tap always lands.
+const bcnav=document.getElementById("bcnav");
+function navShow(){
+  const on=document.body.classList.contains("inapp");bcnav.hidden=!on;if(!on)return;
+  if(!bcnav.firstChild){
+    bcnav.innerHTML=`<div>${[["today","Today"],["progress","Progress"],["meals","Meals"]].map(([t,n])=>`<button type="button" data-tab="${t}">${svg(t)}${n}</button>`).join("")}</div>`;
+    bcnav.querySelectorAll("button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  }
+  bcnav.querySelectorAll("button").forEach(b=>{if(b.dataset.tab===(tab==="route"?"today":tab))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+}
 function go(p){page=p;render();window.scrollTo(0,0);if(p==="app")loadCommunity()}
 function render(){
   document.getElementById("signout").hidden=!user;
-  document.body.classList.remove("inapp");
+  document.body.classList.remove("inapp");navShow();
   if(page==="loading"){screen.innerHTML=`<p class="loading">Loading…</p>`;return}
   if(page==="intro"||!S){screen.innerHTML=vIntro();bindIntro();return}
   if(logDay==null)logDay=currentDay();
-  document.body.classList.add("inapp");
+  document.body.classList.add("inapp");navShow();
   const y=window.scrollY;
   screen.innerHTML=`<div class="d">
-   <div class="dband"><div class="dtabs" role="tablist">${[["today","Today"],["progress","Progress"],["meals","Meals"]].map(([t,n])=>`<button role="tab" data-tab="${t}" aria-selected="${t===(tab==="route"?"today":tab)}">${n}</button>`).join("")}</div></div>
    ${finished()?`<div class="catchup"><p><b>Your 30 days are done.</b> Check your Progress tab, share your card, then start another 30 if you want to keep going.</p><button class="btn" data-restart>Start a new 30 days</button></div>`:""}
    ${{today:vToday,route:vRoute,progress:vProgress,meals:vMeals}[tab]()}
    </div>
-   <div class="panel support-mini"><p>This challenge is free, always free. If you'd like to buy me a coffee for the time and knowledge that went into it, it's $5. Totally optional, no obligation. Otherwise, enjoy it.</p><button class="btn accent" data-support>Buy me a coffee ($5)</button></div>
+   <div class="panel support-mini"><p>This challenge is free, always free. If you'd like to buy me a coffee for the time and knowledge that went into it, it's $5. Totally optional, no obligation. Otherwise, enjoy it.</p><button class="btn line" data-support>Buy me a coffee ($5)</button></div>
    <p class="note" style="text-align:center">General information, not medical advice. <button class="linkbtn" data-disclaimer>Read the disclaimer</button></p>`;
   bindApp();
   window.scrollTo(0,y);
@@ -715,20 +942,21 @@ function supportBox(){return `<div class="supportbox">
   <h3>Buy me a coffee?</h3>
   <p>This challenge is free, always free. Making it costs real time and knowledge, so if you want to buy me a coffee, it's $5, but don't feel obligated. Otherwise, enjoy it.</p>
   <div class="facts"><span>$5 AUD, one time only</span><span>Not a subscription</span><span>Doesn't unlock anything</span></div>
-  <button class="btn accent big" data-support>Buy me a coffee ($5)</button>
+  <button class="btn line big" data-support>Buy me a coffee ($5)</button>
   <p class="note">You'll never be charged again. Skipping this changes nothing about your challenge.</p></div>`}
 
 function vIntro(){
   const sample=FEATURED_ROUTES.map(n=>ROUTES.find(r=>r[1]===n)).filter(Boolean);
   const cta=S?"Open my challenge":"Start the challenge, free";
   return `<section class="hero">
+    <img class="art" src="/app-img/art-flag.svg" width="132" height="132" alt="">
     <div class="eyebrow">Free · 30 days · Starts the day you join</div>
-    <h1>Beast<br>Challenge</h1>
+    <h1>Beast<br><span class="text-gradient">Challenge</span></h1>
     <p>Walk 10,000 steps a day to a real destination, log the few habits you pick, and build a streak you can actually see.</p>
-    <div class="road"><i style="width:38%"></i></div>
+    ${road(38)}
     <button class="btn accent big" data-start>${cta}</button>
   </section>
-  <div class="panel donate-mini"><p><b>Free, always free.</b> If you want to buy me a coffee for the time and knowledge behind it, it's $5. No obligation. Otherwise, enjoy it.</p><button class="btn accent" data-support>Buy me a coffee ($5)</button></div>
+  <div class="panel donate-mini"><p><b>Free, always free.</b> If you want to buy me a coffee for the time and knowledge behind it, it's $5. No obligation. Otherwise, enjoy it.</p><button class="btn line" data-support>Buy me a coffee ($5)</button></div>
   <div class="panel"><div class="label">How it works</div>
    <ol class="how">
     <li><div><b>Tell us a bit about you</b><span>Age, height, weight and your day. We work out your calories and protein for you.</span></div></li>
@@ -741,9 +969,9 @@ function vIntro(){
    <div class="routes">${sample.map(r=>`<div class="route" style="cursor:default"><span>${r[1]}<small class="rh">${routeHint(r[2])}</small></span><b>${r[2]} km</b></div>`).join("")}</div>
    <p class="note">City to city routes across Australia, South Africa, the US, Canada and the UK.</p></div>
   <div class="panel"><div class="label">What you can log</div>
-   <div class="chips">${Object.values(ITEMS).map(v=>`<span>${v[0]}</span>`).join("")}</div></div>
+   <div class="chips">${Object.entries(ITEMS).map(([k,v])=>`<span class="h-${k}">${svg(k)}${v[0]}</span>`).join("")}</div></div>
   <div class="panel"><div class="label">Streak badges</div>
-   <div class="badges">${BADGES.map(b=>`<div class="badge on"><div class="disc">${b}</div>${b} days</div>`).join("")}</div>
+   <div class="bdgs">${BADGES.map(b=>`<div class="bdg on">${medal(b)}<span>days</span></div>`).join("")}</div>
    <p class="note">Earned for logging days in a row. Badges show on your share card.</p></div>
   <div class="panel faq"><div class="label">Questions</div>
    <details><summary>Is it really free?</summary><p>Yes, always free. No card needed to join, nothing to cancel. The $5 coffee is entirely optional and never obligated.</p></details>
@@ -760,15 +988,29 @@ function vIntro(){
 const ORDER=["steps","workout","calories","protein","water","sleep","alcohol"];
 const HNAME={steps:"Steps",workout:"Workout",calories:"Log meals",protein:"Protein check",water:"Water",sleep:"Sleep",alcohol:"Alcohol-free"};
 const EXPANDS=["steps","workout","calories","water","sleep"];
+// Outline icons from docs/BRAND.md: 24px grid, 2px stroke, the small solid dot. Each habit keeps its own colour everywhere.
 const ICON={
-  steps:'<path d="M8 3c2 0 3 2 3 4.5S10 11 8 11 5 9.5 5 7.5 6 3 8 3z"/><path d="M16 11c2 0 3 2 3 4.5S18 20 16 20s-3-2-3-4.5 1-4.5 3-4.5z"/>',
-  workout:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
-  calories:'<path d="M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 4.5-3 7.5 0 1.5 1 2.5 3 2.5V21"/>',
-  protein:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
-  water:'<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>',
-  sleep:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-  alcohol:'<path d="M7 3h10l-1 7a4 4 0 0 1-8 0z"/><path d="M12 14v6M8 20h8"/>'
+  steps:'<ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/>',
+  workout:'<rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>',
+  calories:'<path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/>',
+  protein:'<path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/>',
+  water:'<path d="M12 3 C12 3 18 9.4 18 14 A6 6 0 0 1 6 14 C6 9.4 12 3 12 3 Z" stroke="currentColor"/><circle cx="12" cy="15" r="1.9" fill="currentColor" stroke="none"/>',
+  sleep:'<path d="M20 14.5 A8.2 8.2 0 1 1 9.5 4 A6.6 6.6 0 0 0 20 14.5 Z" stroke="currentColor"/><circle cx="18" cy="6" r="1.7" fill="currentColor" stroke="none"/>',
+  alcohol:'<path d="M7 3 H17 L16 10 A4 4 0 0 1 8 10 Z" stroke="currentColor"/><path d="M12 14 V21 M8 21 H16" stroke="currentColor"/><path d="M4 4 L20 20" stroke="currentColor"/>',
+  today:'<path d="M4 10.5 L12 3.5 L20 10.5 V19 A2 2 0 0 1 18 21 H6 A2 2 0 0 1 4 19 Z" stroke="currentColor"/><circle cx="12" cy="14.5" r="1.9" fill="currentColor" stroke="none"/>',
+  progress:'<rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/>',
+  meals:'<path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/>',
+  streak:'<path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/>',
+  redo:'<path d="M21 12 A9 9 0 1 1 18.4 5.6 L21 8.3" stroke="currentColor"/><path d="M21 3.2 V8.3 H15.8" stroke="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+  tick:'<path d="M5 12.5 L10 17.5 L19 7" stroke="currentColor"/>',
+  flag:'<path d="M6 21 V4" stroke="currentColor"/><path d="M6 4.5 L18 8 L6 12 Z" stroke="currentColor"/>'
 };
+const svg=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[k]}</svg>`;
+// The road: tarmac, a dashed line, the part you have walked in lime, and you as the dot from the logo.
+const road=(pct,label)=>`<div class="roadx"${label?` role="img" aria-label="${label}"`:' aria-hidden="true"'}><i style="width:${Math.max(0,Math.min(100,pct)).toFixed(1)}%"></i><b style="left:${Math.max(4,Math.min(96,pct)).toFixed(1)}%"></b></div>`;
+// The logo ring as a meter: the open ring fills and the dot leads it. lead is false when there is nothing yet.
+const meter=(pct,inner,label)=>{const p=Math.max(0,Math.min(1,pct/100)),a=(Math.min(.93,p)+(p>0&&p<1?.06:0))*2*Math.PI-Math.PI/2;
+  return `<div class="meter" role="img" aria-label="${label}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="mt" cx="50" cy="50" r="42"/>${p>0?`<circle class="mf" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${p>=1?100:(Math.min(.93,p)*100).toFixed(1)} 100" transform="rotate(-90 50 50)"/>`:""}${p<1?`<circle class="mg" cx="${(50+42*Math.cos(a)).toFixed(2)}" cy="${(50+42*Math.sin(a)).toFixed(2)}" r="7.5"/><circle class="md" cx="${(50+42*Math.cos(a)).toFixed(2)}" cy="${(50+42*Math.sin(a)).toFixed(2)}" r="5"/>`:""}</svg><div>${inner}</div></div>`};
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const MONTH_KM=STEP_GOAL*M_PER_STEP/1000*30;
 let openHab=null, dSteps=0, dw={where:"Gym",type:"Strength",min:""}, dk="", dSleep=7.5, routeRegion=null, only30=false, signOpen=false, mealProt=false, mealReq=0;
@@ -782,9 +1024,9 @@ function signHTML(){
   const todayKm=((S.logs[currentDay()]||{}).steps||0)*M_PER_STEP/1000;
   const parts=name.split(" → "), hint=routeHint(km);
   return `<section class="rsign${signOpen?" open":""}" aria-label="Your route">
-   <button class="signhead" data-signtoggle aria-expanded="${signOpen}"><div class="srow"><span class="label">Your route</span>${CHEV}</div>
+   <button class="signhead" data-signtoggle aria-expanded="${signOpen}"><div class="srow"><span class="label">${svg("flag")}Your route</span>${CHEV}</div>
     <h2>${esc(name)}</h2>
-    <div class="roadwrap"><div class="rd" role="img" aria-label="${Math.round(pct)} percent of the route"><i style="width:${pct.toFixed(1)}%"></i></div><span class="pin" style="left:${Math.max(3,Math.min(97,pct)).toFixed(1)}%"></span></div>
+    ${road(pct,Math.round(pct)+" percent of the route")}
     ${fin?`<div class="km"><b>You made it. ${km} km done.</b></div>`:`<div class="km"><span><b>${fmt(left)} km</b> to go</span>${todayKm>0&&!finished()?`<span class="chipk">+${todayKm.toFixed(1)} km today</span>`:""}</div>`}
    </button>
    ${fin?`<button class="sbtn solid" data-goroute>Pick a new route</button>`:""}
@@ -874,16 +1116,18 @@ function sleepPanel(){
 }
 function habRow(k,l,due){
   const done=hit(k,l), isDue=due.includes(k), isOpen=openHab===k&&EXPANDS.includes(k);
-  const pill=!isDue&&!done?`<span class="pill rest">Rest day</span>`:`<span class="pill">${done?"Done":"Not yet"}</span>`;
-  const inner=`<span class="htxt"><span class="hname">${HNAME[k]}${pill}</span><span class="meta">${habMeta(k,l)}</span>${k==="steps"?`<span class="mini"><i style="width:${Math.min(100,(l.steps||0)/STEP_GOAL*100)}%"></i></span>`:""}</span>`;
-  const ico=`<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg></span>`;
-  const cls=`habit${done?" done":""}${isOpen?" open":""}`;
+  const pill=!isDue&&!done?`<span class="pill rest">Rest day</span>`:"";
+  const state=`<span class="tickx" aria-hidden="true">${done?svg("tick"):""}</span><span class="vh">${done?"Done":isDue?"Not done yet":""}</span>`;
+  const part=k==="steps"?(l.steps||0)/STEP_GOAL:k==="water"?(l.water||0)/S.targets.water:k==="calories"?kcalTotal(l)/S.targets.calories:null;
+  const inner=`<span class="htxt"><span class="hname">${HNAME[k]}${pill}</span><span class="meta">${habMeta(k,l)}</span>${part==null?"":`<span class="mini"><i style="width:${Math.min(100,part*100).toFixed(1)}%"></i></span>`}</span>`;
+  const ico=`<span class="ico">${svg(k)}</span>`;
+  const cls=`habit h-${k}${done?" done":""}${isOpen?" open":""}`;
   if(EXPANDS.includes(k)){
     const panel={steps:stepsPanel,workout:workoutPanel,calories:mealsPanel,water:waterPanel,sleep:sleepPanel}[k](l);
-    return `<article class="${cls}" data-k="${k}"><button class="hrow" aria-expanded="${isOpen}" data-open="${k}">${ico}${inner}${CHEV}</button>${isOpen?panel:""}</article>`;
+    return `<article class="${cls}" data-k="${k}"><button class="hrow" aria-expanded="${isOpen}" data-open="${k}">${ico}${inner}${state}${CHEV}</button>${isOpen?panel:""}</article>`;
   }
   const on=k==="protein"?!!l.protein:!!l.alcohol;
-  const label=k==="protein"?(on?"Hit it ✓":"I hit it"):(on?"Yes ✓":"Yes");
+  const label=k==="protein"?(on?`${svg("tick")}Hit it`:"I hit it"):(on?`${svg("tick")}Yes`:"Yes");
   return `<article class="${cls}" data-k="${k}"><div class="hrow">${ico}${inner}<div class="ctl"><button class="tog" data-act="${k}" aria-pressed="${on}">${label}</button></div></div></article>`;
 }
 function vToday(){
@@ -894,15 +1138,16 @@ function vToday(){
   const win=fin?[]:[cd,cd-1,cd-2].filter(d=>d>=1);
   const chips=win.map(d=>`<button data-logday="${d}" aria-pressed="${d===logDay}">${dayChip(d,cd)}${d<cd&&!logged(d)?'<i class="dot"></i>':""}</button>`).join("");
   return `<div class="stack">
-   <div class="statbar"><div><span class="chip dark">Day ${cd} of 30</span><span class="chip soft">${st.cur}-day streak</span></div><button class="ghost" data-restart-ask aria-label="Restart challenge">↺ Restart</button></div>
-   <section class="card hello" aria-label="Your score"><div class="ring" role="img" aria-label="Score ${score} out of 100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="44" fill="none" stroke-width="9"/><circle class="fg" cx="50" cy="50" r="44" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="${(276.46*(1-score/100)).toFixed(2)}"/></svg><b><span>${score}</span><small>/ 100</small></b></div>
-    <div><div class="label">${logDay===cd?"Today's score":"Score for "+dayWord(logDay,cd)}</div><h1>Hey ${esc(S.name)}</h1><p>${nHit} of ${nDue} habits done.${nDue&&nHit===nDue?" Perfect day.":""}</p></div></section>
+   <section class="card hello${nDue&&nHit===nDue?" perfect":""}" aria-label="Your score">${meter(score,`<b>${score}</b><small>/ 100</small>`,`Score ${score} out of 100`)}
+    <div><h1>Hey ${esc(S.name)}</h1><p>${logDay===cd?"":"Score for "+dayWord(logDay,cd)+". "}${nHit} of ${nDue} habits done.${nDue&&nHit===nDue?" Perfect day.":""}</p>
+     <div class="facts"><span>Day <b>${cd}</b> of 30</span><span class="hot">${svg("streak")}<b>${st.cur}</b>-day streak</span></div></div></section>
    ${S.why?`<p class="why2">“${esc(S.why)}”</p>`:""}
    ${S.tracked.includes("steps")?signHTML():""}
    ${fin?"":`<div class="days" role="group" aria-label="Choose a day">${chips}</div>
    <div class="hhead"><h2>Log ${dayWord(logDay,cd)}</h2><span class="count">${nHit} of ${nDue} done</span></div>
    <div class="stack" style="gap:10px">${items.map(k=>habRow(k,l,due)).join("")}</div>
-   <div class="hint"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Tap a row to log it.${items.includes("protein")||items.includes("alcohol")?" Protein and Alcohol-free are one tap.":""} You can catch up on the two days before today.</span></div>`}
+   <div class="hint"><span>Tap a row to log it.${items.includes("protein")||items.includes("alcohol")?" Protein and Alcohol-free are one tap.":""} You can catch up on the two days before today.</span></div>`}
+   <button class="restartx" data-restart-ask>${svg("redo")}Restart my challenge</button>
   </div>`;
 }
 function vRoute(){
@@ -922,6 +1167,8 @@ function vRoute(){
    ${pendingRoute!=null?`<div class="lkb" role="region" aria-label="Confirm route"><b>${esc(ROUTES[pendingRoute][1])}</b><button class="no" data-route-cancel>Cancel</button><button class="go" data-route-lock>Lock in route</button></div>`:""}
   </div>`;
 }
+// A streak badge: the open ring and dot from the logo with the number of days inside.
+const medal=b=>`<div class="medal"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55"/><circle cx="73.14" cy="22.42" r="7"/></svg><b>${b}</b></div>`;
 function vProgress(){
   const cd=currentDay(), st=streaks(), fin=finished();let cells="";
   for(let d=1;d<=30;d++){
@@ -935,23 +1182,23 @@ function vProgress(){
   const next=BADGES.find(b=>b>st.best), wk=Math.min(4,Math.ceil(cd/7));
   const missedYest=!fin&&cd>1&&!logged(cd-1);
   return `<div class="stack">
-   <section class="card sum"><div class="sumtxt"><div class="label">Challenge score ${fin?"":"so far"}</div><h2>${days} of ${cd} days logged</h2><p>Days you skip score 0. Catch up on the last two days to lift it.</p></div><div class="bigscore">${challengeScore()}<small>/ 100</small></div></section>
-   <section class="card"><div class="label">Streak</div><h2 style="font-size:30px;margin-top:2px">${st.cur} ${st.cur===1?"day":"days"} in a row</h2><p class="meta" style="font-size:16px;margin-top:4px">Best so far: ${st.best} ${st.best===1?"day":"days"}.</p>
-    <div class="bdgs">${BADGES.map(b=>`<div class="bdg${st.best>=b?" on":""}"><div class="disc">${b}</div>${b} days</div>`).join("")}</div>
+   <section class="card sum"><div class="sumtxt"><div class="label">Challenge score ${fin?"":"so far"}</div><h2>${days} of ${cd} days logged</h2><p>Days you skip score 0. Catch up on the last two days to lift it.</p></div>${meter(challengeScore(),`<b>${challengeScore()}</b><small>/ 100</small>`,`Challenge score ${challengeScore()} out of 100`)}</section>
+   <section class="card"><div class="label">${svg("streak")}Streak</div><h2 style="font-size:30px;margin-top:2px">${st.cur} ${st.cur===1?"day":"days"} in a row</h2><p class="meta" style="font-size:16px;margin-top:4px">Best so far: ${st.best} ${st.best===1?"day":"days"}.</p>
+    <div class="bdgs">${BADGES.map(b=>`<div class="bdg${st.best>=b?" on":""}">${medal(b)}<span>days</span></div>`).join("")}</div>
     ${next?`<div class="nb" role="img" aria-label="${st.cur} of ${next} days"><i style="width:${Math.min(100,st.cur/next*100)}%"></i></div><p class="nbt">${Math.max(1,next-st.cur)} more days in a row for the ${next}-day badge.</p>`:`<p class="nbt">Every badge earned.</p>`}</section>
    <section class="card"><div class="label">Your 30 days</div>
     ${missedYest?`<div class="catch"><span>You missed yesterday. You can still log it.</span><button data-logyest>Log yesterday</button></div>`:""}
     <div class="cal" role="img" aria-label="30 day calendar">${cells}</div>
-    <div class="key"><span><i style="background:var(--c3)"></i>80 or more</span><span><i style="background:var(--c2)"></i>50 to 79</span><span><i style="background:var(--c1)"></i>Under 50</span><span><i style="border-color:var(--amber);border-style:dashed"></i>Not logged</span><span><i style="background:var(--amber);border-radius:50%;width:10px;height:10px"></i>Badge day</span></div></section>
+    <div class="key"><span><i style="background:var(--c3)"></i>80 or more</span><span><i style="background:var(--c2)"></i>50 to 79</span><span><i style="background:var(--c1)"></i>Under 50</span><span><i style="border-color:var(--amber);border-style:dashed"></i>Not logged</span><span><i style="background:var(--amber);border-radius:50%;width:8px;height:8px"></i>Badge day</span></div></section>
    <section class="card"><div class="label">${fin?"Your 30-day":"Week "+wk} share card</div><canvas id="card" width="1080" height="1920" aria-label="Share card preview"></canvas>
     <button class="sharebtn" id="share">Share to story</button>
     <p class="win">Share it to your story, then DM the screenshot to <a href="https://www.instagram.com/stefanhealth_/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">@stefanhealth_</a> on Instagram to stand a chance to win The Discipline Path, worth $37.</p>
     <p class="meta" style="text-align:center;margin:8px 0 0">Your weight never appears on the card.</p></section>
-   <section class="card"><div class="label">Your totals</div><div class="tiles2" style="margin-top:10px"><div class="tile"><b>${Math.round(kmWalked())} km</b><span>walked</span></div><div class="tile"><b>${workouts}</b><span>workouts</span></div><div class="tile"><b>${prot}</b><span>protein days</span></div><div class="tile"><b>${alc}</b><span>alcohol-free days</span></div></div>
+   <section class="card"><div class="label">Your totals</div><div class="tiles2" style="margin-top:10px"><div class="tile h-steps"><span class="ico">${svg("steps")}</span><b>${Math.round(kmWalked())} km</b><span>walked</span></div><div class="tile h-workout"><span class="ico">${svg("workout")}</span><b>${workouts}</b><span>workouts</span></div><div class="tile h-protein"><span class="ico">${svg("protein")}</span><b>${prot}</b><span>protein days</span></div><div class="tile h-alcohol"><span class="ico">${svg("alcohol")}</span><b>${alc}</b><span>alcohol-free days</span></div></div>
     ${communityHTML("comm")}</section>
   </div>`;
 }
-const TILE={breakfast:["#FFC21F","#0B0C0A"],lunch:["#C6F432","#0B0C0A"],dinner:["#3A3D30","#F4F5EE"],snack:["#FF8A2A","#0B0C0A"],smoothie:["#C7C9BE","#0B0C0A"],"protein powder":["#A3A69A","#0B0C0A"]};
+const TILE={breakfast:"#FBBF24",lunch:"#4ADE80",dinner:"#F472B6",snack:"#38BDF8",smoothie:"#A78BFA","protein powder":"#C6F432"};
 const CATNAME={breakfast:"Breakfast",lunch:"Lunch",dinner:"Dinner",snack:"Snack",smoothie:"Smoothie","protein powder":"Protein powder"};
 const tagOf=r=>r.cats.map(c=>CATNAME[c]||c).join(" · ");
 function picHtml(r){
@@ -959,7 +1206,7 @@ function picHtml(r){
   if(r.img)return `<div class="mpic"><img src="${esc(r.img)}" alt="${esc(r.n)}" loading="lazy">${badge}</div>`;
   const c=TILE[r.cats[0]]||TILE.lunch;
   const big=r.k!=null?`<b>${fmt(r.k)}</b><span>kcal</span>`:`<b>${esc(CATNAME[r.cats[0]]||"Recipe")}</b><span>Recipe</span>`;
-  return `<div class="mpic" style="background:${c[0]};color:${c[1]}"><div class="mtile">${big}</div>${badge}</div>`;
+  return `<div class="mpic drawn" style="--h:${c}"><div class="mtile">${svg("meals")}<div>${big}</div></div>${badge}</div>`;
 }
 // Calories and protein for a card line. Only the numbers that are known are shown.
 function nutLine(r){const a=[];if(r.k!=null)a.push(fmt(r.k)+" kcal");if(r.p!=null)a.push(fmt(r.p)+" g protein");return a.length?a.join(" · "):esc(tagOf(r))}
@@ -1097,7 +1344,6 @@ function refreshSleep(){
   screen.querySelectorAll("[data-sq]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sq===dSleep)));
 }
 function bindApp(){
-  screen.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
   screen.querySelectorAll("[data-logday]").forEach(b=>b.onclick=()=>{logDay=+b.dataset.logday;openHab=null;render()});
   screen.querySelectorAll("[data-logyest]").forEach(b=>b.onclick=()=>{logDay=currentDay()-1;setTab("today")});
   screen.querySelectorAll("[data-signtoggle]").forEach(b=>b.onclick=()=>{signOpen=!signOpen;render()});
@@ -1236,23 +1482,35 @@ function drawCard(c){
   const D="'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif",B="'Hanken Grotesk', Arial, sans-serif";
   x.clearRect(0,0,1080,1920);
   x.fillStyle=ink;x.fillRect(0,0,1080,1920);
-  x.fillStyle=panel;x.fillRect(0,0,1080,600);
-  x.fillStyle=lime;x.font=`800 72px ${D}`;x.fillText("BEAST CHALLENGE",80,140);
-  x.fillStyle=cream;x.font=`600 54px ${B}`;x.fillText(`${S.name} · ${finished()?"30 days":"Week "+wk}`,80,225);
-  x.font=`800 250px ${D}`;const sc=String(challengeScore());x.fillText(sc,80,500);const sw=x.measureText(sc).width;
-  x.fillStyle=soft;x.font=`600 54px ${B}`;x.fillText("/100",80+sw+16,500);
+  const lineFit=(t,max,size,wt,fam)=>{do{x.font=`${wt} ${size}px ${fam}`;size-=2}while(x.measureText(t).width>max&&size>24)};
+  // logo and name
+  const g=x.createLinearGradient(80,176,176,80);g.addColorStop(0,"#C6F432");g.addColorStop(.55,"#FFC21F");g.addColorStop(1,"#FF8A2A");
+  x.save();x.translate(76,76);x.scale(1.04,1.04);x.lineCap="round";x.lineWidth=14;x.strokeStyle=g;x.setTransform(1.04,0,0,1.04,76,76);x.stroke(new Path2D("M83.83 37.69 A36 36 0 1 1 56.25 14.55"));x.fillStyle="#FF8A2A";x.fill(new Path2D("M80.14 22.42 A7 7 0 1 1 66.14 22.42 A7 7 0 1 1 80.14 22.42 Z"));x.restore();
+  x.fillStyle=cream;x.font=`900 76px ${D}`;x.fillText("BEAST",204,154);const bw=x.measureText("BEAST ").width;x.fillStyle=lime;x.fillText("CHALLENGE",204+bw,154);
+  x.fillStyle=soft;lineFit(`${S.name} · ${finished()?"30 days done":"Day "+cd+" of 30"}`,920,50,600,B);x.fillText(`${S.name} · ${finished()?"30 days done":"Day "+cd+" of 30"}`,80,252);
+  // the score, in the ring
+  const sc=challengeScore(),p=sc/100,cx=540,cy=590,R=250,lead=Math.min(.94,p);
+  x.lineWidth=44;x.lineCap="round";x.strokeStyle=track;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.stroke();
+  if(p>0){x.strokeStyle=lime;x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+(p>=1?1:lead)*Math.PI*2);x.stroke()}
+  if(p<1){const a=-Math.PI/2+(lead+(p>0?.055:0))*Math.PI*2,dx=cx+R*Math.cos(a),dy=cy+R*Math.sin(a);x.fillStyle=ink;x.beginPath();x.arc(dx,dy,36,0,Math.PI*2);x.fill();x.fillStyle=lime;x.beginPath();x.arc(dx,dy,24,0,Math.PI*2);x.fill()}
+  x.textAlign="center";x.fillStyle=cream;x.font=`900 260px ${D}`;x.fillText(String(sc),cx,cy+76);x.fillStyle=muted;x.font=`600 42px ${B}`;x.fillText("score out of 100",cx,cy+144);x.textAlign="left";
+  // the best streak badge earned so far
   const earned=[...BADGES].reverse().find(b=>st.best>=b);
-  if(earned){const cx=860,cy=380,R=150;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fillStyle=lime;x.fill();x.lineWidth=14;x.strokeStyle=cream;x.stroke();x.fillStyle=ink;x.beginPath();x.arc(cx,cy,R-24,0,Math.PI*2);x.fill();
-    x.fillStyle=lime;x.textAlign="center";x.font=`800 130px ${D}`;x.fillText(String(earned),cx,cy+30);x.fillStyle=cream;x.font=`800 40px ${D}`;x.fillText("DAY STREAK",cx,cy+82);x.textAlign="left"}
-  if(S.tracked.includes("steps")){const [,name,km]=ROUTES[S.route];const done=Math.min(km,kmWalked());
-    x.fillStyle=cream;x.font=`600 46px ${B}`;x.fillText(name,80,720);
-    x.fillStyle=track;x.fillRect(80,760,920,40);x.fillStyle=amber;x.fillRect(80,760,920*done/km,40);
-    x.fillStyle=cream;x.font=`800 90px ${D}`;x.fillText(`${Math.round(done)} / ${km} km`,80,900);}
+  if(earned){const bx=914,by=352,k=1.9;x.save();x.setTransform(k,0,0,k,bx-50*k,by-50*k);x.lineCap="round";x.lineWidth=9;x.strokeStyle=amber;x.stroke(new Path2D("M83.83 37.69 A36 36 0 1 1 56.25 14.55"));x.fillStyle=amber;x.beginPath();x.arc(73.14,22.42,7,0,Math.PI*2);x.fill();x.restore();
+    x.textAlign="center";x.fillStyle=cream;x.font=`800 68px ${D}`;x.fillText(String(earned),bx,by+24);x.fillStyle=soft;x.font=`600 32px ${B}`;x.fillText("day badge",bx,by+118);x.textAlign="left"}
+  // the road
+  if(S.tracked.includes("steps")){const [,name,km]=ROUTES[S.route];const done=Math.min(km,kmWalked()),w=Math.max(30,920*done/km);
+    x.fillStyle=cream;lineFit(name,920,50,700,B);x.fillText(name,80,985);
+    const rr=(X,Y,W2,H,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W2,Y,X+W2,Y+H,r);x.arcTo(X+W2,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W2,Y,r);x.closePath()};
+    x.save();rr(80,1024,920,64,32);x.clip();x.fillStyle=panel;x.fillRect(80,1024,920,64);x.fillStyle=lime;x.fillRect(80,1024,w,64);
+    x.setLineDash([34,26]);x.lineCap="butt";x.lineWidth=6;x.strokeStyle="#5A5E4C";x.beginPath();x.moveTo(80+w+40,1056);x.lineTo(1000,1056);x.stroke();x.strokeStyle="rgba(11,12,10,.45)";x.beginPath();x.moveTo(110,1056);x.lineTo(80+w-40,1056);x.stroke();x.restore();
+    const px=Math.max(112,Math.min(968,80+w));x.fillStyle=ink;x.beginPath();x.arc(px,1056,46,0,Math.PI*2);x.fill();x.fillStyle=cream;x.beginPath();x.arc(px,1056,34,0,Math.PI*2);x.fill();
+    x.fillStyle=cream;x.font=`800 84px ${D}`;const kt=`${Math.round(done)} KM`;x.fillText(kt,80,1192);const kw=x.measureText(kt).width;x.fillStyle=muted;x.font=`600 42px ${B}`;x.fillText(`of ${km} km walked`,80+kw+22,1190);}
   const vals=Object.entries(S.logs).filter(([d])=>d>=1&&d<=30).map(([,l])=>l);
-  const rows=[[`${st.cur}`,"day streak right now"],[`${Array.from({length:cd},(_,i)=>i+1).filter(logged).length} of ${cd}`,"days logged"],[vals.reduce((a,l)=>a+l.workouts.length,0),"workouts"],[vals.filter(l=>l.protein).length,"protein days"]];
-  rows.forEach((r,i)=>{const y=1040+i*150;x.fillStyle=lime;x.font=`800 96px ${D}`;x.fillText(String(r[0]),80,y+70);x.fillStyle=soft;x.font=`500 44px ${B}`;x.fillText(r[1],440,y+60)});
-  x.fillStyle=cream;x.font=`700 52px ${B}`;x.fillText("beastcoach.fit",80,1800);
-  x.fillStyle=muted;x.font=`500 36px ${B}`;x.fillText("Free 30-day challenge · App launching late 2026",80,1860);
+  const rows=[[String(st.cur),"day streak",amber],[`${Array.from({length:cd},(_,i)=>i+1).filter(logged).length} of ${cd}`,"days logged",lime],[String(vals.reduce((a,l)=>a+l.workouts.length,0)),"workouts","#38BDF8"],[String(vals.filter(l=>l.protein).length),"protein days",lime]];
+  rows.forEach((r,i)=>{const X=80+(i%2)*470,Y=1262+Math.floor(i/2)*226;x.fillStyle=panel;x.beginPath();if(x.roundRect)x.roundRect(X,Y,450,200,36);else x.rect(X,Y,450,200);x.fill();x.fillStyle=r[2];x.font=`800 104px ${D}`;x.fillText(r[0].toUpperCase(),X+36,Y+112);x.fillStyle=soft;x.font=`600 40px ${B}`;x.fillText(r[1],X+36,Y+164)});
+  x.fillStyle=cream;x.font=`700 52px ${B}`;x.fillText("beastcoach.fit/beast-challenge",80,1794);
+  x.fillStyle=muted;x.font=`500 36px ${B}`;x.fillText("Free 30-day challenge · App coming early 2027",80,1860);
 }
 
 // ---------- onboarding ----------
@@ -1292,7 +1550,7 @@ function onboarding(){
       <div class="field"><label for="ob-why">Why are you doing this? (optional)</label><input id="ob-why" value="${esc(d.why)}" placeholder="One line, just for you" maxlength="140"></div>
       <div class="field"><label for="ob-found">How did you find us?</label><select id="ob-found">${["Instagram","TikTok","A friend","Other"].map(o=>`<option ${o===d.found?"selected":""}>${o}</option>`).join("")}</select></div>`,
     ()=>`<div class="label">${lab(3)} · What you'll log</div><h2>Pick 3 or 4 to start</h2><p class="note">We've ticked a good starting set for you. You can add more later.</p>
-      <div class="checks">${Object.entries(ITEMS).map(([k,v])=>`<label class="check"><input type="checkbox" data-k="${k}" ${d.tracked.includes(k)?"checked":""}><span><b>${v[0]}</b><small>${v[1]}</small></span></label>`).join("")}</div>`,
+      <div class="checks">${Object.entries(ITEMS).map(([k,v])=>`<label class="check h-${k}"><span class="ico">${svg(k)}</span><span><b>${v[0]}</b><small>${v[1]}</small></span><input type="checkbox" data-k="${k}" ${d.tracked.includes(k)?"checked":""}></label>`).join("")}</div>`,
     ()=>{const c=d.calc=calcTargets(body());const t=d.tracked;
       const cal=d.over.calories??c.target, pro=d.over.protein??c.protein;
       let h=`<div class="label">${lab(4)} · Your numbers</div><h2>Here's what we worked out</h2>
@@ -1370,7 +1628,7 @@ function onboarding(){
     S=profileToState(row);layer.innerHTML="";tab="today";logDay=1;go("app");toast(`Day 1. Let's go, ${d.name}`);
   }
   function draw(){
-    layer.innerHTML=`<div class="ob"><div class="app">${bar()}<div class="panel">${screens[step]()}</div>
+    layer.innerHTML=`<div class="ob d"><div class="app">${bar()}<div class="panel">${screens[step]()}</div>
       <div class="navrow"><button class="btn alt" id="ob-back">${step===first?"Cancel":"Back"}</button><button class="btn" id="ob-next">${step===N-1?"Start day 1":step===0?(d.authMode==="signup"?"Create account":"Log in"):"Next"}</button></div></div></div>`;
     layer.querySelectorAll("[data-seg]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{
       const key=s.dataset.seg;save();d[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;

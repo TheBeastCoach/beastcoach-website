@@ -7,16 +7,21 @@
 // Writes recipes/<id>.html for every recipe, and replaces the block between
 // <!-- recipe-list:start --> and <!-- recipe-list:end --> in recipes.html.
 //
-// Only these fields are ever written to the public pages: title, image, the
-// first sentence of desc, kcal and protein. Ingredients, instructions, blurb,
-// tags, difficulty, fibre, healthScore and dateAdded are never read into the output.
+// Only public fields are ever written to the public pages: title, image, teaser line, numbers with a known basis,
+// tags, and how many ingredients and steps there are. Ingredients, instructions and blurb never are, with one
+// exception: the single free recipe named in private/recipes-page.json, which is printed in full on its own page.
+//
+// private/recipes-page.json holds Stefan's choices: the three big recipes (they never shuffle), the free one,
+// the filters and which recipes are in them, and the order of the swipe rows.
 
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
+const U = require('../recipe-ui.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_FILE = path.join(ROOT, 'private', 'recipes-full.json');
+const PAGE_FILE = path.join(ROOT, 'private', 'recipes-page.json');
+const PAGE = JSON.parse(fs.readFileSync(PAGE_FILE, 'utf8'));
 const PUBLIC_FILE = path.join(ROOT, 'recipes-public.js');
 const LIST_FILE = path.join(ROOT, 'recipes.html');
 const OUT_DIR = path.join(ROOT, 'recipes');
@@ -55,7 +60,17 @@ function publicRecord(r) {
     difficulty: r.difficulty || null,
     healthScore: r.healthScore == null ? null : r.healthScore,
     dateAdded: r.dateAdded || null,
+    tags: tagsOf(r),
+    label: PAGE.labels[r.id] || null,
   };
+}
+
+// A filter lists its recipes by id, or takes every recipe with one of its meals.
+function tagsOf(r) {
+  return Object.keys(PAGE.tags).filter(k => {
+    const t = PAGE.tags[k];
+    return t.ids ? t.ids.includes(r.id) : t.meals.some(m => (r.meal || []).includes(m));
+  });
 }
 
 function teaserLine(r) {
@@ -140,83 +155,149 @@ const VERSION_SCRIPT = `<script>
   })();
   </script>`;
 
-const TEASER_CSS = `<style>
-  /* Recipe teaser pages only. Tokens and shared classes come from /brand.css. */
-  .teaser { max-width: 720px; }
-  .teaser-title { font-size: clamp(44px, 7vw, 68px); margin-bottom: 28px; }
-  .teaser-photo { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); margin-bottom: 24px; background: var(--surface-raised); }
-  .teaser-photo--empty { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
-  .teaser-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 20px; }
-  .teaser-stats span { font-size: 15px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px; }
-  .teaser-desc { margin-bottom: 32px; }
-  .teaser-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-  .teaser-cta .btn-primary { min-height: 52px; }
-  .teaser-back { font-size: 16px; font-weight: 700; color: var(--lime); min-height: 44px; display: inline-flex; align-items: center; }
-</style>`;
-
 const HEAD_LINKS = `  <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/brand.css">`;
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/recipe.css">`;
 
-function teaserPage(r, site) {
-  const title = escapeHtml(r.title);
-  const photo = r.image
-    ? `<img class="teaser-photo" src="${escapeHtml(assetPath(r.image))}" alt="${title}">`
-    : `<div class="teaser-photo teaser-photo--empty">Image coming soon</div>`;
-  const sentence = teaserLine(r);
-  const stats = statsText(r);
-  const metaDesc = `Recipe preview: ${r.title}. ${sentence} Sign up free to get the full recipe.`;
+const SCRIPTS = `<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/recipe-ui.js"></script>
+<script src="/recipes-public.js"></script>
+<script src="/recipe-page.js"></script>`;
+
+// Why the recipes are locked, in Stefan's words. It sits right above the sign-up, so it is read first.
+const WHY = `<img src="/recipe-img/t/stefan.webp" alt="Stefan" width="56" height="56">
+      <div><p><b>These recipes are my pride and joy.</b> They take a long time to refine, and they cost real money to test and make sure they're good. All I ask in return is your email. They're always free.</p>`;
+
+function joinPanel(title, button) {
+  return `<section class="rjoin only-out" id="join" aria-labelledby="join-title">
+    <h2 id="join-title">${title}</h2>
+    <div class="rwhy">${WHY}</div></div>
+    <form id="join-up">
+      <label>First name<input type="text" id="join-name" required autocomplete="given-name"></label>
+      <label>Email<input type="email" id="join-email" required autocomplete="email" inputmode="email"></label>
+      <label>Make a password<input type="password" id="join-password" required minlength="6" autocomplete="new-password"></label>
+      <button type="submit" class="btn-primary">${button}</button>
+    </form>
+    <form id="join-in" hidden>
+      <label>Email<input type="email" id="login-email" required autocomplete="email" inputmode="email"></label>
+      <label>Password<input type="password" id="login-password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn-primary">Log in</button>
+      <p class="rjoin-s"><a href="/dashboard#login">Forgot your password?</a></p>
+    </form>
+    <p class="rjoin-m" id="join-msg" role="status"></p>
+    <button type="button" class="rjoin-sw" id="join-switch">Already signed up? Log in</button>
+    <p class="rjoin-s">Free, no card needed. Here is how I look after your details: <a href="/privacy-policy">privacy</a>.</p>
+  </section>`;
+}
+
+// Three more like this one: the recipes that share the most filters with it.
+function moreLike(r, list) {
+  const mine = tagsOf(r), score = x => tagsOf(x).filter(t => mine.includes(t)).length;
+  const picks = list.filter(x => x.id !== r.id && x.image).sort((a, b) => score(b) - score(a) || String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0, 8);
+  return `<section class="rrow"><div class="rrow-h"><h2>You might like these</h2></div><div class="rrow-s" tabindex="0" role="group" aria-label="You might like these, swipe for more">${picks.map(x => U.card(publicRecord(x), { tags: PAGE.tags, free: x.id === PAGE.free })).join('')}</div></section>`;
+}
+
+function teaserPage(r, site, list) {
+  const title = escapeHtml(r.title), free = r.id === PAGE.free;
+  const sentence = teaserLine(r), n = (r.ingredients || []).length, m = (r.instructions || []).length;
+  const metaDesc = free ? `${r.title}: a sneak peek at the full recipe. ${sentence}` : `Recipe preview: ${r.title}. ${sentence} Sign up free to get the full recipe.`;
+  const pub = publicRecord(r);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 ${GENERATED_MARK}
 ${VERSION_SCRIPT}
 <title>${title}: Beast Coach</title>
 <meta name="description" content="${escapeHtml(metaDesc)}">
 ${HEAD_LINKS}
-${TEASER_CSS}
 </head>
-<body>
+<body data-recipe="${escapeHtml(r.id)}">
 ${site.header}
 
-<main class="section">
-  <div class="wrap teaser">
-    <h1 class="h-display teaser-title">${title}</h1>
-    ${photo}
-    ${stats ? `<p class="teaser-stats"><span>${escapeHtml(stats.calories)}</span><span>${escapeHtml(stats.protein)}</span></p>` : ''}
-    <p class="lede teaser-desc">${escapeHtml(sentence)}</p>
-    <div class="teaser-cta">
-      <a class="btn-primary" href="/dashboard#signup">Sign up free to get the full recipe</a>
-      <a class="teaser-back" href="/recipes">Back to all recipes</a>
-    </div>
-  </div>
+<main class="rpage">
+  <div class="rpage-ph"><a class="rback" href="/recipes">${U.ic('back')}All recipes</a>${r.image ? `<img src="${escapeHtml(assetPath(r.image))}" alt="${title}" fetchpriority="high">` : U.photo(r)}</div>
+  <h1 class="h-display rpage-t">${title}</h1>
+  ${free ? '<span class="rpage-free only-out">Sneak peek: every recipe looks like this</span>' : PAGE.labels[r.id] ? `<span class="rpage-tag">${escapeHtml(PAGE.labels[r.id])}</span>` : ''}
+  <p class="rpage-l">${escapeHtml(sentence)}</p>
+  <div id="recipe-numbers">${U.numbers(free ? r : pub)}</div>
+  <div class="rdone" id="recipe-done" hidden>You're in. Every recipe is unlocked for you now, on this page and in your dashboard.</div>
+${free ? `  <div id="recipe-full">${U.full(r)}</div>
+  <div style="margin-top:44px">${joinPanel('Liked that one? Get them all', 'Unlock every recipe free')}</div>`
+: `  <div id="recipe-full" hidden></div>
+  <div class="rlock" id="recipe-lock">
+    <div class="rlock-k"><div><b>${n}</b>${n === 1 ? 'ingredient' : 'ingredients'}</div><div><b>${m}</b>${m === 1 ? 'step' : 'steps'}</div><div><b>${escapeHtml(r.difficulty || 'Easy')}</b>to make</div></div>
+    <div class="rghost" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${joinPanel('Unlock this recipe', 'Unlock it free')}
+  </div>`}
+  <div class="ractions only-in"><a class="btn-outline" href="/dashboard#recipe=${escapeHtml(r.id)}">Rate it, print it or add it to your shopping list</a></div>
+  <div class="only-in" id="recipe-shout">${U.shout()}</div>
+  ${moreLike(r, list)}
 </main>
+${free ? '' : `<div class="rstick only-out"><a class="btn-primary" href="#join">${U.ic('lock')}Unlock this recipe free</a></div>`}
 
 ${site.footer}
+${SCRIPTS}
 </body>
 </html>
 `;
 }
 
-function listCard(r) {
-  const title = escapeHtml(r.title);
-  const stats = statsText(r);
-  const thumb = r.image
-    ? `<img src="${escapeHtml(assetPath(r.image))}" alt="${title}" loading="lazy">`
-    : `<span class="ph-text">Image coming soon</span>`;
-  const meals = (Array.isArray(r.meal) ? r.meal : []).map(escapeHtml).join(',');
-  return `    <a class="recipe-card" href="/recipes/${escapeHtml(r.id)}" data-meal="${meals}">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb">${thumb}</span>
-      <span class="name">${title}</span>
-      ${stats ? `<span class="numbers">${escapeHtml(stats.calories)} &middot; ${escapeHtml(stats.protein)}</span>` : ''}
-    </a>`;
+// The part of recipes.html between the markers: the big three, why they are locked, the filters, the rows and every recipe.
+function listBlock(recipes) {
+  const pub = recipes.map(publicRecord), by = id => recipes.find(r => r.id === id);
+  const freeOne = by(PAGE.free);
+  const heroCards = PAGE.hero.map((h, i) => {
+    const r = by(h.id);
+    return `<a class="hcard${i === 1 ? ' mid on' : ''}${r.id === PAGE.free ? ' free' : ''}" href="/recipes/${r.id}"><img src="${assetPath(r.image)}" alt="" width="900" height="900"${i === 1 ? ' fetchpriority="high"' : ''}><span class="hcard-b"><span class="hcard-tag">${escapeHtml(h.tag)}</span><span class="hcard-n">${escapeHtml(r.title)}</span><span class="hcard-l">${escapeHtml(h.line)}</span><span class="btn-primary">${escapeHtml(h.button)}</span></span></a>`;
+  }).join('\n      ');
+  return `${LIST_START}
+  <section class="rhero" aria-label="Start with one of these">
+    <h1 class="h-display rhero-t">Good food that is <span class="text-gradient">good for you</span></h1>
+    <div class="rhero-w">
+      <div class="rhero-s">
+      ${heroCards}
+      </div>
+      <button type="button" class="harr" data-step="-1" aria-label="Previous recipe">${U.ic('back')}</button>
+      <button type="button" class="harr" data-step="1" aria-label="Next recipe">${U.ic('next')}</button>
+    </div>
+    <div class="hdots">${PAGE.hero.map((h, i) => `<button type="button" aria-label="Show ${escapeHtml(by(h.id).title)}" aria-current="${i === 1}"><i></i></button>`).join('')}</div>
+    <script>(function(){var s=document.querySelector('.rhero-s'),c=s.children[1];s.scrollLeft=c.offsetLeft+c.offsetWidth/2-s.clientWidth/2;})();</script>
+  </section>
+
+  <div class="wrap rlist"><div class="rwhy only-out">${WHY}
+      <a class="btn-primary" href="#join">Unlock all ${recipes.length} free</a></div></div></div>
+
+  <div class="rbar-top"></div>
+  <div class="rbar"><div class="rbar-in">
+    <button type="button" class="rbar-s" aria-label="Search recipes" aria-expanded="false" aria-controls="recipe-search">${U.ic('search')}</button>
+    <input type="search" id="recipe-search" placeholder="Search recipes" aria-label="Search recipes">
+    <div class="chips" role="group" aria-label="Filter recipes">${U.chips(PAGE.tags)}</div>
+  </div></div>
+
+  <div class="wrap rlist">
+    <div id="recipe-rows">${U.rows(pub, PAGE)}</div>
+    <section class="rall">
+      <div class="rall-h"><h2 id="recipe-all-title">All recipes</h2></div>
+      <p class="rall-n" id="recipe-all-note" hidden></p>
+      <p class="rall-n" id="recipe-count">${recipes.length} recipes</p>
+      <div class="rgrid" id="recipe-grid">
+${U.newest(pub).map(r => U.card(r, { tags: PAGE.tags, free: r.id === PAGE.free })).join('\n')}
+      </div>
+      <p class="rempty" id="recipe-empty" hidden>Nothing matches that. Try another word.</p>
+    </section>
+    <div style="max-width:720px;margin:48px auto 72px">
+      ${joinPanel(`Unlock all ${recipes.length} recipes`, 'Unlock them free')}
+      <div class="rdone" id="recipe-done" hidden>You're in. Every recipe is unlocked. Tap any one to open it.</div>
+    </div>
+  </div>
+    ${LIST_END}`;
 }
 
 function main() {
@@ -225,6 +306,11 @@ function main() {
   const ids = recipes.map(r => r.id);
   const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dupes.length) problems.push('duplicate ids: ' + dupes.join(', '));
+  for (const h of PAGE.hero) if (!(recipes.find(r => r.id === h.id) || {}).image) problems.push('recipes-page.json: big recipe "' + h.id + '" is missing or has no photo');
+  for (const r of recipes) if (!PAGE.labels[r.id]) problems.push('recipes-page.json: "' + r.id + '" has no little tag in labels');
+  if (!ids.includes(PAGE.free)) problems.push('recipes-page.json: free recipe "' + PAGE.free + '" does not exist');
+  for (const k of Object.keys(PAGE.tags)) for (const id of PAGE.tags[k].ids || []) if (!ids.includes(id)) problems.push('recipes-page.json: ' + k + ' lists "' + id + '", which does not exist');
+  for (const r of recipes) if (r.image && !fs.existsSync(path.join(ROOT, U.thumb(r.image)))) problems.push(r.id + ': small photo missing, run sh scripts/build-recipe-thumbs.sh');
   if (problems.length) {
     console.error('Recipe data problems:\n- ' + problems.join('\n- '));
     process.exit(1);
@@ -244,20 +330,18 @@ function main() {
 
   const publicList = recipes.map(publicRecord);
   fs.writeFileSync(PUBLIC_FILE, '// Public recipe fields only: no ingredients, method or quantities. Generated by scripts/build-recipe-teasers.js.\n' +
-    'const RECIPES = ' + JSON.stringify(publicList, null, 2) + ';\n');
+    'const RECIPES = ' + JSON.stringify(publicList, null, 2) + ';\n' +
+    '// The big three, the free recipe, the filters and the row order.\nconst RECIPE_PAGE = ' + JSON.stringify({ hero: PAGE.hero.map(h => h.id), free: PAGE.free, tags: PAGE.tags, rows: PAGE.rows }, null, 2) + ';\n');
 
   for (const r of recipes) {
-    fs.writeFileSync(path.join(OUT_DIR, r.id + '.html'), teaserPage(r, site));
+    fs.writeFileSync(path.join(OUT_DIR, r.id + '.html'), teaserPage(r, site, recipes));
   }
 
   const list = fs.readFileSync(LIST_FILE, 'utf8');
   const start = list.indexOf(LIST_START);
   const end = list.indexOf(LIST_END);
   if (start < 0 || end < start) throw new Error('recipes.html is missing the recipe-list markers');
-  const block = `${LIST_START}\n${recipes.map(listCard).join('\n')}\n    ${LIST_END}`;
-  const count = recipes.length + (recipes.length === 1 ? " recipe" : " recipes");
-  const next = (list.slice(0, start) + block + list.slice(end + LIST_END.length))
-    .replace(/(<p class="recipe-count" id="recipe-count">)[^<]*(<\/p>)/, `$1${count}$2`);
+  const next = list.slice(0, start) + listBlock(recipes) + list.slice(end + LIST_END.length);
   fs.writeFileSync(LIST_FILE, next);
 
   console.log(`Wrote ${recipes.length} teaser pages, recipes-public.js and the list on recipes.html.`);

@@ -1,0 +1,250 @@
+{
+  "_note": "Stefan's choices for /recipes. The build reads this: node scripts/build-recipe-teasers.js. hero is left, middle, right and never shuffles. free is the one recipe anyone can open.",
+  "hero": [
+    {
+      "id": "cacao-chia-pumpkin-smoothie",
+      "tag": "Take a sneak peek",
+      "line": "Every recipe is laid out just like this one.",
+      "button": "Have a look"
+    },
+    {
+      "id": "magnesium-hot-chocolate-powder",
+      "tag": "Over 8,000 comments on Instagram",
+      "line": "The one everybody asks me for. About 97mg of magnesium a mug.",
+      "button": "Get the recipe"
+    },
+    {
+      "id": "spiced-pumpkin-latte-creami",
+      "tag": "Tastes like cheating",
+      "line": "Roasted pumpkin and real espresso instead of syrup.",
+      "button": "Get the recipe"
+    }
+  ],
+  "free": "cacao-chia-pumpkin-smoothie",
+  "tags": {
+    "magnesium": {
+      "label": "Magnesium",
+      "icon": "shield",
+      "colour": "green",
+      "note": "Built around pumpkin seeds, cacao and chia, some of the best food sources of magnesium.",
+      "ids": [
+        "magnesium-hot-chocolate-powder",
+        "overnight-magnesium-chocolate-ice-cream",
+        "protein-magnesium-drink",
+        "cacao-chia-pumpkin-smoothie",
+        "magnesium-chocolate-bar",
+        "magnesium-smoothie-cacao-nib",
+        "blackberry-magnesium-smoothie",
+        "homemade-protein-powder",
+        "chia-oats-bowl",
+        "five-minute-overnight-oats-bowl"
+      ]
+    },
+    "calm": {
+      "label": "Anti-inflammatory foods",
+      "icon": "heart",
+      "colour": "pink",
+      "note": "Berries, chia, flax, cacao and matcha are foods studied for their anti-inflammatory compounds. This is good food, not a treatment.",
+      "ids": [
+        "blackberry-magnesium-smoothie",
+        "chia-matcha-latte",
+        "chia-oats-bowl",
+        "magnesium-hot-chocolate-powder",
+        "five-minute-overnight-oats-bowl",
+        "cacao-chia-pumpkin-smoothie",
+        "strawberry-date-chia-jam",
+        "chia-matcha-thick-drink",
+        "magnesium-smoothie-cacao-nib",
+        "strawberry-chia-pudding"
+      ]
+    },
+    "protein": {
+      "label": "High protein",
+      "icon": "protein",
+      "colour": "lime",
+      "note": "20g of protein or more in the recipe or the serve.",
+      "ids": [
+        "choc-mousse",
+        "cheeseburgers",
+        "creme-brulee",
+        "cacao-chia-pumpkin-smoothie",
+        "chia-oats-bowl",
+        "protein-waffles",
+        "blackberry-magnesium-smoothie",
+        "protein-magnesium-drink",
+        "magnesium-smoothie-cacao-nib",
+        "spiced-pumpkin-latte-creami",
+        "two-ingredient-protein-powder",
+        "homemade-protein-powder",
+        "strawberry-chia-pudding",
+        "protein-jellies"
+      ]
+    },
+    "fibre": {
+      "label": "High fibre",
+      "icon": "fibre",
+      "colour": "purple",
+      "note": "7g of fibre or more a serve. If you're new to chia or psyllium, start small and drink plenty of water.",
+      "ids": [
+        "chia-oats-bowl",
+        "five-minute-overnight-oats-bowl",
+        "overnight-magnesium-chocolate-ice-cream",
+        "protein-magnesium-drink",
+        "chocolate-psyllium-mug-cake",
+        "flourless-banana-bread-mug",
+        "chia-matcha-thick-drink",
+        "the-og-chia-hot-chocolate",
+        "chia-matcha-latte",
+        "quick-set-chia-seed-wraps",
+        "blackberry-magnesium-smoothie",
+        "magnesium-smoothie-cacao-nib",
+        "cacao-chia-pumpkin-smoothie",
+        "strawberry-chia-pudding",
+        "chia-pita-pocket"
+      ]
+    },
+    "omega": {
+      "label": "Omega 3",
+      "icon": "fat",
+      "colour": "cyan",
+      "note": "From chia and flax, the plant kind (ALA).",
+      "ids": [
+        "the-og-chia-hot-chocolate",
+        "chia-matcha-latte",
+        "chia-matcha-thick-drink",
+        "chia-oats-bowl",
+        "five-minute-overnight-oats-bowl",
+        "overnight-magnesium-chocolate-ice-cream",
+        "protein-magnesium-drink",
+        "quick-set-chia-seed-wraps",
+        "cacao-chia-pumpkin-smoothie",
+        "chia-pita-pocket",
+        "strawberry-chia-pudding",
+        "chia-seed-doritos"
+      ]
+    },
+    "chocolate": {
+      "label": "Chocolate fix",
+      "icon": "bowl",
+      "colour": "amber",
+      "note": "",
+      "ids": [
+        "choc-mousse",
+        "overnight-magnesium-chocolate-ice-cream",
+        "magnesium-chocolate-bar",
+        "the-og-chia-hot-chocolate",
+        "ice-cream-sandwich",
+        "chocolate-psyllium-mug-cake",
+        "thick-dreamy-hot-chocolate",
+        "magnesium-hot-chocolate-powder",
+        "protein-magnesium-drink",
+        "two-ingredient-protein-powder",
+        "microwave-brownie"
+      ]
+    },
+    "light": {
+      "label": "Under 160 calories",
+      "icon": "burn",
+      "colour": "amber",
+      "note": "Per serve, piece or portion.",
+      "ids": [
+        "the-og-chia-hot-chocolate",
+        "flourless-banana-bread-mug",
+        "chocolate-psyllium-mug-cake",
+        "zooper-dooper-protein-pops",
+        "magnesium-hot-chocolate-powder",
+        "chia-lemon-creatine-tonic",
+        "thick-dreamy-hot-chocolate",
+        "quick-set-chia-seed-wraps",
+        "microwave-brownie",
+        "chia-pita-pocket",
+        "pre-workout-rice-cake-banana",
+        "pb-replacement",
+        "lamb-chimichurri"
+      ]
+    },
+    "breakfast": {
+      "label": "Breakfast",
+      "icon": "apple",
+      "colour": "pink",
+      "note": "",
+      "meals": [
+        "breakfast"
+      ]
+    },
+    "mains": {
+      "label": "Lunch and dinner",
+      "icon": "nourish",
+      "colour": "green",
+      "note": "",
+      "meals": [
+        "lunch",
+        "dinner"
+      ]
+    },
+    "smoothies": {
+      "label": "Smoothies",
+      "icon": "build",
+      "colour": "purple",
+      "note": "",
+      "meals": [
+        "smoothie"
+      ]
+    },
+    "powder": {
+      "label": "Protein powder",
+      "icon": "dumbbell",
+      "colour": "lime",
+      "note": "",
+      "meals": [
+        "protein powder"
+      ]
+    }
+  },
+  "rows": [
+    "new",
+    "magnesium",
+    "calm",
+    "protein",
+    "chocolate",
+    "fibre",
+    "breakfast"
+  ],
+  "labels": {
+    "ice-cream-sandwich": "No refined sugar",
+    "protein-jellies": "42g protein a batch",
+    "creme-brulee": "Fooled my family",
+    "cheeseburgers": "38g of protein",
+    "protein-waffles": "Kid approved",
+    "lamb-chimichurri": "Goes on everything",
+    "pb-replacement": "Half a gram of fat",
+    "choc-mousse": "49g of protein",
+    "chia-lemon-creatine-tonic": "5 minute drink",
+    "cacao-chia-pumpkin-smoothie": "43g of protein",
+    "spiced-pumpkin-latte-creami": "Tastes like cheating",
+    "zooper-dooper-protein-pops": "The kids go wild",
+    "blackberry-magnesium-smoothie": "250mg magnesium",
+    "quick-set-chia-seed-wraps": "2g net carbs",
+    "chia-oats-bowl": "Prep 3 in one go",
+    "strawberry-chia-pudding": "Only 3 ingredients",
+    "chia-pita-pocket": "Only 2 ingredients",
+    "pre-workout-rice-cake-banana": "My pre-gym snack",
+    "chia-seed-doritos": "Chip craving, sorted",
+    "microwave-brownie": "One mug, no oven",
+    "homemade-protein-powder": "Packed with minerals",
+    "strawberry-date-chia-jam": "No added sugar",
+    "magnesium-chocolate-bar": "Only 3 ingredients",
+    "thick-dreamy-hot-chocolate": "Only 45 calories",
+    "chocolate-psyllium-mug-cake": "Cooks in 60 seconds",
+    "magnesium-smoothie-cacao-nib": "256mg magnesium",
+    "two-ingredient-protein-powder": "No tub, no long label",
+    "magnesium-hot-chocolate-powder": "Over 8,000 comments",
+    "flourless-banana-bread-mug": "No flour, one mug",
+    "the-og-chia-hot-chocolate": "My very first recipe",
+    "protein-magnesium-drink": "280mg magnesium",
+    "chia-matcha-thick-drink": "No added sugar",
+    "chia-matcha-latte": "4g of omega 3",
+    "overnight-magnesium-chocolate-ice-cream": "470mg+ magnesium a tub",
+    "five-minute-overnight-oats-bowl": "Ready in 5 minutes"
+  }
+}

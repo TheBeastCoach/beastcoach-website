@@ -42,6 +42,11 @@ Run these from the repo root, in this order.
 
 1. Edit `private/recipes-full.json`. Add the new object, or change an existing one. Keep the JSON valid.
 2. Add the photo to `recipe-img/` (a `.jpg`, named after the slug). Set `image` to match.
+   Then make its small version: `sh scripts/build-recipe-thumbs.sh`. Without it the build stops.
+   Give it a little tag in `labels` in `private/recipes-page.json` (about 20 characters, and true: "Ready in 5 minutes").
+   Add the recipe's id to the filters it belongs in, in `private/recipes-page.json` (magnesium, anti-inflammatory
+   foods, high protein and so on). That file also sets the big three on /recipes and the one free recipe.
+   They only change when Stefan says so.
 3. Build the teaser pages, the public file and the recipe list: `node scripts/build-recipe-teasers.js`
 4. Rebuild the search metadata (JSON-LD, footer bio, sitemap): `node scripts/build-seo.js`
 5. Build the SQL: `npm run build:recipe-sql`
@@ -56,7 +61,8 @@ security. Then use the upsert file for every change after that.
 
 ## Rules
 
-- No ingredients, quantities or method in any public file: not in `recipes-public.js`, the teaser pages, the
+- The one exception: the free recipe named in `private/recipes-page.json` is printed in full on its own page.
+- No ingredients, quantities or method in any other public file: not in `recipes-public.js`, the teaser pages, the
   list, the sitemap, JSON-LD or any page script. Only `private/recipes-full.json` and the Supabase table hold them.
 - No em dashes or en dashes (the long dash characters) in any copy. Use a comma, colon or full stop.
 - Australian spelling: flavour, colour, favourite, yoghurt, fibre, organise, litre.

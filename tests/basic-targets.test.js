@@ -62,15 +62,15 @@ function runCalculator(inputs, goal, sex) {
     cache[id].value = String(inputs[id]);
     (cache[id].listeners.input || []).forEach(fn => fn());
   }
-  const num = s => parseFloat(String(s).replace(/<[^>]+>/g, ' ').trim().split(/\s+/)[0]);
-  const maint = /Your maintenance is <strong>(\d+) kcal\/day<\/strong>/.exec(cache.calorieExplainer.innerHTML);
+  const num = s => parseFloat(String(s).replace(/,/g, '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/)[0]);
+  const maint = /Your maintenance is <strong>([\d,]+) kcal\/day<\/strong>/.exec(cache.calorieExplainer.innerHTML);
   return {
     calories: num(cache.targetValue.innerHTML),
     protein: num(cache.proteinGrams.textContent),
     carbs: num(cache.carbGrams.textContent),
     fat: num(cache.fatGrams.textContent),
     fibre: num(cache.fibreGrams.innerHTML),
-    maintenance: maint ? Number(maint[1]) : null
+    maintenance: maint ? Number(maint[1].replace(/,/g, '')) : null
   };
 }
 

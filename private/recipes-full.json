@@ -163,7 +163,7 @@
     ],
     "image": "recipe-img/cheeseburgers.jpg",
     "chip": "Cheeseburgers",
-    "title": "Savory Rice Cake Cheeseburgers",
+    "title": "Savoury Rice Cake Cheeseburgers",
     "desc": "My answer when a burger craving hits and I don't want to carry a brioche bun's worth of carbs for it. Smash the patty thin, that's the whole trick.",
     "ingredients": [
       "2 large lightly salted rice cakes (or tomato/cheese flavored)",
@@ -265,7 +265,7 @@
     ],
     "image": "recipe-img/lamb-chimichurri.jpg",
     "chip": "Lamb Chimichurri",
-    "title": "Lean Lamb Herb & Yogurt Chimichurri Sauce",
+    "title": "Lean Lamb Herb & Yoghurt Chimichurri Sauce",
     "desc": "I put this on everything, not just lamb. Bright, herby, and it cuts through rich cuts without me having to pour olive oil over dinner.",
     "ingredients": [
       "60g non-fat Greek yogurt",
@@ -647,7 +647,7 @@
     ],
     "chip": "Blackberry Magnesium Smoothie",
     "image": "recipe-img/blackberry-magnesium-smoothie.jpg",
-    "title": "Inflammatory Magnesium Smoothie",
+    "title": "Berry Magnesium Smoothie",
     "desc": "Same magnesium hit as my other smoothie, different berries, different mood. About 250mg of magnesium a serve, mostly from the pepitas and chia, plus a serious dose of anthocyanins from the blackberries that help take the edge off post-training inflammation.",
     "ingredients": [
       "30g pumpkin seeds (pepitas)",
@@ -748,7 +748,7 @@
     "dateAdded": "2026-10-23",
     "blurb": "One ingredient, practically zero carbs, just fibre. Once you've got a good filling inside it, it fills you up, let me tell you that.",
     "basis": null,
-    "teaser": "Four ingredients, that's it."
+    "teaser": "One real ingredient. The rest is water and seasoning. I've been making these on repeat."
   },
   {
     "id": "chia-oats-bowl",

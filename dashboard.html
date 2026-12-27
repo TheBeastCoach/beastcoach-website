@@ -48,6 +48,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/recipe.css">
+<link rel="stylesheet" href="/tools.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
@@ -152,18 +154,6 @@
 
   /* Recipes */
   .chip-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-  .recipe-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-family: var(--body); font-weight: 700; font-size: 15px; color: var(--ink); cursor: pointer; min-height: 44px; }
-  .recipe-chip:hover { border-color: var(--lime); color: var(--lime); }
-  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 20px; }
-  .recipe-card { position: relative; display: flex; flex-direction: column; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; padding: 0; cursor: pointer; font-family: var(--body); color: var(--ink); transition: border-color .15s, transform .15s; }
-  .recipe-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-  .recipe-card .thumb { aspect-ratio: 1 / 1; width: 100%; background: var(--surface-raised); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .recipe-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .recipe-card .thumb .ph { font-family: var(--display); font-weight: 800; font-size: 34px; text-transform: uppercase; color: var(--muted); }
-  .recipe-card .thumb .ph-text { font-family: var(--body); font-weight: 600; font-size: 15px; color: var(--muted); text-align: center; padding: 0 12px; }
-  .recipe-hero-placeholder { width: 100%; height: 200px; border-radius: 20px; margin-bottom: 22px; background: var(--surface); border: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
-  .recipe-hero-placeholder[hidden] { display: none; }
-  .recipe-card .name { padding: 10px 12px 12px; font-weight: 700; font-size: 15px; line-height: 1.35; color: var(--ink); }
   .recipe-hero { width: 100%; max-height: 420px; object-fit: cover; border-radius: 20px; margin-bottom: 22px; display: block; }
   .recipe-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
   .recipe-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -171,44 +161,30 @@
   #print-recipe-btn:disabled, #print-recipe-btn:disabled:hover { opacity: 1; cursor: not-allowed; background: transparent; color: #A3A69A; border: 2px solid var(--line-strong); }
   #print-recipe-btn .print-lock { display: none; flex: none; }
   #print-recipe-btn:disabled .print-lock { display: inline-block; }
-  .recipe-macros { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 24px; }
-  .recipe-macro { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px; text-align: center; flex: 1 1 100px; min-width: 100px; }
-  .recipe-macro .val { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--ink); white-space: nowrap; }
-  .recipe-macro .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
   @media (max-width: 480px) {
-    .recipe-macros { gap: 10px; }
-    .recipe-macro { flex: 1 1 calc(50% - 10px); min-width: 0; padding: 14px 10px; }
-    .recipe-macro .val { font-size: 32px; }
-  }
-  .recipe-section h4 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 26px; line-height: 1; color: var(--ink); margin: 18px 0 10px; }
-  .recipe-section ul, .recipe-section ol { padding-left: 20px; font-size: 16px; line-height: 1.8; color: var(--ink-soft); }
+        }
 
   /* Recipe filter / sort / search bar */
-  .recipe-toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; margin-top: 18px; }
-  .recipe-toolbar-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .recipe-toolbar-row:last-child { margin-bottom: 0; }
-  .recipe-toolbar input[type="text"], .recipe-toolbar select { flex: 1 1 140px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px; font-family: var(--body); color: var(--ink); background: var(--surface-raised); outline: none; }
-  .recipe-toolbar input[type="text"]:focus, .recipe-toolbar select:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
-  .recipe-toolbar .meal-pill { background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--ink-soft); cursor: pointer; font-family: var(--body); }
-  .recipe-toolbar .meal-pill.active { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
-  .recipe-toolbar details { margin-top: 2px; }
-  .recipe-toolbar summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--lime); list-style: none; min-height: 44px; display: flex; align-items: center; }
+  .recipe-more { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 20px; padding: 16px; margin-top: 14px; }
+  .recipe-more input[type="search"], .recipe-more select { width: 100%; }
+  .recipe-sortl { display: block; margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--ink); } .recipe-sortl select { display: block; margin-top: 4px; }
+  #view-recipes .rbar { margin: 14px -24px 0; } #view-recipes .rbar-in { padding-left: 24px; }
+  #view-recipes .rrow-s, #view-recipe-detail .rrow-s { margin-left: -24px; margin-right: -24px; padding: 0 24px 4px; scroll-padding: 0 24px; }
+  #view-recipe-detail .rpage-ph { margin: -48px -24px 0; width: calc(100% + 48px); }
+  #view-recipe-detail .recipe-actions > * { flex: 1 1 150px; }
+  body[data-view="recipes"] main.container, body[data-view="recipe-detail"] main.container { padding-bottom: 150px; }
+  .rtags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .rating-block { margin-top: 40px; }
   .range-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
   .range-grid label { display: block; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
   .range-grid .range-pair { display: flex; gap: 6px; align-items: center; }
   .range-grid input[type="number"] { width: 100%; min-height: 48px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px; font-family: var(--body); color: var(--ink); background: var(--surface-raised); outline: none; }
   .range-grid input[type="number"]:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
   .toolbar-clear { background: none; border: none; font-size: 15px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: var(--body); padding: 0; min-height: 44px; }
-  .recipe-toolbar-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
-  .recipe-count { font-size: 15px; color: var(--muted); }
   .recipe-links { display: flex; gap: 14px; margin: 14px 0 4px; flex-wrap: wrap; }
   .recipe-links button { background: none; border: none; font-size: 16px; font-weight: 700; color: var(--lime); text-decoration: underline; cursor: pointer; font-family: var(--body); padding: 0; min-height: 44px; }
 
   /* Recipe card select (for shopping list) */
-  .recipe-card .select-check { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-raised); border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--ink); z-index: 2; }
-  .recipe-card .select-check.checked { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
-  .recipe-card .badge-row { display: flex; gap: 6px; padding: 8px 10px 0; flex-wrap: wrap; }
-  .recipe-card .mini-badge { font-size: 15px; font-weight: 700; color: var(--ink-soft); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; }
 
   /* Floating shopping bar */
   .shopping-bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 28px; padding: 8px 10px 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; z-index: 50; }
@@ -218,14 +194,10 @@
   .shopping-bar button.clear { background: none; border: none; color: var(--ink-soft); font-size: 15px; text-decoration: underline; cursor: pointer; font-family: var(--body); min-height: 44px; padding: 0 6px; }
 
   /* Word from Stefan */
-  .recipe-notes p { font-size: 16px; line-height: 1.7; margin: 0 0 8px; color: var(--ink-soft); }
   .nutrient-table { width: 100%; border-collapse: collapse; font-size: 16px; margin-top: 6px; }
   .nutrient-table th, .nutrient-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
   .nutrient-table th { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   .nutrient-cap { font-size: 15px; color: var(--muted); margin-top: 6px; }
-  .stefan-blurb { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--lime); border-radius: 20px; padding: 14px 18px; margin: 4px 0 20px; }
-  .stefan-blurb .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--lime); margin-bottom: 6px; }
-  .stefan-blurb p { font-size: 16px; color: var(--ink); line-height: 1.6; font-style: italic; }
 
   /* Rating */
   .rating-block { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -255,7 +227,7 @@
   .idea-card textarea.form-input { resize: vertical; min-height: 96px; }
 
   @media print {
-    .nav, footer.site, .back-link, #print-recipe-btn, .signout, .recipe-toolbar, .recipe-links, .shopping-bar, .rating-block, .idea-card, .select-check { display: none !important; }
+    .nav, footer.site, .back-link, #print-recipe-btn, .signout, .rbar, .rrow, .rhint, #add-to-list-btn, .recipe-links, .shopping-bar, .rating-block, .idea-card, .select-check { display: none !important; }
     body { background: white; }
     main.container { padding: 0; max-width: none; }
     .recipe-hero { max-height: 240px; }
@@ -394,7 +366,7 @@
 </div>
 <div class="shopping-bar" id="shopping-bar" hidden>
   <span id="shopping-bar-count"></span>
-  <button type="button" class="go" id="shopping-bar-go">Get shopping list</button>
+  <button type="button" class="go" id="shopping-bar-go">Shopping list</button>
   <button type="button" class="clear" id="shopping-bar-clear">Clear</button>
 </div>
 
@@ -523,7 +495,7 @@
       <a class="tile" id="advTile" data-nav="advent" style="border-color:var(--line-strong)"><h3>25 Day Advent Health Calendar</h3><p>New &middot; A new door opens each day, 1 to 25 December. Try the demo door now.</p></a>
       <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
       <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
-      <a class="tile" data-nav="study"><h3>The Walking Study</h3><p>The research behind my walking calorie estimate.</p></a>
+      <a class="tile" data-nav="study"><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></a>
       <a class="tile tile--img" id="appBetaTile" href="/#early-access" style="border-color:var(--line-strong)">
         <span class="tile-badge">Beta app coming soon</span>
         <img class="tile-shot" src="/dash-img/tile-beta.webp" width="780" height="520" alt="Inside the Beast Coach app: daily calories and macros" loading="lazy">
@@ -534,11 +506,11 @@
     </div>
     <div class="donate-card" id="donate-card">
       <div class="donate-row">
-        <p id="donate-text"><strong>Everything here is free.</strong> If it's helped you, a one-off $5 donation helps pay for building and maintaining these tools and creating new recipes.</p>
-        <button type="button" class="btn-primary" id="donate-btn">Donate $5 once</button>
+        <p id="donate-text"><strong>Shout me the ingredients?</strong> Everything here is free, and always will be. If it's helped you, you can chip in $5 towards testing the next recipe. No pressure at all.</p>
+        <button type="button" class="btn-primary" id="donate-btn">Chip in $5</button>
       </div>
       <div class="donate-confirm" id="donate-confirm" hidden>
-        <p>You'll go to Stripe's secure checkout for a single $5 AUD donation. It doesn't unlock anything, and everything here stays free.</p>
+        <p>You'll go to Stripe's secure checkout for one $5 AUD payment. It never repeats, and everything here stays free either way.</p>
         <button type="button" class="btn-primary" id="donate-go">Continue to checkout</button>
         <button type="button" class="donate-cancel" id="donate-cancel">Cancel</button>
       </div>
@@ -556,28 +528,30 @@
   </section>
 
   <!-- ===================== CALCULATOR (embedded) ===================== -->
-  <section class="view" id="view-calculator">
+  <section class="view tool" id="view-calculator">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
     <div class="gate-cover" id="calc-cover" role="button" aria-label="Create a free account to use the calculator"></div>
     <p class="guest-note">Preview only. Create a free account to use the calculator.</p>
     <h1 class="page-title">BMI &amp; Macro Calculator</h1>
     <p class="page-sub">Enter your stats, get your BMI, maintenance calories, and macros.</p>
 
-    <div class="card">
-      <label class="field-label">Sex</label>
+    <div class="t-card">
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/></svg></span><h2>About you</h2></div>
       <div class="toggle-row">
         <button type="button" class="toggle-btn active" data-sex="male">Male</button>
         <button type="button" class="toggle-btn" data-sex="female">Female</button>
       </div>
-
       <div class="row2">
-        <div><label class="field-label">Age</label><input type="number" class="form-input" id="calc-age" min="13" max="100"></div>
-        <div><label class="field-label">Weight (kg)</label><input type="number" class="form-input" id="calc-weight" step="0.1"></div>
+        <div><label class="field-label" for="calc-age">Age</label><input type="number" class="form-input" id="calc-age" min="13" max="100"></div>
+        <div><label class="field-label" for="calc-weight">Weight (kg)</label><input type="number" class="form-input" id="calc-weight" step="0.1"></div>
       </div>
-      <label class="field-label">Height (cm)</label>
+      <label class="field-label" for="calc-height">Height (cm)</label>
       <input type="number" class="form-input" id="calc-height" step="0.1">
-
-      <label class="field-label">Daily activity (job / lifestyle, no training)</label>
+      </div>
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2>Your day</h2></div>
+      <label class="field-label" for="calc-activity">Daily activity (job / lifestyle, no training)</label>
       <select class="form-input" id="calc-activity">
         <option value="1.15">Desk job, mostly sitting</option>
         <option value="1.25" selected>On your feet sometimes: teaching, service, errands</option>
@@ -585,40 +559,35 @@
       </select>
 
       <div class="row2">
-        <div><label class="field-label">Steps per day</label><input type="number" class="form-input" id="calc-steps" value="8000"></div>
-        <div><label class="field-label">Training sessions / week</label><input type="number" class="form-input" id="calc-sessions" min="0" max="14" value="3"></div>
+        <div><label class="field-label" for="calc-steps">Steps per day</label><input type="number" class="form-input" id="calc-steps" value="8000"></div>
+        <div><label class="field-label" for="calc-sessions">Training sessions / week</label><input type="number" class="form-input" id="calc-sessions" min="0" max="14" value="3"></div>
       </div>
-      <label class="field-label">Session intensity</label>
+      <label class="field-label" for="calc-intensity">Session intensity</label>
       <select class="form-input" id="calc-intensity">
         <option value="200">Light</option>
         <option value="350" selected>Moderate</option>
         <option value="500">Intense</option>
       </select>
-
-      <label class="field-label">Goal</label>
+      </div>
+      <div class="t-group">
+      <div class="t-head"><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21 V4" stroke="currentColor"/><path d="M6 4.5 L18 8 L6 12 Z" stroke="currentColor"/></svg></span><h2>Your goal</h2></div>
       <div class="toggle-row">
         <button type="button" class="toggle-btn active" data-goal="fatloss">Fat loss</button>
-        <button type="button" class="toggle-btn" data-goal="recomp">Tone / Recomp</button>
+        <button type="button" class="toggle-btn" data-goal="recomp">Tone</button>
         <button type="button" class="toggle-btn" data-goal="muscle">Muscle</button>
       </div>
-
-      <button type="button" class="btn-primary" id="calc-btn">Calculate</button>
+      </div>
+      <p class="t-err error-text" id="calc-err" role="alert"></p>
+      <button type="button" class="btn-primary" id="calc-btn" style="width:100%">Work out my numbers</button>
     </div>
 
-    <div class="card" id="calc-results" style="display:none;">
-      <h3>Your Numbers</h3>
-      <p id="calc-explainer" style="margin-bottom:14px;"></p>
-      <div class="result-grid">
-        <div class="result-box"><div class="val" id="res-bmi">-</div><div class="lbl">BMI</div></div>
-        <div class="result-box"><div class="val" id="res-calories">-</div><div class="lbl">Target kcal</div></div>
-        <div class="result-box"><div class="val" id="res-fibre">-</div><div class="lbl">Fibre</div></div>
-      </div>
-      <label class="field-label">Protein <span id="res-protein"></span></label>
-      <div class="bar-track"><div class="bar-fill protein" id="bar-protein"></div></div>
-      <label class="field-label">Carbs <span id="res-carbs"></span></label>
-      <div class="bar-track"><div class="bar-fill carbs" id="bar-carbs"></div></div>
-      <label class="field-label">Fat <span id="res-fat"></span></label>
-      <div class="bar-track"><div class="bar-fill fat" id="bar-fat"></div></div>
+    <div class="t-card" id="calc-results" style="display:none;scroll-margin-top:80px;">
+      <div class="t-head"><span class="t-ico h-green"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></span><h2>Your numbers</h2></div>
+      <div class="gauge"><svg viewBox="-14 -4 268 144" aria-hidden="true"><path d="M 26.03 127.70 A 94 94 0 0 1 33.99 92.07" stroke="#38BDF8"/><path d="M 35.95 87.91 A 94 94 0 0 1 88.78 41.34" stroke="#C6F432"/><path d="M 93.15 39.92 A 94 94 0 0 1 146.85 39.92" stroke="#FFC21F"/><path d="M 151.22 41.34 A 94 94 0 0 1 213.97 127.70" stroke="#F472B6"/><text x="9.6" y="82.1">18.5</text><text x="82.3" y="18.0">25</text><text x="157.7" y="18.0">30</text><circle class="dot" id="res-dot" cx="120" cy="36" r="13" style="transform:rotate(-90deg)"/></svg>
+          <div class="gauge-readout"><div class="bmi-number" id="res-bmi">-</div><div class="bmi-cat" id="res-bmicat"></div></div></div>
+      <div class="kcal"><p class="lbl">Target calories</p><div class="val"><span id="res-calories">-</span> <small>kcal / day</small></div>
+      <p class="explain" id="calc-explainer"></p></div>
+      <div class="nuts"><div class="nut h-lime"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg>Protein</div><div class="g" id="res-protein">-</div><div class="bar-track"><div class="bar-fill protein" id="bar-protein"></div></div></div><div class="nut h-cyan"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 V7" stroke="currentColor"/><path d="M12 12 L8 8.5 M12 12 L16 8.5 M12 17 L8 13.5 M12 17 L16 13.5" stroke="currentColor"/><circle cx="12" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg>Carbs</div><div class="g" id="res-carbs">-</div><div class="bar-track"><div class="bar-fill carbs" id="bar-carbs"></div></div></div><div class="nut h-amber"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/></svg>Fat</div><div class="g" id="res-fat">-</div><div class="bar-track"><div class="bar-fill fat" id="bar-fat"></div></div></div><div class="nut h-purple"><div class="top"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg>Fibre</div><div class="g" id="res-fibre">-</div><p class="note">At least this much</p></div></div>
     </div>
 
     <div class="dp-promo">
@@ -633,38 +602,39 @@
   </section>
 
   <!-- ===================== WALKING STUDY ===================== -->
-  <section class="view" id="view-study">
+  <section class="view tool" id="view-study">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
-    <h1 class="page-title">The Walking Study</h1>
+    <h1 class="page-title">The Walking Formula</h1>
     <p class="page-sub">Weyand et al. 2010 measured what it costs the body to walk. It found that cost per kilo is set mostly by how tall you are.</p>
 
-    <div class="card">
-      <h3>The study</h3>
-      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
-      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
-    </div>
-
-    <div class="formula-card">
-      <h3>The formula</h3>
-      <div class="eq">kcal = 0.94 &times; weight (kg) &times; distance &divide; height</div>
-      <p>Distance and height in the same unit. Result is calories above resting.</p>
-      <p>Example: 70 kg, 175 cm, 5 km is about 190 kcal.</p>
-    </div>
-
-    <div class="card">
-      <h3>What I built</h3>
-      <p>A walking calorie estimate based on that formula. It shows a range, not a single exact number, because the study reported about 9% average error.</p>
-      <div class="wk-row" style="margin-top:14px;">
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2>Work out your walk</h2></div>
+      <div class="wk-row">
         <div><label class="field-label" for="wk-w">Weight (kg)</label><input class="form-input" id="wk-w" type="number" inputmode="decimal" value="70"></div>
         <div><label class="field-label" for="wk-h">Height (cm)</label><input class="form-input" id="wk-h" type="number" inputmode="decimal" value="175"></div>
       </div>
       <label class="field-label" for="wk-d">Distance (km)</label>
-      <input class="form-input" id="wk-d" type="number" inputmode="decimal" value="5" style="margin-bottom:14px;">
-      <div class="wk-result"><div class="big"><span id="wk-mid">0</span><small>kcal</small></div><div class="rng" id="wk-rng"></div></div>
+      <input class="form-input" id="wk-d" type="number" inputmode="decimal" value="5">
+      <div class="wk-result" aria-live="polite"><div class="big"><span id="wk-mid">0</span><small>kcal</small></div><div class="rng" id="wk-rng"></div></div>
+      <p style="margin-top:14px">It shows a range, not a single exact number, because the study reported about 9% average error.</p>
     </div>
 
-    <div class="card">
-      <h3>Read this before you trust it</h3>
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3 H7 A2 2 0 0 0 5 5 V19 A2 2 0 0 0 7 21 H17 A2 2 0 0 0 19 19 V8 Z" stroke="currentColor"/><path d="M14 3 V8 H19 M9 13 H15 M9 17 H13" stroke="currentColor"/></svg></span><h3>The formula</h3></div>
+      <ol class="eqn" aria-label="kcal = 0.94 times weight in kg times distance divided by height"><li><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span><b>0.94</b><span>kcal a kilo</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-lime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/></svg></span><b>70<small> kg</small></b><span>weight</span></li><li><span class=sign aria-hidden=true>&times;</span><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/></svg></span><b>5<small> km</small></b><span>distance</span></li><li><span class=sign aria-hidden=true>&divide;</span><span class="t-ico h-purple"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="7.5" width="19" height="9" rx="2" stroke="currentColor"/><path d="M7 7.5 V11.5 M11 7.5 V12.5 M15 7.5 V11.5 M19 7.5 V12.5" stroke="currentColor"/></svg></span><b>1.75<small> m</small></b><span>height</span></li></ol>
+      <div class="eq-out">about <b>190</b> kcal</div>
+      <p>Distance and height in the same unit. Result is calories above resting.</p>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-cyan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg></span><h3>The study</h3></div>
+      <div class="facts"><div><b>48</b>people</div><div><b>6</b>walking speeds</div><div><b>5 to 32</b>years old</div></div>
+      <p>48 people aged 5 to 32 walked on a flat treadmill at six speeds while their energy use was measured. The researchers subtracted resting burn, so the result is the cost of walking itself. Walking a distance equal to your height costs about 0.94 calories per kilo of body weight, whoever you are.</p>
+      <a class="study-link" href="https://journals.biologists.com/jeb/article/213/23/3972/10061/The-mass-specific-energy-cost-of-human-walking-is" target="_blank" rel="noopener">Read the study (Journal of Experimental Biology) &rarr;</a>
+    </div>
+
+    <div class="t-card">
+      <div class="t-head"><span class="t-ico h-amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/></svg></span><h3>Read this before you trust it</h3></div>
       <p>It counts walking only, not the calories you would burn sitting still, so it reads lower than most watches. The study covered ages 5 to 32 on flat, firm ground, so hills, soft ground, heavy loads and running are not covered.</p>
     </div>
   </section>
@@ -678,63 +648,51 @@
   <section class="view" id="view-recipes">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
     <h1 class="page-title">Recipes</h1>
-    <p class="page-sub">Welcome to my recipe page. Every recipe you see me post on social media lands here automatically, so come back any time and it'll be waiting for you.</p>
-    <div class="card">
-      <p style="margin-bottom:10px;">Here's what you can do here:</p>
-      <ul class="freebies-list">
-        <li>Filter and search to find exactly what you're after, by meal type, difficulty, health rating, calories, protein, or fibre</li>
-        <li>Tick a few recipes and grab a combined, printable shopping list</li>
-        <li>Rate a recipe once you've tried it</li>
-        <li>Got an idea for a healthy version of your favourite meal? Drop it in the suggestion box at the bottom, I'll have a look at every one</li>
-      </ul>
+    <p class="page-sub">All of them, unlocked. Tap + on a few and I'll make you one shopping list.</p>
+
+    <div class="rbar-top"></div>
+    <div class="rbar" id="recipe-bar"><div class="rbar-in">
+      <button type="button" class="rbar-s" id="recipe-find" aria-label="Search and more filters" aria-expanded="false" aria-controls="recipe-more"></button>
+      <div class="chips" id="recipe-meal-pills" role="group" aria-label="Filter recipes"></div>
+    </div></div>
+    <div class="recipe-more" id="recipe-more" hidden>
+      <input type="search" id="recipe-search" placeholder="Search recipes" aria-label="Search recipes">
+      <label class="recipe-sortl">Sort by
+        <select id="recipe-sort">
+          <option value="latest">Newest</option>
+          <option value="health">Health rating</option>
+          <option value="difficulty">Easiest</option>
+        </select>
+      </label>
+      <div class="range-grid">
+        <div>
+          <label for="filter-kcal-min">Calories</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-kcal-min" placeholder="Min" aria-label="Lowest calories"><input type="number" inputmode="numeric" id="filter-kcal-max" placeholder="Max" aria-label="Highest calories"></div>
+        </div>
+        <div>
+          <label for="filter-protein-min">Protein (g)</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-protein-min" placeholder="Min" aria-label="Lowest protein"><input type="number" inputmode="numeric" id="filter-protein-max" placeholder="Max" aria-label="Highest protein"></div>
+        </div>
+        <div>
+          <label for="filter-fibre-min">Fibre (g)</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-fibre-min" placeholder="Min" aria-label="Lowest fibre"><input type="number" inputmode="numeric" id="filter-fibre-max" placeholder="Max" aria-label="Highest fibre"></div>
+        </div>
+      </div>
+      <button type="button" class="toolbar-clear" id="recipe-filters-clear">Clear everything</button>
     </div>
 
-    <div class="recipe-toolbar">
-      <div class="recipe-toolbar-row">
-        <input type="text" id="recipe-search" placeholder="Search recipes…">
-        <select id="recipe-sort">
-          <option value="latest">Sort: Latest</option>
-          <option value="health">Sort: Health rating</option>
-          <option value="difficulty">Sort: Difficulty</option>
-        </select>
-      </div>
-      <div class="recipe-toolbar-row" id="recipe-meal-pills">
-        <button type="button" class="meal-pill active" data-meal="all">All</button>
-        <button type="button" class="meal-pill" data-meal="breakfast">Breakfast</button>
-        <button type="button" class="meal-pill" data-meal="lunch">Lunch</button>
-        <button type="button" class="meal-pill" data-meal="dinner">Dinner</button>
-        <button type="button" class="meal-pill" data-meal="snack">Snack</button>
-        <button type="button" class="meal-pill" data-meal="smoothie">Smoothie</button>
-        <button type="button" class="meal-pill" data-meal="protein powder">Protein powder</button>
-      </div>
-      <details>
-        <summary>More filters (calories, protein, fibre)</summary>
-        <div class="range-grid">
-          <div>
-            <label>Calories (kcal)</label>
-            <div class="range-pair"><input type="number" id="filter-kcal-min" placeholder="Min"><input type="number" id="filter-kcal-max" placeholder="Max"></div>
-          </div>
-          <div>
-            <label>Protein (g)</label>
-            <div class="range-pair"><input type="number" id="filter-protein-min" placeholder="Min"><input type="number" id="filter-protein-max" placeholder="Max"></div>
-          </div>
-          <div>
-            <label>Fibre (g)</label>
-            <div class="range-pair"><input type="number" id="filter-fibre-min" placeholder="Min"><input type="number" id="filter-fibre-max" placeholder="Max"></div>
-          </div>
-        </div>
-      </details>
-      <div class="recipe-toolbar-footer">
-        <span class="recipe-count" id="recipe-count"></span>
-        <button type="button" class="toolbar-clear" id="recipe-filters-clear">Clear filters</button>
-      </div>
-    </div>
+    <div id="recipe-rows"></div>
+    <section class="rall">
+      <div class="rall-h"><h2 id="recipe-all-title">All recipes</h2></div>
+      <p class="rall-n" id="recipe-all-note" hidden></p>
+      <p class="rall-n" id="recipe-count"></p>
+      <div class="rgrid" id="recipe-chips"></div>
+      <p class="rempty" id="recipe-empty" hidden>Nothing matches that. Try clearing a filter.</p>
+    </section>
 
     <div class="recipe-links">
       <button type="button" data-nav="recipe-book">View the full Recipe Book &rarr;</button>
     </div>
-
-    <div class="recipe-grid" id="recipe-chips"></div>
 
     <div class="card idea-card">
       <h4 style="font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;color:var(--ink);margin-bottom:8px;">Got a recipe request?</h4>
@@ -747,39 +705,30 @@
 
   <!-- ===================== RECIPE DETAIL ===================== -->
   <section class="view" id="view-recipe-detail">
-    <button class="back-link" data-nav="recipes">&larr; Back to Recipes</button>
-    <div class="recipe-actions">
-      <button class="btn-primary btn-outline" id="print-recipe-btn"><svg class="print-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Print Recipe</button>
-      <button class="btn-primary btn-outline" id="add-to-list-btn">Add to shopping list</button>
+    <div class="rpage-ph"><button class="rback" data-nav="recipes" id="recipe-back"></button>
+      <img id="recipe-hero" alt="" hidden>
+      <div id="recipe-hero-placeholder" hidden></div>
     </div>
-    <img class="recipe-hero" id="recipe-hero" alt="" hidden>
-    <div class="recipe-hero-placeholder" id="recipe-hero-placeholder" hidden>Image coming soon</div>
-    <h1 class="page-title" id="recipe-title"></h1>
-    <p class="page-sub" id="recipe-desc"></p>
+    <h1 class="h-display rpage-t" id="recipe-title"></h1>
+    <span class="rpage-tag" id="recipe-label"></span>
+    <p class="rpage-l" id="recipe-desc"></p>
+    <div id="recipe-macros"></div>
     <div id="recipe-badges"></div>
-    <div class="recipe-macros" id="recipe-macros"></div>
+
+    <div id="recipe-gate" hidden></div>
+    <div id="recipe-body"></div>
 
     <div class="rating-block">
-      <span class="rating-label">Rate this recipe</span>
+      <span class="rating-label">Made it? Rate it</span>
       <div class="rating-stars" id="rating-stars"></div>
       <span class="rating-summary" id="rating-summary"></span>
     </div>
-
-    <div id="recipe-gate" hidden></div>
-    <div class="stefan-blurb" id="stefan-blurb" hidden>
-      <div class="lbl">A word from Stefan</div>
-      <p id="stefan-blurb-text"></p>
+    <div class="recipe-actions">
+      <button class="btn-primary" id="add-to-list-btn">Add to shopping list</button>
+      <button class="btn-primary btn-outline" id="print-recipe-btn"><svg class="print-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Print Recipe</button>
     </div>
-
-    <div class="recipe-section" id="recipe-ingredients-block" hidden>
-      <h4>Ingredients</h4>
-      <ul id="recipe-ingredients"></ul>
-    </div>
-    <div class="recipe-section" id="recipe-instructions-block" hidden>
-      <h4>Instructions</h4>
-      <ol id="recipe-instructions"></ol>
-    </div>
-    <div id="recipe-extra"></div>
+    <div id="recipe-shout"></div>
+    <section class="rrow" id="recipe-more-like"></section>
   </section>
 
   <!-- ===================== SHOPPING LIST ===================== -->
@@ -812,6 +761,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/recipe-ui.js"></script>
 <script src="/recipes-public.js"></script>
 <script>
 const SUPABASE_URL = "https://jgbcgbdbmqtsozwlllfj.supabase.co";
@@ -854,9 +804,12 @@ const RECIPE_NUM_FILTERS = [
 const RECIPE_FILTER_INPUTS = RECIPE_NUM_FILTERS.flatMap(f => [f.min, f.max]);
 
 function matchesRecipeFilter(r) {
-  if (recipeFilter.meal !== "all" && !(r.meal || []).includes(recipeFilter.meal)) return false;
+  if (recipeFilter.meal !== "all" && !(r.tags || []).includes(recipeFilter.meal)) return false;
   const s = recipeFilter.search.trim().toLowerCase();
-  if (s && !r.title.toLowerCase().includes(s) && !(r.line || "").toLowerCase().includes(s)) return false;
+  if (s) {
+    const text = [r.title, r.line].concat(r.meal || [], (r.tags || []).map(t => RECIPE_PAGE.tags[t].label)).join(" ").toLowerCase();
+    if (!s.split(/\s+/).every(w => text.includes(w))) return false;
+  }
   for (const f of RECIPE_NUM_FILTERS) {
     const min = parseFloat(document.getElementById(f.min).value);
     const max = parseFloat(document.getElementById(f.max).value);
@@ -888,35 +841,38 @@ function filteredSortedRecipes() {
   return sortRecipes(RECIPES.filter(matchesRecipeFilter));
 }
 
-function renderRecipeChips() {
-  const container = document.getElementById("recipe-chips");
-  const list = filteredSortedRecipes();
-  document.getElementById("recipe-count").textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
-  container.innerHTML = list.map(r => {
-    const thumb = r.image
-      ? `<img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" loading="lazy">`
-      : `<span class="ph-text">Image coming soon</span>`;
-    const checked = shoppingList.has(r.id);
-    return `<div class="recipe-card" data-recipe="${r.id}">
-      <div class="select-check${checked ? " checked" : ""}" data-select="${r.id}">${checked ? "&check;" : "+"}</div>
-      <div class="thumb">${thumb}</div>
-      <div class="badge-row"><span class="mini-badge">${escapeHtml(r.difficulty || "")}</span><span class="mini-badge">Health ${r.healthScore || "-"}/10</span></div>
-      <div class="name">${escapeHtml(r.title)}</div>
-    </div>`;
-  }).join("");
-  container.querySelectorAll("[data-recipe]").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("[data-select]")) return;
-      openRecipe(card.getAttribute("data-recipe"));
-    });
-  });
-  container.querySelectorAll("[data-select]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleShoppingItem(btn.getAttribute("data-select"));
-    });
-  });
+const cardFor = (r) => RecipeUI.card(r, { tags: RECIPE_PAGE.tags, pick: true, picked: shoppingList.has(r.id) });
+function recipeFilterOn() {
+  return recipeFilter.meal !== "all" || !!recipeFilter.search.trim() || RECIPE_FILTER_INPUTS.some(id => document.getElementById(id).value !== "") || document.getElementById("recipe-sort").value !== "latest";
 }
+function renderRecipeChips() {
+  const list = filteredSortedRecipes(), on = recipeFilterOn(), tag = RECIPE_PAGE.tags[recipeFilter.meal];
+  const rows = document.getElementById("recipe-rows"), note = document.getElementById("recipe-all-note");
+  // Redrawing keeps every row where it was swiped to.
+  const at = {};
+  rows.querySelectorAll("[data-row]").forEach(x => { at[x.dataset.row] = x.querySelector(".rrow-s").scrollLeft; });
+  rows.hidden = on;
+  rows.innerHTML = RecipeUI.rows(RECIPES, RECIPE_PAGE, r => ({ free: false, pick: true, picked: shoppingList.has(r.id) }));
+  rows.querySelectorAll("[data-row]").forEach(x => { if (at[x.dataset.row]) x.querySelector(".rrow-s").scrollLeft = at[x.dataset.row]; });
+  document.getElementById("recipe-count").textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
+  document.getElementById("recipe-all-title").textContent = tag ? tag.label : on ? "Your results" : "All recipes";
+  note.textContent = tag ? tag.note : ""; note.hidden = !(tag && tag.note);
+  document.getElementById("recipe-empty").hidden = list.length > 0;
+  document.getElementById("recipe-chips").innerHTML = list.map(cardFor).join("");
+}
+// One listener for every recipe card on the page: the rows, the full list and "You might like these".
+document.addEventListener("click", (e) => {
+  const pick = e.target.closest("[data-select]");
+  if (pick) { toggleShoppingItem(pick.getAttribute("data-select")); return; }
+  const all = e.target.closest("[data-show]");
+  if (all) { pickRecipeFilter(all.getAttribute("data-show"), true); return; }
+  const card = e.target.closest("[data-recipe]");
+  if (card) { e.preventDefault(); openRecipe(card.getAttribute("data-recipe")); }
+});
+document.getElementById("recipe-find").innerHTML = RecipeUI.ic("search");
+document.getElementById("recipe-back").innerHTML = RecipeUI.ic("back") + "All recipes";
+document.getElementById("recipe-hero-placeholder").innerHTML = RecipeUI.photo({});
+document.getElementById("recipe-meal-pills").innerHTML = RecipeUI.chips(RECIPE_PAGE.tags);
 renderRecipeChips();
 
 document.getElementById("recipe-search").addEventListener("input", (e) => { recipeFilter.search = e.target.value; renderRecipeChips(); });
@@ -924,24 +880,31 @@ document.getElementById("recipe-sort").addEventListener("change", renderRecipeCh
 RECIPE_FILTER_INPUTS.forEach(id => {
   document.getElementById(id).addEventListener("input", renderRecipeChips);
 });
-document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    recipeFilter.meal = btn.getAttribute("data-meal");
-    renderRecipeChips();
+function pickRecipeFilter(tag, jump) {
+  recipeFilter.meal = tag || "all";
+  document.querySelectorAll("#recipe-meal-pills [data-chip]").forEach(b => {
+    const on = b.getAttribute("data-chip") === (tag || "");
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+    if (on) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 60;
   });
+  renderRecipeChips();
+  const top = Math.round(document.querySelector("#view-recipes .rbar-top").getBoundingClientRect().top + window.scrollY) - 64;
+  if (jump || window.scrollY > top) window.scrollTo(0, top);
+}
+document.querySelectorAll("#recipe-meal-pills [data-chip]").forEach(btn => btn.addEventListener("click", () => pickRecipeFilter(btn.getAttribute("data-chip"))));
+document.getElementById("recipe-find").addEventListener("click", () => {
+  const more = document.getElementById("recipe-more"); more.hidden = !more.hidden;
+  document.getElementById("recipe-find").setAttribute("aria-expanded", String(!more.hidden));
+  if (!more.hidden) { const y = Math.round(document.querySelector("#view-recipes .rbar-top").getBoundingClientRect().top + window.scrollY) - 64; if (window.scrollY > y) window.scrollTo(0, y); document.getElementById("recipe-search").focus({ preventScroll: true }); }
 });
 document.getElementById("recipe-filters-clear").addEventListener("click", () => {
   recipeFilter.search = ""; recipeFilter.meal = "all";
   document.getElementById("recipe-search").value = "";
   document.getElementById("recipe-sort").value = "latest";
-  document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(b => b.classList.remove("active"));
-  document.querySelector('#recipe-meal-pills [data-meal="all"]').classList.add("active");
   RECIPE_FILTER_INPUTS.forEach(id => {
     document.getElementById(id).value = "";
   });
-  renderRecipeChips();
+  pickRecipeFilter("");
 });
 
 function fmtNum(n) {
@@ -949,27 +912,9 @@ function fmtNum(n) {
   const rounded = Math.round(n * 10) / 10;
   return (rounded % 1 === 0) ? String(Math.round(rounded)) : String(rounded);
 }
-function recipeExtraHTML(r) {
-  let h = "";
-  if (r.notes && r.notes.length) h += `<div class="recipe-section recipe-notes"><h4>Notes</h4>${r.notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>`;
-  if (r.nutrients) h += `<div class="recipe-section"><h4>Nutrients per scoop</h4><table class="nutrient-table"><thead><tr><th>Nutrient</th><th>Per scoop</th><th>% daily</th></tr></thead><tbody>${r.nutrients.rows.map(x => `<tr><td>${escapeHtml(x[0])}</td><td>${escapeHtml(x[1])}</td><td>${escapeHtml(x[2])}</td></tr>`).join("")}</tbody></table><p class="nutrient-cap">${escapeHtml(r.nutrients.caption || "")}</p></div>`;
-  return h;
-}
-// Public numbers only (kcal, protein) until the full recipe loads. Null numbers get no tile.
-function macroTilesHTML(r, full) {
-  const tiles = [];
-  if (r.kcal !== null && r.kcal !== undefined) tiles.push([fmtNum(r.kcal), "Kcal"]);
-  if (r.protein !== null && r.protein !== undefined) tiles.push([fmtNum(r.protein) + "g", "Protein"]);
-  if (full) {
-    tiles.push([fmtNum(r.carbs) + "g", "Carbs"], [fmtNum(r.fibre) + "g", "Fibre"], [fmtNum(r.fat) + "g", "Fat"]);
-  }
-  return tiles.map(m => `<div class="recipe-macro"><div class="val">${m[0]}</div><div class="lbl">${m[1]}</div></div>`).join("");
-}
+function macroTilesHTML(r) { return RecipeUI.numbers(r); }
 function badgeRowHTML(r) {
-  return `<div class="badge-row" style="padding:0;margin-bottom:16px;">
-    <span class="mini-badge">${escapeHtml(r.difficulty || "")}</span>
-    <span class="mini-badge">Health ${r.healthScore || "-"}/10</span>
-  </div>`;
+  return `<div class="rtags"><span>${escapeHtml(r.difficulty || "Easy")} to make</span>${r.healthScore ? `<span>Health rating ${r.healthScore} out of 10</span>` : ""}</div>`;
 }
 
 /* ---------- Full recipes (signed in only): GET /api/recipes?id=<id> with the Supabase access token ---------- */
@@ -1022,19 +967,14 @@ function bindGate(container, onRetry) {
   if (retry) retry.addEventListener("click", () => onRetry());
 }
 
-// Ingredients, method, notes and the blurb are only drawn from the full recipe.
+// The word from Stefan, ingredients, method and notes are only drawn from the full recipe.
 function setDetailFullVisible(show) {
-  document.getElementById("recipe-ingredients-block").hidden = !show;
-  document.getElementById("recipe-instructions-block").hidden = !show;
   const printBtn = document.getElementById("print-recipe-btn");
   printBtn.disabled = !show;
   // Tooltip only when signed out. Signed in with no recipe loaded yet: no tooltip.
   if (!show && !currentUser) printBtn.title = "Sign in to print";
   else printBtn.removeAttribute("title");
-  if (!show) document.getElementById("stefan-blurb").hidden = true;
-  document.getElementById("recipe-extra").innerHTML = "";
-  if (!show) document.getElementById("recipe-ingredients").innerHTML = "";
-  if (!show) document.getElementById("recipe-instructions").innerHTML = "";
+  if (!show) document.getElementById("recipe-body").innerHTML = "";
 }
 
 let detailRequestNo = 0;   // only the latest load for the open recipe may draw
@@ -1056,14 +996,16 @@ function loadFullRecipeDetail(id) {
   });
 }
 function renderFullRecipe(full) {
-  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(full, true);
-  document.getElementById("recipe-ingredients").innerHTML = (full.ingredients || []).map(i => `<li>${escapeHtml(i)}</li>`).join("");
-  document.getElementById("recipe-instructions").innerHTML = (full.instructions || []).map(i => `<li>${escapeHtml(i)}</li>`).join("");
-  document.getElementById("recipe-extra").innerHTML = recipeExtraHTML(full);
-  const blurbBox = document.getElementById("stefan-blurb");
-  if (full.blurb) { blurbBox.hidden = false; document.getElementById("stefan-blurb-text").textContent = full.blurb; }
-  else { blurbBox.hidden = true; }
+  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(full);
+  document.getElementById("recipe-body").innerHTML = RecipeUI.full(full);
   setDetailFullVisible(true);
+}
+
+// The recipes that share the most filters with the open one.
+function moreLikeHTML(r) {
+  const same = x => (x.tags || []).filter(t => (r.tags || []).includes(t)).length;
+  const list = RecipeUI.newest(RECIPES).filter(x => x.id !== r.id && x.image).sort((a, b) => same(b) - same(a)).slice(0, 8);
+  return `<div class="rrow-h"><h2>You might like these</h2></div><div class="rrow-s" tabindex="0" role="group" aria-label="You might like these, swipe for more">${list.map(cardFor).join("")}</div>`;
 }
 
 function openRecipe(id) {
@@ -1076,8 +1018,13 @@ function openRecipe(id) {
   else { hero.removeAttribute("src"); hero.hidden = true; heroPlaceholder.hidden = false; }
   document.getElementById("recipe-title").textContent = r.title;
   document.getElementById("recipe-desc").textContent = r.line || "";
+  document.getElementById("recipe-label").textContent = r.label || "";
+  const shout = document.getElementById("recipe-shout");
+  shout.innerHTML = RecipeUI.shout();
+  shout.querySelector("[data-shout]").onclick = (e) => RecipeUI.startShout(e.currentTarget, id, currentUser && currentUser.email);
   document.getElementById("recipe-badges").innerHTML = badgeRowHTML(r);
-  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(r, false);
+  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(r);
+  document.getElementById("recipe-more-like").innerHTML = moreLikeHTML(r);
   setDetailFullVisible(false);
   updateAddToListBtn();
   loadRatingFor(id);
@@ -1107,13 +1054,15 @@ function toggleShoppingItem(id) {
   renderShoppingBar();
   renderRecipeChips();
   updateAddToListBtn();
+  const open = RECIPES.find(x => x.id === currentRecipeId), more = document.getElementById("recipe-more-like");
+  if (open && more.innerHTML) { const s = more.querySelector(".rrow-s").scrollLeft; more.innerHTML = moreLikeHTML(open); more.querySelector(".rrow-s").scrollLeft = s; }
 }
 function renderShoppingBar() {
   const bar = document.getElementById("shopping-bar");
   if (!bar) return;
   if (shoppingList.size === 0) { bar.hidden = true; return; }
   bar.hidden = false;
-  document.getElementById("shopping-bar-count").textContent = shoppingList.size + (shoppingList.size === 1 ? " recipe selected" : " recipes selected");
+  document.getElementById("shopping-bar-count").textContent = shoppingList.size + " picked";
 }
 let shopRequestNo = 0;
 async function renderShoppingListView() {
@@ -1191,15 +1140,12 @@ async function renderRecipeBook() {
     const full = results[i].status === "ok" ? results[i].recipe : null;
     return `
     <div class="book-recipe">
-      ${r.image ? `<img class="recipe-hero" src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}">` : `<div class="recipe-hero-placeholder">Image coming soon</div>`}
+      ${r.image ? `<img class="recipe-hero" src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}">` : ""}
       <h2>${escapeHtml(r.title)}</h2>
       <p class="page-sub">${escapeHtml(r.line || "")}</p>
       ${badgeRowHTML(r)}
-      <div class="recipe-macros">${macroTilesHTML(full || r, !!full)}</div>
-      ${full && full.blurb ? `<div class="stefan-blurb"><div class="lbl">A word from Stefan</div><p>${escapeHtml(full.blurb)}</p></div>` : ""}
-      ${full ? `<div class="recipe-section"><h4>Ingredients</h4><ul>${(full.ingredients || []).map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul></div>
-      <div class="recipe-section"><h4>Instructions</h4><ol>${(full.instructions || []).map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ol></div>
-      ${recipeExtraHTML(full)}` : ""}
+      ${macroTilesHTML(full || r)}
+      ${full ? RecipeUI.full(full) : ""}
     </div>`;
   }).join("");
   bindGate(body, () => renderRecipeBook());
@@ -1513,6 +1459,13 @@ async function loadFreeTile() {
 }
 loadFreeTile();
 
+function recipeIntent() {
+  let want = null;
+  try { want = JSON.parse(localStorage.getItem("bc_open_recipe") || "null"); localStorage.removeItem("bc_open_recipe"); } catch (e) {}
+  if (!want || !(Date.now() - want.at < 3 * 86400000)) return false;
+  if (RECIPES.some(r => r.id === want.id)) openRecipe(want.id); else showView("recipes");
+  return true;
+}
 function enterPortal(user) {
   // Came from /my-coach while signed out: take them back there now that they are signed in.
   const nextPage = new URLSearchParams(window.location.search).get("next");
@@ -1536,6 +1489,10 @@ function enterPortal(user) {
   if (hash === "calculator" || hash === "shop" || hash === "recipes" || hash === "study" || hash === "advent") {
     showView(hash);
     if (hash === "advent") loadAdvent();
+  } else if (/^recipe=[a-z0-9-]+$/.test(hash)) {
+    openRecipe(hash.slice(7));
+  } else if (recipeIntent()) {
+    // Signed up on a recipe page and had to confirm by email first: open the recipe they wanted.
   } else if (advIntent) {
     showView("advent");
     loadAdvent();
@@ -1743,7 +1700,7 @@ async function checkDonation(user) {
     const banner = document.createElement("p");
     banner.className = "form-msg visible";
     banner.style.marginBottom = "16px";
-    banner.textContent = "Thanks, your donation went through. Stripe will email you a receipt.";
+    banner.textContent = "Thank you, legend. Your $5 goes towards testing the next recipe. Stripe will email you a receipt.";
     document.getElementById("dash-greeting").insertAdjacentElement("afterend", banner);
     params.delete("donation");
     const q = params.toString();
@@ -1760,7 +1717,7 @@ async function checkDonation(user) {
     if (error) { console.error("Donation check failed:", error); return; }
     if (data && data.length > 0) {
       // Already donated: same card and button, thank-you wording
-      document.getElementById("donate-text").innerHTML = "<strong>Thanks for your support.</strong> If you'd like to chip in again, a one-off $5 helps keep these tools and recipes coming.";
+      document.getElementById("donate-text").innerHTML = "<strong>You've already chipped in. Thank you, legend.</strong> If you'd like to do it again, $5 goes towards testing the next recipe.";
     }
   } catch (err) {
     console.error("Donation check failed:", err);
@@ -1848,9 +1805,12 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   const weightKg = parseFloat(document.getElementById("calc-weight").value);
   const heightCm = parseFloat(document.getElementById("calc-height").value);
   if (!age || !weightKg || !heightCm) {
-    alert("Please fill in age, weight, and height.");
+    const missing = [!age && "age", !weightKg && "weight", !heightCm && "height"].filter(Boolean);
+    document.getElementById("calc-err").textContent = "Add your " + missing.join(" and ") + " first.";
+    document.getElementById("calc-" + missing[0]).focus();
     return;
   }
+  document.getElementById("calc-err").textContent = "";
   const activityMult = parseFloat(document.getElementById("calc-activity").value);
   const steps = parseFloat(document.getElementById("calc-steps").value) || 0;
   const sessions = parseFloat(document.getElementById("calc-sessions").value) || 0;
@@ -1881,8 +1841,8 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   const totalG = proteinG + carbG + fatG;
 
   let explainer;
-  const maintenanceStr = `<strong>${Math.round(tdee)} kcal/day</strong>`;
-  const targetStr = `<strong>${Math.round(targetCalories)} kcal/day</strong>`;
+  const maintenanceStr = `<strong>${Math.round(tdee).toLocaleString("en-AU")} kcal/day</strong>`;
+  const targetStr = `<strong>${Math.round(targetCalories).toLocaleString("en-AU")} kcal/day</strong>`;
   if (g.delta < 0) {
     explainer = `Your maintenance is ${maintenanceStr}. For ${g.label.toLowerCase()}, eat ${Math.abs(g.delta)} kcal less: ${targetStr}. Expect to lose roughly ${weeklyKg.toFixed(2)} kg a week.`;
   } else if (g.delta > 0) {
@@ -1893,7 +1853,9 @@ document.getElementById("calc-btn").addEventListener("click", () => {
 
   document.getElementById("calc-explainer").innerHTML = explainer;
   document.getElementById("res-bmi").textContent = bmi.toFixed(1);
-  document.getElementById("res-calories").textContent = Math.round(targetCalories);
+  document.getElementById("res-calories").textContent = Math.round(targetCalories).toLocaleString("en-AU");
+  document.getElementById("res-bmicat").textContent = bmi < 18.5 ? "underweight" : bmi < 25 ? "normal range" : bmi < 30 ? "overweight" : "obese";
+  document.getElementById("res-dot").style.transform = "rotate(" + (-90 + (Math.max(15, Math.min(40, bmi)) - 15) / 25 * 180) + "deg)";
   document.getElementById("res-fibre").textContent = Math.round(fibreG) + "g";
   document.getElementById("res-protein").textContent = Math.round(proteinG) + "g";
   document.getElementById("res-carbs").textContent = Math.round(carbG) + "g";
@@ -1901,7 +1863,9 @@ document.getElementById("calc-btn").addEventListener("click", () => {
   document.getElementById("bar-protein").style.width = (proteinG / totalG * 100).toFixed(1) + "%";
   document.getElementById("bar-carbs").style.width = (carbG / totalG * 100).toFixed(1) + "%";
   document.getElementById("bar-fat").style.width = (fatG / totalG * 100).toFixed(1) + "%";
-  document.getElementById("calc-results").style.display = "block";
+  const box = document.getElementById("calc-results");
+  box.style.display = "block";
+  box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 </script>
 

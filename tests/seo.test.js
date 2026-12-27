@@ -82,7 +82,8 @@ test('every public page has a unique title and a meta description', () => {
 
 test('no gated recipe ingredient or method text appears on a public page', () => {
   const RECIPES = JSON.parse(fs.readFileSync(path.join(ROOT, 'private/recipes-full.json'), 'utf8'));
-  const publicText = [...PUBLIC, ...TEASERS].map(read).join('\n');
+  const free = JSON.parse(fs.readFileSync(path.join(ROOT, 'private/recipes-page.json'), 'utf8')).free;
+  const publicText = [...PUBLIC, ...TEASERS.filter(f => f !== 'recipes/' + free + '.html')].map(read).join('\n');
   for (const r of RECIPES) {
     for (const key of ['ingredients', 'instructions']) {
       for (const item of (r[key] || [])) {
