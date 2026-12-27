@@ -40,9 +40,9 @@
   })();
   </script>
 <title>The Discipline Path | Beast Coach</title>
-<meta name="description" content="An 8-step system that rebuilds the one thing every diet and gym program assumes you already have: the ability to follow through. Includes Beast AI, a meal generator and estimator.">
+<meta name="description" content="Knowing what to eat was never the hard part. The Discipline Path is 8 steps to work through before the diet, built by Stefan Botha, who lost 70kg.">
 <meta property="og:title" content="The Discipline Path | Beast Coach">
-<meta property="og:description" content="An 8-step system that rebuilds the one thing every diet and gym program assumes you already have: the ability to follow through. Includes Beast AI, a meal generator and estimator.">
+<meta property="og:description" content="Knowing what to eat was never the hard part. The Discipline Path is 8 steps to work through before the diet, built by Stefan Botha, who lost 70kg.">
 <meta property="og:image" content="https://beastcoach.fit/dp-img/dp-hero.jpg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -53,33 +53,103 @@
 <link rel="stylesheet" href="/brand.css">
 <style>
 img{max-width:100%}
-.disp{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;color:var(--ink);margin:0}
-.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--lime);color:var(--on-accent);border:2px solid var(--lime);font-family:var(--body);font-weight:700;font-size:16px;text-decoration:none;border-radius:999px;padding:14px 26px;min-height:52px;box-sizing:border-box;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
-.cta:hover{background:#D6F76A;border-color:#D6F76A;color:var(--on-accent)}
-.cta:disabled{opacity:.5;cursor:not-allowed}
-details{border-top:1px solid var(--line)}
-details:last-child{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:700;font-size:18px;color:var(--ink);padding:20px 40px 20px 0;list-style:none;position:relative;min-height:44px;box-sizing:border-box}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:30px;font-weight:500;color:var(--lime)}
-details[open] summary::after{content:"\2212"}
-details p{margin:0 0 20px;font-size:17px;line-height:1.6;color:var(--ink-soft);max-width:62ch}
-.dp-card{background:var(--surface);border:1px solid var(--line);border-radius:20px}
-.dp-step{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px}
-.dp-step p{margin:0;font-size:16px;line-height:1.55;color:var(--ink-soft)}
-.dp-stepnum{display:flex;justify-content:space-between;align-items:center}
-.dp-stepnum .disp{font-size:44px;line-height:1;color:var(--lime)}
-.dp-tag{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-.dp-tick{display:flex;gap:12px;color:var(--ink-soft)}
-.dp-tick svg{flex:none;margin-top:2px;color:var(--lime)}
-.dp-tick--no svg{color:var(--muted)}
-.dp-figure img{width:100%;max-width:230px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--line-strong);border-radius:28px;display:block}
-.dp-figure figcaption{font-size:16px;line-height:1.45;text-align:center;color:var(--ink-soft)}
-.dp-figure figcaption b{color:var(--ink)}
-.dp-cta-note{margin:0;font-size:15px;line-height:1.55;color:var(--muted);max-width:46ch}
-.sticky{display:none}
-@media (max-width:759px){.sticky{display:flex}}
 html{scroll-behavior:smooth}
+.disp{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.95;color:var(--ink);margin:0;text-wrap:balance}
+.dw{max-width:720px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.ds{padding:64px 0}.ds.alt{background:var(--ground-alt)}
+.ds h2{font-size:clamp(42px,11vw,64px)}
+.ds .lead{margin:14px 0 0;font-size:19px;line-height:1.55;color:var(--ink-soft)}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;background:var(--lime);color:var(--on-accent);border:2px solid var(--lime);font:700 17px/1.25 var(--body);text-decoration:none;border-radius:999px;padding:15px 24px;min-height:56px;box-sizing:border-box;text-align:center;cursor:pointer}
+.cta:hover{background:#D6F76A;border-color:#D6F76A;color:var(--on-accent)}.cta:disabled{opacity:.5;cursor:not-allowed}
+.small{margin:12px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
+/* opening */
+.dh{position:relative;overflow:hidden}
+.dh-ph{height:min(92vw,46svh);overflow:hidden;position:relative}
+.dh-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 14%;display:block}
+.dh-ph::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,rgba(11,12,10,0),var(--ground))}
+.dh .dw{position:relative;margin-top:-56px;padding-bottom:56px}
+.dh h1{font-size:clamp(46px,12.6vw,84px);line-height:.92}.dh h1 span{display:block;margin-top:.12em}
+.dh .lead{margin:18px 0 24px;font-size:20px;line-height:1.5;color:var(--ink-soft)}.dh .lead b{color:var(--ink)}
+@media(min-width:900px){.dh{display:grid;grid-template-columns:1.15fr .85fr;max-width:1160px;margin:0 auto;align-items:center;padding:48px 20px}.dh-ph{order:2;height:600px;border-radius:26px}.dh-ph::after{display:none}.dh .dw{margin:0;padding:0 40px 0 0}}
+/* when does it come undone */
+.wq{display:grid;gap:10px;margin-top:24px}
+.wq button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;padding:14px 18px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 17px/1.35 var(--body);cursor:pointer}
+.wq button::before{content:"";flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line-strong)}
+.wq button[aria-pressed="true"]{border-color:var(--lime);background:var(--surface-raised)}
+.wq button[aria-pressed="true"]::before{border:7px solid var(--lime)}
+.wa{margin-top:14px;padding:22px 20px;border-radius:22px;border:2px solid var(--lime);background:var(--surface)}
+.wa-w{display:flex;gap:14px}.wa-w img{width:52px;height:52px;border-radius:50%;flex:none}
+.wa-w p{margin:0;font-size:19px;line-height:1.5;color:var(--ink)}
+.wa-s{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.wa-s b{display:block;color:var(--ink)}.wa-s .disp{font-size:48px;color:var(--lime);min-width:30px;text-align:center}
+/* 70kg */
+.kg{display:grid;gap:10px;margin:28px 0}
+.kg div{position:relative;border-radius:18px;padding:16px 18px;border:1px solid var(--line);background:var(--surface)}
+.kg .disp{font-size:46px}.kg span{display:block;margin-top:6px;font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.kg .now{border-color:var(--lime)}.kg .now .disp{color:var(--lime)}
+.story p{margin:0 0 16px;font-size:19px;line-height:1.6;color:var(--ink-soft)}.story p b{color:var(--ink)}
+/* step one, live */
+.t1{margin-top:24px;border:1px solid var(--line-strong);border-radius:26px;padding:20px 16px;background:var(--surface);scroll-margin-top:80px}
+.t1-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.t1-top .disp{font-size:44px;color:var(--lime)}.t1-top span{font-size:15px;color:var(--muted)}
+.t1-d{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:14px 0 20px}
+.t1-d i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line-strong);box-sizing:border-box;transition:background .25s,border-color .25s,transform .25s}
+.t1-d i.now{border-color:var(--lime)}.t1-d i.on{background:var(--lime);border-color:var(--lime);transform:scale(1.1)}
+.t1-q{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.35;color:var(--ink)}
+.t1-l{display:grid;gap:8px}.t1-l:not(:empty)+*{margin-top:18px}
+.t1-l button,.t1-o button{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:58px;padding:12px 14px;border-radius:18px;border:1px solid var(--line-strong);background:var(--surface-raised);color:var(--ink);font:600 17px/1.35 var(--body);text-align:left;cursor:pointer}
+.t1-o{display:grid;gap:8px}
+.t1-o button::after{content:"+";margin-left:auto;font:500 26px/1 var(--body);color:var(--lime)}
+.t1-l button::before{content:"";flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:9px;border:2px solid var(--lime)}
+.t1-l button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.t1-l button[data-day]::after{content:attr(data-day);margin-left:auto;flex:none;font:600 14px/1 var(--body);color:var(--muted)}
+.t1-l button[aria-checked="true"]{border-color:var(--lime);background:var(--ground)}
+.t1-l button[aria-checked="true"]::before{background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0C0A' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 L10.5 17 L18 8'/%3E%3C/svg%3E") center/19px no-repeat}
+.t1-own{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.t1-own label{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--ink)}
+.t1-own input{width:100%;min-width:0;min-height:54px;box-sizing:border-box;font-size:16px}
+.t1-o .t1-own button{width:auto;min-height:54px;padding:0 20px;justify-content:center;background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.t1-o .t1-own button::after{content:none}
+.t1-l button{overflow-wrap:anywhere}
+.t1-m{margin:16px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}.t1-m b{color:var(--ink)}
+.t1 .cta{margin-top:16px}
+.t1-x{display:block;min-height:44px;margin:6px auto 0;padding:0 12px;border:0;background:none;color:var(--lime);font:700 15px/1.3 var(--body);cursor:pointer}
+/* the path */
+.path{position:relative;margin-top:28px}
+.path::before{content:"";position:absolute;left:25px;top:28px;bottom:28px;width:2px;background:var(--line-strong)}
+.ps{position:relative;border:0!important}
+.ps summary{display:flex;align-items:center;gap:16px;padding:10px 34px 10px 0;min-height:64px;box-sizing:border-box;cursor:pointer;list-style:none;position:relative}
+.ps summary::-webkit-details-marker{display:none}
+.ps .no{position:relative;flex:none;width:52px;height:52px;border-radius:50%;box-sizing:border-box;border:2px solid var(--line-strong);background:var(--ground-alt);display:flex;align-items:center;justify-content:center;font:800 28px/1 var(--display);color:var(--ink)}
+.ps[open] .no{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.ps .nm{font:800 27px/1 var(--display);text-transform:uppercase;color:var(--ink)}
+.ps .tm{display:block;margin-top:5px;font:500 15px/1.2 var(--body);text-transform:none;color:var(--muted)}
+.ps summary::after,.fq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--lime)}
+.ps[open] summary::after,.fq[open] summary::after{content:"\2212"}
+.ps-b{padding:2px 0 24px 68px}.ps-b p{margin:0 0 16px;font-size:17px;line-height:1.55;color:var(--ink-soft)}
+[hidden]{display:none!important}
+.shot{display:block;width:100%;height:auto;max-width:240px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--line-strong);border-radius:28px;box-sizing:border-box}
+/* rest */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.two .shot{border-width:4px;border-radius:22px}
+.two p{margin:10px 0 0;font-size:16px;line-height:1.45;color:var(--ink-soft)}.two b{color:var(--ink)}
+.tk{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.tk li{position:relative;padding-left:32px;font-size:17px;line-height:1.5;color:var(--ink-soft)}
+.tk li::before{content:"";position:absolute;left:2px;top:4px;width:9px;height:15px;box-sizing:border-box;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(42deg)}
+.tk.no li::before{left:2px;top:12px;width:14px;height:0;border-width:0 0 3px;border-color:var(--muted);transform:none}
+.buy{border:2px solid var(--lime);border-radius:28px;background:var(--surface);padding:28px 20px;text-align:center}
+.buy .pr{font-size:104px;line-height:.9;margin:14px 0 4px}.buy .pr small{font:700 20px/1 var(--body);color:var(--ink-soft);vertical-align:super}
+.buy .tk{text-align:left;margin:22px 0 24px}
+.fq{border-top:1px solid var(--line)}.fq:last-of-type{border-bottom:1px solid var(--line)}
+.fq summary{position:relative;cursor:pointer;list-style:none;font-weight:700;font-size:18px;line-height:1.35;color:var(--ink);padding:18px 40px 18px 0}
+.fq summary::-webkit-details-marker{display:none}
+.fq p{margin:0 0 20px;font-size:17px;line-height:1.6;color:var(--ink-soft)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);transition:transform .2s}
+.bar.away{transform:translateY(110%)}.bar .cta{width:auto;min-height:50px;padding:10px 22px;font-size:16px}
+.bar div{font-size:16px;font-weight:700;color:var(--ink)}.bar span{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+@media(max-width:759px){.site-footer{padding-bottom:110px}}
+@media(min-width:760px){.bar{display:none}}
+summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.t1-d i,.bar{transition:none}}
 </style>
 <script type="application/ld+json" id="seo-jsonld">
 {
@@ -128,280 +198,149 @@ html{scroll-behavior:smooth}
 </nav>
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 
-<!-- hero -->
-<section style="padding:48px 20px 72px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;align-items:center">
-<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:22px">
-<div class="eyebrow">An 8-step system. Self-paced. Lifetime access.</div>
-<h1 class="disp" style="font-size:clamp(52px,8vw,92px);line-height:.95;text-wrap:balance">I didn't start with a diet. I started with <span class="text-gradient">myself and my health.</span></h1>
-<p style="margin:0;font-size:20px;line-height:1.55;color:var(--ink-soft);max-width:52ch">The Discipline Path is the journey of how I changed my mind to allow my body to respond. It's not a coaching or exercise plan.</p>
-<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:6px">
-<a class="cta" href="#buy" style="width:100%;max-width:420px">Start The Discipline Path. AUD $37</a>
-<div class="dp-card" style="display:flex;gap:14px;align-items:center;padding:14px 18px;width:100%;max-width:420px;box-sizing:border-box">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-<div><div class="disp" style="font-size:28px;line-height:1;color:var(--ink)">No-nonsense refund</div><div style="font-size:16px;font-weight:700;color:var(--ink);margin-top:4px">Not for you? Full refund within 48 hours.</div></div>
-</div>
-<div style="font-size:15px;color:var(--muted)">One-time purchase. Instant access. No subscription.</div>
-</div>
-</div>
-<div style="flex:1 1 360px;min-width:0">
-<img src="/dp-img/dp-hero.jpg" alt="The Discipline Path: a stone trail climbing toward a sunrise" style="width:100%;height:auto;display:block;border-radius:20px">
-</div>
+<main>
+<!-- opening -->
+<section class="dh">
+<div class="dh-ph"><img src="/dp-img/sales-founder-outdoors.jpg" alt="Stefan, founder of Beast Coach, crouching in a park" width="1000" height="1333" fetchpriority="high"></div>
+<div class="dw">
+<h1 class="disp">You already know what to eat.<span class="text-gradient">So why is it still so hard?</span></h1>
+<p class="lead">I asked myself that for 23 years. <b>I've lost 70kg now, and the answer was never another diet.</b> It was learning to trust myself to follow through.</p>
+<a class="cta" href="#when">Show me what changed</a>
+<p class="small">The Discipline Path. 8 steps, at your own pace. $37 AUD once, no subscription.</p>
 </div>
 </section>
 
-<!-- proof strip -->
-<section style="background:var(--ground-alt);border-bottom:1px solid var(--line)">
-<div style="max-width:1120px;margin:0 auto;padding:28px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px">
-<div><div class="disp" style="font-size:56px;line-height:1;color:var(--lime)">8 steps</div><div style="font-size:16px;color:var(--ink-soft);margin-top:4px">each one asks you to actually do something</div></div>
-<div><div class="disp" style="font-size:56px;line-height:1;color:var(--lime)">Beast AI</div><div style="font-size:16px;color:var(--ink-soft);margin-top:4px">free for life, up to 20 uses a day</div></div>
-<div><div class="disp" style="font-size:56px;line-height:1;color:var(--lime)">$37</div><div style="font-size:16px;color:var(--ink-soft);margin-top:4px">once, AUD. No subscription</div></div>
+<!-- their moment, his answer -->
+<section class="ds alt" id="when"><div class="dw">
+<h2 class="disp">When does it usually fall apart for you?</h2>
+<p class="lead">Tap the one that feels closest.</p>
+<div class="wq" role="group" aria-label="When does it usually fall apart for you?">
+<button type="button" data-w="0" aria-pressed="false">One bad meal, and the rest of the week goes with it</button>
+<button type="button" data-w="1" aria-pressed="false">I'm fine until there's a birthday or a dinner out</button>
+<button type="button" data-w="2" aria-pressed="false">I get home tired and eat whatever is there</button>
+<button type="button" data-w="3" aria-pressed="false">Life gets busy and I'm the first thing to go</button>
+<button type="button" data-w="4" aria-pressed="false">Honestly, I've stopped believing I'll stick to it</button>
 </div>
-</section>
+<div class="wa" id="wa" role="status" hidden>
+<div class="wa-w"><img src="/recipe-img/t/stefan.webp" alt="Stefan" width="52" height="52"><p id="wa-t"></p></div>
+<div class="wa-s"><span class="disp" id="wa-n"></span><span><b id="wa-s"></b><span id="wa-d"></span></span></div>
+</div>
+</div></section>
 
-<!-- problem + story -->
-<section style="padding:80px 20px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 300px;max-width:420px;min-width:0">
-<img src="/dp-img/sales-founder-outdoors.jpg" alt="Stefan, founder of Beast Coach, crouching in a park" style="width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;display:block;border-radius:20px">
+<!-- his story -->
+<section class="ds"><div class="dw">
+<h2 class="disp">70kg down. The diet came last.</h2>
+<div class="kg">
+<div><p class="disp">The first 50kg</p><span>23 years. Lose some, put it back on, go again.</span></div>
+<div class="now"><p class="disp">The last 20kg</p><span>I changed the order. My head first, then my home, then my week. Food tracking came after all of that.</span></div>
 </div>
-<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:18px">
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1;text-wrap:balance">Before I tracked a single calorie, I worked on my relationship with food.</h2>
-<p style="margin:0;font-size:19px;line-height:1.65;color:var(--ink-soft)">That sounds backwards. Most plans start with the numbers. I started with why I ate the way I did, and whether it was really worth it.</p>
-<p style="margin:0;font-size:19px;line-height:1.65;color:var(--ink-soft)">That allowed me to change my identity. I stopped trying to become a different person overnight and started proving small things to myself, one at a time. Then I changed my environment, with little intentional changes that had a big impact. Then I worked out how I would handle family dinners, birthdays and nights out before I got to them. It didn't mean I stopped everything. It was about how I managed it.</p>
-<p style="margin:0;font-size:19px;line-height:1.65;color:var(--ink-soft)">While that was happening, I was building a routine. I always thought, how do I cook, do my steps and exercise when I barely have time to survive? But when you prioritise yourself, the time opens up. I started educating myself, ignoring the clickbait, and went deep into the psychology of habits and why diets fail. Only then did I start tracking my food and building healthy meal plans around the discipline I was already building. By then, tracking wasn't a punishment. It was just information.</p>
-<p style="margin:0;font-size:19px;line-height:1.65;color:var(--ink-soft)">Based on what I did, and what you can read below, it took me 12 weeks. I have spent 25 years as a product manager developing software products, and as a software engineer managing software teams and developing user experience. I built this as an online tool to help others like me who started the wrong way.</p>
-<p style="margin:0;font-size:19px;line-height:1.65;color:var(--ink-soft)">I've transformed my body and mind this way. Today I live a very normal life, maintaining and never going back.</p>
+<div class="story">
+<p>I stopped trying to become a different person overnight. <b>I made one small promise to myself, kept it, then made another.</b></p>
+<p>I changed what was in my house. I worked out how I'd handle family dinners and nights out before I got to them. I didn't stop everything. I just stopped being caught out by it.</p>
+<p>By the time I tracked my first calorie, it wasn't a punishment. It was just information.</p>
+<p>Building those habits took me about 12 weeks. The weight came off over time. Today I live a very normal life.</p>
+<p>I've spent 25 years as a product manager and software engineer, so I turned what I did into something you can use, in the order I did it.</p>
 </div>
-</div>
-</section>
+<p class="small">This is my own result, over many years. Yours will be different.</p>
+</div></section>
 
-<!-- the 8 steps -->
-<section style="background:var(--ground-alt);padding:80px 20px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
-<div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
-<div class="eyebrow">What it is</div>
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1;text-wrap:balance">Not a diet and not a meal plan.</h2>
-<p style="margin:0;font-size:18px;line-height:1.6;color:var(--ink-soft)">It's the order I did things in, with something to do at every step. You don't just read it. You build it.</p>
+<!-- step one, for real -->
+<section class="ds alt" id="try"><div class="dw">
+<h2 class="disp">Try step one. It's this small.</h2>
+<p class="lead">Part of this plan is creating a new identity, one small habit at a time. <b style="color:var(--ink)">You choose the habits.</b> Write your own, or pick from a list of more than 130 I've put together.</p>
+<p class="lead">Here are a few examples. Try your first three days.</p>
+<div class="t1" id="t1">
+<div class="t1-top"><p class="disp" id="t1-day">Day 1</p><span id="t1-of">of 30</span></div>
+<div class="t1-d" id="t1-d" role="img" aria-label="30 days, none done yet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="t1-q" id="t1-lq" hidden></p>
+<div class="t1-l" id="t1-l" role="group" aria-label="Your habits"></div>
+<div id="t1-pick"><p class="t1-q" id="t1-q"></p><div class="t1-o" id="t1-o" role="group" aria-label="Pick one"></div></div>
+<p class="t1-m" id="t1-m" role="status" hidden></p>
+<button type="button" class="cta" id="t1-go" hidden></button>
+<button type="button" class="t1-x" id="t1-x" hidden></button>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<p class="small">Just a taste. Nothing here is saved.</p>
+</div></section>
 
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">1</div><div class="dp-tag">30 days</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Identity Reset</div>
-<p>One small habit a day for 30 days. Proof you can trust yourself.</p>
+<!-- the path -->
+<section class="ds"><div class="dw">
+<h2 class="disp">Eight steps. You build every one.</h2>
+<p class="lead">It isn't a diet, and it isn't a book. Each step gives you something to do, and it stays yours. Tap one to look inside.</p>
+<div class="path">
+<details class="ps" id="step-1" open><summary><span class="no">1</span><span class="nm">Identity Reset<span class="tm">30 days</span></span></summary><div class="ps-b"><p>One small habit a day. Write your own, or pick from my list. By day 30 you have proof you can trust yourself.</p><img class="shot" src="/dp-img/sales-identity.jpg" alt="The Identity Reset screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-2"><summary><span class="no">2</span><span class="nm">Environment Reset<span class="tm">5 days</span></span></summary><div class="ps-b"><p>Room by room, you change what is in reach. It does half the work on the nights you have nothing left.</p><img class="shot" src="/dp-img/sales-environment.jpg" alt="The Environment Reset screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-3"><summary><span class="no">3</span><span class="nm">Social Playbook<span class="tm">7 days</span></span></summary><div class="ps-b"><p>Birthdays, family dinners, drinks with friends. You decide how you will handle them before you walk in, so you can enjoy being there.</p><img class="shot" src="/dp-img/sales-social.jpg" alt="The Social Playbook screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-4"><summary><span class="no">4</span><span class="nm">Reprogramming Your Taste Buds<span class="tm">About 12 weeks, alongside the rest</span></span></summary><div class="ps-b"><p>Food I used to love started to taste too sweet. This is why that happens, and how to help it along.</p><img class="shot" src="/dp-img/sales-taste.jpg" alt="The Reprogramming Your Taste Buds screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-5"><summary><span class="no">5</span><span class="nm">Routine Build<span class="tm">1 to 3 days</span></span></summary><div class="ps-b"><p>My week changed once dinner stopped being a decision. You answer a few questions and get a week you can fall into.</p><img class="shot" src="/dp-img/sales-routine.jpg" alt="The Routine Build screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-6"><summary><span class="no">6</span><span class="nm">Reset Protocol<span class="tm">1 day</span></span></summary><div class="ps-b"><p>Your rule for a bad day, decided before you have one. So a bad meal stays a bad meal.</p><img class="shot" src="/dp-img/sales-bd.jpg" alt="The Reset Protocol screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-7"><summary><span class="no">7</span><span class="nm">Workout Plan<span class="tm">1 to 3 days</span></span></summary><div class="ps-b"><p>Gym or home, built around the days you can really train. Swap anything you don't like.</p><img class="shot" src="/dp-img/sales-workout.jpg" alt="The Workout Plan screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
+<details class="ps" id="step-8"><summary><span class="no">8</span><span class="nm">Full System<span class="tm">Ongoing</span></span></summary><div class="ps-b"><p>Everything you built, in one place, ready to print. Including the fridge card.</p><img class="shot" src="/dp-img/sales-fridge.jpg" alt="The Full System screen inside The Discipline Path" width="720" height="1063" loading="lazy"></div></details>
 </div>
+</div></section>
 
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">2</div><div class="dp-tag">5 days</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Environment Reset</div>
-<p>Room by room. Small shifts make a big difference.</p>
+<!-- Beast AI -->
+<section class="ds alt"><div class="dw">
+<h2 class="disp">And when you can't think about dinner</h2>
+<p class="lead">Beast AI comes with it, free for life. Up to 20 uses a day.</p>
+<div class="two">
+<div><img class="shot" src="/dp-img/sales-creator.jpg" alt="The meal generator, working from a photo of a fridge" width="720" height="1063" loading="lazy"><p><b>Photo your fridge.</b> Get a meal from what's already there, sized to your targets.</p></div>
+<div><img class="shot" src="/dp-img/sales-estimate.jpg" alt="The meal estimator, showing calories and protein for a meal" width="720" height="1063" loading="lazy"><p><b>Already ate?</b> Say what it was and get the calories and protein. It's an estimate.</p></div>
 </div>
+</div></section>
 
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">3</div><div class="dp-tag">7 days</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Social Playbook</div>
-<p>Decide the plan before you go out.</p>
-</div>
-
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">4</div><div class="dp-tag">12 weeks</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Reprogramming Your Taste Buds</div>
-<p>Why food tastes different in a deficit, running about 12 weeks alongside the rest.</p>
-</div>
-
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">5</div><div class="dp-tag">1 to 3 days</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Routine Build</div>
-<p>A week you can fall into.</p>
-</div>
-
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">6</div><div class="dp-tag">1 day</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Reset Protocol</div>
-<p>Your rule for a bad day, decided before you have one.</p>
-</div>
-
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">7</div><div class="dp-tag">1 to 3 days</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Workout Plan</div>
-<p>Gym or home, built around your week.</p>
-</div>
-
-<div class="dp-step">
-<div class="dp-stepnum"><div class="disp">8</div><div class="dp-tag">Ongoing</div></div>
-<div class="disp" style="font-size:30px;line-height:1">Full System</div>
-<p>Everything in one place, ready to print and follow.</p>
-</div>
-
-</div>
-</div>
-</section>
-
-<!-- see inside -->
-<section style="padding:80px 20px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
-<div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
-<div class="eyebrow">Inside the program</div>
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1;text-wrap:balance">Not a book you read once. A system you build.</h2>
-<p style="margin:0;font-size:18px;line-height:1.6;color:var(--ink-soft)">This is not something you just read. It is an interactive system we build together. Every step asks you to do something.</p>
-</div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px 20px;justify-items:center">
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-overview.jpg" alt="The Discipline Path program overview listing all eight steps">
-<figcaption><b>Program overview.</b> Your steps in one place.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-identity.jpg" alt="The Identity Reset step in the Discipline Path, step 1 of 8">
-<figcaption><b>Identity Reset.</b> Your 30-day habit log.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-environment.jpg" alt="Environment Reset in the Discipline Path, choosing a room to work through">
-<figcaption><b>Environment Reset.</b> Go room by room.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-social.jpg" alt="Social Playbook in the Discipline Path, a list of situations to plan for">
-<figcaption><b>Social Playbook.</b> Decide the plan before the party.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-taste.jpg" alt="Reprogramming Your Taste Buds, step 4 of 8">
-<figcaption><b>Taste Buds.</b> Why food tastes different.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-routine.jpg" alt="Routine Build in the Discipline Path, a draft weekly schedule">
-<figcaption><b>Routine Build.</b> A week you can fall into.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-bd.jpg" alt="Reset Protocol, step 6 of 8">
-<figcaption><b>Reset Protocol.</b> Your rule for a bad day.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-workout.jpg" alt="Workout Plan in the Discipline Path, the questions that build your plan">
-<figcaption><b>Workout Plan.</b> Built around your training days.</figcaption>
-</figure>
-<figure class="dp-figure" style="margin:0;display:flex;flex-direction:column;gap:12px;align-items:center">
-<img src="/dp-img/sales-fridge.jpg" alt="The fridge card in the Discipline Path, showing what treats cost in steps">
-<figcaption><b>The fridge card.</b> What a treat really costs.</figcaption>
-</figure>
-</div>
-</div>
-</section>
-
-<!-- also included -->
-<section style="background:var(--ground-alt);padding:80px 20px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
-<div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
-<div class="eyebrow">Also included</div>
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1;text-wrap:balance">The rest of the toolkit.</h2>
-</div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">Your personal targets</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">Calories and macros from your own numbers.</p></div>
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">Meal Plan Ideas</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">Build meals around the foods you pick. Save your favourites.</p></div>
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">Original recipes</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">Simple meals I actually eat, with full macros. New ones added free.</p></div>
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">Workout Plan</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">Built from your answers, for gym or home.</p></div>
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">Education library</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">The fat-loss myths that can get you stuck or send you the wrong way, and nutrition in plain English.</p></div>
-<div class="dp-card" style="padding:22px"><div class="disp" style="font-size:28px;line-height:1.05">The psychology</div><p style="margin:8px 0 0;font-size:16px;line-height:1.55;color:var(--ink-soft)">Why starting feels impossible and why one slip becomes a lost month.</p></div>
-</div>
-</div>
-</section>
-
-<!-- beast ai hero -->
-<section style="padding:80px 20px">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:44px">
-<div style="display:flex;flex-direction:column;gap:14px;max-width:760px">
-<div class="eyebrow">Free for life. Included with your purchase.</div>
-<h2 class="disp" style="font-size:clamp(44px,6.5vw,80px);line-height:.98;text-wrap:balance">Photo your fridge. Get a meal.</h2>
-<p style="margin:0;font-size:20px;line-height:1.55;color:var(--ink-soft);max-width:56ch">Take a photo of what you have in the fridge or on the bench and Beast AI builds a meal around your targets, using my plan and experience. A great tool for healthy meals you would not have thought of. Ate already? Log it and get calories and protein.</p>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
-<div class="dp-card" style="flex:1 1 320px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:22px;align-items:stretch">
-<img src="/dp-img/sales-creator.jpg" alt="Beast AI Meal Creator: the eight items it found in a fridge, ready to build a meal" style="width:100%;max-width:270px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--ground);border-radius:30px;display:block;margin:0 auto">
-<div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:8px"><div class="disp" style="font-size:34px;line-height:1">Meal generator</div><p style="margin:0;font-size:17px;line-height:1.55;color:var(--ink-soft)">Photo the fridge or pantry. Get a meal from what is there, sized to your targets.</p></div>
-</div>
-<div class="dp-card" style="flex:1 1 320px;min-width:0;padding:28px;display:flex;flex-direction:column;gap:22px;align-items:stretch">
-<img src="/dp-img/sales-estimate.jpg" alt="Beast AI Meal Log: a typed meal, baked salmon, turned into a calorie and protein estimate" style="width:100%;max-width:270px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--ground);border-radius:30px;display:block;margin:0 auto">
-<div style="flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:8px"><div class="disp" style="font-size:34px;line-height:1">Meal estimator</div><p style="margin:0;font-size:17px;line-height:1.55;color:var(--ink-soft)">Describe what you ate. Get calories and protein back. Estimates, not lab measurements.</p></div>
-</div>
-</div>
-</div>
-</section>
-
-<!-- who it's for -->
-<section style="padding:80px 20px;border-top:1px solid var(--line)">
-<div style="max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1;text-wrap:balance">Is this for you?</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
-<div class="dp-card" style="padding:28px;display:flex;flex-direction:column;gap:14px">
-<div class="disp" style="font-size:32px;color:var(--ink)">This is for you if</div>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.5">
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>You have lost weight before and gained it back, more than once</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>You know the basics of nutrition and training. That was never the problem</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>You do not know where to start, or you have a complicated living situation</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>You are tired of starting over every Monday</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>You want structure and accountability you build once and actually follow</span></li>
+<!-- fit -->
+<section class="ds"><div class="dw">
+<h2 class="disp">Is this you?</h2>
+<ul class="tk">
+<li>You've lost weight before and gained it back, more than once</li>
+<li>You know the basics. That was never the problem</li>
+<li>You don't know where to start, or things at home make it complicated</li>
+<li>You want something you build once and keep using</li>
 </ul>
-</div>
-<div class="dp-card" style="padding:28px;display:flex;flex-direction:column;gap:14px">
-<div class="disp" style="font-size:32px;color:var(--muted)">Probably not for you if</div>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.5">
-<li class="dp-tick dp-tick--no"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>You want a dedicated coach or a program with no self-reflection</span></li>
-<li class="dp-tick dp-tick--no"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>You want a quick fix before an event in the next few weeks</span></li>
-<li class="dp-tick dp-tick--no"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M6 6l12 12M18 6L6 18"/></svg><span>You have a diagnosed eating disorder or a medical condition that needs a doctor's guidance first</span></li>
+<h3 class="disp" style="font-size:32px;margin-top:40px">Probably not, if</h3>
+<ul class="tk no">
+<li>You want a coach checking in on you. That's <a href="/work-with-me">a different thing I do</a></li>
+<li>You need a quick fix before an event in the next few weeks</li>
+<li>You have a diagnosed eating disorder, or a medical condition that needs a doctor's guidance first</li>
 </ul>
-</div>
-</div>
-</div>
-</section>
+</div></section>
 
 <!-- price -->
-<section id="buy" style="background:var(--ground-alt);padding:80px 20px">
-<div class="plan-card plan-card--highlight" style="max-width:620px;margin:0 auto;padding:40px 28px;display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center">
-<div class="eyebrow">The complete system</div>
-<h2 class="disp" style="font-size:clamp(44px,7vw,64px);line-height:1">The Discipline Path</h2>
-<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:800;color:var(--ink-soft)">AUD</span><span class="disp" style="font-size:96px;line-height:.9;color:var(--ink)">$37</span></div>
-<ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:17px;text-align:left;align-self:stretch;max-width:420px;margin-inline:auto">
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>The 8-step discipline system</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>Your personal calorie and macro targets</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>Meal Plan Ideas, original recipes and a Workout Plan</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>Beast AI meal generator and estimator, free for life (up to 20 uses a day)</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>The Education library</span></li>
-<li class="dp-tick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5 9-10"/></svg><span>Lifetime access and free recipe updates</span></li>
+<section class="ds alt" id="buy"><div class="dw"><div class="buy">
+<h2 class="disp">The Discipline Path</h2>
+<div class="disp pr">$37<small> AUD</small></div>
+<p class="small" style="margin:0">Once. No subscription.</p>
+<ul class="tk">
+<li>All 8 steps, yours to keep</li>
+<li>Your own calorie and macro targets</li>
+<li>Meal plan ideas, my recipes and a workout plan</li>
+<li>Beast AI for your meals, free for life (up to 20 uses a day)</li>
+<li>The library: the psychology, the myths and nutrition in plain English</li>
+<li>Lifetime access, with new recipes added free</li>
 </ul>
-<button id="dp-checkout-btn" class="cta" type="button" style="width:100%;max-width:420px">Get Instant Access</button>
-<p id="dp-checkout-error" class="error-text" role="alert" style="display:none;margin:0;font-size:15px"></p>
-<div class="dp-card" style="display:flex;gap:14px;align-items:center;padding:16px 18px;width:100%;max-width:420px;box-sizing:border-box;text-align:left;background:var(--surface-raised)">
-<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--lime)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-<div><div class="disp" style="font-size:28px;line-height:1;color:var(--ink)">No-nonsense refund</div><div style="font-size:16px;font-weight:700;color:var(--ink);margin-top:4px">Not for you? Full refund within 48 hours.</div></div>
-</div>
-<p class="dp-cta-note">Private. Your answers save to your account. Have a discount code? Enter it at checkout.</p>
-</div>
-</section>
+<button id="dp-checkout-btn" class="cta" type="button">Get instant access</button>
+<p id="dp-checkout-error" class="error-text" role="alert" style="display:none;margin:10px 0 0;font-size:15px"></p>
+<p class="small"><b style="color:var(--ink)">No-nonsense refund.</b> Not for you? Full refund within 48 hours.</p>
+<p class="small">Your answers are private and save to your account. Have a discount code? Enter it at checkout.</p>
+</div></div></section>
 
-<!-- faq -->
-<section style="padding:80px 20px">
-<div style="max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
-<h2 class="disp" style="font-size:clamp(40px,5.5vw,64px);line-height:1">Questions.</h2>
-<div>
-<details><summary>Is this a meal plan or a workout program?</summary><p>No. Those are included as extras, but the core is the 8-step discipline system. If you only want a meal plan, this is not built for you.</p></details>
-<details><summary>How long does it take?</summary><p>Identity Reset is 30 days, one habit a day. Steps 2, 3 and 5 to 7 take a few days each, and Taste Buds runs about 12 weeks alongside the rest.</p></details>
-<details><summary>Do I need equipment?</summary><p>No. The Workout Plan has a Home option built around bodyweight, dumbbells or bands.</p></details>
-<details><summary>What if I fall behind or miss a day?</summary><p>Step 6, the Reset Protocol, exists for exactly this. You set your own rule for a bad day before you ever have one.</p></details>
-<details><summary>Will my progress show on another device?</summary><p>Yes. Your answers and progress save to your account, so they follow you to any device where you sign in.</p></details>
-<details><summary>What if it is not for me?</summary><p>If you decide this is not for you within 48 hours, we refund you in full.</p></details>
-<details><summary>Is this medical or dietary advice?</summary><p>No. It reflects one person's experience. Please check with a doctor or accredited health professional before changing your diet or exercise routine.</p></details>
-</div>
-</div>
-</section>
+<section class="ds"><div class="dw">
+<h2 class="disp" style="margin-bottom:24px">Questions</h2>
+<details class="fq"><summary>Is this a meal plan or a workout program?</summary><p>No. Those are included as extras, but the core is the 8-step discipline system. If you only want a meal plan, this is not built for you.</p></details>
+<details class="fq"><summary>How long does it take?</summary><p>Identity Reset is 30 days, one habit a day. Steps 2, 3 and 5 to 7 take a few days each, and Taste Buds runs about 12 weeks alongside the rest.</p></details>
+<details class="fq"><summary>Do I need equipment?</summary><p>No. The Workout Plan has a Home option built around bodyweight, dumbbells or bands.</p></details>
+<details class="fq"><summary>What if I fall behind or miss a day?</summary><p>Step 6, the Reset Protocol, exists for exactly this. You set your own rule for a bad day before you ever have one.</p></details>
+<details class="fq"><summary>Will my progress show on another device?</summary><p>Yes. Your answers and progress save to your account, so they follow you to any device where you sign in.</p></details>
+<details class="fq"><summary>What if it is not for me?</summary><p>If you decide this is not for you within 48 hours, we refund you in full.</p></details>
+<details class="fq"><summary>Is this medical or dietary advice?</summary><p>No. It reflects one person's experience. Please check with a doctor or accredited health professional before changing your diet or exercise routine.</p></details>
+</div></section>
 
-<!-- final cta -->
-<section style="background:var(--ground-alt);border-top:1px solid var(--line);padding:72px 20px;text-align:center">
-<div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px;align-items:center">
-<h2 class="disp" style="font-size:clamp(40px,6vw,68px);line-height:1;text-wrap:balance">You don't need a workout plan. You need a plan before that.</h2>
-<a class="cta" href="#buy" style="width:100%;max-width:420px">Start The Discipline Path. AUD $37</a>
-</div>
-</section>
-
-<p style="margin:0;padding:0 20px 24px;text-align:center;font-size:15px;color:var(--muted)">The Discipline Path, a Beast Coach program. General information, not medical advice.</p>
+<section class="ds alt"><div class="dw" style="text-align:center">
+<h2 class="disp">You don't need a workout plan. You need a plan before that.</h2>
+<a class="cta" href="#buy" style="margin-top:24px">Start The Discipline Path, $37</a>
+<p class="small">General information, not medical advice.</p>
+</div></section>
+</main>
 
 <!-- shared footer -->
 <footer class="site-footer">
@@ -419,12 +358,8 @@ html{scroll-behavior:smooth}
   </div>
 </footer>
 
-<!-- mobile sticky buy bar -->
-<div class="sticky" style="position:sticky;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));align-items:center;justify-content:space-between;gap:12px;margin-top:-80px">
-<div style="color:var(--ink);font-weight:800;font-size:16px">AUD $37 <span style="font-weight:500;color:var(--muted)">one time</span></div>
-<a class="cta" href="#buy" style="padding:12px 20px;min-height:52px;font-size:16px">Get access</a>
-</div>
-
+<!-- mobile buy bar -->
+<div class="bar away"><div>$37 AUD<span>once</span></div><a class="cta" href="#buy">Get access</a></div>
 </div>
 
 <script>
@@ -449,6 +384,119 @@ html{scroll-behavior:smooth}
       errorEl.style.display = 'block';
     }
   });
+})();
+</script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  // Their moment, Stefan's answer, and the step that deals with it.
+  var A = [
+    ["I don't wait for tomorrow to fix a bad meal. I fix it at the next one. That one rule saved me more progress than anything else.", 6, 'Reset Protocol', 'You write your own rule, before the bad day comes.'],
+    ["Same. So I started working out how I'd handle it before I got there. I didn't stop going. I just stopped deciding at the table.", 3, 'Social Playbook', 'You plan for the real ones: family, friends, drinks, work.'],
+    ["When you're that tired, you eat what's in reach. So I stopped relying on willpower at night and changed what was in reach.", 2, 'Environment Reset', 'You go room by room, hardest one first.'],
+    ["I used to wonder how I'd cook, walk and train when I barely had time to survive. My week changed once dinner stopped being a decision.", 5, 'Routine Build', 'You get a week you can fall into on the days you don\'t feel like it.'],
+    ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity Reset', 'One small habit a day for 30 days, and you choose them.']
+  ];
+  var q = [].slice.call(document.querySelectorAll('.wq button'));
+  q.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var a = A[+b.dataset.w];
+      q.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('wa-t').textContent = a[0]; $('wa-n').textContent = a[1]; $('wa-s').textContent = 'Step ' + a[1] + ': ' + a[2]; $('wa-d').textContent = a[3];
+      $('wa').hidden = false;
+      b.after($('wa'));
+    });
+  });
+  // Step one: one new habit a day. What they have already ticked stays ticked, so it never looks like it was lost. Nothing is saved.
+  var DAYS = [
+    { q: 'Choose one for today', o: [
+      ['Charge my phone outside the bedroom', 'You sleep better, and your morning starts with you instead of a screen.'],
+      ['No snooze tomorrow', 'It means the first promise of the day is one you kept.'],
+      ['Put my shoes by the front door', 'You don\'t have to go anywhere. You\'ve just made it easier to.'],
+      ['Water before coffee', 'It takes ten seconds, and it goes on top of something you already do.']] },
+    { q: 'Now add one. Maybe something for food', o: [
+      ['Eat one meal at the table, no screen', 'You notice when you\'ve had enough. It\'s hard to notice in front of the TV.'],
+      ['Walk for 5 minutes after dinner', 'It gets you out of the kitchen at the time it\'s hardest to leave it.'],
+      ['Take the delivery apps off my home screen', 'You can still order. You just have to mean it.'],
+      ['Cook a bit extra for tomorrow', 'Tomorrow, when you\'re tired, dinner is already sorted.']] },
+    { q: 'One more. Maybe something for your head', o: [
+      ['Unfollow an account that makes me feel worse about my body', 'You\'d never let a friend talk to you like that every morning.'],
+      ['Say "I choose to", not "I have to"', 'Same walk, same dinner. It just stops being a punishment.'],
+      ['Write down one thing I did well', 'You already keep a list of what went wrong. This is the other one.'],
+      ['Do one thing tomorrow me will thank me for', 'It can be as small as washing the pan tonight.']] }
+  ];
+  var day = 0, mine = [], ended = false, timer = null;
+  var dots = [].slice.call($('t1-d').children);
+  function paint(n) { dots.forEach(function (x, i) { x.className = i < n ? 'on' : i === n && !ended ? 'now' : ''; }); $('t1-d').setAttribute('aria-label', '30 days, ' + (n || 'none') + ' done'); }
+  function draw() {
+    var picked = mine.length > day, all = picked && mine.every(function (h) { return h.done; }), last = day === DAYS.length - 1;
+    $('t1-day').textContent = 'Day ' + (day + 1); $('t1-of').textContent = 'of 30';
+    paint(day + (all ? 1 : 0));
+    $('t1-lq').hidden = !mine.length; $('t1-lq').textContent = all ? 'All done' : picked ? 'Tap it when it\'s done' : 'Done so far';
+    $('t1-l').innerHTML = '';
+    mine.forEach(function (h, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(h.done)); b.textContent = h.t;
+      // Earlier days stay ticked. Only today's can be changed.
+      if (i < day) { b.disabled = true; b.dataset.day = 'Day ' + (i + 1); }
+      b.addEventListener('click', function () { h.done = !h.done; draw(); $('t1-l').children[i].focus({ preventScroll: true }); });
+      $('t1-l').appendChild(b);
+    });
+    $('t1-pick').hidden = picked; $('t1-q').textContent = DAYS[day].q; $('t1-o').innerHTML = '';
+    if (!picked) DAYS[day].o.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = o[0];
+      b.addEventListener('click', function () { mine.push({ t: o[0], why: o[1], done: false }); draw(); $('t1-l').lastChild.focus({ preventScroll: true }); });
+      $('t1-o').appendChild(b);
+    });
+    if (!picked) own();
+    $('t1-m').hidden = !picked;
+    if (picked) $('t1-m').innerHTML = all ? ['<b>That\'s one.</b> You said you\'d do it, and you did.', '<b>Two days in a row.</b> The first one stays on your list, and you\'ve added another.', '<b>Three small things.</b> None of them was hard on the day you added it. That\'s the whole idea.'][day] : '';
+    if (picked && !all) $('t1-m').textContent = mine[day].why;
+    $('t1-go').hidden = !all; $('t1-go').textContent = last ? 'Show me day 30' : 'Go to day ' + (day + 2);
+    $('t1-x').hidden = !picked || all; $('t1-x').textContent = 'Pick a different one';
+  }
+  // Their own habit: a plain text box under the examples.
+  function own() {
+    var f = document.createElement('form'), l = document.createElement('label'), i = document.createElement('input'), b = document.createElement('button');
+    f.className = 't1-own'; l.textContent = 'Or write your own'; l.htmlFor = 't1-mine';
+    i.id = 't1-mine'; i.type = 'text'; i.maxLength = 60; i.autocomplete = 'off'; i.placeholder = 'Something small';
+    b.type = 'submit'; b.textContent = 'Add';
+    f.appendChild(l); f.appendChild(i); f.appendChild(b);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = i.value.trim(); if (!t) { i.focus(); return; }
+      i.blur(); mine.push({ t: t, why: 'Your own idea. If it feels almost too easy, it\'s the right size.', done: false }); draw();
+    });
+    $('t1-o').appendChild(f);
+  }
+  function top() { var y = $('t1').getBoundingClientRect().top; if (y < 70 || y > innerHeight / 2) window.scrollTo(0, y + window.scrollY - 80); }
+  function finish() {
+    ended = true;
+    $('t1-lq').hidden = true; $('t1-l').innerHTML = ''; $('t1-pick').hidden = true; $('t1-m').hidden = true; $('t1-go').hidden = true; $('t1-x').hidden = true;
+    var n = 3, end = function () {
+      $('t1-m').hidden = false;
+      $('t1-m').innerHTML = '<b>Thirty days, one small thing at a time.</b> You\'re not hoping you can follow through any more. You\'ve watched yourself do it. That\'s what the other seven steps are built on.';
+      $('t1-go').hidden = false; $('t1-go').textContent = 'See all eight steps';
+      $('t1-x').hidden = false; $('t1-x').textContent = 'Start again';
+    };
+    var step = function () { n++; paint(n); $('t1-day').textContent = 'Day ' + n; if (n < 30) timer = setTimeout(step, 45); else end(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { n = 29; } step();
+  }
+  $('t1-go').addEventListener('click', function () {
+    if (ended) { document.querySelector('.path').closest('section').scrollIntoView(); return; }
+    if (day === DAYS.length - 1) { finish(); top(); return; }
+    day++; draw(); top();
+  });
+  $('t1-x').addEventListener('click', function () {
+    if (ended) { clearTimeout(timer); ended = false; day = 0; mine = []; draw(); top(); return; }
+    mine.pop(); draw(); $('t1-o').firstChild.focus({ preventScroll: true });
+  });
+  draw();
+  // The buy bar shows once they are past the opening, and hides while the price is on screen.
+  var bar = document.querySelector('.bar'), hero = document.querySelector('.dh'), buy = $('buy');
+  function place() { var r = buy.getBoundingClientRect(); bar.classList.toggle('away', hero.getBoundingClientRect().bottom > 80 || (r.top < innerHeight - 80 && r.bottom > 80)); }
+  window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place); place();
 })();
 </script>
 </body>
