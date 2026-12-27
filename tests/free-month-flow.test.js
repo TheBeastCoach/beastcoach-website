@@ -234,8 +234,8 @@ test('claim, all the questions, the plan is built, and every promised thing work
   // how to do it
   await p.locator('[data-act="howTo"]').first().click(); await p.waitForSelector('.sheet'); await look(p, 'howto'); await p.click('.sheet button[data-act="closeSheet"]');
   // today: text, photo, typed
-  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="describe"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await see(p, 'So far: 2 meals');
-  await act(p, 'addMode', '[data-m="describe"]'); await p.setInputFiles('#mealPhoto', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="photo"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await see(p, 'So far: 2 meals');
+  await act(p, 'addMode', '[data-m="photo"]'); await p.setInputFiles('#mealPhoto', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
   await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await see(p, 'So far: 3 meals');
   // the test client trains 6 days, so Sunday is a rest day: no dead button, just the boxes
   if (await p.locator('[data-act="woMode"][data-m="other"]').count()) await act(p, 'woMode', '[data-m="other"]'); else await see(p, 'Nothing in your plan for this day');
@@ -244,7 +244,13 @@ test('claim, all the questions, the plan is built, and every promised thing work
   await p.fill('#have', 'chicken, rice');
   await act(p, 'tab', '[data-tab="today"]'); await see(p, 'About 150 kcal burnt'); await see(p, 'Steak and salad'); await p.fill('#st-val', '8000'); await act(p, 'saveSteps'); await see(p, '8,000 of'); await look(p, 'today');
   await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings');
-  await p.reload(); await see(p, 'of your free month'); await p.done();
+  await p.reload(); await see(p, 'Your free month');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.tabs')).position), 'fixed', 'the tabs sit at the bottom on a phone');
+  if (process.env.SHOTS) {
+    await p.evaluate(() => { S.building = { meals: 'now', training: 'wait' }; render(); }); await p.waitForTimeout(900); await look(p, 'building'); await p.evaluate(() => { S.building = null; render(); });
+    await p.setViewportSize({ width: 1200, height: 900 }); await p.waitForTimeout(1000); await p.screenshot({ path: path.join(process.env.SHOTS, 'desktop.png') }); await p.setViewportSize({ width: 390, height: 844 });
+  }
+  await p.done();
   const n = (await root('select (select count(*) from public.coaching_meal_logs)::int m, (select count(*) from public.coaching_step_logs)::int s, (select count(*) from public.coaching_workout_logs)::int w'))[0];
   assert.deepEqual(n, { m: 3, s: 1, w: 1 });
 });

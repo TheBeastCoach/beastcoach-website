@@ -52,6 +52,9 @@ label.f{font-size:15px;font-weight:700;color:var(--ink)}
 input[type=email]{width:100%;box-sizing:border-box;min-height:52px;padding:12px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-raised);color:var(--ink);font:400 16px var(--body)}
 .msg{font-size:15px;font-weight:600;color:var(--ink)}
 .msg:empty{display:none}
+.tile-ic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;color:var(--t);background:color-mix(in srgb,var(--t) 13%,transparent);border:1px solid color-mix(in srgb,var(--t) 38%,transparent)}
+.gets .tile-ic svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art{width:148px;height:148px;display:block}
 </style>
 </head>
 <body>
@@ -71,22 +74,28 @@ const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const leaving = new URLSearchParams(location.search).get('leave') === '1';
 let user = null, places = null;
-const TICK = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5 L8.5 15 L16 6" fill="none" stroke="#C6F432" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GET_ICONS = {
+  nourish: '<path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/>',
+  dumbbell: '<rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>',
+  fridge: '<rect x="3.5" y="3.5" width="12" height="17.5" rx="2" stroke="currentColor"/><path d="M3.5 10 H15.5 M12.5 6.5 V7.5 M12.5 13 V16" stroke="currentColor"/><path d="M19 2 Q19.6 4.4 22 5 Q19.6 5.6 19 8 Q18.4 5.6 16 5 Q18.4 4.4 19 2 Z" fill="currentColor" stroke="none"/>',
+  photo: '<path d="M2.5 10 A2 2 0 0 1 4.5 8 H6.5 L8 5.8 H11.5 L13 8 H15.5 A2 2 0 0 1 17.5 10 V18 A2 2 0 0 1 15.5 20 H4.5 A2 2 0 0 1 2.5 18 Z" stroke="currentColor"/><circle cx="10" cy="14" r="3.1" stroke="currentColor"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/><path d="M19 2 Q19.6 4.4 22 5 Q19.6 5.6 19 8 Q18.4 5.6 16 5 Q18.4 4.4 19 2 Z" fill="currentColor" stroke="none"/>',
+  chart: '<rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/>'
+};
 const GETS = [
-  ['A 7 day meal plan', 'Built around your calories, your protein and the food you like and have access to.'],
-  ['A training plan for home or the gym', 'Built around the days you can train.'],
-  ['Meal Builder', 'Take a photo of your fridge or pantry and get a meal that fits your plan.'],
-  ['Logging that takes seconds', 'Log meals by text or photo, plus your steps, workouts and weight.'],
-  ['Your daily targets', 'Calories, protein, carbs, fat and fibre.']
+  ['A 7 day meal plan', 'Built around your calories, your protein and the food you like and have access to.', 'nourish', '#F472B6'],
+  ['A training plan for home or the gym', 'Built around the days you can train.', 'dumbbell', '#38BDF8'],
+  ['Meal Builder', 'Take a photo of your fridge or pantry and get a meal that fits your plan.', 'fridge', '#4ADE80'],
+  ['Logging that takes seconds', 'Log meals by text or photo, plus your steps, workouts and weight.', 'photo', '#FFC21F'],
+  ['Your daily targets', 'Calories, protein, carbs, fat and fibre.', 'chart', '#C6F432']
 ];
 function dots() {
   const n = Math.min(100, places.limit), left = Math.round(places.left / Math.max(1, places.limit) * n);
   return `<div class="dots" role="img" aria-label="${places.limit - places.left} spots taken, ${places.left} left">${Array.from({ length: n }, (_, i) => `<i class="${i >= n - left ? 'free' : ''}"></i>`).join('')}</div>`;
 }
 function openHtml() {
-  return `<div class="stack"><p class="count">${places.left} of ${places.limit} spots left</p><h1>30 days.<br><span class="g">No card.</span></h1>
+  return `<div class="stack"><img class="art" src="/app-img/art-path.svg" alt="" width="148" height="148"><p class="count">${places.left} of ${places.limit} spots left</p><h1>30 days.<br><span class="g">No card.</span></h1>
       <p class="lead">Basic is normally $60 AUD every 12 weeks. I'm giving ${places.limit} people a full month free.</p></div>
-    <div><h2>What you get</h2><ul class="gets">${GETS.map(g => `<li>${TICK}<div><strong>${g[0]}</strong>${g[1]}</div></li>`).join('')}</ul></div>
+    <div><h2>What you get</h2><ul class="gets">${GETS.map(g => `<li><span class="tile-ic" style="--t:${g[3]}"><svg viewBox="0 0 24 24" aria-hidden="true">${GET_ICONS[g[2]]}</svg></span><div><strong>${g[0]}</strong>${g[1]}</div></li>`).join('')}</ul></div>
     <div class="box stack" style="gap:10px"><h2 style="color:var(--amber)">Use it or lose it</h2>
       <p style="color:var(--ink)">Go 48 hours without logging and your spot will be allocated to someone on the waiting list.</p>
       <p class="small">I can see when you last logged. I never see what you ate, your weight or your steps.</p></div>
@@ -128,7 +137,7 @@ async function claim() {
   const b = document.getElementById('claim'); b.disabled = true; say('');
   const { data, error } = await sb.rpc('claim_free_month', { p_agree: true });
   if (!error && data && data.ok) {
-    app.innerHTML = `<h1>You're in</h1><p class="lead">Your spot is yours for 30 days. Answer the questions next, then your meals and training get built straight after.</p>
+    app.innerHTML = `<img class="art" src="/app-img/art-flag.svg" alt="" width="148" height="148"><h1>You're in</h1><p class="lead">Your spot is yours for 30 days. Answer the questions next, then your meals and training get built straight after.</p>
       <p class="lead" style="color:var(--ink);font-weight:600">Your 48 hours has started, so do it now while you're here.</p><a class="btn" href="/my-coach">Start the questions</a>`;
     scrollTo(0, 0); return;
   }

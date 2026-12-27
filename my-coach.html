@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>My Coach | Beast Coach</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -164,6 +164,105 @@ label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 .day-dots i.on{background:var(--lime)}
 .offer-price{display:flex;align-items:flex-end;gap:14px;margin:4px 0 14px}
 .offer-price b{font-family:var(--display);font-weight:900;font-size:72px;line-height:.85;color:var(--lime)}
+/* ---- Stefan's icon set and nutrition colours (docs/BRAND.md, "Icons and nutrition colours") ---- */
+:root{--n-protein:var(--lime);--n-carbs:#38BDF8;--n-fat:#FBBF24;--n-fibre:#A78BFA;--pink:#F472B6;--green:#4ADE80;--nav-h:0px}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.t-lime{--t:var(--lime)}.t-cyan{--t:#38BDF8}.t-amber{--t:#FBBF24}.t-purple{--t:#A78BFA}.t-pink{--t:#F472B6}.t-green{--t:#4ADE80}
+.tile-ic{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;color:var(--t);background:color-mix(in srgb,var(--t) 13%,transparent);border:1px solid color-mix(in srgb,var(--t) 38%,transparent)}
+.tile-ic .ic{width:24px;height:24px}
+.ih{display:flex;align-items:center;gap:10px}
+.ih .ic{width:26px;height:26px;color:var(--t,var(--lime))}
+/* The day's calories as the Beast ring: the dot leads the line round as you log */
+.day-ring{display:grid;place-items:center;position:relative;width:min(248px,72vw);aspect-ratio:1;margin:4px auto 20px}
+.day-ring svg{width:100%;height:100%;display:block}
+.day-ring .trk{fill:none;stroke:var(--line);stroke-width:12}
+.day-ring .arc{fill:none;stroke:var(--lime);stroke-width:12;stroke-linecap:round}
+.day-ring .dot{fill:var(--lime)}
+.day-ring.over .arc{stroke:var(--amber)}.day-ring.over .dot{fill:var(--amber)}
+.day-ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:15px;color:var(--muted)}
+.day-ring .in span{margin-top:8px}
+.day-ring .in b{font-family:var(--display);font-weight:900;font-size:68px;line-height:.9;color:var(--ink)}
+.macros{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.macro .n{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;color:var(--ink)}
+.macro .n .ic{color:var(--t);width:20px;height:20px}
+.macro .v{font-size:15px;color:var(--ink-soft);margin-top:2px}
+.macro .v b{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;color:var(--ink);margin-right:3px}
+.bar{background:var(--line)}
+.macro .bar,.nut .bar{margin-top:6px;height:8px}
+.aim{padding:16px 0;border-bottom:1px solid var(--line)}
+.aim:first-child{padding-top:0}.aim:last-child{border-bottom:0;padding-bottom:0}
+.aim .hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.aim .hd b{flex:1;font-size:17px;color:var(--ink)}
+.macro .bar>span,.nut .bar>span{background:var(--t)}
+.nut .top .ic{color:var(--t);width:20px;height:20px;margin-right:4px}
+.macs{display:grid;grid-template-columns:repeat(2,max-content);gap:5px 22px;font-size:15px;color:var(--ink-soft);margin:6px 0 0}
+.macs span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.macs .ic{width:17px;height:17px;color:var(--t)}
+/* Ways to log a meal */
+.ways{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 18px}
+.ways button{flex-direction:column;gap:8px;min-height:0;padding:12px 2px 10px;border:1px solid var(--line);border-radius:18px;background:var(--surface-raised);color:var(--ink-soft);font-size:14px;font-weight:700;line-height:1.15;justify-content:flex-start}
+.ways button:hover:not(:disabled){filter:none;border-color:var(--t)}
+.ways button.on{color:var(--ink);border-color:var(--t);background:color-mix(in srgb,var(--t) 9%,var(--surface))}
+/* Meals */
+.food{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.food:first-of-type{padding-top:4px}.food:last-child{border-bottom:0;padding-bottom:0}
+.food>div:last-child{flex:1;min-width:0}
+.food .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.food .hd b{color:var(--ink);line-height:1.3}
+.food .kcal{font-size:24px}
+.food .do{display:flex;gap:8px;margin-top:10px}
+.food .do button{min-height:44px;padding:8px 16px}
+.plan-meal .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.plan-meal .hd .kcal{margin-left:auto}
+.plan-meal .macs{margin:0 0 16px}
+/* Page heads */
+.hero.slim{background:none;border:0;border-radius:0;padding:0 0 6px;margin-bottom:16px}
+.hero.slim h1{font-size:clamp(44px,13vw,60px)}
+.page-title{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:clamp(40px,12vw,54px)}
+.left-count{text-align:right;flex:none;font-size:13px;line-height:1.2;color:var(--muted)}
+.left-count b{display:block;font-family:var(--display);font-weight:900;font-size:44px;line-height:.9;color:var(--amber)}
+/* Questions: one picture, one title, six bars */
+.ask-head{text-align:center;padding:0 0 22px}
+.ask-head img{width:132px;height:132px;display:block;margin:22px auto 16px}
+.ask-head h1{font-size:clamp(34px,9.6vw,46px);text-wrap:balance}
+.segs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.segs i{height:5px;border-radius:99px;background:var(--line-strong)}
+.segs i.on{background:var(--lime)}
+.steps-n{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.chip{position:relative;transition:background .15s,border-color .15s}
+.chip{box-sizing:border-box;min-height:46px;padding:6px 18px;line-height:1.25;border-width:1.5px}
+.chip input[type=radio],.chip input[type=checkbox]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chip:has(input:checked){background:color-mix(in srgb,var(--lime) 15%,var(--surface));color:var(--lime)}
+.chip:has(input:focus-visible){outline:2px solid var(--lime);outline-offset:2px}
+.food-label{display:flex;align-items:center;gap:8px}
+.food-label .ic{color:var(--t);width:22px;height:22px}
+/* The loader: the ring draws, the dot lands, and it starts again */
+.loader{display:block;width:var(--s,120px);height:var(--s,120px);margin:0 auto}
+.loader path{stroke-dasharray:100;animation:ringDraw 1.8s cubic-bezier(.4,0,.2,1) infinite}
+.loader circle{transform-box:fill-box;transform-origin:center;animation:dotLand 1.8s cubic-bezier(.3,1.2,.4,1) infinite}
+@keyframes ringDraw{0%{stroke-dashoffset:100}45%,74%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes dotLand{0%,44%{transform:scale(0)}61%{transform:scale(1.25)}70%,82%{transform:scale(1)}93%,100%{transform:scale(0)}}
+.ai-busy{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px);transform:translateX(-50%);z-index:98;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border-radius:999px;background:var(--surface-raised);border:1px solid var(--line-strong);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}
+.ai-busy .loader{--s:34px;margin:0}
+.toast{bottom:calc(var(--nav-h) + 18px)}
+.tab .ic{display:block}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+/* On a phone the tabs sit at the bottom, like the app */
+@media(max-width:699px){
+  body.has-nav{--nav-h:calc(66px + env(safe-area-inset-bottom));padding-bottom:var(--nav-h)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:90;margin:0;gap:0;padding:0 6px env(safe-area-inset-bottom);background:var(--ground-alt);border-top:1px solid var(--line);border-bottom:0;overflow:visible}
+  .tab{flex:1 1 0;flex-direction:column;gap:5px;min-height:66px;padding:0;margin:0;border:0;font-size:12px}
+  .tab .ic{width:25px;height:25px}
+  .tab.on{color:var(--lime);border:0}
+  .tab.on .ic{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--lime) 55%,transparent))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .day-ring .arc{animation:ringIn .9s cubic-bezier(.2,.8,.2,1)}
+  body.still .day-ring .arc{animation:none}
+  @keyframes ringIn{from{stroke-dasharray:0 600}}
+}
+@media(prefers-reduced-motion:reduce){.loader path,.loader circle{animation:none}}
+.photo-btn .ic{color:var(--ic-c,#38BDF8);width:22px;height:22px}
 </style>
 </head>
 <body>
@@ -200,6 +299,81 @@ const LOG_BACK_DAYS = 3;
 const PLAN_NAMES = { basic: 'Basic', essential: 'Essential', core: 'Core', beast: 'The Beast' };
 const NUT = ['calories', 'protein', 'carbs', 'fat', 'fibre'];
 const NUT_LABEL = { calories: 'Calories', protein: 'Protein', carbs: 'Carbs', fat: 'Fat', fibre: 'Fibre' };
+const ICONS = {
+  home: '<path d="M4 10.5 L12 3.5 L20 10.5 V19 A2 2 0 0 1 18 21 H6 A2 2 0 0 1 4 19 Z" stroke="currentColor"/><circle cx="12" cy="14.5" r="1.9" fill="currentColor" stroke="none"/>',
+  plus: '<circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 7.8 V16.2 M7.8 12 H16.2" stroke="currentColor"/>',
+  calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2" stroke="currentColor"/><path d="M3 10 H21 M8 2.5 V6.5 M16 2.5 V6.5" stroke="currentColor"/><circle cx="12" cy="15.4" r="1.8" fill="currentColor" stroke="none"/>',
+  chart: '<rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/>',
+  cog: '<path d="M19.11 10.36 L21.51 10.66 L21.51 13.34 L19.11 13.64 L18.19 15.87 L19.67 17.78 L17.78 19.67 L15.87 18.19 L13.64 19.11 L13.34 21.51 L10.66 21.51 L10.36 19.11 L8.13 18.19 L6.22 19.67 L4.33 17.78 L5.81 15.87 L4.89 13.64 L2.49 13.34 L2.49 10.66 L4.89 10.36 L5.81 8.13 L4.33 6.22 L6.22 4.33 L8.13 5.81 L10.36 4.89 L10.66 2.49 L13.34 2.49 L13.64 4.89 L15.87 5.81 L17.78 4.33 L19.67 6.22 L18.19 8.13 Z" stroke="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+  nourish: '<path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/>',
+  bowl: '<path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/>',
+  build: '<path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><circle cx="8" cy="7.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="7.2" r="1.7" fill="currentColor" stroke="none"/>',
+  apple: '<path d="M12 7.8 C10.5 6.2 7.5 6 5.8 8.2 C3.8 10.7 4.5 15 6.8 18.3 C8 20 9.8 20.8 12 19.8 C14.2 20.8 16 20 17.2 18.3 C19.5 15 20.2 10.7 18.2 8.2 C16.5 6 13.5 6.2 12 7.8 Z" stroke="currentColor"/><path d="M12 7.8 C12 5.6 12.9 4 14.6 3" stroke="currentColor"/><circle cx="8.6" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
+  dumbbell: '<rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/>',
+  steps: '<ellipse cx="8" cy="7.5" rx="3" ry="4" stroke="currentColor"/><circle cx="8" cy="15.4" r="1.6" fill="currentColor" stroke="none"/><ellipse cx="16" cy="12.5" rx="3" ry="4" stroke="currentColor"/><circle cx="16" cy="20.4" r="1.6" fill="currentColor" stroke="none"/>',
+  ruler: '<rect x="2.5" y="7.5" width="19" height="9" rx="2" stroke="currentColor"/><path d="M7 7.5 V11.5 M11 7.5 V12.5 M15 7.5 V11.5 M19 7.5 V12.5" stroke="currentColor"/>',
+  burn: '<path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/>',
+  protein: '<path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/>',
+  carbs: '<path d="M12 21 V7" stroke="currentColor"/><path d="M12 12 L8 8.5 M12 12 L16 8.5 M12 17 L8 13.5 M12 17 L16 13.5" stroke="currentColor"/><circle cx="12" cy="3.8" r="2" fill="currentColor" stroke="none"/>',
+  fat: '<path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/>',
+  fibre: '<path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/>',
+  veg: '<path d="M4.5 19.5 L9.6 9 C10.4 7.4 12.2 6.8 13.8 7.5 C15.5 8.2 16.4 10 15.4 11.7 Z" stroke="currentColor"/><path d="M12.2 6.2 L10.8 3 M14.4 7 L17.6 4.4 M16 9.4 L20 9.2" stroke="currentColor"/><circle cx="11.4" cy="12.2" r="1.3" fill="currentColor" stroke="none"/>',
+  avocado: '<path d="M12 3 C9.5 3 8.8 5.8 8 7.8 C6.5 11 5 12.5 5 15.5 C5 19 8 21.5 12 21.5 C16 21.5 19 19 19 15.5 C19 12.5 17.5 11 16 7.8 C15.2 5.8 14.5 3 12 3 Z" stroke="currentColor"/><circle cx="12" cy="15.3" r="2.9" fill="currentColor" stroke="none"/>',
+  other: '<rect x="5" y="3.5" width="14" height="17" rx="2" stroke="currentColor"/><path d="M5 8 H19 M5 16 H19" stroke="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+  text: '<path d="M12.5 5 H5 A2 2 0 0 0 3 7 V14 A2 2 0 0 0 5 16 H7 V20 L11 16 H16 A2 2 0 0 0 18 14 V11" stroke="currentColor"/><circle cx="8" cy="10.5" r="1.4" fill="currentColor" stroke="none"/><path d="M19 2 Q19.6 4.4 22 5 Q19.6 5.6 19 8 Q18.4 5.6 16 5 Q18.4 4.4 19 2 Z" fill="currentColor" stroke="none"/>',
+  photo: '<path d="M2.5 10 A2 2 0 0 1 4.5 8 H6.5 L8 5.8 H11.5 L13 8 H15.5 A2 2 0 0 1 17.5 10 V18 A2 2 0 0 1 15.5 20 H4.5 A2 2 0 0 1 2.5 18 Z" stroke="currentColor"/><circle cx="10" cy="14" r="3.1" stroke="currentColor"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/><path d="M19 2 Q19.6 4.4 22 5 Q19.6 5.6 19 8 Q18.4 5.6 16 5 Q18.4 4.4 19 2 Z" fill="currentColor" stroke="none"/>',
+  fridge: '<rect x="3.5" y="3.5" width="12" height="17.5" rx="2" stroke="currentColor"/><path d="M3.5 10 H15.5 M12.5 6.5 V7.5 M12.5 13 V16" stroke="currentColor"/><path d="M19 2 Q19.6 4.4 22 5 Q19.6 5.6 19 8 Q18.4 5.6 16 5 Q18.4 4.4 19 2 Z" fill="currentColor" stroke="none"/>',
+  upload: '<path d="M4 15 V19 A2 2 0 0 0 6 21 H18 A2 2 0 0 0 20 19 V15" stroke="currentColor"/><path d="M12 15 V3 M7.5 7.5 L12 3 L16.5 7.5" stroke="currentColor"/>',
+  redo: '<path d="M21 12 A9 9 0 1 1 18.4 5.6 L21 8.3" stroke="currentColor"/><path d="M21 3.2 V8.3 H15.8" stroke="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+  swap: '<path d="M4 8 H19 M15 4 L19 8 L15 12" stroke="currentColor"/><path d="M20 16 H5 M9 12 L5 16 L9 20" stroke="currentColor"/>',
+  timer: '<circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 6.5 V12 L15.5 14" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  profile: '<circle cx="12" cy="8" r="4" stroke="currentColor"/><path d="M4.5 21 C4.5 16.8 8 14.5 12 14.5 C16 14.5 19.5 16.8 19.5 21" stroke="currentColor"/>',
+  heart: '<path d="M12 20.5 C12 20.5 3 15 3 8.8 C3 6 5 4 7.5 4 C9.4 4 11 5 12 6.7 C13 5 14.6 4 16.5 4 C19 4 21 6 21 8.8 C21 15 12 20.5 12 20.5 Z" stroke="currentColor"/><path d="M7 11.5 H9.5 L11 9 L13 14 L14.5 11.5 H17" stroke="currentColor"/>',
+  shield: '<path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor"/><path d="M3.5 7.5 L12 13.2 L20.5 7.5" stroke="currentColor"/>',
+  bin: '<path d="M4 6.5 H20 M9.5 6.5 V4.5 A1.5 1.5 0 0 1 11 3 H13 A1.5 1.5 0 0 1 14.5 4.5 V6.5" stroke="currentColor"/><path d="M6 6.5 L7 19 A2 2 0 0 0 9 21 H15 A2 2 0 0 0 17 19 L18 6.5" stroke="currentColor"/><path d="M10 11 V16 M14 11 V16" stroke="currentColor"/>',
+  doc: '<path d="M14 3 H7 A2 2 0 0 0 5 5 V19 A2 2 0 0 0 7 21 H17 A2 2 0 0 0 19 19 V8 Z" stroke="currentColor"/><path d="M14 3 V8 H19 M9 13 H15 M9 17 H13" stroke="currentColor"/>',
+  bell: '<path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18 H4 Z" stroke="currentColor"/><path d="M10 21 A2.2 2.2 0 0 0 14 21" stroke="currentColor"/><circle cx="18.5" cy="4.5" r="2.2" fill="currentColor" stroke="none"/>',
+  search: '<circle cx="10.5" cy="10.5" r="7" stroke="currentColor"/><path d="M15.8 15.8 L21 21" stroke="currentColor"/><circle cx="10.5" cy="10.5" r="1.8" fill="currentColor" stroke="none"/>'
+};
+const ic = (k, cls) => `<svg class="ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[k]}</svg>`;
+const tile = (k, col) => `<span class="tile-ic t-${col}">${ic(k)}</span>`;
+const ih = (k, text, col) => `<h3 class="ih t-${col || 'lime'}">${ic(k)}<span>${text}</span></h3>`;
+const art = n => `<img src="/app-img/art-${n}.svg" alt="" width="132" height="132">`;
+// The logo ring as a loader (from the designer's Lottie file, redrawn in CSS so the page needs no player).
+const loader = size => `<svg class="loader" style="--s:${size}px" viewBox="6 8 88 88" aria-hidden="true"><defs><linearGradient id="ld${size}" gradientUnits="userSpaceOnUse" x1="13" y1="54" x2="87" y2="54"><stop offset="0" stop-color="#C6F432"/><stop offset=".45" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path pathLength="100" d="M80.98 52.92 A31 31 0 1 1 56.45 23.68" fill="none" stroke="url(#ld${size})" stroke-width="12" stroke-linecap="round"/><circle cx="73.75" cy="34.07" r="8.5" fill="#FF8A2A"/></svg>`;
+const NUT_IC = { calories: ['burn', 'lime'], protein: ['protein', 'lime'], carbs: ['carbs', 'cyan'], fat: ['fat', 'amber'], fibre: ['fibre', 'purple'] };
+const macs = m => `<div class="macs">${['protein', 'carbs', 'fat', 'fibre'].filter(k => m[k] != null).map(k => `<span class="t-${NUT_IC[k][1]}">${ic(NUT_IC[k][0])}${m[k]}g ${NUT_LABEL[k].toLowerCase()}</span>`).join('')}</div>`;
+// A meal's tile, from the slot it is planned for or how it was logged.
+function mealTile(m) {
+  const l = String(m.label || '').toLowerCase();
+  if (/breakfast/.test(l)) return tile('bowl', 'amber');
+  if (/snack/.test(l)) return tile('apple', 'pink');
+  if (/lunch/.test(l)) return tile('build', 'green');
+  if (l) return tile('nourish', 'lime');
+  return { ai: /photo/i.test(m.entry_text || '') ? tile('photo', 'cyan') : tile('text', 'lime'), plan: tile('calendar', 'amber'), builder: tile('fridge', 'green') }[m.source] || tile('nourish', 'lime');
+}
+function dayRing(eaten, target) {
+  const R = 84, C = 2 * Math.PI * R, pct = target ? eaten / target : 0, full = pct >= 1;
+  // The dot sits in a small gap ahead of the line, as it does in the logo.
+  const GAP = 0.055, arc = full ? 1 : Math.max(0, Math.min(1 - 2 * GAP, pct)), at = (full ? 0 : arc + (arc > 0 ? GAP : 0)) * 2 * Math.PI - Math.PI / 2;
+  const left = Math.round(target - eaten), over = pct > 1.1;
+  return `<div class="day-ring ${over ? 'over' : ''}" role="img" aria-label="${Math.round(eaten)} of ${target} kcal eaten">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="${R}"/>${arc > 0 ? `<circle class="arc" cx="100" cy="100" r="${R}" stroke-dasharray="${(arc * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/>` : ''}
+      ${full ? '' : `<circle cx="${(100 + R * Math.cos(at)).toFixed(1)}" cy="${(100 + R * Math.sin(at)).toFixed(1)}" r="13" fill="var(--surface)"/><circle class="dot" cx="${(100 + R * Math.cos(at)).toFixed(1)}" cy="${(100 + R * Math.sin(at)).toFixed(1)}" r="9"/>`}</svg>
+    <div class="in"><b>${Math.abs(left).toLocaleString('en-AU')}</b><span>kcal ${left < 0 ? 'over' : 'left'}</span></div></div>`;
+}
+function macroTile(k, val, target) {
+  const pct = target ? Math.min(100, Math.round(val / target * 100)) : 0;
+  return `<div class="macro t-${NUT_IC[k][1]}"><div class="n">${ic(NUT_IC[k][0])}${NUT_LABEL[k]}</div><div class="v"><b>${val}</b>${target ? `of ${target} g` : 'g'}</div>${target ? `<div class="bar"><span style="width:${pct}%"></span></div>` : ''}</div>`;
+}
+// The top of each question step: how far along, one picture, one title.
+const ASK_ART = ['you', 'path', 'bowl', 'ticks', 'train', 'watch'];
+function askHead(step, title, text, extra) {
+  return `<section class="ask-head"><div class="steps-n"><span>Step ${step} of 6</span></div>
+      <div class="segs" role="progressbar" aria-label="Questions done" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${step}">${[1, 2, 3, 4, 5, 6].map(n => `<i class="${n <= step ? 'on' : ''}"></i>`).join('')}</div>
+      ${art(ASK_ART[step - 1])}<h1>${esc(title)}</h1><p class="muted" style="margin:10px 0 0">${text}</p>${extra || ''}</section>`;
+}
 const SOURCES = { ai: 'Beast AI', plan: 'From plan', builder: 'Meal Builder', typed: 'Typed in' };
 const TIMEFRAMES = ['1 month', '3 months', '6 months', '12 months', 'No rush'];
 const DIETS = ['No restrictions','Vegetarian','Vegan','Pescatarian','Halal','Kosher','Dairy free','Gluten free','Other'];
@@ -226,6 +400,7 @@ const FOOD_GROUPS = {
 // Basic: people type the foods they like, one box for each kind. [answer key, label, example]
 const LIKED_BOXES = [['likedProteins', 'Proteins', 'chicken, beef mince, salmon, eggs', 'Proteins'], ['likedCarbs', 'Carbs', 'rice, potato, sourdough, oats', 'Carbs'], ['likedVegetables', 'Vegetables', 'broccoli, carrots, salad', 'Vegetables'],
   ['likedFruit', 'Fruit', 'banana, berries, mango', 'Fruit'], ['likedSnacks', 'Snacks', 'nuts, rice cakes, dark chocolate', 'Snacks']];
+const LIKED_IC = { likedProteins: ['protein', 'lime'], likedCarbs: ['carbs', 'cyan'], likedVegetables: ['veg', 'green'], likedFruit: ['apple', 'pink'], likedSnacks: ['bowl', 'amber'] };
 const splitFoods = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
 const likedList = d => LIKED_BOXES.flatMap(([k]) => splitFoods(d[k]));
 const OB_STEPS = ['About you', 'Your goal and your day', 'Food you like', 'Food to avoid and how you eat', 'Training', 'Weigh-ins, what you have tried, health check and agreements'];
@@ -608,6 +783,7 @@ async function loadDay() {
    ========================================================================== */
 function render() {
   const app = document.getElementById('app');
+  document.body.classList.remove('has-nav');
   if (S.building) { app.innerHTML = buildingHtml(); return; }
   if (S.basicTargets && S.cur && S.cur.tier === 'basic') { app.innerHTML = targetsHtml(S.basicTargets); return; }
   document.getElementById('signOutBtn').style.display = S.user ? '' : 'none';
@@ -615,8 +791,14 @@ function render() {
   if (S.cur.status === 'awaiting_onboarding') { app.innerHTML = S.cur.tier === 'basic' ? basicFormHtml() : sixStepHtml(); return; }
   if (S.redo) { app.innerHTML = basicFormHtml(); return; }
   const body = S.tab === 'plan' ? planHtml() : S.tab === 'progress' ? progressHtml() : S.tab === 'settings' ? settingsHtml() : S.tab === 'log' ? logHtml() : todayHtml();
-  const tabs = [['today', 'Today'], ['log', 'Log'], ['plan', 'My plan'], ['progress', 'Progress'], ['settings', 'Settings']];
-  app.innerHTML = statusHeader() + statusNotice() + `<nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>` + body;
+  const tabs = [['today', 'Today', 'home'], ['log', 'Log', 'plus'], ['plan', 'My plan', 'calendar'], ['progress', 'Progress', 'chart'], ['settings', 'Settings', 'cog']];
+  const nav = `<nav class="tabs" aria-label="My Coach">${tabs.map(([k, l, i]) => `<button class="tab ${S.tab === k ? 'on' : ''}" ${S.tab === k ? 'aria-current="page"' : ''} data-act="tab" data-tab="${k}">${ic(i)}${l}</button>`).join('')}</nav>`;
+  const title = { log: 'Log it', plan: 'My plan', progress: 'Progress', settings: 'Settings' }[S.tab];
+  const head = !title || S.cur.tier === 'beast' ? statusHeader() : `<h1 class="page-title">${title}</h1>`;
+  app.innerHTML = nav + head + statusNotice() + body;
+  document.body.classList.add('has-nav');
+  // The ring draws itself the first time a day is seen, not on every tap.
+  const seen = S.tab + S.day; document.body.classList.toggle('still', S.seenRing === seen); S.seenRing = seen;
 }
 function targetsHtml(t) {
   const rows = [
@@ -627,10 +809,9 @@ function targetsHtml(t) {
     ['Fibre', t.fibre, 'g', 'Fibre keeps you full and your digestion regular. Vegetables, fruit, oats and beans all help.'],
     ['Steps', Number(t.steps).toLocaleString('en-AU'), 'a day', 'Daily steps add to what you burn. Build up to this every day.']
   ];
-  return `<section class="hero"><div class="eyebrow">Your daily targets</div><h1>Your daily targets</h1>
+  return `<section class="ask-head">${art('flag')}<h1>Your daily targets</h1>
       <p class="muted" style="margin:10px 0 0">Worked out from your answers. If your weight changes, update your answers in Settings and these update too.</p></section>
-    <div class="card">${rows.map(([name, val, unit, text]) => `<div class="target-row"><div><b>${esc(name)}</b><div class="mini">${esc(text)}</div></div>
-      <div class="target-val">${esc(val)}<small> ${esc(unit)}</small></div></div>`).join('')}</div>
+    <div class="card">${rows.map(([name, val, unit, text]) => `<div class="aim"><div class="hd">${tile(...(name === 'Steps' ? ['steps', 'pink'] : NUT_IC[name.toLowerCase()]))}<b>${esc(name)}</b><div class="target-val">${esc(typeof val === 'number' ? val.toLocaleString('en-AU') : val)}<small> ${esc(unit)}</small></div></div><div class="mini">${esc(text)}</div></div>`).join('')}</div>
     ${planBlock('mealplan') === 'answers' ? '<button class="btn-block" data-act="startTracking">Start tracking</button>'
       : `<button class="btn-block" data-act="buildPlan">Build my meals and training</button>
     <button class="btn-ghost btn-block" data-act="startTracking" style="margin-top:10px">Skip for now and start logging</button>`}`;
@@ -647,10 +828,10 @@ function planBlock(part) {
   return null;
 }
 function buildingHtml() {
-  const row = (label, st) => `<div class="target-row"><b>${label}</b><span class="${st === 'done' ? 'c-green' : 'muted'}">${{ wait: 'Next', now: 'Building now', done: 'Ready', later: 'After your health check', fail: 'Try again later' }[st]}</span></div>`;
-  return `<section class="hero"><div class="eyebrow">Beast AI</div><h1>Building your plan</h1>
+  const row = (label, st, i, col) => `<div class="target-row">${tile(i, col)}<b style="flex:1">${label}</b><span class="${st === 'done' ? 'c-green' : 'muted'}">${{ wait: 'Next', now: 'Building now', done: 'Ready', later: 'After your health check', fail: 'Try again later' }[st]}</span></div>`;
+  return `<section class="ask-head" style="padding-top:28px">${loader(148)}<h1 style="margin-top:22px">Building your plan</h1>
       <p class="muted" style="margin:10px 0 0">This takes up to a minute. Keep this page open.</p></section>
-    <div class="card">${row('Your 7 days of meals', S.building.meals)}${row('Your training', S.building.training)}</div>`;
+    <div class="card">${row('Your 7 days of meals', S.building.meals, 'nourish', 'pink')}${row('Your training', S.building.training, 'dumbbell', 'cyan')}</div>`;
 }
 async function buildPlan(parts) {
   const want = parts || ['mealplan', 'training'];
@@ -675,31 +856,31 @@ function basicPlanHtml() {
   const pub = plan.meals && Object.keys(plan.meals).length ? plan.meals : null;
   const day = S.planDay || dowNum(clientToday(r));
   if (planBlock('mealplan') === 'answers') {
-    return live ? `<div class="card"><h3>Get your plan built</h3><p>Answer a few questions about the food you like and how you train. Beast AI then builds your 7 days of meals and your training.</p>
+    return live ? `<div class="card ask-head" style="padding:0 20px 22px">${art('path')}<h3>Get your plan built</h3><p>Answer a few questions about the food you like and how you train. Beast AI then builds your 7 days of meals and your training.</p>
       <button class="btn-block" data-act="redoAnswers">Answer the questions</button></div>` : '<div class="card"><p class="muted" style="margin:0">There is no plan here.</p></div>';
   }
   const seg = `<div class="seg" role="group" aria-label="Day of the week" style="margin-bottom:14px">${DAYS.map((d, i) => `<button class="${i + 1 === day ? 'on' : ''}" aria-pressed="${i + 1 === day}" data-act="planDay" data-d="${i + 1}">${d}</button>`).join('')}</div>`;
   const t = r.targets || {};
   let meals;
   if (!pub) {
-    meals = `<div class="card"><h3>Your meals</h3>${planBlock('mealplan') === 'health' ? `<p>${HEALTH_WAIT}</p>` : `<p>Your 7 days of meals are not built yet.</p>${live ? '<button class="btn-block" data-act="buildMeals">Build my meals</button>' : ''}`}</div>`;
+    meals = `<div class="card">${ih('nourish', 'Your meals', 'pink')}${planBlock('mealplan') === 'health' ? `<p>${HEALTH_WAIT}</p>` : `<p>Your 7 days of meals are not built yet.</p>${live ? '<button class="btn-block" data-act="buildMeals">Build my meals</button>' : ''}`}</div>`;
   } else {
     const list = pub[day] || [], tot = sumNut(list);
     const short = t.protein && tot.protein < t.protein * 0.85;
-    meals = `${seg}<div class="row" style="margin-bottom:12px"><div class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</div><div style="font-size:15px"><b class="c-green">${Math.round(tot.protein)} g protein</b>, target ${esc(t.protein)} g</div></div>
+    meals = `${seg}<div class="card"><div class="big-num" style="font-size:48px;margin-bottom:16px">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</div><div class="macros">${['protein', 'carbs', 'fat', 'fibre'].map(k => macroTile(k, Math.round(tot[k]), t[k])).join('')}</div></div>
       ${short ? '<div class="note-box">Your protein target is high for the foods you eat, so this day falls a bit short. A bigger serve of any protein food helps.</div>' : ''}
       ${Array.isArray(plan.check) && plan.check.length ? `<div class="hl-amber">I could not match this to a food: <b>${plan.check.map(esc).join(', ')}</b>. Check your meals for it yourself.</div>` : ''}
       ${Array.isArray(plan.noMatch) && plan.noMatch.length ? `<div class="note-box">Not in my food list yet, so not in your meals: <b>${plan.noMatch.map(esc).join(', ')}</b>. You can still log ${plan.noMatch.length === 1 ? 'it' : 'them'}.</div>` : ''}
-      ${list.map((m, i) => `<div class="card plan-meal"><div class="mini">${esc(m.label)}</div><h3 style="margin:4px 0 6px">${esc(m.name)}</h3>
-        <p style="font-size:15px">${esc(m.text)}</p><p class="mini">${m.calories} kcal, ${m.protein} g protein, ${m.carbs} g carbs, ${m.fat} g fat, ${m.fibre} g fibre</p>
-        ${live ? `<div class="row two"><button data-act="ateMeal" data-i="${i}">I ate this</button><button class="btn-ghost" data-act="swapMeal" data-i="${i}" ${S.swapping === day + '-' + i ? 'disabled' : ''}>${S.swapping === day + '-' + i ? 'Swapping...' : 'Swap it'}</button></div>` : ''}</div>`).join('')}`;
+      ${list.map((m, i) => `<div class="card plan-meal"><div class="hd">${mealTile(m)}<b style="color:var(--ink)">${esc(m.label)}</b><span class="kcal">${m.calories} kcal</span></div><h3 style="margin:0 0 8px">${esc(m.name)}</h3>
+        <p style="font-size:15px">${esc(m.text)}</p>${macs(m)}
+        ${live ? `<div class="row two"><button data-act="ateMeal" data-i="${i}">I ate this</button><button class="btn-ghost" data-act="swapMeal" data-i="${i}" ${S.swapping === day + '-' + i ? 'disabled' : ''}>${S.swapping === day + '-' + i ? 'Swapping...' : ic('swap') + 'Swap it'}</button></div>` : ''}</div>`).join('')}`;
   }
   const sessions = planSessions(p);
-  const training = `<div class="card"><h3>Your training</h3>${sessions.length ? sessions.map(x => `<div style="border-top:1px solid var(--line);padding:12px 0"><b style="color:var(--ink)">${DAYS_FULL[x.day - 1]}: ${esc(x.title)}</b>
+  const training = `<div class="card">${ih('dumbbell', 'Your training', 'cyan')}${sessions.length ? sessions.map(x => `<div style="border-top:1px solid var(--line);padding:12px 0"><b style="color:var(--ink)">${DAYS_FULL[x.day - 1]}: ${esc(x.title)}</b>
       ${x.exercises.map(e => `<div class="meal" style="padding:8px 0;align-items:center"><div style="flex:1 1 150px"><b>${esc(e.name)}</b> <div class="mini">${e.sets} sets of ${e.reps}${/seconds/.test(e.name) ? '' : ' reps'}</div></div>
       <button class="btn-ghost btn-sm" data-act="howTo" data-name="${esc(e.name)}">How to do it</button></div>`).join('')}</div>`).join('') + '<p class="mini" style="margin:8px 0 0">Pick a weight you could lift 2 more times when you finish a set. Stop if something hurts.</p>'
     : planBlock('training') === 'health' ? `<p>${HEALTH_WAIT}</p>` : `<p>Your training is not built yet.</p>${live ? '<button class="btn-block" data-act="buildTraining">Build my training</button>' : ''}`}</div>`;
-  const again = live && (pub || sessions.length) ? `<div class="card"><h3>Not quite right?</h3><p>Swap single meals above, or change your answers and build it again.</p><div class="row two"><button class="btn-ghost" data-act="redoAnswers">Change my answers</button><button class="btn-ghost" data-act="buildPlan">Build it again</button></div></div>` : '';
+  const again = live && (pub || sessions.length) ? `<div class="card"><h3>Not quite right?</h3><p>Swap single meals above, or change your answers and build it again.</p><div class="row two"><button class="btn-ghost" data-act="redoAnswers">Change my answers</button><button class="btn-ghost" data-act="buildPlan">${ic('redo')}Build it again</button></div></div>` : '';
   return `<p class="muted">Built by Beast AI from your answers. General guidance, not medical advice. If you have an allergy, always check the labels.</p>${meals}${training}${again}`;
 }
 function noPlanHtml() {
@@ -715,9 +896,10 @@ function statusHeader() {
   // The coach's number comes from the database (get_coach_whatsapp), only for The Beast, active or paused.
   const waDigits = String(S.coachWa || '').replace(/\D/g, '');
   const showWa = r.tier === 'beast' && (r.status === 'active' || r.status === 'paused') && waDigits.length >= 6;
-  return `<section class="hero"><div class="row"><div><div class="eyebrow">${first ? 'Hi ' + esc(first) : 'Hi'}</div>
-      <h1>${esc(PLAN_NAMES[r.tier] || 'Coaching')} plan</h1></div><span class="pill">${esc(STATUS_LABEL[r.status] || r.status)}</span></div>
-      ${r.is_free && week && r.status === 'active' ? `<p class="muted" style="margin:10px 0 0"><b class="c-amber">${left} day${left === 1 ? '' : 's'} left</b> of your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">Week ${week} of 12.${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
+  const free = r.is_free && week && r.status === 'active';
+  return `<section class="hero slim"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="min-width:0"><div class="eyebrow">${esc(PLAN_NAMES[r.tier] || 'Coaching')} plan</div>
+      <h1>${first ? 'Hi ' + esc(first) : 'Hi'}</h1></div>${free ? `<div class="left-count"><b>${left}</b>day${left === 1 ? '' : 's'} left</div>` : r.status === 'active' ? '' : `<span class="pill">${esc(STATUS_LABEL[r.status] || r.status)}</span>`}</div>
+      ${free ? `<p class="muted" style="margin:10px 0 0">Your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">Week ${week} of 12.${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
       ${showWa ? `<div style="margin-top:12px"><a class="btn btn-primary" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">Message Stefan on WhatsApp</a></div>` : ''}
     </section>`;
 }
@@ -859,7 +1041,7 @@ function sixStepHtml() {
   const d = draft();
   const step = Math.min(6, Math.max(1, d.step));
   const bodies = [
-    () => `<div class="card"><h3>About you</h3><div class="grid2">
+    () => `<div class="card"><div class="grid2">
         ${fld(d, 'age', 'Age', 'number', 'e.g. 32', 'min="18" max="100" inputmode="numeric"')}
         ${selectField(d, 'sex', 'Sex', ['Prefer not to say', 'Female', 'Male', 'Other'])}</div>
       <div class="field"><label>Height unit</label><div class="chips">
@@ -876,23 +1058,23 @@ function sixStepHtml() {
         ${fld(d, 'goal', 'What do you want to achieve?', 'text', 'e.g. Lose 5 kg and get stronger')}
         ${radios(d, 'timeframe', 'How long do you want to take?', TIMEFRAMES)}
         <div class="field"><label for="f-goalWhy">Why now?</label><textarea id="f-goalWhy" data-f="goalWhy">${esc(d.goalWhy)}</textarea></div></div>
-      <div class="card"><h3>Your day</h3><div class="grid2">
+      <div class="card">${ih('steps', 'Your day', 'lime')}<div class="grid2">
         ${fld(d, 'job', 'Job', 'text', 'e.g. Teacher, on my feet all day')}
         ${selectField(d, 'activity', 'How active is your job?', ACTIVITY)}</div>
         ${stepsFields(d)}</div>`,
-    () => `<div class="card"><h3>Food you like</h3>
+    () => `<div class="card">
         <p class="muted">Tick everything you like. At least 3 in total, including anything you type below.</p>
         ${Object.keys(FOOD_GROUPS).map(g => `<div style="margin-bottom:14px"><label>${g}</label>${checks(d, 'likedFoods', FOOD_GROUPS[g])}</div>`).join('')}
         <div class="field"><label for="f-likedOther">Other foods you like</label><input id="f-likedOther" data-f="likedOther" value="${esc(d.likedOther)}">
           <p class="hint">Separate each food with a comma, e.g. halloumi, chickpeas, lentils</p></div>
         ${proteinField(d)}
         <div class="err" id="err-likedFoods"></div></div>`,
-    () => `<div class="card"><h3>Food to avoid</h3><div class="grid2">
+    () => `<div class="card">${ih('shield', 'Food to avoid', 'pink')}<div class="grid2">
         <div class="field"><label for="f-avoid">Foods you will not eat</label><textarea id="f-avoid" data-f="avoid">${esc(d.avoid)}</textarea>
           <p class="hint">Separate each food with a comma, e.g. halloumi, chickpeas, lentils</p></div>
         <div class="field"><label for="f-allergies">Allergies or intolerances</label><textarea id="f-allergies" data-f="allergies">${esc(d.allergies)}</textarea>
           <p class="hint">Separate each food with a comma, e.g. halloumi, chickpeas, lentils</p></div></div></div>
-      <div class="card"><h3>How you eat</h3>
+      <div class="card">${ih('nourish', 'How you eat', 'lime')}
         ${radios(d, 'diet', 'Dietary style', DIETS, 'Choose No restrictions if none applies.')}
         ${radios(d, 'mealsPerDay', 'How many meals are you currently eating per day?', MEALS_PER_DAY)}
         ${radios(d, 'cookTime', 'Cooking time per meal', COOK_TIMES)}
@@ -900,7 +1082,7 @@ function sixStepHtml() {
         <div class="grid2">${fld(d, 'eatsOut', 'Times you eat out or get takeaway per week', 'number', 'e.g. 2', 'min="0" inputmode="numeric"')}
         ${fld(d, 'alcohol', 'Alcoholic drinks per week', 'number', 'e.g. 3', 'min="0" inputmode="numeric"')}</div>
         <div class="field"><label for="f-typicalDay">A typical day of eating</label><textarea id="f-typicalDay" data-f="typicalDay">${esc(d.typicalDay)}</textarea></div></div>`,
-    () => `<div class="card"><h3>Training</h3>
+    () => `<div class="card">
         <div class="field"><label>Days you can train (tick at least one)</label>${checks(d, 'trainingDays', DAYS)}<div class="err" id="err-trainingDays"></div></div>
         ${radios(d, 'timeOfDay', 'Preferred time of day', TIME_OF_DAY)}
         ${radios(d, 'sessionLength', 'Session length (minutes)', SESSIONS)}
@@ -912,29 +1094,27 @@ function sixStepHtml() {
     () => {
       const h = d.health || {};
       const q = (k, text) => `<div class="field"><label>${text}</label><div class="chips">${['yes', 'no'].map(v => `<label class="chip"><input type="radio" name="h-${k}" value="${v}" data-health="${k}" ${h[k] === v ? 'checked' : ''}>${v === 'yes' ? 'Yes' : 'No'}</label>`).join('')}</div></div>`;
-      return `<div class="card"><h3>Weigh-ins</h3><p class="muted" style="margin-top:0">Weigh-ins happen once a week, on the day and time you choose here.</p>
+      return `<div class="card">${ih('ruler', 'Weigh-ins', 'purple')}<p class="muted" style="margin-top:0">Weigh-ins happen once a week, on the day and time you choose here.</p>
         <div class="grid2">${selectField(d, 'weighInDay', 'Weekly weigh-in day', DAYS)}
         <div class="field"><label for="f-weighInTime">Weigh-in time</label><select id="f-weighInTime" data-f="weighInTime">${WEIGH_TIMES.map(t => `<option value="${t}" ${d.weighInTime === t ? 'selected' : ''}>${fmtTimeP(t)}</option>`).join('')}</select>
           <p class="hint">Same day, same time each week, after the toilet and before eating or drinking.</p></div></div></div>
         <div class="card"><h3>What you have tried</h3><div class="grid2">
           <div class="field"><label for="f-worked">What has worked before?</label><textarea id="f-worked" data-f="worked">${esc(d.worked)}</textarea></div>
           <div class="field"><label for="f-didnt">What has not worked?</label><textarea id="f-didnt" data-f="didnt">${esc(d.didnt)}</textarea></div></div></div>
-        <div class="card"><h3>Health check</h3><p class="muted">Answer all three.</p>
+        <div class="card">${ih('heart', 'Health check', 'pink')}<p class="muted">Answer all three.</p>
           ${q('heart', 'Has a doctor ever said you have a heart condition or high blood pressure?')}
           ${q('chest', 'Do you get chest pain, dizziness or fainting during exercise?')}
           ${q('other', 'Do you have any other condition or take medication that could affect exercise or diet?')}
           ${h.other === 'yes' ? fld(d, 'healthNote', 'Tell us briefly', 'text') : ''}
           <div class="err" id="err-health"></div>
           ${['heart', 'chest', 'other'].some(k => h[k] === 'yes') ? `<div class="hl-amber" style="margin-top:10px"><label class="check"><input type="checkbox" data-f="healthClearance" ${d.healthClearance ? 'checked' : ''}><span>I have checked with my doctor that I can start exercise and diet changes.</span></label><div class="err" id="err-healthClearance"></div></div>` : ''}</div>
-        <div class="card"><h3>Agreements</h3>
+        <div class="card">${ih('doc', 'Agreements', 'lime')}
           ${agree(d, 'agreeTerms', `I have read the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a>. Full refund any time before your plan starts. Once your plan is delivered, no refund is given except where the Australian Consumer Law gives you a right to one.`)}
           ${agree(d, 'agreeNotCoach', `I understand Stefan is a coach, not a dietitian or doctor, and this is general guidance, not medical advice. <a href="/coaching-health" target="_blank" rel="noopener">Read the health notice</a>.`)}
           ${agree(d, 'agreeConsent', `I agree Stefan can see the meals, workouts and weights I log. <a href="/coaching-privacy" target="_blank" rel="noopener">Read the privacy notice</a>.`)}</div>`;
     }
   ];
-  return `<section class="hero"><div class="eyebrow">Step ${step} of 6: ${esc(OB_STEPS[step - 1])}</div><h1>Tell Stefan about you</h1>
-      <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${step}"><span style="width:${Math.round(step / 6 * 100)}%"></span></div>
-      <p class="muted" style="margin:10px 0 0">Answers save as you type. You can leave and come back to this step.</p></section>
+  return `${askHead(step, OB_STEPS[step - 1], 'Answers save as you type. You can leave and come back to this step.')}
     ${step === 1 ? '<div class="note-box" role="status" style="margin-bottom:12px">Payment received. Finish these 6 short steps so Stefan can build your plan.</div>' : ''}
     <form id="onboardForm" novalidate>${bodies[step - 1]()}${obNav(d, step === 6)}</form>`;
 }
@@ -951,7 +1131,7 @@ function basicFormHtml() {
   const pay = S.cur.is_free ? 'This is a free month. It ends after 30 days and I will not be charged.' : 'My payment is the one I agreed to when I joined.';
   const comma = 'Separate each one with a comma, e.g. mushrooms, tuna';
   const bodies = [
-    () => `<div class="card"><h3>About you</h3>${fld(d, 'age', 'Age', 'number', 'e.g. 32', 'min="18" max="100" inputmode="numeric"')}
+    () => `<div class="card">${fld(d, 'age', 'Age', 'number', 'e.g. 32', 'min="18" max="100" inputmode="numeric"')}
         ${radiosMap(d, 'sex', 'Sex (used to work out your calories)', [['Male', 'Male'], ['Female', 'Female']])}
         <div class="field"><label>Height unit</label><div class="chips">
           <label class="chip"><input type="radio" name="f-heightUnit" value="cm" data-f="heightUnit" ${d.heightUnit === 'cm' ? 'checked' : ''}>cm</label>
@@ -961,18 +1141,18 @@ function basicFormHtml() {
           <select data-f="weightUnit" aria-label="Weight unit" style="width:90px"><option value="kg" ${d.weightUnit === 'kg' ? 'selected' : ''}>kg</option><option value="lb" ${d.weightUnit === 'lb' ? 'selected' : ''}>lb</option></select></div><div class="err" id="err-weight"></div></div>
         ${tzField(d)}</div>`,
     () => `<div class="card"><h3>Your goal</h3>${radiosMap(d, 'goalKind', 'What do you want to do?', BASIC_GOALS)}</div>
-      <div class="card"><h3>Your day</h3>${radiosMap(d, 'jobMult', 'How active is your job?', BASIC_JOBS)}${stepsFields(d)}</div>`,
-    () => `<div class="card"><h3>Food you like</h3><p class="muted">Type whatever you like and can easily get. If you want to add more than one, put a comma in between.</p>
-        ${LIKED_BOXES.map(([k, label, eg]) => `<div class="field"><label for="f-${k}">${label}</label><textarea id="f-${k}" data-f="${k}" rows="2" maxlength="300" placeholder="e.g. ${eg}" style="min-height:76px">${esc(d[k])}</textarea><div class="err" id="err-${k}"></div></div>`).join('')}
+      <div class="card">${ih('steps', 'Your day', 'lime')}${radiosMap(d, 'jobMult', 'How active is your job?', BASIC_JOBS)}${stepsFields(d)}</div>`,
+    () => `<div class="card"><p class="muted">Type whatever you like and can easily get. If you want to add more than one, put a comma in between.</p>
+        ${LIKED_BOXES.map(([k, label, eg]) => `<div class="field"><label class="food-label t-${LIKED_IC[k][1]}" for="f-${k}">${ic(LIKED_IC[k][0])}${label}</label><textarea id="f-${k}" data-f="${k}" rows="2" maxlength="300" placeholder="e.g. ${eg}" style="min-height:76px">${esc(d[k])}</textarea><div class="err" id="err-${k}"></div></div>`).join('')}
         ${proteinField(d)}</div>`,
-    () => `<div class="card"><h3>Food to avoid</h3>
+    () => `<div class="card">${ih('shield', 'Food to avoid', 'pink')}
         <div class="field"><label>Allergies and intolerances (tick any)</label>${checks(d, 'allergyList', ALLERGIES)}</div>
         <div class="field"><label for="f-allergies">Any other allergy</label><input id="f-allergies" data-f="allergies" maxlength="300" value="${esc(d.allergies)}"><p class="hint">Leave this empty if you have none.</p></div>
         <div class="field"><label for="f-avoid">Foods you will not eat</label><input id="f-avoid" data-f="avoid" maxlength="300" value="${esc(d.avoid)}"><p class="hint">${comma}</p></div></div>
-      <div class="card"><h3>How you eat</h3>
+      <div class="card">${ih('nourish', 'How you eat', 'lime')}
         ${radios(d, 'diet', 'Dietary style', DIETS.filter(x => x !== 'Other'))}
         ${radios(d, 'cookTime', 'Cooking time per meal', COOK_TIMES)}</div>`,
-    () => `<div class="card"><h3>Training</h3>
+    () => `<div class="card">
         <div class="field"><label>Days you can train</label>${checks(d, 'trainingDays', DAYS)}<div class="err" id="err-trainingDays"></div></div>
         ${radios(d, 'sessionLength', 'Minutes per session', SESSIONS)}
         ${radiosMap(d, 'trainingIntensity', 'How hard do you like to train?', BASIC_INTENSITY)}
@@ -981,25 +1161,22 @@ function basicFormHtml() {
         ${radios(d, 'experience', 'Your experience', EXPERIENCE)}
         ${fld(d, 'hates', 'Exercises you hate (optional)', 'text', 'e.g. burpees', 'maxlength="200"')}
         <div class="field"><label for="f-injuries">Injuries, or anything that limits your training</label><textarea id="f-injuries" data-f="injuries" maxlength="500">${esc(d.injuries)}</textarea><p class="hint">Leave this empty if you have none.</p></div></div>`,
-    () => `<div class="card"><h3>Weigh-ins</h3><div class="grid2">${selectField(d, 'weighInDay', 'Weekly weigh-in day', DAYS)}
+    () => `<div class="card">${ih('ruler', 'Weigh-ins', 'purple')}<div class="grid2">${selectField(d, 'weighInDay', 'Weekly weigh-in day', DAYS)}
         <div class="field"><label for="f-weighInTime">Weigh-in time</label><select id="f-weighInTime" data-f="weighInTime">${WEIGH_TIMES.map(t => `<option value="${t}" ${d.weighInTime === t ? 'selected' : ''}>${fmtTimeP(t)}</option>`).join('')}</select></div></div>
         <p class="hint">Same day, same time each week, after the toilet and before eating or drinking.</p></div>
-      <div class="card"><h3>Health check</h3><p class="muted">Answer all three. If you say yes to one, or listed an injury, Stefan sees those answers so he can check your plan first.</p>
+      <div class="card">${ih('heart', 'Health check', 'pink')}<p class="muted">Answer all three. If you say yes to one, or listed an injury, Stefan sees those answers so he can check your plan first.</p>
         ${q('heart', 'Has a doctor ever said you have a heart condition or high blood pressure?')}
         ${q('chest', 'Do you get chest pain, dizziness or fainting during exercise?')}
         ${q('other', 'Do you have any other condition, are you pregnant, or do you take medication that could affect exercise or diet?')}
         ${h.other === 'yes' ? fld(d, 'healthNote', 'Tell us briefly', 'text', '', 'maxlength="300"') : ''}
         <div class="err" id="err-health"></div>
         ${['heart', 'chest', 'other'].some(k => h[k] === 'yes') ? `<div class="hl-amber" style="margin-top:10px"><label class="check"><input type="checkbox" data-f="healthClearance" ${d.healthClearance ? 'checked' : ''}><span>I have checked with my doctor that I can start exercise and diet changes.</span></label><div class="err" id="err-healthClearance"></div></div>` : ''}</div>
-      <div class="card"><h3>Agreements</h3>
+      <div class="card">${ih('doc', 'Agreements', 'lime')}
         ${agree(d, 'agreeNotCoach', `I understand this is general guidance built by Beast AI, not medical advice. <a href="/coaching-health" target="_blank" rel="noopener">Read the health notice</a>.`)}
         ${agree(d, 'agreeTerms', `I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and the <a href="/coaching-privacy" target="_blank" rel="noopener">privacy notice</a>. ${pay}`)}
         <p class="mini">Stefan can see when you last logged. He never sees what you ate, your weight, your steps or your workouts.</p></div>`
   ];
-  return `<section class="hero"><div class="eyebrow">Step ${step} of 6: ${esc(BASIC_STEPS[step - 1])}</div><h1>${redo ? 'Your answers' : 'About you'}</h1>
-      <div class="progress" role="progressbar" aria-label="Questions done" aria-valuemin="1" aria-valuemax="6" aria-valuenow="${step}"><span style="width:${Math.round(step / 6 * 100)}%"></span></div>
-      <p class="muted" style="margin:10px 0 0">${redo ? 'Change anything that is different now.' : 'About 3 minutes. Answers save as you type.'}</p>
-      ${redo ? '<button type="button" class="btn-ghost btn-sm" data-act="redoStop" style="margin-top:12px">Back without changing</button>' : ''}</section>
+  return `${askHead(step, BASIC_STEPS[step - 1], redo ? 'Change anything that is different now.' : ['About 3 minutes. Answers save as you type.', 'This sets your calories and your steps.', 'Your meals get built mostly from these.', 'Anything here stays out of your meals.', 'Your days, your gear, your level.', 'Last one. Then you see your targets.'][step - 1], redo ? '<button type="button" class="btn-ghost btn-sm" data-act="redoStop" style="margin-top:14px">Back without changing</button>' : '')}
     <form id="onboardForm" novalidate>${bodies[step - 1]()}<p class="ob-msg" id="obMsg" role="alert"></p>
     <div class="ob-nav">${step > 1 ? '<button type="button" class="btn-ghost" data-act="obBack">Back</button>' : '<span></span>'}
       <button type="button" data-act="${step === 6 ? 'basicSubmit' : 'obNext'}">${step === 6 ? (redo ? 'Save my answers' : 'See my daily targets') : 'Next'}</button></div></form>`;
@@ -1175,12 +1352,11 @@ function todayHtml() {
   const tot = { calories: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 };
   meals.forEach(m => NUT.forEach(k => { tot[k] += Number(m[k]) || 0; }));
   const t = r.targets;
-  const bars = NUT.map(k => nutRow(k, Math.round(tot[k]), t ? t[k] : null)).join('');
   return checkinCard() + dayNavHtml()
     + (!editable ? `<div class="ro-note">${esc(readOnlyDayText(day))}</div>` : '')
-    + `<div class="card"><h3>Totals</h3>${t ? '' : '<p class="muted">Your targets will appear here once Stefan has set them.</p>'}${bars}</div>
-    ${editable ? '<div class="log-pair"><button data-act="goLog" data-to="addMealCard">Log a meal</button><button class="btn-ghost" data-act="goLog" data-to="logWorkout">Log a workout</button></div>' : ''}
-    <div class="card"><h3>Meals</h3>${meals.length ? meals.map(m => mealRow(m, editable)).join('') : '<p class="muted">No meals logged for this day yet.</p>'}</div>
+    + (!editable && !meals.length && ['finished', 'cancelled'].includes(r.status) ? '' : `<div class="card" id="dayTotals">${t ? dayRing(tot.calories, t.calories) + `<p class="muted" style="text-align:center;margin:-8px 0 20px">${Math.round(tot.calories).toLocaleString('en-AU')} of ${Number(t.calories).toLocaleString('en-AU')} kcal eaten</p>` : `<p class="muted">Your targets will appear here once Stefan has set them.</p><p><b class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</b></p>`}<div class="macros">${['protein', 'carbs', 'fat', 'fibre'].map(k => macroTile(k, Math.round(tot[k]), t ? t[k] : null)).join('')}</div></div>`) + `
+    ${editable ? '<div class="log-pair"><button data-act="goLog" data-to="addMealCard">' + ic('nourish') + 'Log a meal</button><button class="btn-ghost" data-act="goLog" data-to="logWorkout">' + ic('dumbbell') + 'Log a workout</button></div>' : ''}
+    <div class="card">${ih('nourish', 'Meals', 'pink')}${meals.length ? meals.map(m => mealRow(m, editable)).join('') : '<p class="muted">No meals logged for this day yet.</p>'}</div>
     ${workoutCard(editable)}
     ${stepsCard(editable)}
     ${weighCard()}`;
@@ -1205,10 +1381,9 @@ function checkinCard() {
 function mealRow(m, editable) {
   if (editable && S.editId === m.id) return mealEditHtml(m);
   const when = m.meal_time ? esc(m.meal_time) + ' · ' : '';
-  return `<div class="meal"><div style="flex:1 1 200px;min-width:0"><div><b>${esc(m.name)}</b> <span class="mini">${when}${esc(SOURCES[m.source] || m.source)}</span>${m.added_late ? '<span class="late">added later</span>' : ''}</div>
-    <div class="mini">P ${m.protein}g · C ${m.carbs}g · F ${m.fat}g · Fibre ${m.fibre}g</div></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="kcal">${m.calories} kcal</div>
-    ${editable ? `<div style="display:flex;gap:6px"><button class="btn-ghost btn-sm" data-act="editMeal" data-id="${esc(m.id)}">Edit</button><button class="btn-danger btn-sm" data-act="deleteMeal" data-id="${esc(m.id)}">Delete</button></div>` : ''}</div></div>`;
+  return `<div class="food">${mealTile(m)}<div><div class="hd"><div style="min-width:0"><b>${esc(m.name)}</b><div class="mini">${when}${esc(SOURCES[m.source] || m.source)}${m.added_late ? '<span class="late">added later</span>' : ''}</div></div><div class="kcal">${m.calories} kcal</div></div>
+    ${macs(m)}
+    ${editable ? `<div class="do"><button class="btn-ghost btn-sm" data-act="editMeal" data-id="${esc(m.id)}">Edit</button><button class="btn-danger btn-sm" data-act="deleteMeal" data-id="${esc(m.id)}">${ic('bin')}Delete</button></div>` : ''}</div></div>`;
 }
 function mealEditHtml(m) {
   const f = (k, label) => `<div class="field" style="margin:0"><label for="e-${k}">${label}</label><input id="e-${k}" type="number" min="0" inputmode="numeric" value="${esc(m[k])}"></div>`;
@@ -1220,32 +1395,31 @@ function mealEditHtml(m) {
 function addMealCard(basic) {
   // Basic opens on Describe it: it is quick, and it keeps the workout box close. Plan meals also have "I ate this" on My plan.
   const mode = S.addMode || (basic ? 'describe' : 'plan');
-  const modes = [['plan', 'From my plan'], ['describe', 'Describe it'], ['builder', 'Meal Builder']];
-  const seg = `<div class="seg ${modes.length === 1 ? 'one' : ''}" role="group" aria-label="How to add the meal">${modes.map(([m, l]) => `<button type="button" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}" data-act="addMode" data-m="${m}">${l}</button>`).join('')}</div>`;
-  const lede = 'Log what you ate: pick it from your plan, describe it, or take a photo.';
-  const body = mode === 'plan' ? planPick() : mode === 'describe' ? describePanel() : builderPanel();
+  const modes = [['describe', 'Describe it', 'text', 'lime'], ['photo', 'Photo', 'photo', 'cyan'], ['plan', 'From my plan', 'calendar', 'amber'], ['builder', 'Meal Builder', 'fridge', 'green']];
+  const seg = `<div class="ways" role="group" aria-label="How to add the meal">${modes.map(([m, l, i, col]) => `<button type="button" class="t-${col} ${mode === m ? 'on' : ''}" aria-pressed="${mode === m}" data-act="addMode" data-m="${m}">${tile(i, col)}${l}</button>`).join('')}</div>`;
+  const body = mode === 'plan' ? planPick() : mode === 'describe' || mode === 'photo' ? describePanel(mode === 'photo') : builderPanel();
   const n = (S.meals || []).length, t = S.cur.targets, kcal = Math.round((S.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0));
   const so = n ? `<p class="mini" style="margin:12px 0 0">So far: ${n} meal${n === 1 ? '' : 's'}, ${kcal.toLocaleString('en-AU')}${t && t.calories ? ' of ' + Number(t.calories).toLocaleString('en-AU') : ''} kcal.</p>` : '';
-  return `<div class="card add-card" id="addMealCard"><h3>Log a meal</h3><p class="lede">${lede}</p>${seg}${body}${so}</div>`;
+  return `<div class="card add-card" id="addMealCard">${ih('nourish', 'Log a meal')}${seg}${body}${so}</div>`;
 }
 function planPick() {
   const p = S.plans[S.cur.id];
   const meals = p && p.plan && p.plan.meals ? (p.plan.meals[dowNum(S.day)] || []) : [];
   if (!meals.length) return `<p class="muted">${S.cur.tier === 'basic' ? 'Your meals are not built yet. Open My plan to build them.' : 'No plan is published yet for this day. Stefan is working on it.'}</p>`;
-  return meals.map((m, i) => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(m.label)}: ${esc(m.name)}</b>${m.text && m.text !== m.name ? `<div class="mini">${esc(m.text)}</div>` : ''}
-    <div class="mini">${m.calories} kcal · P ${m.protein}g · C ${m.carbs}g · F ${m.fat}g · Fibre ${m.fibre}g</div></div>
-    <button class="btn-sm" data-act="logPlan" data-i="${i}">Log</button></div>`).join('');
+  return meals.map((m, i) => `<div class="food" style="align-items:center">${mealTile(m)}<div class="hd" style="align-items:center"><div style="min-width:0"><div class="mini">${esc(m.label)}, ${m.calories} kcal</div><b>${esc(m.name)}</b></div>
+    <button class="btn-sm" data-act="logPlan" data-i="${i}">Log</button></div></div>`).join('');
 }
-function describePanel() {
+function describePanel(photo) {
   const r = S.describe;
   const result = r ? `<div class="note-box stack">
       <div class="field" style="margin:0"><label for="r-name">Name</label><input id="r-name" value="${esc(r.name)}"></div>
       <div class="grid2">${['calories', 'protein', 'carbs', 'fat', 'fibre'].map(k => `<div class="field" style="margin:0"><label for="r-${k}">${NUT_LABEL[k]}</label><input id="r-${k}" type="number" min="0" value="${r[k]}"></div>`).join('')}</div>
       ${r.note ? `<div class="mini">${esc(r.note)}</div>` : ''}
       <div class="row" style="justify-content:flex-start"><button data-act="saveDescribe">Save meal</button><button class="btn-ghost" data-act="clearDescribe">Start over</button></div></div>` : '';
-  return `<div class="field"><label for="describe">What did you eat? (up to 600 characters)</label>
-      <textarea id="describe" data-state="describe" maxlength="600" placeholder="e.g. Two slices of toast with peanut butter and a banana">${esc(S.describeText || '')}</textarea></div>
-    ${r ? '' : photoField('mealPhoto', 'Or use a photo of it', S.mealPhoto, 'Photo ready. Tap Calculate now.', 'Get the whole plate in, from above if you can.')}
+  const words = `<div class="field"><label for="describe">${photo ? 'Anything I should know? (optional)' : 'What did you eat?'}</label>
+      <textarea id="describe" data-state="describe" maxlength="${photo ? 300 : 600}" placeholder="${photo ? 'e.g. Cooked in butter, I left half the rice' : 'e.g. Two slices of toast with peanut butter and a banana'}">${esc(S.describeText || '')}</textarea></div>`;
+  return `${photo && !r ? photoField('mealPhoto', 'A photo of your meal', S.mealPhoto, 'Photo ready. Tap Calculate now.', 'Get the whole plate in, from above if you can.') : ''}
+    ${words}
     ${r ? '' : '<button class="btn-block" data-act="calculate">Calculate now</button>'}
     ${result}
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Enter the numbers yourself</summary>
@@ -1257,7 +1431,7 @@ function describePanel() {
 function photoField(id, label, img, ready, hint) {
   const pick = (cam, text) => `<label class="btn btn-ghost photo-btn">${text}<input id="${id}${cam ? 'Cam' : ''}" type="file" accept="image/*" ${cam ? 'capture="environment"' : ''} data-state="${id}"></label>`;
   return `<div class="field"><div class="photo-label">${label}</div>${img ? `<div class="photo-has"><img src="data:${img.type};base64,${img.data}" alt="Your photo"><div><p class="c-green" style="margin:0 0 8px;font-weight:700">${ready}</p><button type="button" class="btn-ghost btn-sm" data-act="dropPhoto" data-w="${id}">Remove it</button></div></div>`
-    : `<div class="log-pair" style="margin:0">${pick(true, 'Take a photo')}${pick(false, 'Choose a file')}</div>${hint ? `<p class="hint">${hint}</p>` : ''}`}</div>`;
+    : `<div class="log-pair" style="margin:0">${pick(true, ic('photo') + 'Take a photo')}${pick(false, ic('upload') + 'Choose a file')}</div>${hint ? `<p class="hint">${hint}</p>` : ''}`}</div>`;
 }
 function builderPanel() {
   const b = S.build || {};
@@ -1269,8 +1443,8 @@ function builderPanel() {
     <div class="grid2"><div class="field"><label for="bmeal">Meal</label><select id="bmeal" data-state="bmeal">${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map(x => `<option ${(b.meal || 'Lunch') === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       <div class="field"><label for="beffort">Effort</label><select id="beffort" data-state="beffort">${['5 minutes', '15 minutes', "I'll properly cook"].map(x => `<option ${(b.effort || '15 minutes') === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <button class="btn-block" data-act="buildIdeas">Get meal ideas</button>
-    ${(b.results || []).map((m, i) => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(m.name)}</b><div class="mini">${m.calories} kcal · P ${m.protein}g · F ${m.fat}g · Fibre ${m.fibre}g</div>
-      <div class="mini">Uses: ${(m.uses || []).map(esc).join(', ')}</div>
+    ${(b.results || []).map((m, i) => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(m.name)}</b><div class="mini">${m.calories} kcal</div>${macs(m)}
+      <div class="mini" style="margin-top:6px">Uses: ${(m.uses || []).map(esc).join(', ')}</div>
       ${(m.steps || []).length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">How to make it</summary><ol style="margin:8px 0 0;padding-left:20px">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div><button class="btn-sm" data-act="logBuilt" data-i="${i}">Log this meal</button></div>`).join('')}`;
 }
 function remainingFor(row) {
@@ -1307,9 +1481,9 @@ const burntText = w => { const k = burnt(w); return k ? `About ${k.toLocaleStrin
 function workoutCard(editable) {
   const logged = (S.workouts || []);
   const loggedHtml = logged.length ? logged.map(w => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(w.what)}</b> <span class="mini">${w.minutes ? w.minutes + ' min' : w.kind === 'plan' ? 'Sets and reps' : ''}</span>${w.added_late ? '<span class="late">added later</span>' : ''}
-      ${burntText(w) ? `<div class="mini c-green">${burntText(w)}</div>` : ''}${w.notes ? `<div class="mini">${esc(w.notes)}</div>` : ''}${workoutSummary(w)}</div>${editable ? `<button class="btn-danger btn-sm" data-act="deleteWorkout" data-id="${esc(w.id)}">Delete</button>` : ''}</div>`).join('')
+      ${burntText(w) ? `<div class="c-green" style="font-size:15px;font-weight:700">${ic('burn')} ${burntText(w)}</div>` : ''}${w.notes ? `<div class="mini">${esc(w.notes)}</div>` : ''}${workoutSummary(w)}</div>${editable ? `<button class="btn-danger btn-sm" data-act="deleteWorkout" data-id="${esc(w.id)}">Delete</button>` : ''}</div>`).join('')
     : '<p class="muted">Nothing logged for this day.</p>';
-  return `<div class="card"><h3>Workout</h3>${loggedHtml}${logged.some(burnt) ? BURNT_NOTE() : ''}</div>`;
+  return `<div class="card">${ih('dumbbell', 'Workout', 'cyan')}${loggedHtml}${logged.some(burnt) ? BURNT_NOTE() : ''}</div>`;
 }
 const BURNT_NOTE = () => `<p class="mini" style="margin:10px 0 0">A rough guide from your weight, the activity and the time.${S.cur.tier === 'basic' ? ' Your daily calories already count your training, so there is no need to eat these back.' : ''}</p>`;
 function workoutForm() {
@@ -1335,7 +1509,7 @@ function workoutForm() {
       <div class="field" style="margin:0"><label for="wo-notes">Notes</label><input id="wo-notes" data-wo-other="notes" value="${esc(o.notes)}"></div></div></div>`;
   }
   const done = (S.workouts || []).map(w => `<p class="mini" style="margin:12px 0 0">Logged: ${esc(w.what)}${w.minutes ? ', ' + w.minutes + ' min' : ''}${burntText(w) ? '. ' + burntText(w) : ''}.</p>`).join('');
-  return `<div class="card add-card" id="logWorkout"><h3>Log a workout</h3>${tabs}${form}
+  return `<div class="card add-card" id="logWorkout">${ih('dumbbell', 'Log a workout')}${tabs}${form}
     <button class="btn-block" data-act="saveWorkout" style="margin-top:12px">Save workout</button>${done}</div>`;
 }
 function stepsCard(editable) {
@@ -1346,7 +1520,7 @@ function stepsCard(editable) {
   const label = v == null ? (target ? `Not logged yet. Target ${fmtSteps(target)} steps` : 'Not logged yet')
     : target ? `${fmtSteps(v)} of ${fmtSteps(target)} steps` : `${fmtSteps(v)} steps`;
   const note = target ? `Target: ${fmtSteps(target)} a day` : 'Stefan will set your steps target with your plan.';
-  return `<div class="card"><h3>Steps</h3>
+  return `<div class="card">${ih('steps', 'Steps', 'lime')}
     <div class="metric"><div class="top"><span><b>${S.day === clientToday(S.cur) ? 'Today' : esc(fmtDate(S.day))}</b></span><span class="${hit ? 'c-green' : ''}">${label}</span></div>
       ${target ? `<div class="bar"><span class="${v != null && pct < 90 ? 'is-off' : ''}" style="width:${pct}%"></span></div>` : ''}</div>
     <p class="mini" style="margin:6px 0 0">${esc(note)}</p>
@@ -1362,12 +1536,12 @@ function weighCard() {
   const rule = 'Same day, same time each week, after the toilet and before eating or drinking.';
   if (DAYS[dowNum(today) - 1] === wd && (!entry || entry.weigh_date === today)) {
     const shown = entry ? unitVal(Number(entry.kg)).toFixed(1) : '';
-    return `<div class="card"><h3>Weigh-in</h3><p class="mini" style="margin-top:0">Today is your weigh-in day. Weigh in at ${esc(time)}. ${rule}</p>
+    return `<div class="card">${ih('ruler', 'Weigh-in', 'purple')}<p class="mini" style="margin-top:0">Today is your weigh-in day. Weigh in at ${esc(time)}. ${rule}</p>
       <div class="row" style="flex-wrap:nowrap"><input id="wi-val" type="number" step="0.1" inputmode="decimal" value="${shown}" placeholder="${S.unit}" aria-label="Weight in ${S.unit}" style="flex:1"><button data-act="saveWeigh">${entry ? 'Update this week' : 'Save weigh-in'} (${S.unit})</button></div>
       <p class="mini" style="margin:8px 0 0">${entry ? 'You can change this entry until the end of today.' : 'One weigh-in per week. Saving again today replaces it.'}</p></div>`;
   }
   const readOnly = entry ? `<p style="margin:0 0 8px"><b>This week:</b> ${unitVal(Number(entry.kg)).toFixed(1)} ${S.unit} on ${esc(fmtDate(entry.weigh_date))}.</p>` : '';
-  return `<div class="card"><h3>Weigh-in</h3>${readOnly}<p style="margin:0"><b>Next weigh-in: ${esc(dayName)}, ${esc(time)}</b></p>
+  return `<div class="card">${ih('ruler', 'Weigh-in', 'purple')}${readOnly}<p style="margin:0"><b>Next weigh-in: ${esc(dayName)}, ${esc(time)}</b></p>
     <p class="mini" style="margin:8px 0 0">Weigh-ins are only on your weigh-in day. ${rule}</p></div>`;
 }
 function weekStartOf(day) { const d = pd(day); const iso = (d.getDay() + 6) % 7; d.setDate(d.getDate() - iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -1398,7 +1572,7 @@ function planHtml() {
   const seg = `<div class="seg" role="group" aria-label="Day of the week" style="margin-bottom:12px">${DAYS.map((d, i) => `<button class="${i + 1 === day ? 'on' : ''}" aria-pressed="${i + 1 === day}" data-act="planDay" data-d="${i + 1}">${d}</button>`).join('')}</div>`;
   const t = S.cur.targets;
   const targets = `<div class="card"><h3>Your targets</h3>${t
-    ? `<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${NUT.map(k => `<div class="note-box"><div class="mini">${NUT_LABEL[k]}</div><b>${t[k]}${k === 'calories' ? ' kcal' : ' g'}</b></div>`).join('')}</div>`
+    ? `<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">${NUT.map(k => `<div class="note-box t-${NUT_IC[k][1]}"><div class="food-label mini">${ic(NUT_IC[k][0])}${NUT_LABEL[k]}</div><b>${t[k]}${k === 'calories' ? ' kcal' : ' g'}</b></div>`).join('')}</div>`
     : '<p class="muted">Targets are not set yet.</p>'}</div>`;
   let meals;
   if (!pub) meals = '<p class="muted">Your meal plan is not published yet.</p>';
@@ -1406,8 +1580,8 @@ function planHtml() {
   else {
     const list = pub[day];
     const tot = sumNut(list.map(m => ({ calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre })));
-    meals = list.map(m => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(m.label)}: ${esc(m.name)}</b>${m.text && m.text !== m.name ? `<div class="mini">${esc(m.text)}</div>` : ''}
-      <div class="mini">${m.calories} kcal · P ${m.protein}g · C ${m.carbs}g · F ${m.fat}g · Fibre ${m.fibre}g</div></div></div>`).join('')
+    meals = list.map(m => `<div class="food">${mealTile(m)}<div><div class="hd"><b>${esc(m.label)}: ${esc(m.name)}</b><span class="kcal">${m.calories} kcal</span></div>${m.text && m.text !== m.name ? `<div class="mini">${esc(m.text)}</div>` : ''}
+      ${macs(m)}</div></div>`).join('')
       + `<p class="mini" style="margin:10px 0 0"><b>Day total:</b> ${Math.round(tot.calories)} kcal · P ${Math.round(tot.protein)}g · C ${Math.round(tot.carbs)}g · F ${Math.round(tot.fat)}g · Fibre ${Math.round(tot.fibre)}g</p>`;
   }
   const sessions = planSessions(p);
@@ -1421,7 +1595,7 @@ function planHtml() {
   } else {
     training = '<p class="muted">Your training plan is not published yet.</p>';
   }
-  return `${seg}${targets}<div class="card"><h3>Meal plan</h3>${meals}</div><div class="card"><h3>Training plan</h3>${training}</div>`;
+  return `${seg}${targets}<div class="card">${ih('nourish', 'Meal plan', 'pink')}${meals}</div><div class="card">${ih('dumbbell', 'Training plan', 'cyan')}${training}</div>`;
 }
 
 /* Progress: the demo's Progress tab on real data. Each plan is its own block. The current plan has the 7-day views. */
@@ -1434,10 +1608,9 @@ function nutRow(k, val, target) {
   const over = !!target && val > target;
   const unit = k === 'calories' ? 'kcal' : 'g';
   const pct = target ? Math.min(100, Math.round(val / target * 100)) : 0;
-  const off = !!target && (val > target * 1.1 || val < target * 0.9);
   const status = !target ? `${val} ${unit}` : over ? `${val} of ${target} ${unit}, <b>${val - target} ${unit} over</b>` : `${val} of ${target} ${unit}, ${target - val} ${unit} left`;
-  return `<div class="metric"><div class="top"><span><b>${NUT_LABEL[k]}</b></span><span>${status}</span></div>
-    ${target ? `<div class="bar"><span class="${off ? 'is-off' : ''}" style="width:${pct}%"></span></div>` : ''}</div>`;
+  return `<div class="metric nut t-${NUT_IC[k][1]}"><div class="top"><span>${ic(NUT_IC[k][0])}<b>${NUT_LABEL[k]}</b></span><span>${status}</span></div>
+    ${target ? `<div class="bar"><span style="width:${pct}%"></span></div>` : ''}</div>`;
 }
 function isCurrentRow(r) { return !!(S.cur && r.id === S.cur.id); }
 // Days counted for a plan: the current plan's last 7 days (from activation), or the whole of an earlier plan.
@@ -1486,7 +1659,7 @@ function weightCardHtml(pts) {
       <div class="note-box"><div class="mini">Change since start</div><b class="big-num ${change <= 0 ? 'c-green' : 'c-red'}">${unitVal(change).toFixed(1)} ${S.unit} (${pct.toFixed(1)}%)</b></div>
       <div class="note-box"><div class="mini">Change since last weigh-in</div><b class="big-num">${prev == null ? 'n/a' : unitVal(last - prev).toFixed(1) + ' ' + S.unit}</b></div></div>`;
   }
-  return `<div class="card"><h3>Weight</h3><div style="margin-top:10px">${stats}</div>${weighTrend(pts)}</div>`;
+  return `<div class="card">${ih('ruler', 'Weight', 'purple')}<div style="margin-top:10px">${stats}</div>${weighTrend(pts)}</div>`;
 }
 function workoutSummary(w) {
   if (!w.session || !Array.isArray(w.session.exercises)) return '';
@@ -1503,7 +1676,7 @@ function progressBlock(r, current) {
   const stepVals = S.steps.filter(x => x.client_id === r.id && days.includes(x.log_date)).map(x => Number(x.steps));
   const stepAvg = stepVals.length ? Math.round(stepVals.reduce((a, b) => a + b, 0) / stepVals.length) : null;
   const target = r.targets && r.targets.steps;
-  const stepsCard = `<div class="card"><h3>Steps</h3><div class="metric"><div class="top"><span>Average per day, ${window_}</span><span><b>${stepAvg == null ? 'Nothing logged yet' : fmtSteps(stepAvg) + ' steps'}</b></span></div>
+  const stepsCard = `<div class="card">${ih('steps', 'Steps')}<div class="metric"><div class="top"><span>Average per day, ${window_}</span><span><b>${stepAvg == null ? 'Nothing logged yet' : fmtSteps(stepAvg) + ' steps'}</b></span></div>
     ${target && stepAvg != null ? `<div class="bar"><span class="${stepAvg / target < 0.9 ? 'is-off' : ''}" style="width:${Math.min(100, Math.round(stepAvg / target * 100))}%"></span></div><p class="mini" style="margin:6px 0 0">Target ${fmtSteps(target)} steps a day, based on ${stepVals.length} logged day${stepVals.length === 1 ? '' : 's'}.</p>` : ''}</div></div>`;
   // Meals: averages over the days with something logged
   const byDay = {};
@@ -1512,14 +1685,14 @@ function progressBlock(r, current) {
   let macroCard = '';
   if (loggedDays.length) {
     const totals = loggedDays.map(d => sumNut(byDay[d]));
-    macroCard = `<div class="card"><h3>Average per day, ${window_}</h3><p class="mini" style="margin-top:0">Based on ${loggedDays.length} logged day${loggedDays.length === 1 ? '' : 's'}.</p>
+    macroCard = `<div class="card">${ih('nourish', 'Average per day, ' + window_, 'pink')}<p class="mini" style="margin-top:0">Based on ${loggedDays.length} logged day${loggedDays.length === 1 ? '' : 's'}.</p>
       ${NUT.map(k => nutRow(k, Math.round(totals.reduce((a, t) => a + t[k], 0) / totals.length), r.targets ? r.targets[k] : null)).join('')}</div>`;
   }
   // Workouts in the last 7 days (current plan)
   let workouts = '';
   if (current) {
     const list = S.workoutsAll.filter(w => w.client_id === r.id && days.includes(w.log_date)).sort((a, b) => (a.log_date < b.log_date ? 1 : -1));
-    workouts = `<div class="card"><h3>Workouts in the last 7 days</h3>${list.length ? list.map(w => `<div class="meal"><div style="flex:1 1 220px"><b>${esc(w.what)}</b>
+    workouts = `<div class="card">${ih('dumbbell', 'Workouts in the last 7 days', 'cyan')}${list.length ? list.map(w => `<div class="meal"><div style="flex:1 1 220px"><b>${esc(w.what)}</b>
       <div class="mini">${esc(fmtDate(w.log_date))}${w.minutes ? ' · ' + w.minutes + ' min' : ''}${burntText(w) ? ' · ' + burntText(w).toLowerCase() : ''}${w.notes ? ' · ' + esc(w.notes) : ''}</div>${workoutSummary(w)}</div></div>`).join('') : '<p class="muted">No workouts in the last 7 days.</p>'}</div>`;
   }
   const title = r.start_date ? `${fmtDate(r.start_date)} to ${r.end_date ? fmtDate(r.end_date) : 'now'}` : 'Not started yet';
@@ -1570,15 +1743,15 @@ function settingsHtml() {
   const r = S.cur;
   const on = S.marketing === true;
   const basic = r && r.tier === 'basic';
-  const bill = r.is_free ? `<div class="card"><h3>Your free month</h3><p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
-    : r.auto_end ? `<div class="card"><h3>Your Basic plan</h3><p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
-    : '<div class="card"><h3>Your Basic plan</h3><p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic</button></div>';
-  const basicCard = basic ? bill + (r.status === 'active' ? '<div class="card"><h3>Your answers</h3><p>Changed weight, goal, food or training days? Update your answers and your targets change with them.</p><button class="btn-ghost" data-act="redoAnswers">Change my answers</button></div>' : '') : '';
-  return `${basicCard}<div class="card"><h3>Marketing emails: ${S.marketing === null ? 'Unknown' : (on ? 'On' : 'Off')}</h3>
+  const bill = r.is_free ? `<div class="card">${ih('calendar', 'Your free month')}<p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
+    : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
+    : '<div class="card">' + ih('calendar', 'Your Basic plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic</button></div>';
+  const basicCard = basic ? bill + (r.status === 'active' ? '<div class="card">' + ih('profile', 'Your answers', 'cyan') + '<p>Changed weight, goal, food or training days? Update your answers and your targets change with them.</p><button class="btn-ghost" data-act="redoAnswers">Change my answers</button></div>' : '') : '';
+  return `${basicCard}<div class="card">${ih('mail', 'Marketing emails: ' + (S.marketing === null ? 'Unknown' : (on ? 'On' : 'Off')), 'amber')}
       <p class="muted">News and offers from Beast Coach by email. You can change this any time, and each email has an unsubscribe link.</p>
       ${S.marketingError ? '<p class="mini error-text" style="margin:0 0 8px">Could not load your setting. Please try again.</p>' : ''}
       <div class="row" style="justify-content:flex-start"><button data-act="toggleMarketing" ${S.marketing === null ? 'disabled' : ''}>${on ? 'Turn marketing emails off' : 'Turn marketing emails on'}</button></div></div>
-    <div class="card"><h3>Delete my coaching data</h3>
+    <div class="card">${ih('bin', 'Delete my coaching data', 'pink')}
       <p class="muted">This deletes your plan, meals, workouts, steps, weigh-ins and check-ins from Beast Coach. Your purchase record is kept for tax, and your email choice is respected.</p>
       ${S.confirmDelete
         ? `<div class="hl-red"><b>This cannot be undone.</b> Your coaching history will be gone for good.</div>
@@ -1591,6 +1764,14 @@ function settingsHtml() {
    Beast AI (through the server only): /api/coach-ai with the signed-in user's token
    ========================================================================== */
 async function callAi(body) {
+  if (S.building) return callAiNow(body);
+  const pill = document.createElement('div');
+  pill.className = 'ai-busy'; pill.setAttribute('role', 'status');
+  pill.innerHTML = loader(34) + `<span>${{ photo: 'Looking at your photo', fridge: 'Checking your ingredients', create: 'Coming up with meals', swap: 'Finding you a swap', exercise: 'Looking that up' }[body.mode] || 'Working out the numbers'}</span>`;
+  document.body.appendChild(pill);
+  try { return await callAiNow(body); } finally { pill.remove(); }
+}
+async function callAiNow(body) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) throw new Error('sign_in');
   const r = await fetch('/api/coach-ai', {
@@ -1760,7 +1941,7 @@ const actions = {
   async calculate() {
     const text = String(S.describeText || '').trim();
     if (text.length < 2 && !S.mealPhoto) { toast('Describe what you ate, or add a photo first.'); return; }
-    toast('Calculating…');
+    if (S.addMode === 'photo' && !S.mealPhoto) { toast('Add a photo first, or use Describe it.'); return; }
     S.describe = await callAi(S.mealPhoto ? { mode: 'photo', image: S.mealPhoto, text: text.slice(0, 300) } : { mode: 'log', text: text.slice(0, 600) }).then(r => Object.assign({}, r, { name: String(r.name || 'Meal').slice(0, 80) }));
     render();
   },

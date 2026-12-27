@@ -300,8 +300,8 @@ test('active Core client: the check-in card, the Today screen and the WhatsApp b
   assert.equal(await page.locator('#addMealCard').count(), 0, 'logging has its own tab');
   await page.click('button[data-act="tab"][data-tab="log"]');
   assert.equal(await page.locator('#addMealCard').count(), 1, 'add a meal is open today');
-  assert.deepEqual(await page.$$eval('#addMealCard .seg button', bs => bs.map(b => b.textContent.trim())), ['From my plan', 'Describe it', 'Meal Builder']);
-  assert.equal(await page.locator('#addMealCard .seg button.on').textContent(), 'From my plan', 'From my plan is the default for coached plans');
+  assert.deepEqual(await page.$$eval('#addMealCard .ways button', bs => bs.map(b => b.textContent.trim())), ['Describe it', 'Photo', 'From my plan', 'Meal Builder']);
+  assert.equal(await page.locator('#addMealCard .ways button.on').textContent(), 'From my plan', 'From my plan is the default for coached plans');
   assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
   await ctx.close();
 });
