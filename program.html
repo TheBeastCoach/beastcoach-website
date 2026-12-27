@@ -224,7 +224,7 @@ html{font-size:18px}
 .pg .cover .intro-block .photo-float{float:none;width:100%;max-width:none;margin:0 0 1rem;display:block}
 .pg .cover .field-row .field{min-width:0}
 
-.pg .ch{--band:var(--lime);--accent-soft:var(--surface-raised);--accent-ink:var(--lime);--amber-soft:var(--surface-raised);--amber-ink:var(--ink);--muted2:var(--muted);display:flex;flex-direction:column;gap:14px;margin:1.6rem 0 0;color:var(--on-accent)}
+.pg .ch{--band:var(--lime);--accent-soft:var(--surface-raised);--accent-ink:var(--lime);--amber-soft:var(--surface-raised);--amber-ink:var(--ink);--muted2:var(--muted);display:flex;flex-direction:column;gap:14px;margin:0;color:var(--ink-soft)}
 .pg .ch-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .pg .ch-label{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted2)}
 .pg .ch-title{font-family:var(--display);text-transform:uppercase;font-size:2.4rem;line-height:1;letter-spacing:.5px;color:var(--ink)}
@@ -350,7 +350,7 @@ html{font-size:18px}
 .pg .env-keep{background:var(--surface-raised);border-color:var(--line-strong)}
 .pg .env-cal{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:12px}
 .pg .env-cal .ch-meta{margin:0}
-.pg .env-pct{font-weight:800;color:var(--on-accent)}
+.pg .env-pct{font-weight:800;color:var(--ink)}
 .pg .env-res{font-weight:800;color:var(--ink)}
 .pg .env-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pg .env-two label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted2)}
@@ -478,7 +478,7 @@ html{font-size:18px}
 .pg .stp-top{gap:10px}
 .pg .stp-n{margin-left:auto}
 .pg .stp-next{flex:none;background:var(--lime);color:var(--on-accent);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-family:var(--body);font-weight:800;font-size:.9rem;cursor:pointer}
-.pg .fin-cong{background:linear-gradient(160deg,var(--surface),var(--lime));color:var(--on-accent);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:14px}
+.pg .fin-cong{background:color-mix(in srgb,var(--lime) 14%,var(--surface));border:2px solid var(--lime);color:var(--ink);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;gap:14px}
 .pg .fin-cong p{margin:0;font-size:1.08rem;line-height:1.6;color:var(--ink)}
 .pg .fin-cong-k{font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
 .pg .fin-cong-t{font-family:var(--display);text-transform:uppercase;font-size:2.8rem;line-height:1;letter-spacing:.5px}
@@ -550,6 +550,81 @@ html{font-size:18px}
 .pg .card, .pg .intro-block, .pg .psych-card, .pg .ch-card, .pg .ch-habit, .pg .ch-pick, .pg .ch-rev, .pg .ahead, .pg .scenario-card,
 .pg .disclaimer-box, .pg .disclaimer, .pg details, .pg .ch-done, .pg .ch-sign, .pg .quote-callout, .pg .kcard, .pg .callout, .pg .rv,
 .pg .ch-log li, .pg .ch-stats div, .pg .item-list li { border-radius: 20px; }
+
+/* ---- New look (December 2026): one colour per step, doing first, one menu ---- */
+@media (max-width:760px){html{font-size:18px}.main{padding-bottom:104px!important}.site-footer{padding-bottom:110px}}
+.pg.stepv{max-width:680px}
+.sh{border-radius:26px;padding:16px 18px 18px;background:color-mix(in srgb,var(--c) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 42%,transparent)}
+.pg .sh-top{display:flex;justify-content:space-between;align-items:center}
+.pg .sh .stp-back{color:var(--ink)}
+.pg .sh .stp-n{color:var(--c);font-size:14px;letter-spacing:0;text-transform:none}
+.sh-seg{display:flex;gap:5px;margin:6px 0 18px!important}
+.sh-seg i{flex:1;height:7px;border-radius:7px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.sh-seg i.on{background:var(--c)}.sh-seg i.half{background:linear-gradient(90deg,var(--c) 50%,color-mix(in srgb,var(--ink) 16%,transparent) 50%)}
+.sh-b{display:flex;align-items:flex-start;gap:14px}.sh-b>div{flex:1;min-width:0}
+.pg .sh .stp-h1{font-size:clamp(34px,9.6vw,48px)!important;line-height:.95;margin:0;overflow-wrap:break-word}
+.pg .sh .stp-lead{font-size:17px;line-height:1.45;color:var(--ink-soft);margin:10px 0 0}
+.sh-ic{flex:none;width:68px;height:68px;border-radius:22px;display:grid;place-items:center;background:var(--c);color:var(--on-accent)}
+.sh-ic svg,.pth-n svg,.tool svg,.tab svg,.end-tick svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sh-ic svg{width:38px;height:38px}
+.sh-st{display:inline-block;margin-top:14px!important;padding:5px 12px!important;border-radius:999px;font-size:14px;font-weight:700;background:var(--ground);color:var(--ink)}
+.sh-st.done{background:var(--c);color:var(--on-accent)}
+.say{display:flex;gap:14px;align-items:flex-start}.say img{border-radius:50%;flex:none}
+.pg .say p{margin:0;font-size:19px;line-height:1.45;color:var(--ink);font-weight:500}
+.pg .research{padding:16px;border-radius:20px;border:1px solid var(--line-strong);font-size:16px;line-height:1.55;color:var(--ink-soft)}.research b{color:var(--ink)}
+.pg.stepv .ch-chip,.pg.stepv .ch-pill{font-size:14px}
+.pg.stepv .ch-title,.pg.stepv .ch-h2{font-size:32px;font-weight:800}
+.day{border-radius:22px;border:1px solid var(--line-strong);background:var(--surface);padding:16px!important}
+.day-t{display:flex;align-items:baseline;justify-content:space-between}.day-t b{font:800 46px/1 var(--display);text-transform:uppercase;color:var(--lime)}.day-t span{font-size:15px;color:var(--muted)}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin-top:12px!important}
+.dots i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line-strong)}.dots i.on{background:var(--lime);border-color:var(--lime)}.dots i.now{border-color:var(--lime)}
+.pg .day-m{margin:0;font-size:16px;line-height:1.5;color:var(--ink-soft)}.day-m:empty{display:none}
+.ch-line{display:flex;align-items:center;gap:8px}.ch-line .ch-habit{flex:1;min-width:0}
+.ch-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:22px!important;line-height:1}
+.ask{border:2px solid var(--lime);border-radius:22px;padding:16px!important;background:var(--surface)}.ask b{color:var(--ink);font-size:18px}.pg .ask p{margin:4px 0 12px;font-size:16px;line-height:1.5;color:var(--ink-soft)}.ask-r{display:flex;gap:8px}
+.pg .ch-in{color:var(--ink)}
+.stp-end{margin-top:26px!important;padding-top:22px!important;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.end-done{display:flex;gap:14px;align-items:center;border-radius:22px;padding:18px!important;margin-bottom:8px!important;background:color-mix(in srgb,var(--c) 16%,var(--surface));border:1px solid var(--c)}
+.end-done b{font:800 30px/1 var(--display);text-transform:uppercase;color:var(--ink)}.pg .end-done p{margin:4px 0 0;font-size:16px;line-height:1.4;color:var(--ink-soft)}
+.end-tick{flex:none;width:52px;height:52px;border-radius:50%;background:var(--c);color:var(--on-accent);display:grid;place-items:center}.end-tick svg{width:30px;height:30px;stroke-width:3}
+.pg .end-left{margin:0 0 8px;font-size:16px;line-height:1.5;color:var(--ink-soft)}.end-left b{color:var(--ink)}
+.pg .cta.btn-outline{background:none;border:2px solid var(--line-strong);color:var(--ink)}
+@media (max-width:385px){.pg .sh .stp-h1{font-size:30px!important}.sh .sh-ic{width:54px;height:54px;border-radius:18px}.sh .sh-ic svg{width:30px;height:30px}}
+.pg .fin-cong-t{font-weight:800;font-size:min(10vw,52px)}
+/* home */
+.pg .ch-done-t{font-weight:800}.pg .ahead .n{background:var(--c);color:var(--on-accent)}
+.pg.home{display:flex;flex-direction:column;gap:16px;max-width:680px}
+.pg.home h1{font-size:clamp(44px,12vw,60px)!important;margin:0;line-height:.95}
+.today,.pth,.tool,.more-i,.tab{font-family:var(--body);cursor:pointer;color:var(--ink)}
+.pg .today{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:14px 18px;border-radius:24px;border:2px solid var(--lime);background:var(--surface)}
+.today-d{flex:none;text-align:center}.today-d b{display:block;font:800 48px/.9 var(--display);color:var(--lime)}.today-d span{font-size:14px;color:var(--muted)}
+.today-t{flex:1}.today-t b{display:block;font-size:19px}.today-t span{font-size:16px;color:var(--ink-soft)}.today-go{font-size:30px;color:var(--lime)}
+.next{position:relative;border-radius:26px;padding:20px!important;background:color-mix(in srgb,var(--c) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.next .sh-ic{position:absolute;right:18px;top:18px}
+.next-k{display:block;font-size:15px;font-weight:700;color:var(--c);padding-right:84px!important}
+.pg .next h2{font-size:clamp(32px,9vw,42px)!important;line-height:.95;margin:8px 0 8px;padding-right:84px;overflow-wrap:break-word}
+.pg .next p{margin:0 0 16px;font-size:17px;line-height:1.45;color:var(--ink-soft)}
+.home-h{display:flex;align-items:baseline;justify-content:space-between;margin-top:14px!important}.pg .home-h h2{font-size:32px!important;margin:0}.home-h span{font-size:15px;color:var(--muted)}
+.path{position:relative}.path::before{content:"";position:absolute;left:26px;top:30px;bottom:30px;width:2px;background:var(--line-strong)}
+.pg .pth{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;padding:9px 0;min-height:70px}
+.pth-n{flex:none;width:54px;height:54px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--ground);border:2px solid color-mix(in srgb,var(--c) 55%,var(--line-strong));color:var(--c)}
+.pth-n svg{width:26px;height:26px}.pth.done .pth-n{background:var(--c);border-color:var(--c);color:var(--on-accent)}.pth.now .pth-n{border-width:3px;border-color:var(--c)}
+.pth-t{flex:1;min-width:0}.pth-t b{display:block;font-size:17px;line-height:1.25;color:var(--ink)}.pth-t span{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--muted)}
+.pth-s{flex:none;font-size:14px;font-weight:700;color:var(--muted)}.pth.done .pth-s,.pth.going .pth-s{color:var(--c)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg .tool{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:16px;border-radius:22px;border:1px solid var(--line-strong);background:var(--surface)}
+.tool svg{width:28px;height:28px;color:var(--lime);margin-bottom:10px}.tool b{font-size:17px}.tool span{margin-top:2px;font-size:15px;line-height:1.35;color:var(--muted)}
+.pg .home-q{text-align:center;font-size:16px;color:var(--muted);margin:4px 0 0}.home-q a{color:var(--lime);font-weight:700}
+/* the menu */
+.mnav{position:fixed;left:0;right:0;bottom:0;z-index:32;background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#app .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:4px 0;border:0;background:none;font-size:14px;font-weight:700}
+.tab svg{width:25px;height:25px}
+.sheet-bg{position:fixed;inset:0;z-index:30;border:0;background:rgba(11,12,10,.75)}
+.more{position:fixed;left:0;right:0;bottom:calc(67px + env(safe-area-inset-bottom,0px));z-index:31;max-height:72dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-top:1px solid var(--line-strong);border-radius:26px 26px 0 0;padding:14px 16px 20px}
+.more-t{padding:12px 6px 4px;font-size:15px;font-weight:700;color:var(--lime)}
+.more-i{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 6px;border:0;border-bottom:1px solid var(--line);background:none;font-weight:600}
+#app .more-i{font-size:17px;min-height:50px}.more-i span{width:18px;color:var(--muted)}
+@media (min-width:761px){.sheet-bg,.more{display:none}}
 </style>
 
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -603,18 +678,21 @@ html{font-size:18px}
 
 <!-- CONTENT -->
 <main class="main" style="flex:999 1 560px;min-width:0;padding:0 0 80px">
-<div class="mtopw" style="position:sticky;top:64px;z-index:30"><div class="mtop" style="background:var(--surface);color:var(--ink);align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 6px 16px;min-height:56px;box-sizing:border-box"><span style="font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--lime)">The Discipline Path</span><button aria-label="Menu" aria-expanded="{{menu.expanded}}" onClick="{{menu.toggle}}" style="flex:none;width:48px;height:48px;border:0;border-radius:999px;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><sc-if value="{{menu.closed}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></sc-if><sc-if value="{{menu.open}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></sc-if></button></div><sc-if value="{{menu.open}}" hint-placeholder-val="{{ false }}"><button aria-label="Close menu" onClick="{{menu.toggle}}" style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;border:0;background:color-mix(in srgb, var(--ground) 40%, transparent);padding:0"></button><div style="position:absolute;left:0;right:0;top:100%;background:var(--surface);border-top:1px solid color-mix(in srgb, var(--ink) 12%, transparent);box-shadow:none;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 12px 72px;box-sizing:border-box"><sc-for list="{{menu.groups}}" as="g" hint-placeholder-count="4"><div style="padding-top:10px"><sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{ true }}"><div style="font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--lime);padding:6px 12px">{{g.title}}</div></sc-if><sc-for list="{{g.items}}" as="i" hint-placeholder-count="4"><button class="sbtn" style="background:{{i.bg}};color:{{i.fg}}" onClick="{{i.pick}}"><sc-if value="{{i.hasNum}}" hint-placeholder-val="{{ true }}"><span style="opacity:.7;font-size:15px;width:12px">{{i.num}}</span></sc-if>{{i.label}}</button></sc-for></div></sc-for></div></sc-if></div>
 <div class="wrap" style="max-width:820px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:24px">
 
 <!-- VIEW: program overview -->
 <sc-if value="{{view.program}}" hint-placeholder-val="{{ true }}">
-<div style="display:flex;flex-direction:column;gap:18px">
-<div><div style="font-family:var(--body);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--lime)">The Discipline Path</div><h1 style="font-size:34px;line-height:1.1;margin-top:6px">Welcome back</h1><p style="font-size:16px;line-height:1.55;color:var(--muted);margin-top:12px">When I decided this was my last attempt, I realised I had to do something different. It was not about trying harder. It was about setting up my life so the right choice is the easy one. The Discipline Path is that set up, in eight steps: your habits, your home, the situations that catch you, how your taste changes, your week, a plan for a bad day, your training, and the whole system on one page. Beast AI is here to help with your meals and your food log. Take it one step at a time.</p></div>
-<div style="background:var(--surface);color:var(--ink);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px"><div style="font-family:var(--body);font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)">Continue</div><div style="font-family:var(--body);font-weight:800;font-size:26px;line-height:1.15">Step 1: Identity Reset</div><div style="font-size:16px;color:var(--ink-soft)">Pick today's habit.</div><button class="primary btn-primary" style="background:var(--lime);color:var(--on-accent);margin-top:6px;width:100%" onClick="{{go.step1}}">Continue</button></div>
-<h2 style="font-size:22px;margin-top:2px">Your steps</h2><div style="display:flex;flex-direction:column;gap:10px"><button style="text-align:left;background:var(--surface);border:2px solid var(--lime);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step1}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--lime);color:var(--on-accent);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">1</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Identity Reset</div><span style="font-size:15px;font-weight:800;color:var(--ink)">{{ch.s1State}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step2}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">2</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Environment Reset</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{env.s2State}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step3}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">3</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Social Playbook</div><span style="font-size:15px;font-weight:800;color:var(--muted)">Up next</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.taste}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">4</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Reprogramming Your Taste Buds</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{fin.tasteState}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step4}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">5</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Routine Build</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{rb.s4State}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step5}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">6</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Reset Protocol</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{bd.s5State}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step6}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">7</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Workout Plan</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{wp.s6State}}</span></button><button style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:14px 16px;display:flex;gap:14px;align-items:center;min-height:56px;width:100%" onClick="{{go.step7}}"><div style="flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--muted);font-family:var(--body);font-weight:800;display:flex;align-items:center;justify-content:center">8</div><div style="flex:1;font-family:var(--body);font-weight:800;font-size:17px;color:var(--ink-soft)">Full System</div><span style="font-size:15px;font-weight:800;color:var(--muted)">{{fin.s7State}}</span></button></div>
-<h2 style="font-size:22px;margin-top:2px">Kitchen tools</h2><div class="btnrow" style="display:flex;gap:12px"><button class="ghost btn-outline" style="flex:1" onClick="{{go.creator}}">Meal Creator</button><button class="ghost btn-outline" style="flex:1" onClick="{{go.log}}">Meal Log</button></div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;font-size:15px;color:var(--muted)"><span style="font-weight:700">Also:</span><button style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--ink-soft)" onClick="{{go.cover}}">Start Here</button><button style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--ink-soft)" onClick="{{go.profile}}">Your Profile</button><button style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--ink-soft)" onClick="{{go.mealplan}}">Meal Plan Ideas</button><button style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--ink-soft)" onClick="{{go.psychology}}">The Psychology</button><button style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px;font-weight:700;color:var(--ink-soft)" onClick="{{go.education}}">Education</button></div>
-<div style="margin-top:10px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:15px;color:var(--muted)">Questions or stuck? <a href="mailto:info@beastcoach.fit?subject=Discipline%20Path%20question" style="color:var(--lime);font-weight:700;text-decoration:underline;text-underline-offset:3px">Ask me</a></div>
+<div class="pg home">
+<h1>{{fin.hello}}</h1>
+<sc-if value="{{fin.habitsOn}}" hint-placeholder-val="{{ false }}"><button class="today" onClick="{{go.step1}}"><span class="today-d"><b>{{ch.day}}</b><span>of 30</span></span><span class="today-t"><b>Today's habits</b><span>{{ch.doneCount}} of {{ch.listCount}} done</span></span><span class="today-go" aria-hidden="true">&rsaquo;</span></button></sc-if>
+<sc-if value="{{fin.someLeft}}" hint-placeholder-val="{{ true }}"><div class="next" style="{{fin.next.c}}"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.next.icon}}"/></svg></span><span class="next-k">Your next step</span><h2>{{fin.next.title}}</h2><p>{{fin.next.detail}}.</p><button class="cta btn-primary" onClick="{{fin.next.goTo}}">{{fin.nextBtn}}</button></div></sc-if>
+<sc-if value="{{fin.allSet}}" hint-placeholder-val="{{ false }}"><div class="next" style="{{fin.s8.c}}"><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s8.icon}}"/></svg></span><span class="next-k">All 7 steps done</span><h2>You built the lot</h2><p>It is all on one page, ready to print.</p><button class="cta btn-primary" onClick="{{go.step7}}">See my full system</button></div></sc-if>
+<div class="home-h"><h2>Your path</h2><span>{{fin.nDone}} of 7 done</span></div>
+<div class="path"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><button class="pth {{q.cls}} {{q.now}}" style="{{q.c}}" onClick="{{q.goTo}}"><span class="pth-n" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{q.icon}}"/></svg></span><span class="pth-t"><b>{{q.n}}. {{q.title}}</b><span>{{q.detail}}</span></span><span class="pth-s">{{q.status}}</span></button></sc-for></div>
+<div class="home-h"><h2>Tools</h2></div>
+<div class="tools"><button class="tool" onClick="{{go.creator}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z M8 7.500c0-1.500 1.500-1.500 1.500-3 M13 7.500c0-1.500 1.500-1.500 1.500-3"/></svg><b>Meal Creator</b><span>Photo your fridge, get a meal</span></button><button class="tool" onClick="{{go.log}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3 M9 3v18 M17 3c-2 2-3 4.500-3 7.500 0 1.500 1 2.500 3 2.500V21"/></svg><b>Meal Log</b><span>Say what you ate</span></button><button class="tool" onClick="{{go.dailylog}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5z M9 3v4 M15 3v4 M8.500 13l2.300 2.300 4.700-4.700"/></svg><b>Daily Log</b><span>Your seven basics</span></button><button class="tool" onClick="{{go.mealplan}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9h6 M9 13h6"/></svg><b>Meal Plan Ideas</b><span>Pick what you like</span></button></div>
+<details class="why"><summary>A word from Stefan</summary><div class="tkb"><p>When I decided this was my last attempt, I realised I had to do something different. It was not about trying harder. It was about setting up my life so the right choice is the easy one. The Discipline Path is that set up, in eight steps: your habits, your home, the situations that catch you, how your taste changes, your week, a plan for a bad day, your training, and the whole system on one page. Beast AI is here to help with your meals and your food log. Take it one step at a time.</p></div></details>
+<p class="home-q">Questions or stuck? <a href="mailto:info@beastcoach.fit?subject=Discipline%20Path%20question">Ask me</a></p>
 </div>
 </sc-if>
 <!-- VIEW: cover -->
@@ -634,7 +712,7 @@ html{font-size:18px}
 
       <h2>What's Ahead</h2>
       <p>One step at a time. Here's the shape of the whole thing:</p>
-      <div class="ahead"><div class="n">1</div><div><b>Identity Reset</b><span>You build proof you can trust yourself, one small habit at a time, over 30 days.</span></div></div><div class="ahead"><div class="n">2</div><div><b>Environment Reset</b><span>You remove the daily decisions that only exist to wear down your willpower.</span></div></div><div class="ahead"><div class="n">3</div><div><b>Social Playbook</b><span>You decide, ahead of time, how you'll handle the situations that actually get you.</span></div></div><div class="ahead"><div class="n">4</div><div><b>Routine Build</b><span>You build a week you can fall into on the days you don't feel like thinking.</span></div></div><div class="ahead"><div class="n">5</div><div><b>Reset Protocol</b><span>You decide your rule for a bad day, before you're in the middle of one.</span></div></div><div class="ahead"><div class="n">6</div><div><b>Workout Plan</b><span>You answer a few questions and get a workout plan built around your week.</span></div></div><div class="ahead"><div class="n">7</div><div><b>Full System</b><span>A checklist of everything you have built and what is left to finish.</span></div></div>
+      <div class="ahead" style="{{fin.s1.c}}"><div class="n">1</div><div><b>Identity Reset</b><span>You build proof you can trust yourself, one small habit at a time, over 30 days.</span></div></div><div class="ahead" style="{{fin.s2.c}}"><div class="n">2</div><div><b>Environment Reset</b><span>You remove the daily decisions that only exist to wear down your willpower.</span></div></div><div class="ahead" style="{{fin.s3.c}}"><div class="n">3</div><div><b>Social Playbook</b><span>You decide, ahead of time, how you'll handle the situations that actually get you.</span></div></div><div class="ahead" style="{{fin.s4.c}}"><div class="n">4</div><div><b>Reprogramming Your Taste Buds</b><span>You see why food starts to taste different, and how to help it along.</span></div></div><div class="ahead" style="{{fin.s5.c}}"><div class="n">5</div><div><b>Routine Build</b><span>You build a week you can fall into on the days you don't feel like thinking.</span></div></div><div class="ahead" style="{{fin.s6.c}}"><div class="n">6</div><div><b>Reset Protocol</b><span>You decide your rule for a bad day, before you're in the middle of one.</span></div></div><div class="ahead" style="{{fin.s7.c}}"><div class="n">7</div><div><b>Workout Plan</b><span>You answer a few questions and get a workout plan built around your week.</span></div></div><div class="ahead" style="{{fin.s8.c}}"><div class="n">8</div><div><b>Full System</b><span>A checklist of everything you have built and what is left to finish.</span></div></div>
       <p>Take it one step at a time. By the end you're ready for what comes next.</p>
 
       
@@ -712,40 +790,48 @@ html{font-size:18px}
       <div class="gonav"><button class="bk" onClick="{{go.cover}}">&larr; Back to Start Here</button><button class="nx btn-primary" onClick="{{go.step1}}">Next: Step 1: Identity Reset &rarr;</button></div></div></sc-if>
 <!-- VIEW: step1 -->
 <sc-if value="{{view.step1}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 1 of 8</span><button class="stp-next" onClick="{{go.step2}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Identity Reset</h1><p class="stp-lead">Prove you can trust yourself, one small habit a day, for 30 days.</p><div class="intro-block">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s1.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 1 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Identity Reset</h1><p class="stp-lead">Prove you can trust yourself, one small habit a day, for 30 days.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s1.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s1.cls}}">{{fin.s1.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>It wasn't one big decision. It was a hundred tiny ones stacking up until I couldn't argue with the evidence.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb">
         <p>This is where it starts. Not with a diet or a gym program, with proof. What changed me wasn't one big decision. It was a hundred tiny ones stacking up until I couldn't argue with the evidence.</p>
         <p class="signed">Stefan</p>
-      </div><details class="why"><summary>How this works</summary><div class="tkb">
-        <p>Every day, come back and add one habit you choose yourself. Small is fine: making your bed, being in bed by 8:30. Then keep doing it every day from here on. Aim for about 99%, not perfect. One new habit a day, never several, so it never becomes a shock. Alongside it, tick off the seven daily basics below. By day 30 it's just who you are.</p>
+      <h3>How this works</h3>
+        <p>Every day, come back and add one habit you choose yourself. Small is fine: making your bed, being in bed by 8:30. Then keep doing it every day from here on. Aim for about 99%, not perfect. One new habit a day, never several, so it never becomes a shock. Alongside it, tick off the seven daily basics in your Daily Log. By day 30 it's just who you are.</p>
       </div></details><div class="ch">
 
 <sc-if value="{{ch.complete}}" hint-placeholder-val="{{ false }}">
-<div class="ch-done"><div class="ch-done-t">Step 1 complete</div><p>30 days of proof. This is what you built.</p></div>
-<div class="ch-stats"><div><b>30</b><span>days</span></div><div><b>{{ch.nHabits}}</b><span>habits</span></div><div><b>{{ch.avgPct}}%</b><span>days ticked</span></div></div>
-<div class="ch-h2">Your habits</div>
-<sc-for list="{{ch.review}}" as="r" hint-placeholder-count="3"><div class="ch-rev"><div class="ch-rev-t">{{r.text}}</div><div class="ch-rev-bar"><i style="{{r.bar}}"></i></div><div class="ch-rev-n">{{r.days}} of 30 days</div></div></sc-for>
-<p class="ch-sub">Calculated from your own answers.</p>
+<div class="ch-done"><div class="ch-done-t">30 days of proof</div><p>You're not hoping you can follow through any more. This is what you built.</p></div>
+<div class="dots" role="img" aria-label="30 of 30 days done"><sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="30"><i class="{{d.cls}}"></i></sc-for></div>
+<div class="ch-h2">Your habits<span class="tkc">{{ch.listCount}}</span></div>
+<sc-for list="{{ch.review}}" as="r" hint-placeholder-count="3"><div class="ch-rev"><div class="ch-rev-t">{{r.text}}</div><sc-if value="{{r.has}}" hint-placeholder-val="{{ false }}"><div class="ch-rev-n">Ticked on {{r.days}}</div></sc-if></div></sc-for>
+</sc-if>
+
+<sc-if value="{{ch.askBase}}" hint-placeholder-val="{{ false }}">
+<div class="ask"><b>Your days now count properly</b><p>You started before I fixed the day counter. How many days have you done so far? A rough number is fine.</p><div class="ask-r"><input class="ch-in" id="s1-base" type="number" inputmode="numeric" min="0" max="30" aria-label="Days done so far" value="{{ch.baseDraft}}" onChange="{{ch.onBase}}"><button class="ch-add" type="button" onClick="{{ch.saveBase}}">Save</button></div></div>
+</sc-if>
+
+<sc-if value="{{ch.active}}" hint-placeholder-val="{{ true }}">
+<div class="day"><div class="day-t"><b>Day {{ch.day}}</b><span>of 30</span></div><div class="dots" role="img" aria-label="{{ch.dotsLabel}}"><sc-for list="{{ch.dots}}" as="d" hint-placeholder-count="30"><i class="{{d.cls}}"></i></sc-for></div></div>
 </sc-if>
 
 <sc-if value="{{ch.hasList}}" hint-placeholder-val="{{ false }}">
 <div class="ch-h2">Your habits<span class="tkc">{{ch.doneCount}} of {{ch.listCount}} today</span></div>
 <sc-for list="{{ch.list}}" as="m" hint-placeholder-count="3">
-<div class="ch-row">
-<button class="ch-habit" style="{{m.style}}" onClick="{{m.toggle}}">
+<div class="ch-row"><div class="ch-line">
+<button class="ch-habit" role="checkbox" aria-checked="{{m.on}}" style="{{m.style}}" onClick="{{m.toggle}}">
 <span class="ch-cb" style="{{m.box}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
 <span class="ch-txt"><span class="ch-name">{{m.text}}</span></span>
-</button>
-<sc-if value="{{m.hasLog}}" hint-placeholder-val="{{ false }}"><div class="ch-tool"><label class="env-lab">What did you eat? Include amounts<input class="ch-in" type="text" placeholder="e.g. 2 eggs on toast with avocado" value="{{m.logDraft}}" onChange="{{m.onLog}}"></label><button class="ch-add env-ask" onClick="{{m.doLog}}">Estimate and log it</button>
-<sc-if value="{{m.hasMeals}}" hint-placeholder-val="{{ false }}"><sc-for list="{{m.meals}}" as="x" hint-placeholder-count="2"><div class="ch-meal"><span>{{x.text}}</span><b>{{x.line}}</b></div></sc-for><p class="ch-meta env-pct">{{m.mealTotal}}</p></sc-if>
-<p class="ch-meta">Estimates, not lab measurements.</p><p class="ch-meta ch-keep"><b>Want to keep going?</b> To keep logging meals and generating recipes, go to Kitchen tools.</p></div></sc-if>
-<sc-if value="{{m.hasGen}}" hint-placeholder-val="{{ false }}"><div class="ch-tool"><label class="env-lab">What is in your kitchen?<input class="ch-in" type="text" placeholder="e.g. eggs, spinach, rye bread, tinned tuna" value="{{m.genDraft}}" onChange="{{m.onGen}}"></label><button class="ch-add env-ask" onClick="{{m.doGen}}">Generate a meal</button>
-<sc-if value="{{m.hasGenResult}}" hint-placeholder-val="{{ false }}"><div class="ch-meal ch-meal-big"><span>{{m.genName}}</span><b>{{m.genLine}}</b></div><p class="ch-meta">{{m.genFrom}}</p></sc-if>
-<p class="ch-meta">Estimates, not lab measurements.</p><p class="ch-meta ch-keep"><b>Want to keep going?</b> To keep logging meals and generating recipes, go to Kitchen tools.</p></div></sc-if>
+</button><sc-if value="{{ch.editing}}" hint-placeholder-val="{{ false }}"><button class="ch-x" aria-label="Take this habit off my list" onClick="{{m.remove}}">&times;</button></sc-if></div>
 <sc-if value="{{m.hasLink}}" hint-placeholder-val="{{ false }}"><button class="ch-link" onClick="{{m.openLink}}">{{m.linkText}}</button></sc-if>
 </div>
 </sc-for>
+<p class="day-m" role="status">{{ch.dayLine}}</p>
 <sc-if value="{{ch.canAdd}}" hint-placeholder-val="{{ false }}"><button class="ch-addnew" onClick="{{ch.openAdd}}">Add a new habit</button></sc-if>
-<sc-if value="{{ch.addedNote}}" hint-placeholder-val="{{ false }}"><div class="ch-note2">You have 30 habits, the most the list holds. Remove one before adding another.</div></sc-if>
+<button class="cta2" onClick="{{ch.toggleEdit}}">{{ch.editLabel}}</button>
+<sc-if value="{{ch.addedNote}}" hint-placeholder-val="{{ false }}"><div class="ch-note2">You have 30 habits, the most the list holds. Take one off before adding another.</div></sc-if>
 </sc-if>
 
 <sc-if value="{{ch.showBrowser}}" hint-placeholder-val="{{ true }}">
@@ -758,20 +844,13 @@ html{font-size:18px}
 <details class="scn"><summary>{{g.name}}<span class="tkc">{{g.count}}</span></summary><div class="tkb ch-list">
 <sc-for list="{{g.items}}" as="o" hint-placeholder-count="4">
 <button class="ch-pickrow" style="{{o.style}}" onClick="{{o.pick}}"><span class="ch-cb" style="{{o.box}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="ch-pt">{{o.text}}</span></button>
-<sc-if value="{{o.hasLog}}" hint-placeholder-val="{{ false }}"><div class="ch-tool"><label class="env-lab">What did you eat? Include amounts<input class="ch-in" type="text" placeholder="e.g. 2 eggs on toast with avocado" value="{{o.logDraft}}" onChange="{{o.onLog}}"></label><button class="ch-add env-ask" onClick="{{o.doLog}}">Estimate and log it</button>
-<sc-if value="{{o.hasMeals}}" hint-placeholder-val="{{ false }}"><sc-for list="{{o.meals}}" as="x" hint-placeholder-count="2"><div class="ch-meal"><span>{{x.text}}</span><b>{{x.line}}</b></div></sc-for><p class="ch-meta env-pct">{{o.mealTotal}}</p></sc-if>
-<p class="ch-meta">Estimates, not lab measurements.</p><p class="ch-meta ch-keep"><b>Want to keep going?</b> To keep logging meals and generating recipes, go to Kitchen tools.</p></div></sc-if>
-<sc-if value="{{o.hasGen}}" hint-placeholder-val="{{ false }}"><div class="ch-tool"><label class="env-lab">What is in your kitchen?<input class="ch-in" type="text" placeholder="e.g. eggs, spinach, rye bread, tinned tuna" value="{{o.genDraft}}" onChange="{{o.onGen}}"></label><button class="ch-add env-ask" onClick="{{o.doGen}}">Generate a meal</button>
-<sc-if value="{{o.hasGenResult}}" hint-placeholder-val="{{ false }}"><div class="ch-meal ch-meal-big"><span>{{o.genName}}</span><b>{{o.genLine}}</b></div><p class="ch-meta">{{o.genFrom}}</p></sc-if>
-<p class="ch-meta">Estimates, not lab measurements.</p><p class="ch-meta ch-keep"><b>Want to keep going?</b> To keep logging meals and generating recipes, go to Kitchen tools.</p></div></sc-if>
 </sc-for>
 </div></details>
 </sc-for>
-<div class="ch-addbar"><button class="ch-addbtn btn-primary" style="{{ch.addStyle}}" onClick="{{ch.addSel}}">{{ch.addLabel}}</button></div>
+<sc-if value="{{ch.hasSel}}" hint-placeholder-val="{{ false }}"><div class="ch-addbar"><button class="ch-addbtn btn-primary" onClick="{{ch.addSel}}">{{ch.addLabel}}</button></div></sc-if>
 </sc-if>
 
 
-<sc-if value="{{ch.canFinish}}" hint-placeholder-val="{{ false }}"><button class="ch-demo" onClick="{{ch.finishNow}}">Show Step 1 completed</button></sc-if>
 </div>
 <sc-if value="{{sh1.has}}" hint-placeholder-val="{{ false }}">
 <div class="sheet-wrap">
@@ -787,11 +866,20 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><sc-if value="{{ch.complete}}" hint-placeholder-val="{{ false }}"><button class="cta btn-primary" onClick="{{go.step2}}">Continue to Step 2</button><button class="cta2" onClick="{{go.program}}">Back to the program</button></sc-if><sc-if value="{{ch.active}}" hint-placeholder-val="{{ true }}"><button class="cta btn-primary" onClick="{{go.program}}">Done for today</button><button class="cta2" onClick="{{go.step2}}">Move on to Step 2</button></sc-if></div></div>
+</div><div class="stp-end" style="{{fin.s1.c}}">
+<sc-if value="{{fin.s1.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 1 is done</b><p>{{fin.s1.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step2}}">Next: Environment Reset</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s1.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s1.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step2}}">Have a look at step 2</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step2 -->
 <sc-if value="{{view.step2}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 2 of 8</span><button class="stp-next" onClick="{{go.step3}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Environment Reset</h1><p class="stp-lead">Organise your home so the right choice is the easy one.</p><div class="intro-block"><p>When I decided this was my last attempt, I realised I had to do something different. It was more than clearing things out. It is organising your home so the right choice is the easy one and the decisions become a lot easier.</p><p>Tell me who shares your home, then work through each room: remove the triggers, set up what helps, and find a space to move. In the pantry you run a quick calorie experiment, and in the kitchen you keep one thing in the fridge as a reminder of your promise.</p></div><details class="why"><summary>Make it a send-off</summary><div class="tkb">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s2.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 2 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Environment Reset</h1><p class="stp-lead">Organise your home so the right choice is the easy one.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s2.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s2.cls}}">{{fin.s2.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>Organise your home so the right choice is the easy one. Tell me who you share it with, then we go room by room.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb"><p>When I decided this was my last attempt, I realised I had to do something different. It was more than clearing things out. It is organising your home so the right choice is the easy one and the decisions become a lot easier.</p><p>Tell me who shares your home, then work through each room: remove the triggers, set up what helps, and find a space to move. In the pantry you run a quick calorie experiment, and in the kitchen you keep one thing in the fridge as a reminder of your promise.</p><h3>Make it a send-off</h3>
         <p>Treat it like a send-off, not a chore. Put music on. Film the clear-out or photograph the "before" pile. Post it if you're comfortable. You're throwing a goodbye party for a version of you that doesn't live here anymore.</p>
       </div></details><div class="ch env">
 <sc-if value="{{env.complete}}" hint-placeholder-val="{{ false }}">
@@ -802,7 +890,7 @@ html{font-size:18px}
 <div class="ch-card"><div><div class="ch-name">{{env.moveLine}}</div></div></div>
 <div class="ch-card"><div><div class="ch-name">{{env.fridgeLine}}</div></div></div>
 <div class="ch-card"><div><div class="ch-name">Upgrades</div><p>{{env.upgGot}} upgrades you already have or got.</p></div></div>
-<button class="ch-demo" onClick="{{env.reopen}}">Back to the rooms</button>
+<button class="env-chip" onClick="{{env.reopen}}">Back to the rooms</button>
 </sc-if>
 <sc-if value="{{env.showQuestion}}" hint-placeholder-val="{{ false }}">
 <div id="env-q" class="ch-daybar"><div class="ch-title">Who shapes your home?</div></div>
@@ -817,8 +905,6 @@ html{font-size:18px}
 <button class="env-room" style="{{r.style}}" onClick="{{r.open}}"><span class="env-rt"><span class="ch-name">{{r.name}}</span><span class="ch-meta">{{r.sub}}</span></span><span class="env-rc">{{r.count}}</span><span class="env-badge" style="{{r.badge}}">{{r.badgeText}}</span></button>
 </sc-for>
 <sc-if value="{{env.canFinish}}" hint-placeholder-val="{{ false }}"><button class="ch-addbtn btn-primary" onClick="{{env.finishNow}}">All rooms done. Finish Step 2</button></sc-if>
-<button class="ch-demo" onClick="{{env.demoFill}}">Fill every room</button>
-<button class="ch-demo" onClick="{{env.demoDone}}">Show Step 2 completed</button>
 </sc-if>
 <sc-if value="{{env.showRoom}}" hint-placeholder-val="{{ false }}">
 <div id="env-room" class="ch-daybar"><button class="stp-back" onClick="{{env.room.back}}">&lsaquo; Rooms</button><div class="ch-top"><div class="ch-title">{{env.room.name}}</div><span class="ch-chip"><span>{{env.room.progress}}</span></span></div></div>
@@ -897,11 +983,20 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><sc-if value="{{env.complete}}" hint-placeholder-val="{{ false }}"><button class="cta btn-primary" onClick="{{go.step3}}">Continue to Step 3</button><button class="cta2" onClick="{{go.program}}">Back to the program</button></sc-if><sc-if value="{{env.active}}" hint-placeholder-val="{{ true }}"><button class="cta btn-primary" onClick="{{go.step3}}">Complete Step 2</button><div class="nextup">Next up: Social Playbook</div><button class="cta2" onClick="{{go.step1}}">Back</button></sc-if></div></div>
+</div><div class="stp-end" style="{{fin.s2.c}}">
+<sc-if value="{{fin.s2.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 2 is done</b><p>{{fin.s2.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step3}}">Next: Social Playbook</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s2.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s2.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step3}}">Have a look at step 3</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step3 -->
 <sc-if value="{{view.step3}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 3 of 8</span><button class="stp-next" onClick="{{go.taste}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Social Playbook</h1><p class="stp-lead">Decide ahead of time how you will handle the situations that get you.</p><div class="intro-block"><p>The food on the table was never the problem. I just had not decided anything before I got there. Where you can, have a conversation ahead of time. Where you cannot change anything, plan ahead: take a small portion, and keep your calorie intake before or after within your boundary.</p><p>And remember, one day is not a total loss as long as you get back on track the next day.</p><p>Below are six situations that catch people. Pick the conversation you will have, then what you will do on the day to back it up.</p></div><div class="ch soc">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s3.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 3 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Social Playbook</h1><p class="stp-lead">Decide ahead of time how you will handle the situations that get you.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s3.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s3.cls}}">{{fin.s3.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>The food on the table was never the problem. I just had not decided anything before I got there.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb"><p>The food on the table was never the problem. I just had not decided anything before I got there. Where you can, have a conversation ahead of time. Where you cannot change anything, plan ahead: take a small portion, and keep your calorie intake before or after within your boundary.</p><p>And remember, one day is not a total loss as long as you get back on track the next day.</p><p>Below are six situations that catch people. Pick the conversation you will have, then what you will do on the day to back it up.</p></div></details><div class="ch soc">
 <div class="ch-daybar"><div class="ch-top"><div class="ch-title">Your plans</div><span class="ch-chip"><span>{{soc.done}} of {{soc.total}} done</span></span></div><div class="ch-road2"><i style="width:{{soc.pct}}%"></i></div></div>
 <p class="ch-sub">Open each situation. Pick the conversation you will have, then what you will do on the day. Skip any that do not apply. Your answers are saved to your account.</p>
 <sc-for list="{{soc.cards}}" as="c" hint-placeholder-count="6">
@@ -936,20 +1031,37 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><button class="cta btn-primary" onClick="{{go.taste}}">Complete Step 3</button><div class="nextup">Next up: Reprogramming Your Taste Buds</div><button class="cta2" onClick="{{go.step2}}">Back</button></div></div>
+</div><div class="stp-end" style="{{fin.s3.c}}">
+<sc-if value="{{fin.s3.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 3 is done</b><p>{{fin.s3.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.taste}}">Next: Reprogramming Your Taste Buds</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s3.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s3.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.taste}}">Have a look at step 4</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: taste -->
 <sc-if value="{{view.taste}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 4 of 8</span><button class="stp-next" onClick="{{go.step4}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Reprogramming Your Taste Buds</h1><p class="stp-lead">Why food starts to taste different, and how to help it along.</p><div class="intro-block"><p>Something else helped me along the way: my taste buds changed. Food I used to love started to taste too sweet, too salty or too heavy, and simple food started to taste better.</p><p>There is nothing to complete in this step. It happens over weeks and months, so read it now and come back to it when the first few weeks feel hard.</p><p class="signed">Stefan</p></div>
-<div class="env-warn"><b>What the research says.</b> Taste adapts, but not equally for everything. The evidence is strongest for salt: people who eat less salt for a few weeks often come to prefer less of it. For sweetness, one trial found that foods tasted sweeter after cutting sugar, but people did not choose less sweetness. Treat the timelines below as a rough guide, not a promise. Everyone is different.</div>
-<details class="tk" name="tst" open><summary>1. What happened to me</summary><div class="tkb"><p class="psych-subhead">Hunger changed how food tasted</p><div class="psy-i"><div class="psy-t">Everything tasted amazing</div><p>Something personal happened for me. When I was in a calorie deficit I was extremely hungry, and all of a sudden all food tasted absolutely amazing. Even bland chicken. Things like salmon were just really, really good.</p></div><div class="psy-i"><div class="psy-t">Why that happens</div><p>Hunger tends to make food feel more rewarding, and plain food gets more enjoyable when you are properly hungry. It is one reason a deficit does not have to mean boring meals: simple food can start to feel like a treat.</p></div><div class="psy-i"><div class="psy-t">The catch</div><p>The same hunger that makes plain chicken taste great makes pizza taste great too. Plan for it. Have the good, simple meals ready before you are hungry, so the easy choice is already in the fridge.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Your week has a planning and shopping day, and you can bulk cook so meals are ready when you need them. Your home setup keeps the old foods out of reach.</p><div class="psy-c">Covered in <b>Step 5: Routine Build and Step 2: Environment Reset</b></div></div></div><div class="psy-i"><div class="psy-t">A note on the size of the deficit</div><p>Keep the deficit moderate. Being very hungry all the time is not the goal, and it is not a reason to eat less than your body needs.</p></div></div></details><details class="tk" name="tst"><summary>2. Why your taste changes</summary><div class="tkb"><p class="psych-subhead">Your preferences are learned, not fixed</p><div class="psy-i"><div class="psy-t">Your taste adapts to what you eat most</div><p>Taste is shaped by repeated exposure. When you eat lots of very sweet, salty or rich food, everything milder tastes flat by comparison. When you eat less of it, the natural flavour in fruit, vegetables and simple cooking becomes easier to notice.</p></div><div class="psy-i"><div class="psy-t">Your brain learns what feels like a reward</div><p>Foods high in fat, salt and sugar are easy to enjoy, and your brain links them with comfort and convenience. Eat differently for long enough and you start to link other food with feeling good, energy and doing well. The old favourites usually stay appealing, but they lose some of their pull.</p></div></div></details><details class="tk" name="tst"><summary>3. What to expect</summary><div class="tkb"><p class="psych-subhead">The first few weeks are the hardest</p><div class="psy-i"><div class="psy-t">A rough timeline</div><p><b>Days 1 to 7:</b> cravings for familiar food can be strong and healthy meals may feel less satisfying.<br><b>Weeks 2 to 3:</b> you start noticing flavours, seasoning and texture you used to skip.<br><b>Weeks 4 to 6:</b> some processed food starts to taste too sweet, salty or oily.<br><b>Weeks 8 to 12:</b> simple food starts to feel normal, and less like giving something up.<br><em>Illustrative stages, not scientific deadlines.</em></p></div><div class="psy-i"><div class="psy-t">Why it matters for the program</div><p>The weeks where cravings are loudest are the weeks you are most likely to quit. Knowing that it gets easier is a good reason to keep going, and to be kind to yourself on a rough day.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Your Reset Protocol is the plan for the days a craving wins, so one meal never turns into a lost week.</p><div class="psy-c">Covered in <b>Step 6: Reset Protocol</b></div></div></div></div></details><details class="tk" name="tst"><summary>4. How to retrain your taste</summary><div class="tkb"><p class="psych-subhead">Gradual and deliberate beats strict</p><div class="psy-i"><div class="psy-t">Turn down the extremes slowly</div><p>Cut back on sugary drinks, very salty snacks, sweet sauces and heavily processed food. You do not have to remove everything overnight.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>You pick one small habit a day, such as swapping a sugary drink, so the change is gradual by design.</p><div class="psy-c">Covered in <b>Step 1: Identity Reset</b></div></div></div><div class="psy-i"><div class="psy-t">Stop relying on sauce</div><p>Sauces carry a lot of sugar, salt and fat. Try lemon or lime, garlic, fresh herbs, chilli, smoked paprika, pepper or a natural yoghurt dressing.</p></div><div class="psy-i"><div class="psy-t">Eat fruit regularly</div><p>Fruit is a good way to rediscover natural sweetness. Strawberries, blueberries, watermelon, mango and apples all work, and they get more enjoyable when you are not eating lots of concentrated sweetness.</p></div><div class="psy-i"><div class="psy-t">Change how you cook</div><p>Healthy food does not have to be boring. Grilling, roasting, air frying and using herbs and spices can change the flavour completely.</p></div><div class="psy-i"><div class="psy-t">Find replacements for your takeaway favourites</div><p>Do not make healthy eating mean plain chicken and broccoli every day. Find a version of the foods you love that you can eat most of the time.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Meal Plan Ideas has meals you can save to your favourites, and Beast AI can plan a meal from what is in your kitchen.</p><div class="psy-c">Covered in <b>Meal Plan Ideas and Meal Creator</b></div></div></div><div class="psy-i"><div class="psy-t">Keep the temptations out of reach</div><p>It is much easier to retrain your taste when the old foods are not sitting in the pantry or on your phone.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>You clear the triggers room by room, and keep one reminder in the fridge.</p><div class="psy-c">Covered in <b>Step 2: Environment Reset</b></div></div></div></div></details></div><div class="stp-cta"><button class="cta btn-primary" onClick="{{go.step4}}">Continue to Step 5</button><button class="cta2" onClick="{{go.step3}}">Back</button></div></div>
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s4.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 4 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Reprogramming Your Taste Buds</h1><p class="stp-lead">Why food starts to taste different, and how to help it along.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s4.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s4.cls}}">{{fin.s4.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>Food I used to love started to taste too sweet, too salty or too heavy, and simple food started to taste better.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb"><p>Something else helped me along the way: my taste buds changed. Food I used to love started to taste too sweet, too salty or too heavy, and simple food started to taste better.</p><p>There is nothing to complete in this step. It happens over weeks and months, so read it now and come back to it when the first few weeks feel hard.</p><p class="signed">Stefan</p></div></details><div class="research"><b>What the research says.</b> Taste adapts, but not equally for everything. The evidence is strongest for salt: people who eat less salt for a few weeks often come to prefer less of it. For sweetness, one trial found that foods tasted sweeter after cutting sugar, but people did not choose less sweetness. Treat the timelines below as a rough guide, not a promise. Everyone is different.</div>
+<details class="tk" name="tst" open><summary>1. What happened to me</summary><div class="tkb"><p class="psych-subhead">Hunger changed how food tasted</p><div class="psy-i"><div class="psy-t">Everything tasted amazing</div><p>Something personal happened for me. When I was in a calorie deficit I was extremely hungry, and all of a sudden all food tasted absolutely amazing. Even bland chicken. Things like salmon were just really, really good.</p></div><div class="psy-i"><div class="psy-t">Why that happens</div><p>Hunger tends to make food feel more rewarding, and plain food gets more enjoyable when you are properly hungry. It is one reason a deficit does not have to mean boring meals: simple food can start to feel like a treat.</p></div><div class="psy-i"><div class="psy-t">The catch</div><p>The same hunger that makes plain chicken taste great makes pizza taste great too. Plan for it. Have the good, simple meals ready before you are hungry, so the easy choice is already in the fridge.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Your week has a planning and shopping day, and you can bulk cook so meals are ready when you need them. Your home setup keeps the old foods out of reach.</p><div class="psy-c">Covered in <b>Step 5: Routine Build and Step 2: Environment Reset</b></div></div></div><div class="psy-i"><div class="psy-t">A note on the size of the deficit</div><p>Keep the deficit moderate. Being very hungry all the time is not the goal, and it is not a reason to eat less than your body needs.</p></div></div></details><details class="tk" name="tst"><summary>2. Why your taste changes</summary><div class="tkb"><p class="psych-subhead">Your preferences are learned, not fixed</p><div class="psy-i"><div class="psy-t">Your taste adapts to what you eat most</div><p>Taste is shaped by repeated exposure. When you eat lots of very sweet, salty or rich food, everything milder tastes flat by comparison. When you eat less of it, the natural flavour in fruit, vegetables and simple cooking becomes easier to notice.</p></div><div class="psy-i"><div class="psy-t">Your brain learns what feels like a reward</div><p>Foods high in fat, salt and sugar are easy to enjoy, and your brain links them with comfort and convenience. Eat differently for long enough and you start to link other food with feeling good, energy and doing well. The old favourites usually stay appealing, but they lose some of their pull.</p></div></div></details><details class="tk" name="tst"><summary>3. What to expect</summary><div class="tkb"><p class="psych-subhead">The first few weeks are the hardest</p><div class="psy-i"><div class="psy-t">A rough timeline</div><p><b>Days 1 to 7:</b> cravings for familiar food can be strong and healthy meals may feel less satisfying.<br><b>Weeks 2 to 3:</b> you start noticing flavours, seasoning and texture you used to skip.<br><b>Weeks 4 to 6:</b> some processed food starts to taste too sweet, salty or oily.<br><b>Weeks 8 to 12:</b> simple food starts to feel normal, and less like giving something up.<br><em>Illustrative stages, not scientific deadlines.</em></p></div><div class="psy-i"><div class="psy-t">Why it matters for the program</div><p>The weeks where cravings are loudest are the weeks you are most likely to quit. Knowing that it gets easier is a good reason to keep going, and to be kind to yourself on a rough day.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Your Reset Protocol is the plan for the days a craving wins, so one meal never turns into a lost week.</p><div class="psy-c">Covered in <b>Step 6: Reset Protocol</b></div></div></div></div></details><details class="tk" name="tst"><summary>4. How to retrain your taste</summary><div class="tkb"><p class="psych-subhead">Gradual and deliberate beats strict</p><div class="psy-i"><div class="psy-t">Turn down the extremes slowly</div><p>Cut back on sugary drinks, very salty snacks, sweet sauces and heavily processed food. You do not have to remove everything overnight.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>You pick one small habit a day, such as swapping a sugary drink, so the change is gradual by design.</p><div class="psy-c">Covered in <b>Step 1: Identity Reset</b></div></div></div><div class="psy-i"><div class="psy-t">Stop relying on sauce</div><p>Sauces carry a lot of sugar, salt and fat. Try lemon or lime, garlic, fresh herbs, chilli, smoked paprika, pepper or a natural yoghurt dressing.</p></div><div class="psy-i"><div class="psy-t">Eat fruit regularly</div><p>Fruit is a good way to rediscover natural sweetness. Strawberries, blueberries, watermelon, mango and apples all work, and they get more enjoyable when you are not eating lots of concentrated sweetness.</p></div><div class="psy-i"><div class="psy-t">Change how you cook</div><p>Healthy food does not have to be boring. Grilling, roasting, air frying and using herbs and spices can change the flavour completely.</p></div><div class="psy-i"><div class="psy-t">Find replacements for your takeaway favourites</div><p>Do not make healthy eating mean plain chicken and broccoli every day. Find a version of the foods you love that you can eat most of the time.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>Meal Plan Ideas has meals you can save to your favourites, and Beast AI can plan a meal from what is in your kitchen.</p><div class="psy-c">Covered in <b>Meal Plan Ideas and Meal Creator</b></div></div></div><div class="psy-i"><div class="psy-t">Keep the temptations out of reach</div><p>It is much easier to retrain your taste when the old foods are not sitting in the pantry or on your phone.</p><div class="psy-go"><span class="psy-l">How the program helps</span><p>You clear the triggers room by room, and keep one reminder in the fridge.</p><div class="psy-c">Covered in <b>Step 2: Environment Reset</b></div></div></div></div></details></div><div class="stp-end" style="{{fin.s4.c}}">
+<sc-if value="{{fin.s4.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 4 is done</b><p>{{fin.s4.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step4}}">Next: Routine Build</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s4.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s4.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step4}}">Have a look at step 5</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step4 -->
 <sc-if value="{{view.step4}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 5 of 8</span><button class="stp-next" onClick="{{go.step5}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Routine Build</h1><p class="stp-lead">Build a week you can fall into on the days you do not feel like thinking.</p><div class="intro-block">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s5.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 5 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Routine Build</h1><p class="stp-lead">Build a week you can fall into on the days you do not feel like thinking.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s5.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s5.cls}}">{{fin.s5.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>My week changed once dinner stopped being a decision. Build yours. It doesn't need to look like mine.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb">
         <p>You need a shape to fall into on the days you don't feel like it. My week changed once dinner stopped being a decision. Build yours below. It doesn't need to look like mine.</p>
         <p class="signed">Stefan</p>
-      </div><details class="why"><summary>How this works</summary><div class="tkb"><p>Answer seven questions about your life and I draft a week around it: when you wake, train, walk and sleep, plus your planning and shopping day. Change anything you like. Just showing up for wake time, steps and bedtime builds the habit. Print it and put it where you will see it.</p></div></details><div class="ch rb" id="rb-top">
+      <h3>How this works</h3><p>Answer seven questions about your life and I draft a week around it: when you wake, train, walk and sleep, plus your planning and shopping day. Change anything you like. Just showing up for wake time, steps and bedtime builds the habit. Print it and put it where you will see it.</p></div></details><div class="ch rb" id="rb-top">
 <sc-if value="{{rb.showQ}}" hint-placeholder-val="{{ true }}">
 <div class="ch-daybar"><div class="ch-top"><div class="ch-title">Your week</div><span class="ch-chip"><span>{{rb.nAns}} of 7 answered</span></span></div><div class="ch-road2"><i style="width:{{rb.pct}}%"></i></div></div>
 <p class="ch-sub">Seven quick questions and I will draft your week. Then you can change anything in it.</p>
@@ -1013,14 +1125,23 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><sc-if value="{{rb.complete}}" hint-placeholder-val="{{ false }}"><button class="cta btn-primary" onClick="{{go.step5}}">Continue to Step 6</button><button class="cta2" onClick="{{go.program}}">Back to the program</button></sc-if><sc-if value="{{rb.active}}" hint-placeholder-val="{{ true }}"><button class="cta btn-primary" onClick="{{go.step5}}">Complete Step 5</button><div class="nextup">Next up: Reset Protocol</div><button class="cta2" onClick="{{go.taste}}">Back</button></sc-if></div></div>
+</div><div class="stp-end" style="{{fin.s5.c}}">
+<sc-if value="{{fin.s5.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 5 is done</b><p>{{fin.s5.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step5}}">Next: Reset Protocol</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s5.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s5.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step5}}">Have a look at step 6</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step5 -->
 <sc-if value="{{view.step5}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 6 of 8</span><button class="stp-next" onClick="{{go.step6}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div><h1 class="stp-h1">Reset Protocol</h1><p class="stp-lead">Decide your rule for a bad day, before you are in one.</p><div class="intro-block">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s6.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 6 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Reset Protocol</h1><p class="stp-lead">Decide your rule for a bad day, before you are in one.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s6.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s6.cls}}">{{fin.s6.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>I don't wait for tomorrow to fix a bad meal. I fix it at the next one. Write yours now, before you need it.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb">
         <p>I don't wait for tomorrow to fix a bad meal. I fix it at the next one. That one rule saved me more progress than anything else here. Write yours now, before you need it.</p>
         <p class="signed">Stefan</p>
-      </div><div class="ch bd">
+      </div></details><div class="ch bd">
 <div class="env-item">
 <div class="ch-name">Everyone has a bad day</div>
 <p>We all have a day that gets away from us. One bad meal does very little. To gain a pound of body fat you need roughly 3,500 calories above what your body uses, and a single meal rarely gets close. The bigger number on the scale the next morning is mostly water and food still in your system, not fat.</p>
@@ -1068,11 +1189,20 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><sc-if value="{{bd.complete}}" hint-placeholder-val="{{ false }}"><button class="cta btn-primary" onClick="{{go.step6}}">Continue to Step 7</button><button class="cta2" onClick="{{go.program}}">Back to the program</button></sc-if><sc-if value="{{bd.active}}" hint-placeholder-val="{{ true }}"><button class="cta btn-primary" onClick="{{go.step6}}">Complete Step 6</button><div class="nextup">Next up: Workout Plan</div><button class="cta2" onClick="{{go.step4}}">Back</button></sc-if></div></div>
+</div><div class="stp-end" style="{{fin.s6.c}}">
+<sc-if value="{{fin.s6.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 6 is done</b><p>{{fin.s6.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step6}}">Next: Workout Plan</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s6.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s6.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step6}}">Have a look at step 7</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step6 -->
 <sc-if value="{{view.step6}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 7 of 8</span><button class="stp-next" onClick="{{go.step7}}">Next step &rsaquo;</button></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></div><h1 class="stp-h1">Workout Plan</h1><p class="stp-lead">A plan you can follow, built around your week.</p><div class="intro-block"><p>You do not need a perfect programme. You need one you will follow. Answer a few questions and I will build a plan around the days and time you picked in Step 5. Swap anything you do not like.</p></div><div class="ch wp" id="wp-top">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s7.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 7 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Workout Plan</h1><p class="stp-lead">A plan you can follow, built around your week.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s7.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s7.cls}}">{{fin.s7.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>You don't need a perfect program. You need one you will follow.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb"><p>You do not need a perfect program. You need one you will follow. Answer a few questions and I will build a plan around the days and time you picked in Step 5. Swap anything you do not like.</p></div></details><div class="ch wp" id="wp-top">
 <sc-if value="{{wp.showQ}}" hint-placeholder-val="{{ true }}">
 <div class="ch-daybar"><div class="ch-top"><div class="ch-title">Your workout</div><span class="ch-chip"><span>{{wp.nQ}} of 4 answered</span></span></div><div class="ch-road2"><i style="width:{{wp.pct}}%"></i></div></div>
 <p class="ch-sub">A few questions and I will build your plan. Then swap anything you do not like.</p>
@@ -1120,15 +1250,24 @@ html{font-size:18px}
 </sc-if>
 </div>
 </sc-if>
-</div><div class="stp-cta"><sc-if value="{{wp.complete}}" hint-placeholder-val="{{ false }}"><button class="cta btn-primary" onClick="{{go.step7}}">Continue to Step 8</button><button class="cta2" onClick="{{go.program}}">Back to the program</button></sc-if><sc-if value="{{wp.active}}" hint-placeholder-val="{{ true }}"><button class="cta btn-primary" onClick="{{go.step7}}">Complete Step 7</button><div class="nextup">Next up: Full System</div><button class="cta2" onClick="{{go.step5}}">Back</button></sc-if></div></div>
+</div><div class="stp-end" style="{{fin.s7.c}}">
+<sc-if value="{{fin.s7.done}}" hint-placeholder-val="{{ false }}"><div class="end-done"><span class="end-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><b>Step 7 is done</b><p>{{fin.s7.detail}}.</p></div></div>
+<button class="cta btn-primary" onClick="{{go.step7}}">Next: Full System</button><button class="cta2" onClick="{{go.program}}">Back to all steps</button></sc-if>
+<sc-if value="{{fin.s7.open}}" hint-placeholder-val="{{ true }}"><p class="end-left"><b>Not finished yet.</b> {{fin.s7.detail}}. Your answers save as you go.</p>
+<button class="cta btn-outline" onClick="{{go.program}}">Back to all steps</button><button class="cta2" onClick="{{go.step7}}">Have a look at step 8</button></sc-if></div></div>
 </sc-if>
 <!-- VIEW: step7 -->
 <sc-if value="{{view.step7}}" hint-placeholder-val="{{ false }}">
-<div class="pg"><div class="stp"><div class="stp-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; Program</button><span class="stp-n">Step 8 of 8</span></div><div class="stp-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><h1 class="stp-h1">Full System</h1><p class="stp-lead">What you have built, and what is left to finish.</p><div class="intro-block"><p>This is the whole system in one place. Each step is on its own because you only need one at a time, but together they are what hold. Go back to anything not done yet and finish it.</p></div><div class="ch fin">
+<div class="pg stepv"><div class="stp"><div class="sh" style="{{fin.s8.c}}"><div class="sh-top"><button class="stp-back" onClick="{{go.program}}">&lsaquo; All steps</button><span class="stp-n">Step 8 of 8</span></div>
+<div class="sh-seg" role="img" aria-label="{{fin.segLabel}}"><sc-for list="{{fin.path}}" as="q" hint-placeholder-count="8"><i class="{{q.seg}}" style="{{q.c}}"></i></sc-for></div>
+<div class="sh-b"><div><h1 class="stp-h1">Full System</h1><p class="stp-lead">What you have built, and what is left to finish.</p></div><span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{{fin.s8.icon}}"/></svg></span></div>
+<span class="sh-st {{fin.s8.cls}}">{{fin.s8.status}}</span></div>
+<div class="say"><img src="/recipe-img/t/stefan.webp" alt="" width="44" height="44"><p>You only need one step at a time, but together they are what hold.</p></div>
+<details class="why"><summary>Why this works</summary><div class="tkb"><p>This is the whole system in one place. Each step is on its own because you only need one at a time, but together they are what hold. Go back to anything not done yet and finish it.</p></div></details><div class="ch fin">
 <div class="ch-daybar"><div class="ch-top"><div class="ch-title">Your system</div><span class="ch-chip"><span>{{fin.nDone}} of 7 done</span></span></div><div class="ch-road2"><i style="width:{{fin.pct}}%"></i></div></div>
 <sc-if value="{{fin.allDone}}" hint-placeholder-val="{{ false }}"><div class="fin-cong"><div class="fin-cong-k">Step 8 complete</div><div class="fin-cong-t">Congratulations. You did it.</div>
 <p>I mean that. This is really well done.</p>
-<p>You did not just read a programme. You sat down and decided things: the habits you will keep, how your home works for you, what you will say when someone offers you a doughnut, what your week looks like, what you will do after a bad day, and how you will train. That is a lot of honest thinking, and you did all of it.</p>
+<p>You did not just read a program. You sat down and decided things: the habits you will keep, how your home works for you, what you will say when someone offers you a doughnut, what your week looks like, what you will do after a bad day, and how you will train. That is a lot of honest thinking, and you did all of it.</p>
 <p>When I decided mine was my last attempt, I knew I had to do something different. It was never about trying harder. It was about making the right choice the easy one. That is exactly what you have just built for yourself.</p>
 <p>You will have off days. Everyone does. One meal is one meal, and the next one is yours.</p>
 <p>Be proud of this. Thank you for trusting me with it, and I am genuinely rooting for you.</p>
@@ -1158,18 +1297,10 @@ html{font-size:18px}
 </div>
 </sc-if>
 </div>
-<details class="tk"><summary>Your daily targets</summary><div class="tkb"><div class="card">
-        <p>Your daily targets, carried over from your profile:</p>
-        <table class="plan">
-          <thead><tr><th>Target</th><th>Amount</th></tr></thead>
-          <tbody>
-            <tr><td>Calories</td><td class="num">1,970 kcal / day</td></tr>
-            <tr><td>Protein</td><td class="num">194g / day</td></tr>
-            <tr><td>Carbs</td><td class="num">175g / day</td></tr>
-            <tr><td>Fat</td><td class="num">55g / day</td></tr>
-          </tbody>
-        </table>
-      </div></div></details><div class="stp-two"><button class="stp-btn" onClick="{{go.mealplan}}">Meal Plan Ideas</button><button class="stp-btn" onClick="{{go.education}}">Education</button></div><div class="disclaimer">This program reflects one person's personal experience and general information only. It is not medical, dietary, or fitness advice. Please consult a doctor, registered dietitian, or qualified health professional before making changes to your diet or exercise routine, especially if you have an existing health condition.</div></div><div class="stp-cta"><button class="cta btn-primary" onClick="{{go.program}}">Back to the program</button></div></div>
+<details class="tk"><summary>Your daily targets</summary><div class="tkb">
+<sc-if value="{{prof.complete}}" hint-placeholder-val="{{ true }}"><p>From your profile:</p><table class="plan"><thead><tr><th>Target</th><th>Amount</th></tr></thead><tbody>
+<tr><td>Calories</td><td class="num">{{prof.t.calories}} kcal / day</td></tr><tr><td>Protein</td><td class="num">{{prof.t.protein}}g / day</td></tr><tr><td>Carbs</td><td class="num">{{prof.t.carbs}}g / day</td></tr><tr><td>Fat</td><td class="num">{{prof.t.fat}}g / day</td></tr></tbody></table></sc-if>
+<sc-if value="{{prof.incomplete}}" hint-placeholder-val="{{ false }}"><p>Fill in your profile and your own targets show here.</p><button class="env-chip" onClick="{{go.profile}}">Go to my profile</button></sc-if></div></details><div class="stp-two"><button class="stp-btn" onClick="{{go.mealplan}}">Meal Plan Ideas</button><button class="stp-btn" onClick="{{go.education}}">Education</button></div><div class="disclaimer">This program reflects one person's personal experience and general information only. It is not medical, dietary, or fitness advice. Please consult a doctor, registered dietitian, or qualified health professional before making changes to your diet or exercise routine, especially if you have an existing health condition.</div></div><div class="stp-cta"><button class="cta btn-primary" onClick="{{go.program}}">Back to the program</button></div></div>
 </sc-if>
 <!-- VIEW: mealplan -->
 <sc-if value="{{view.mealplan}}" hint-placeholder-val="{{ false }}">
@@ -1509,12 +1640,8 @@ html{font-size:18px}
 <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
 <div class="toastw" style="position:sticky;bottom:16px;display:flex;justify-content:center;padding:0 16px;pointer-events:none"><div style="background:var(--surface);color:var(--ink);font-weight:700;font-size:15px;border-radius:12px;padding:12px 20px">{{toast}}</div></div>
 </sc-if>
-<nav class="mnav" aria-label="Program" style="position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid color-mix(in srgb, var(--ink) 12%, transparent);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:20">
-<button style="flex:1;min-height:56px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:{{nav.program.bg}};color:{{nav.program.fg}}" onClick="{{go.program}}">Program</button>
-<button style="flex:1;min-height:56px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:{{nav.creator.bg}};color:{{nav.creator.fg}}" onClick="{{go.creator}}">Meal Creator</button>
-<button style="flex:1;min-height:56px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:{{nav.log.bg}};color:{{nav.log.fg}}" onClick="{{go.log}}">Meal Log</button>
-<button style="flex:1;min-height:56px;border:0;border-radius:999px;font-size:15px;font-weight:700;background:{{nav.dailylog.bg}};color:{{nav.dailylog.fg}}" onClick="{{go.dailylog}}">Daily Log</button>
-</nav>
+<sc-if value="{{menu.open}}" hint-placeholder-val="{{ false }}"><button class="sheet-bg" aria-label="Close menu" onClick="{{menu.toggle}}"></button><div class="more" role="dialog" aria-label="Menu"><sc-for list="{{menu.groups}}" as="g" hint-placeholder-count="4"><div class="more-g"><sc-if value="{{g.hasTitle}}" hint-placeholder-val="{{ true }}"><div class="more-t">{{g.title}}</div></sc-if><sc-for list="{{g.items}}" as="i" hint-placeholder-count="4"><button class="more-i" onClick="{{i.pick}}"><sc-if value="{{i.hasNum}}" hint-placeholder-val="{{ true }}"><span>{{i.num}}</span></sc-if>{{i.label}}</button></sc-for></div></sc-for></div></sc-if>
+<nav class="mnav" aria-label="Program"><button class="tab" style="color:{{tab.program}}" aria-current="{{tabOn.program}}" onClick="{{go.program}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h9a3.500 3.500 0 0 0 0-7H10a3.500 3.500 0 0 1 0-7h9 M16 3l3 3-3 3"/></svg>Path</button><button class="tab" style="color:{{tab.creator}}" aria-current="{{tabOn.creator}}" onClick="{{go.creator}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z M8 7.500c0-1.500 1.500-1.500 1.500-3 M13 7.500c0-1.500 1.500-1.500 1.500-3"/></svg>Create</button><button class="tab" style="color:{{tab.log}}" aria-current="{{tabOn.log}}" onClick="{{go.log}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3 M9 3v18 M17 3c-2 2-3 4.500-3 7.500 0 1.500 1 2.500 3 2.500V21"/></svg>Meals</button><button class="tab" style="color:{{tab.dailylog}}" aria-current="{{tabOn.dailylog}}" onClick="{{go.dailylog}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5z M9 3v4 M15 3v4 M8.500 13l2.300 2.300 4.700-4.700"/></svg>Daily</button><button class="tab" style="color:{{tab.more}}" aria-expanded="{{menu.expanded}}" onClick="{{menu.toggle}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button></nav>
 </main>
 </div>
 </script>
@@ -1601,7 +1728,8 @@ html{font-size:18px}
       for (var c = this._tpl.firstChild; c; c = c.nextSibling) build(c, Object.create(null), vals, frag);
       root.replaceChildren(frag);
       var ds = root.querySelectorAll('details');
-      if (ds.length === opened.length) ds.forEach(function (d, i) { d.open = opened[i]; });
+      if (ds.length === opened.length && this._view === this.state.view) ds.forEach(function (d, i) { d.open = opened[i]; });
+      this._view = this.state.view;
       var all = root.querySelectorAll('*'); scrolls.forEach(function (s) { if (all[s[0]]) all[s[0]].scrollTop = s[1]; });
       if (focusIdx >= 0) {
         var nc = root.querySelectorAll('input,textarea,select')[focusIdx];
@@ -1748,7 +1876,7 @@ class Component extends DCLogic {
     };
     const aiMeals = (s.aiMeals || []).map((m, i) => {
       const done = !!(s.added || {})['m' + i];
-      return { ...m, hasPantry: (m.pantry || []).length > 0, pantryText: (m.pantry || []).join(', '), btnBg: done ? 'var(--surface-raised)' : 'var(--lime)', btnFg: done ? 'var(--on-accent)' : 'var(--on-accent)', btnLabel: done ? 'Added to my log' : 'Log this meal',
+      return { ...m, hasPantry: (m.pantry || []).length > 0, pantryText: (m.pantry || []).join(', '), btnBg: done ? 'var(--surface-raised)' : 'var(--lime)', btnFg: done ? 'var(--ink)' : 'var(--on-accent)', btnLabel: done ? 'Added to my log' : 'Log this meal',
         add: () => { if ((this.state.added || {})['m' + i]) return; this.setState({ added: { ...this.state.added, ['m' + i]: true }, log: [...this.state.log, { name: m.name, cal: m.calories, pro: m.protein }], logDate: this.today() }); this.showToast('Added to your Meal Log'); } };
     });
 
@@ -1770,18 +1898,19 @@ class Component extends DCLogic {
       })(),
       ch: (() => {
         const H = [
-          ['steps', 'Steps', '10,000 a day, fills your route bar', 'M8 3c2 0 3 2 3 4.5S10 11 8 11 5 9.5 5 7.5 6 3 8 3z M16 11c2 0 3 2 3 4.5S18 20 16 20s-3-2-3-4.5 1-4.5 3-4.5z'],
+          ['steps', 'Steps', 'Your 10,000 for today', 'M8 3c2 0 3 2 3 4.5S10 11 8 11 5 9.5 5 7.5 6 3 8 3z M16 11c2 0 3 2 3 4.5S18 20 16 20s-3-2-3-4.5 1-4.5 3-4.5z'],
           ['workout', 'Workout', 'Gym or home', 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11'],
-          ['calories', 'Log meals', 'Type a number, it adds to your day', 'M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 4.5-3 7.5 0 1.5 1 2.5 3 2.5V21'],
+          ['calories', 'Log meals', 'Wrote down what you ate', 'M7 3v7a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 4.5-3 7.5 0 1.5 1 2.5 3 2.5V21'],
           ['protein', 'Protein check', "Tick when you've hit it", 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0'],
           ['water', 'Water', 'Glasses a day', 'M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z'],
           ['sleep', 'Sleep', 'Hours last night', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
           ['alcohol', 'Alcohol-free', 'Tick it off', 'M7 3h10l-1 7a4 4 0 0 1-8 0z M12 14v6M8 20h8']
         ];
+        const DC = { steps: '#38BDF8', workout: '#4ADE80', calories: '#FF8A2A', protein: '#C6F432', water: '#38BDF8', sleep: '#A78BFA', alcohol: '#F472B6' };
         const KEPT = [["Kitchen tools", ["Log every meal in your Meal Log", "Generate a meal from what's in your kitchen"]], ["Morning & Environment Setup", ["Make your bed immediately after getting up", "Put a glass of water next to your bed before sleeping", "Drink a glass of water before coffee", "Never hit snooze again", "Open your blinds completely upon waking", "Lay out your workout clothes or sneakers the night before", "Put your gym bag or sneakers by the front door", "Charge your phone across the room or outside the bedroom", "Put your phone on airplane mode overnight", "Wash and dry cookware right after cooking, not later", "Clear your kitchen bench before bed"]], ["Nutrition & Kitchen Awareness", ["Read the nutrition label before buying something new", "Drink a glass of water before your main meal", "Walk for 5 minutes after a meal", "Swap one liquid-calorie drink for a zero-calorie option", "Treat takeaway as a once-a-month thing, not a default", "Plan your breakfasts 3 days ahead", "Eat one meal at a table, no screen", "Put your fork down between bites for a few minutes", "Batch cook an extra portion of protein for tomorrow", "Weigh or measure oil and dressing instead of free-pouring", "Choose a zero-calorie drink at a restaurant or catch-up", "Finish dinner at least 2 hours before bed", "Stop eating at 80% full and wait 10 minutes before seconds", "Swap an afternoon sugary snack for a high-protein one", "Keep a backup high-protein snack in your bag or car", "Write a grocery list before you shop", "Eat a small snack before grocery shopping hungry", "Log everything you eat today, no changes yet", "Try a food you've never had before", "Check the protein content of your next meal before eating it"]], ["Movement & Daily Activity", ["Walk for 10 minutes after your biggest meal", "Stand instead of sit for one call or task", "Park at the far end of the car park on purpose", "Pace or stand while on a phone call", "Find a reward for yourself that isn't food", "Put your workout shoes on just to do 5 push-ups", "Take a dedicated 15-minute lunchtime walk", "Take a walk while catching up with a colleague or friend", "Track your steps today, no target yet"]], ["Evening Routine & Sleep", ["Set a screens-off alarm 45 minutes before bed", "Keep your bedroom slightly cooler than the rest of the house", "Swap your phone for 5 pages of a book before sleep", "Dim the lights after 8pm", "Write tomorrow's top 3 tasks before bed instead of in bed", "Avoid caffeine after 2pm", "Set up an eye mask or blackout blind", "Commit to lights out by a fixed time tonight", "Use ambient or white noise instead of TV at night", "Skip alcohol on a weeknight and find another treat", "Go to bed at the same time every night"]], ["Identity, Mindset & Self-Talk", ["Put a photo somewhere prominent that reminds you why", "Do your body measurements once this month", "Acknowledge one physical thing your body can do, out loud", "Unfollow an account that makes you feel worse about your body", "Follow one account that teaches practical, no-nonsense habits", "Journal one sentence about how your energy felt today", "Notice a moment intentionally, like water in the shower", "Catch an excuse and write down the real friction behind it", "Ask \"would the person I'm becoming do this?\" before deciding", "Do one thing today future-you would thank you for", "Write one thing you did well today", "Replace \"I can't\" with \"I haven't yet\" once today", "Speak to yourself like someone you respect", "Say \"I choose to\" instead of \"I have to\" once today", "Acknowledge one thing you're proud of, without downplaying it"]], ["Organization & Planning", ["Throw out or donate expired pantry items", "Prep washed, chopped snack veggies into containers", "Put your supplements next to something you use every morning", "Set a recurring daily hydration reminder", "Clean your shaker bottle right after use, not later", "Move delivery apps off your home screen", "Stock your freezer with vegetables and portioned protein", "Keep a food scale next to your cutting board", "Check the calories in a cereal portion you'd normally guess", "Weigh your cooking oil once to see what free-pouring actually costs", "Keep a notepad on the counter for instant grocery logging", "Map out your 3 movement windows for next week", "Prep tomorrow's clothes tonight", "Clear one surface in your home today", "Tidy your car or bag before the day starts", "Put your phone in another room for an hour of focused work"]], ["Recovery & Mobility", ["Take a 3-minute cold rinse at the end of your shower", "Sit in silence for 5 minutes, no inputs", "Elevate your legs against a wall for 5 minutes in the evening", "Do 10 slow cat-cow movements before starting your day", "Rest your eyes on something 6 metres away for 60 seconds", "Write down one physical signal your body gave you today", "Stretch for 5 minutes before bed"]], ["Money", ["Check your bank balance without avoiding it", "Write down everything you spent today", "Skip one non-essential purchase today", "Compare a purchase to the hours worked to afford it"]], ["Discipline & Self-Trust", ["Start a task the second an alarm goes off", "Finish something you started but never completed", "Keep a promise to yourself nobody else would know about", "Reply to messages the same day you get them", "Say out loud when you'll do something, then do it exactly then", "Do the boring thing on purpose today", "Keep a promise to yourself today", "Choose consistency over motivation today", "Do one task at the same time every day this week", "Do something imperfectly rather than skip it entirely", "Show up to a commitment even when you don't feel like it"]], ["Communication & Relationships", ["Say no to something you'd normally agree to out of guilt", "Give one genuine, specific compliment today", "Tell someone a truth you've been avoiding", "Set one boundary out loud", "Ask for something you need instead of hoping someone notices", "Reach out to someone you've been meaning to contact", "Forgive one small thing you've been holding onto"]], ["Focus & Body Awareness", ["Single-task for 20 minutes, no switching", "Turn off notifications for one app all day", "Read one page of something that isn't your phone", "Sit through 5 minutes of boredom with no screen", "Do one thing slower than usual, on purpose", "Take 3 deep breaths before reacting to stress", "Roll your shoulders back and check your posture", "Unclench your jaw when you catch it", "Breathe through your nose for a set period today"]], ["Accountability", ["Own a mistake out loud instead of explaining it away", "Name one excuse you used today, honestly", "Write the real reason you didn't do something", "Follow through on something you told someone you'd do", "Take responsibility for a result you'd normally blame elsewhere"]], ["Gratitude, Rest & Small Wins", ["Write one thing you're grateful for that you usually overlook", "Notice one thing better today than a year ago", "Acknowledge progress instead of the distance left", "Recognize one habit you already do well", "Rest without guilt for a set period today", "Say no to something today to protect your energy", "Notice when you're pushing through exhaustion, and stop", "Write down your top 1 priority for the day, nothing else", "Say something you're grateful for out loud, not just in your head", "Check in with yourself once today: how am I actually doing"]]];
         const LOGH = 'Log every meal in your Meal Log', GENH = "Generate a meal from what's in your kitchen";
         const LINKS = { 'Log every meal in your Meal Log': ['Open Meal Log', 'log'], "Generate a meal from what's in your kitchen": ['Open Meal Creator', 'creator'] };
-        const dn = (s.doneDate === this.today() ? s.done : {}), my = s.myHabits, tk = s.ticks;
+        const dn = (s.doneDate === this.today() ? s.done : {}), my = s.myHabits, tk = s.tickDate === this.today() ? s.ticks : {};
         (this.__sh = this.__sh || {}).ch = { title: 'Identity Reset', sub: 'The small habits I am building', sections: my.length ? (() => { const used = new Set(); const secs = KEPT.map((k) => { const rs = my.filter((t) => k[1].includes(t)); rs.forEach((t) => used.add(t)); return { h: k[0], rows: rs }; }).filter((q) => q.rows.length); const own = my.filter((t) => !used.has(t)); if (own.length) secs.push({ h: 'My own habits', rows: own }); return secs; })() : [], print: () => { try { window.print(); } catch (e) {} } };
         const hasList = my.length > 0 && !s.s1Complete;
         const doneCount = my.filter((t) => tk[t]).length;
@@ -1789,28 +1918,30 @@ class Component extends DCLogic {
         const selA = s.selM || [];
         const MAXH = 30;
         const complete = !!s.s1Complete;
-        const base = my.length ? my : ['Make your bed immediately after getting up', 'Drink a glass of water before coffee', 'Walk for 10 minutes after your biggest meal'];
-        const review = base.map((text, i) => { const days = 30 - (i * 2 + 1); return { text, days, bar: 'width:' + Math.round(days / 30 * 100) + '%' }; });
-        const avg = Math.round(review.reduce((a, r) => a + r.days, 0) / review.length / 30 * 100);
-        const day = complete ? 30 : 1 + s.dayOff;
-        const withHabit = (h) => { const cur = this.state.myHabits; return cur.includes(h) ? cur : [...cur, h]; };
-        const tool = (text, show) => ({
-              hasLog: show && text === LOGH, hasGen: show && text === GENH,
-              logDraft: s.s1Draft || '', onLog: (e) => this.setState({ s1Draft: e.target.value }),
-              doLog: () => { const t = (this.state.s1Draft || '').trim(); if (!t) return; let h = 0; for (const c of t) h += c.charCodeAt(0); this.setState({ s1Meals: [...(this.state.s1Meals || []), { text: t, kcal: 200 + (h % 40) * 10, p: 10 + (h % 30) }], s1Draft: '', myHabits: withHabit(LOGH), addedToday: true, showAdd: false, sel: '', ticks: { ...this.state.ticks, [LOGH]: true } }); },
-              meals: (s.s1Meals || []).map((m) => ({ text: m.text, line: m.kcal + ' kcal, ' + m.p + ' g protein' })),
-              hasMeals: (s.s1Meals || []).length > 0,
-              mealTotal: 'Today so far: ' + (s.s1Meals || []).reduce((a, m) => a + m.kcal, 0) + ' kcal',
-              genDraft: s.s1Kitchen || '', onGen: (e) => this.setState({ s1Kitchen: e.target.value }),
-              doGen: () => { const t = (this.state.s1Kitchen || '').trim(); if (!t) return; const G = [['Egg and spinach scramble on rye', 380, 28], ['Chicken, rice and roast veg bowl', 520, 42], ['Tuna, white bean and tomato salad', 340, 34], ['Beef and veg stir fry', 450, 38]]; const g = G[t.length % 4]; this.setState({ s1Gen: { name: g[0], line: g[1] + ' kcal, ' + g[2] + ' g protein', from: t }, myHabits: withHabit(GENH), addedToday: true, showAdd: false, sel: '', ticks: { ...this.state.ticks, [GENH]: true } }); },
-              hasGenResult: !!s.s1Gen, genName: s.s1Gen ? s.s1Gen.name : '', genLine: s.s1Gen ? s.s1Gen.line : '', genFrom: s.s1Gen ? 'Built from: ' + s.s1Gen.from : ''
-        });
+        // Every day is counted from what they really ticked. A day counts once at least half the list is done, and a missed day never sends them back.
+        const log = s.s1Log || {}, today = this.today();
+        const counts = (d) => !!d && d.t > 0 && d.d * 2 >= d.t;
+        const daysDone = Math.min(30, (Number(s.s1Base) || 0) + Object.keys(log).filter((k) => counts(log[k])).length);
+        const todayDone = counts(log[today]);
+        const day = complete ? 30 : Math.min(30, daysDone + (todayDone ? 0 : 1));
+        const hc = s.s1Hab || {};
+        const review = my.map((text) => ({ text, has: hc[text] > 0, days: (hc[text] || 0) + (hc[text] === 1 ? ' day' : ' days') }));
+        const dots = Array.from({ length: 30 }, (_, i) => ({ cls: complete || i < daysDone ? 'on' : i === daysDone ? 'now' : '' }));
+        // Writes today down after any tick, or when the list changes.
+        const track = (ticks, list, hab) => {
+          const d = list.filter((t) => ticks[t]).length, L = { ...(this.state.s1Log || {}) };
+          if (d) L[today] = { d, t: list.length }; else delete L[today];
+          const n = (Number(this.state.s1Base) || 0) + Object.keys(L).filter((k) => counts(L[k])).length;
+          return { ticks, tickDate: today, s1Log: L, ...(hab ? { s1Hab: hab } : {}), ...(n >= 30 && counts(L[today]) ? { s1Complete: true, showAdd: false, s1Edit: false } : {}) };
+        };
+        const left = my.length - doneCount;
         return {
-          day, streak: complete ? 30 : (hasList ? s.dayOff : 0), pct: Math.round(day / 30 * 100),
-          complete, active: !complete, nHabits: base.length, avgPct: avg, review,
+          day, dots, dotsLabel: daysDone + ' of 30 days done', complete, active: !complete, review,
           s1State: complete ? 'Review' : 'Current',
-          canFinish: !complete && hasList && !s.showAdd,
-          finishNow: () => this.setState({ s1Complete: true, showAdd: false, myHabits: this.state.myHabits.length ? this.state.myHabits : base }),
+          dayLine: !my.length ? '' : left === 0 ? (daysDone >= 1 ? 'All done. That is ' + daysDone + (daysDone === 1 ? ' day' : ' days') + ' you said you would, and did.' : 'All done for today.') : todayDone ? 'Today counts. ' + left + ' to go if you want the lot.' : doneCount ? 'Good start. Half your list and today counts.' : 'Tick each one when it is done. Half your list and today counts.',
+          askBase: !complete && !!s.s1Old && my.length > 0, baseDraft: s.baseDraft || '', onBase: (e) => this.setState({ baseDraft: e.target.value }),
+          saveBase: () => { const n = Math.max(0, Math.min(30, Math.round(Number(this.state.baseDraft) || 0))); this.setState({ s1Base: n, s1Old: false, baseDraft: '', ...(n >= 30 ? { s1Complete: true } : {}) }); },
+          editing: !!s.s1Edit, editLabel: s.s1Edit ? 'Finished changing my list' : 'Change my list', toggleEdit: () => this.setState({ s1Edit: !this.state.s1Edit }),
           hasList, listCount: my.length, doneCount,
           list: my.map((text) => {
             const on = !!tk[text];
@@ -1819,17 +1950,16 @@ class Component extends DCLogic {
               text,
               style: on ? 'border-color:var(--lime);background:var(--surface-raised);' : '',
               box: on ? 'background:var(--lime);border-color:var(--lime);color:var(--on-accent)' : 'background:var(--surface);border-color:var(--line-strong);color:var(--on-accent)',
-              toggle: () => this.setState({ ticks: { ...this.state.ticks, [text]: !this.state.ticks[text] } }),
+              on: on ? 'true' : 'false',
+              toggle: () => { const now = !tk[text], h = { ...(this.state.s1Hab || {}) }; h[text] = Math.max(0, (h[text] || 0) + (now ? 1 : -1)); this.setState(track({ ...tk, [text]: now }, this.state.myHabits, h)); },
+              remove: () => { const list = this.state.myHabits.filter((x) => x !== text), t = { ...tk }; delete t[text]; this.setState({ myHabits: list, ...track(t, list), ...(list.length ? {} : { s1Edit: false }) }); },
               hasLink: !!ln, linkText: ln ? ln[0] : '',
-              openLink: () => { if (ln) this.setState({ view: ln[1] }); },
-              ...tool(text, true)
+              openLink: () => { if (ln) this.setState({ view: ln[1] }); }
             };
           }),
           canAdd: hasList && !s.showAdd && my.length < MAXH,
           addedNote: hasList && !s.showAdd && my.length >= MAXH,
           openAdd: () => this.setState({ showAdd: true, selM: [] }),
-          canNext: hasList && !s.showAdd && !complete,
-          nextDay: () => this.setState({ dayOff: this.state.dayOff + 1, addedToday: false, ticks: {}, s1Meals: [], s1Gen: null }),
           showBrowser,
           browseTitle: hasList ? 'Add a new habit' : 'Build your list',
           browseHint: hasList ? 'Write your own, or open a category and tick the ones you want to add. You can have up to 30.' : 'You choose these. Write your own, or open a category and tick the ones you want, up to 30.',
@@ -1838,7 +1968,7 @@ class Component extends DCLogic {
           addOwn: () => {
             const t = (this.state.ownDraft || '').trim().replace(/\s+/g, ' ').slice(0, 80); if (!t) return;
             const cur = this.state.myHabits, v = [...(this.state.selM || []), t].filter((x, i, a) => !cur.includes(x) && a.indexOf(x) === i);
-            this.setState({ ownDraft: '', ...(v.length ? { myHabits: [...cur, ...v].slice(0, MAXH), selM: [], showAdd: false, addedToday: true } : {}) });
+            this.setState({ ownDraft: '', ...(v.length ? { myHabits: [...cur, ...v].slice(0, MAXH), selM: [], showAdd: false, addedToday: true, ...track(tk, [...cur, ...v].slice(0, MAXH)) } : {}) });
           },
           pickLine: selA.length + ' picked · ' + my.length + ' of 30 in your list',
           groups: KEPT.map(([name, items]) => ({
@@ -1847,23 +1977,22 @@ class Component extends DCLogic {
               text,
               style: selA.includes(text) ? 'border-color:var(--lime);background:var(--surface-raised);' : '',
               box: selA.includes(text) ? 'background:var(--lime);border-color:var(--lime);color:var(--on-accent)' : 'background:var(--surface);border-color:var(--line-strong);color:var(--on-accent)',
-              pick: () => { const cur = this.state.selM || []; if (cur.includes(text)) this.setState({ selM: cur.filter((x) => x !== text) }); else if (this.state.myHabits.length + cur.length < MAXH) this.setState({ selM: [...cur, text] }); },
-              ...tool(text, selA.includes(text))
+              pick: () => { const cur = this.state.selM || []; if (cur.includes(text)) this.setState({ selM: cur.filter((x) => x !== text) }); else if (this.state.myHabits.length + cur.length < MAXH) this.setState({ selM: [...cur, text] }); }
             }))
           })),
+          hasSel: selA.length > 0,
           addLabel: selA.length ? 'Add ' + selA.length + (selA.length === 1 ? ' habit' : ' habits') + ' to my list' : 'Tick habits to add them',
-          addStyle: selA.length ? '' : 'background:var(--line);color:var(--muted);box-shadow:none',
-          addSel: () => { const v = (this.state.selM || []).filter((x) => !this.state.myHabits.includes(x)); if (!v.length) return; this.setState({ myHabits: [...this.state.myHabits, ...v].slice(0, MAXH), selM: [], showAdd: false, addedToday: true }); },
+          addSel: () => { const v = (this.state.selM || []).filter((x) => !this.state.myHabits.includes(x)); if (!v.length) return; const list = [...this.state.myHabits, ...v].slice(0, MAXH); this.setState({ myHabits: list, selM: [], showAdd: false, addedToday: true, ...track(tk, list) }); },
           basicsDone: H.filter((h) => dn[h[0]]).length,
           habits: H.map((h) => {
             const on = !!dn[h[0]];
             return {
               name: h[1], meta: h[2], path: h[3],
               style: on ? 'border-color:var(--lime);' : '',
-              ico: on ? 'background:var(--lime);color:var(--on-accent)' : 'background:var(--lime);color:var(--on-accent)',
+              ico: 'background:color-mix(in srgb, ' + DC[h[0]] + ' 18%, transparent);color:' + DC[h[0]],
               pill: on ? 'background:var(--lime);color:var(--on-accent)' : 'background:var(--surface-raised);color:var(--ink)',
               pillText: on ? 'Done' : 'To do',
-              tick: on ? 'background:var(--lime);color:var(--on-accent)' : 'background:var(--surface-raised);color:var(--surface-raised)',
+              tick: on ? 'background:var(--lime);color:var(--on-accent)' : 'border:2px solid var(--muted);color:transparent',
               toggle: () => this.setState({ done: { ...dn, [h[0]]: !dn[h[0]] }, doneDate: this.today() })
             };
           })
@@ -2513,24 +2642,37 @@ class Component extends DCLogic {
         const myH = (st.myHabits || []).length;
         const FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
         const steps = [
-          { n: 1, title: 'Identity Reset', go: 'step1', done: !!st.s1Complete, started: myH > 0, detail: st.s1Complete ? 'Your 30 days are complete' : (myH > 0 ? myH + ' habits on your list' : 'Choose your first habits') },
-          { n: 2, title: 'Environment Reset', go: 'step2', done: !!st.envComplete, started: !!st.home, detail: st.envComplete ? 'Your home is set up' : (st.home ? 'Keep working through the rooms' : 'Tell us who shares your home, then do each room') },
+          { n: 1, title: 'Identity Reset', go: 'step1', done: !!st.s1Complete, started: myH > 0, detail: st.s1Complete ? 'Your 30 days are complete' : (myH > 0 ? myH + (myH === 1 ? ' habit' : ' habits') + ' on your list' : 'Choose your first habits') },
+          { n: 2, title: 'Environment Reset', go: 'step2', done: !!st.envComplete, started: !!st.home, detail: st.envComplete ? 'Your home is set up' : (st.home ? 'Keep working through the rooms' : 'Tell me who shares your home, then do each room') },
           { n: 3, title: 'Social Playbook', go: 'step3', done: socDone === SOC.length, started: socDone > 0, detail: socDone + ' of 6 situations planned' },
           { n: 4, title: 'Reprogramming Your Taste Buds', go: 'taste', done: !!st.tasteSeen, started: false, detail: st.tasteSeen ? 'Read. Come back to it any time' : 'Nothing to complete. Open it and read' },
           { n: 5, title: 'Routine Build', go: 'step4', done: !!rb.saved, started: !!(rb.kids || (rb.days || []).length || rb.built), detail: rb.saved ? ((rb.days || []).length + ' training days · plan on ' + (FULL[rb.plan] || '')) : (rb.built ? 'Draft built, save it to finish' : 'Answer seven questions to build your week') },
           { n: 6, title: 'Reset Protocol', go: 'step5', done: !!bd.saved, started: ((bd.when || []).length + (bd.do || []).length) > 0, detail: bd.saved ? 'Your bad day plan is saved' : 'Write your plan for a bad day' },
           { n: 7, title: 'Workout Plan', go: 'step6', done: !!wp.saved, started: !!(wp.where || wp.exp || wp.mins || wp.built), detail: wp.saved ? (wp.where === 'home' ? 'Home' : 'Gym') + ' plan saved' : (wp.built ? 'Plan built, save it to finish' : 'Answer a few questions to build your plan') }
         ];
+        const C = ['#C6F432', '#38BDF8', '#F472B6', '#FBBF24', '#A78BFA', '#FF8A2A', '#4ADE80', '#C6F432'];
+        const IC = ['M9 12.5l2.3 2.3L15.5 10 M12 3l7.5 3v5.5c0 4.6-3.1 7.9-7.5 9.5-4.400-1.600-7.500-4.900-7.500-9.500V6z', 'M4 11l8-7 8 7 M6 9.500V20h12V9.500 M10 20v-5.500h4V20', 'M8 4h8l-.8 6.200a3.200 3.200 0 0 1-6.400 0z M12 13.500V20 M8.500 20h7 M8.500 7.500h7', 'M12 13v8 M12 13c-2.500 0-4-2.200-4-5s1.500-5 4-5 4 2.200 4 5-1.500 5-4 5z', 'M5 5.500h14V20H5z M5 10h14 M9 3v4 M15 3v4 M9 14.500l2 2 4-4', 'M5 12a7 7 0 1 0 2.300-5.200 M5 4v4h4 M12 8.500V12l2.500 1.800', 'M6.500 6.500v11 M17.500 6.500v11 M3.500 9v6 M20.500 9v6 M6.500 12h11', 'M4 20l6-11 3.500 6 2-3L20 20z M10 9V3.500l4.500 1.700L10 7'];
         const nDone = steps.filter((x) => x.done).length;
         const left = steps.filter((x) => !x.done);
         return {
+          ...(() => {
+            const all = [...steps, { n: 8, title: 'Full System', go: 'step7', done: nDone === steps.length, started: nDone > 0, detail: nDone === steps.length ? 'Everything you built, on one page' : nDone + ' of 7 steps done' }];
+            const nowN = (all.find((x) => !x.done && !(x.n === 1 && x.started)) || {}).n;
+            const path = all.map((x, i) => ({ ...x, c: '--c:' + C[i], icon: IC[i], open: !x.done,
+              status: x.done ? 'Done' : x.started ? 'In progress' : 'Not started', cls: x.done ? 'done' : x.started ? 'going' : '',
+              seg: x.done ? 'on' : x.started ? 'half' : '', now: x.n === nowN ? 'now' : '',
+              goTo: () => { this.setState({ view: x.go, menuOpen: false, ...(x.go === 'taste' ? { tasteSeen: true } : {}) }); try { window.scrollTo(0, 0); } catch (e) {} } }));
+            const next = path.find((x) => x.n === nowN) || path[7];
+            const nm = String((st.prof || {}).name || '').trim().split(/\s+/)[0];
+            return { path, next, ...Object.fromEntries(path.map((x) => ['s' + x.n, x])), segLabel: nDone + ' of 7 steps done', hello: nm ? 'Hi ' + nm : 'Welcome back', habitsOn: myH > 0 && !st.s1Complete, allSet: nDone === steps.length, someLeft: nDone < steps.length, nextBtn: next.started ? 'Keep going' : 'Start step ' + next.n };
+          })(),
           nDone, pct: Math.round(nDone / steps.length * 100), allDone: nDone === steps.length, notAll: nDone < steps.length,
           leftLine: left.map((x) => 'Step ' + x.n).join(', ').replace(/, ([^,]*)$/, ' and $1'),
           rows: steps.map((x) => {
             const status = x.done ? 'Done' : (x.started ? 'In progress' : 'To do');
             return {
               n: x.n, title: x.title, detail: x.detail, status,
-              statusStyle: x.done ? 'background:var(--lime);color:var(--on-accent)' : (x.started ? 'background:var(--lime);color:var(--on-accent)' : 'background:var(--surface-raised);color:var(--ink)'),
+              statusStyle: x.done ? 'background:var(--lime);color:var(--on-accent)' : 'background:var(--surface-raised);color:var(--ink)',
               style: x.done ? 'border-color:var(--lime)' : '',
               btn: x.done ? 'Review' : (x.started ? 'Continue' : 'Start'),
               open: () => { this.setState({ view: x.go, ...(x.go === 'taste' ? { tasteSeen: true } : {}) }); try { window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; } catch (e) {} },
@@ -2694,6 +2836,8 @@ class Component extends DCLogic {
         };
       })(),
       view: Object.fromEntries(IDS.map((i) => [i, s.view === i])),
+      tab: (() => { const cur = s.menuOpen ? 'more' : s.view, main = ['program', 'creator', 'log', 'dailylog'], step = /^(step\d|taste)$/.test(cur) ? 'program' : cur, on = (k) => (k === step || (k === 'more' && !main.includes(step))) ? 'var(--lime)' : 'var(--muted)'; return { program: on('program'), creator: on('creator'), log: on('log'), dailylog: on('dailylog'), more: on('more') }; })(),
+      tabOn: { program: s.view === 'program' ? 'page' : 'false', creator: s.view === 'creator' ? 'page' : 'false', log: s.view === 'log' ? 'page' : 'false', dailylog: s.view === 'dailylog' ? 'page' : 'false' },
       go: Object.fromEntries(IDS.map((i) => [i, () => { this.setState({ view: i, menuOpen: false, ...(i === 'taste' ? { tasteSeen: true } : {}) }); try { window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; } catch (e) {} }])),
       nav: Object.fromEntries(IDS.map((i) => [i, act(s.view === i)])),
       totals: {
@@ -2739,7 +2883,7 @@ class Component extends DCLogic {
 
 (function () {
   var KEY = 'bc_dp2_state';
-  var TRANSIENT = ['thinking', 'aiError', 'aiMeals', 'photoNote', 'termsOpen', 'pending', 'toast', 'menuOpen', 'added', 'generating', 'results'];
+  var TRANSIENT = ['s1Edit', 'baseDraft', 'ownDraft', 'thinking', 'aiError', 'aiMeals', 'photoNote', 'termsOpen', 'pending', 'toast', 'menuOpen', 'added', 'generating', 'results'];
   var app = new Component({});
   window.__dp = app;
 
@@ -2754,6 +2898,12 @@ class Component extends DCLogic {
   var saved = readLocal();
   if (saved) Object.assign(app.state, saved.data);
   if (app.state.logDate !== app.today()) { app.state.log = []; app.state.logDate = app.today(); }
+
+  function oldProgress() { var st = app.state; if ((st.myHabits || []).length && !st.s1Complete && !st.s1Log && st.s1Old === undefined) st.s1Old = true; }
+  oldProgress();
+  // A phone left open overnight starts the new day when they come back to it.
+  var shownDay = app.today();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && app.today() !== shownDay) { shownDay = app.today(); app.render(); } });
 
   function needsProfile() { var P = app.state.prof || {}; return !(P.name && String(P.name).trim()) || !app.targetsFor(P); }
   if (needsProfile()) app.state.view = 'profile';
@@ -2790,7 +2940,7 @@ class Component extends DCLogic {
           if (serverTs > lastTs) {
             Object.assign(app.state, r.data.data);
             if (app.state.logDate !== app.today()) { app.state.log = []; app.state.logDate = app.today(); }
-            lastTs = serverTs; forceTerms(); if (needsProfile()) app.state.view = 'profile'; writeLocal(serverTs); app.render();
+            lastTs = serverTs; oldProgress(); forceTerms(); if (needsProfile()) app.state.view = 'profile'; writeLocal(serverTs); app.render();
           } else if (lastTs > serverTs) { pushNow(); }
         } else if (lastTs > 0 || Object.keys(snapshot()).length) { pushNow(); }
       }, function () {});
