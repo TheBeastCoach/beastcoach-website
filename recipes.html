@@ -40,7 +40,7 @@
   })();
   </script>
 <title>Recipes | Beast Coach</title>
-<meta name="description" content="Browse every Beast Coach recipe. Sign up free to unlock full ingredients, methods, shopping lists and more.">
+<meta name="description" content="Healthy recipes for magnesium, anti-inflammatory foods, high protein and high fibre. Sign up free to unlock every one.">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -48,31 +48,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand.css">
-<style>
-  /* Recipes page only. Tokens and shared classes come from /brand.css. */
-  .rc-head { max-width: 720px; }
-  .rc-title { font-size: clamp(48px, 8vw, 76px); margin-bottom: 18px; }
-  .rc-lede { margin-bottom: 28px; }
-
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 40px; }
-  .filters button { font: inherit; font-size: 15px; font-weight: 700; color: var(--ink-soft); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; }
-  .filters button:hover { border-color: var(--lime); color: var(--ink); }
-  .filters button[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
-
-  .recipe-count { font-size: 15px; color: var(--muted); margin: 24px 0 0; }
-  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-top: 16px; }
-  .recipe-card { position: relative; display: flex; flex-direction: column; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; padding: 0; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s; }
-  .recipe-card:hover { border-color: var(--lime); }
-  .recipe-card .lock { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--ground); border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font-size: 14px; z-index: 2; }
-  .recipe-card .thumb { aspect-ratio: 1 / 1; width: 100%; background: var(--surface-raised); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .recipe-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .recipe-card .thumb .ph-text { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; padding: 0 12px; text-transform: uppercase; letter-spacing: 2px; }
-  .recipe-card[hidden] { display: none; }
-  .recipe-card:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
-  .recipe-card .name { display: block; padding: 14px 14px 4px; font-weight: 700; font-size: 16px; line-height: 1.35; color: var(--ink); }
-  .recipe-card .numbers { display: block; padding: 0 14px 16px; font-size: 15px; line-height: 1.4; color: var(--muted); }
-  .empty-state { font-size: 15px; color: var(--muted); padding: 40px 0; text-align: center; }
-</style>
+<link rel="stylesheet" href="/recipe.css">
 <script type="application/ld+json" id="seo-jsonld">
 {
   "@context": "https://schema.org",
@@ -117,266 +93,106 @@
 </nav>
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 
-<main class="section">
-  <div class="wrap">
-    <div class="rc-head">
-      <h1 class="h-display rc-title">Recipes</h1>
-      <p class="lede rc-lede">Every recipe Stefan's built, simple, high protein, no nonsense. Create a free account to open any recipe, save your favourites, build a shopping list and rate what you've tried.</p>
-      <a class="btn-primary" href="/dashboard#signup">Sign up free</a>
+<main>
+  <!-- recipe-list:start -->
+  <section class="rhero" aria-label="Start with one of these">
+    <h1 class="h-display rhero-t">Good food that is <span class="text-gradient">good for you</span></h1>
+    <div class="rhero-w">
+      <div class="rhero-s">
+      <a class="hcard free" href="/recipes/cacao-chia-pumpkin-smoothie"><img src="/recipe-img/magnesium-smoothie.jpg" alt="" width="900" height="900"><span class="hcard-b"><span class="hcard-tag">Free recipe, on me</span><span class="hcard-n">Magnesium Smoothie</span><span class="hcard-l">Pepitas, chia and flax, blended with frozen strawberries.</span><span class="btn-primary">Open it free</span></span></a>
+      <a class="hcard mid on" href="/recipes/magnesium-hot-chocolate-powder"><img src="/recipe-img/magnesium-hot-chocolate-powder.jpg" alt="" width="900" height="900" fetchpriority="high"><span class="hcard-b"><span class="hcard-tag">Over 8,000 comments on Instagram</span><span class="hcard-n">Magnesium Hot Chocolate Powder</span><span class="hcard-l">The one everybody asks me for. About 97mg of magnesium a mug.</span><span class="btn-primary">Get the recipe</span></span></a>
+      <a class="hcard" href="/recipes/spiced-pumpkin-latte-creami"><img src="/recipe-img/spiced-pumpkin-latte-creami.jpg" alt="" width="900" height="900"><span class="hcard-b"><span class="hcard-tag">Tastes like cheating</span><span class="hcard-n">Spiced Pumpkin Latte Creami</span><span class="hcard-l">Roasted pumpkin and real espresso instead of syrup.</span><span class="btn-primary">Get the recipe</span></span></a>
+      </div>
+      <button type="button" class="harr" data-step="-1" aria-label="Previous recipe"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5 L7.5 12 L14.5 19" stroke="currentColor"/></svg></button>
+      <button type="button" class="harr" data-step="1" aria-label="Next recipe"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5 L16.5 12 L9.5 19" stroke="currentColor"/></svg></button>
     </div>
+    <div class="hdots"><button type="button" aria-label="Show Magnesium Smoothie" aria-current="false"><i></i></button><button type="button" aria-label="Show Magnesium Hot Chocolate Powder" aria-current="true"><i></i></button><button type="button" aria-label="Show Spiced Pumpkin Latte Creami" aria-current="false"><i></i></button></div>
+    <script>(function(){var s=document.querySelector('.rhero-s'),c=s.children[1];s.scrollLeft=c.offsetLeft+c.offsetWidth/2-s.clientWidth/2;})();</script>
+  </section>
 
-    <div class="filters" id="filters" role="group" aria-label="Filter recipes"></div>
-    <p class="recipe-count" id="recipe-count">35 recipes</p>
-    <div class="recipe-grid" id="recipe-grid">
-    <!-- recipe-list:start -->
-    <a class="recipe-card" href="/recipes/ice-cream-sandwich" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/ice-cream-sandwich.jpg" alt="Sweet Potato Brownie Ice Cream Sandwich" loading="lazy"></span>
-      <span class="name">Sweet Potato Brownie Ice Cream Sandwich</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/protein-jellies" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/protein-jellies.jpg" alt="Monster Energy Protein Jellies" loading="lazy"></span>
-      <span class="name">Monster Energy Protein Jellies</span>
-      <span class="numbers">190 calories per whole batch &middot; 42g protein per whole batch</span>
-    </a>
-    <a class="recipe-card" href="/recipes/creme-brulee" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/creme-brulee.jpg" alt="High-Protein Crème Brûlée (Gelato Option)" loading="lazy"></span>
-      <span class="name">High-Protein Crème Brûlée (Gelato Option)</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/cheeseburgers" data-meal="lunch,dinner">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/cheeseburgers.jpg" alt="Savory Rice Cake Cheeseburgers" loading="lazy"></span>
-      <span class="name">Savory Rice Cake Cheeseburgers</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/protein-waffles" data-meal="breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/protein-waffles.jpg" alt="Oat Flour Protein Waffles &amp; Pancakes" loading="lazy"></span>
-      <span class="name">Oat Flour Protein Waffles &amp; Pancakes</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/lamb-chimichurri" data-meal="dinner">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/lamb-chimichurri.jpg" alt="Lean Lamb Herb &amp; Yogurt Chimichurri Sauce" loading="lazy"></span>
-      <span class="name">Lean Lamb Herb &amp; Yogurt Chimichurri Sauce</span>
-      <span class="numbers">45 calories per whole batch &middot; 6g protein per whole batch</span>
-    </a>
-    <a class="recipe-card" href="/recipes/pb-replacement" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/pb-replacement.jpg" alt="Sweet Potato Peanut Butter Replacement" loading="lazy"></span>
-      <span class="name">Sweet Potato Peanut Butter Replacement</span>
-      <span class="numbers">50 calories per 40g &middot; 3g protein per 40g</span>
-    </a>
-    <a class="recipe-card" href="/recipes/choc-mousse" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/choc-mousse.jpg" alt="High-Protein Chocolate Mousse" loading="lazy"></span>
-      <span class="name">High-Protein Chocolate Mousse</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/chia-lemon-creatine-tonic" data-meal="smoothie">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/chia-lemon-creatine-tonic.jpg" alt="Chia Lemon Thick Tonic" loading="lazy"></span>
-      <span class="name">Chia Lemon Thick Tonic</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/cacao-chia-pumpkin-smoothie" data-meal="smoothie,breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/magnesium-smoothie.jpg" alt="Magnesium Smoothie" loading="lazy"></span>
-      <span class="name">Magnesium Smoothie</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/spiced-pumpkin-latte-creami" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/spiced-pumpkin-latte-creami.jpg" alt="Spiced Pumpkin Latte Creami" loading="lazy"></span>
-      <span class="name">Spiced Pumpkin Latte Creami</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/zooper-dooper-protein-pops" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/zooper-dooper-protein-pops.jpg" alt="Zooper Dooper Protein Pops" loading="lazy"></span>
-      <span class="name">Zooper Dooper Protein Pops</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/blackberry-magnesium-smoothie" data-meal="smoothie,breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/blackberry-magnesium-smoothie.jpg" alt="Inflammatory Magnesium Smoothie" loading="lazy"></span>
-      <span class="name">Inflammatory Magnesium Smoothie</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/quick-set-chia-seed-wraps" data-meal="lunch,dinner,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/quick-set-chia-seed-wraps.jpg" alt="One Ingredient Chia Wrap" loading="lazy"></span>
-      <span class="name">One Ingredient Chia Wrap</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/chia-oats-bowl" data-meal="breakfast,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/chia-oats-bowl.jpg" alt="Chia Oats Bowl" loading="lazy"></span>
-      <span class="name">Chia Oats Bowl</span>
-      <span class="numbers">540 calories per container &middot; 40.1g protein per container</span>
-    </a>
-    <a class="recipe-card" href="/recipes/strawberry-chia-pudding" data-meal="breakfast,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><span class="ph-text">Image coming soon</span></span>
-      <span class="name">Strawberry Chia Pudding with Greek Yoghurt</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/chia-pita-pocket" data-meal="lunch,dinner,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><span class="ph-text">Image coming soon</span></span>
-      <span class="name">Chia Pita Pocket</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/pre-workout-rice-cake-banana" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><span class="ph-text">Image coming soon</span></span>
-      <span class="name">Pre-Workout Rice Cake and Banana</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/chia-seed-doritos" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><span class="ph-text">Image coming soon</span></span>
-      <span class="name">Chia Seed Doritos</span>
-      <span class="numbers">146 calories per whole batch &middot; 5g protein per whole batch</span>
-    </a>
-    <a class="recipe-card" href="/recipes/microwave-brownie" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><span class="ph-text">Image coming soon</span></span>
-      <span class="name">Microwave Brownie</span>
-      <span class="numbers">108 calories per brownie &middot; 8g protein per brownie</span>
-    </a>
-    <a class="recipe-card" href="/recipes/homemade-protein-powder" data-meal="protein powder">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/homemade-protein-powder.jpg" alt="Seed Protein Powder" loading="lazy"></span>
-      <span class="name">Seed Protein Powder</span>
-      <span class="numbers">205 calories per 45g scoop &middot; 20g protein per 45g scoop</span>
-    </a>
-    <a class="recipe-card" href="/recipes/strawberry-date-chia-jam" data-meal="breakfast,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/strawberry-date-chia-jam.jpg" alt="Strawberry Date Chia Jam" loading="lazy"></span>
-      <span class="name">Strawberry Date Chia Jam</span>
-      <span class="numbers">295 calories per whole batch &middot; 6g protein per whole batch</span>
-    </a>
-    <a class="recipe-card" href="/recipes/magnesium-chocolate-bar" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/magnesium-chocolate-bar.jpg" alt="Magnesium Chocolate Bar" loading="lazy"></span>
-      <span class="name">Magnesium Chocolate Bar</span>
-      <span class="numbers">515 calories per whole batch &middot; 15g protein per whole batch</span>
-    </a>
-    <a class="recipe-card" href="/recipes/thick-dreamy-hot-chocolate" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/thick-dreamy-hot-chocolate.jpg" alt="Psyllium Husk Hot Chocolate" loading="lazy"></span>
-      <span class="name">Psyllium Husk Hot Chocolate</span>
-      <span class="numbers">45 calories per portion &middot; 2g protein per portion</span>
-    </a>
-    <a class="recipe-card" href="/recipes/chocolate-psyllium-mug-cake" data-meal="snack,breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/chocolate-psyllium-mug-cake.jpg" alt="Psyllium Husk Mug Cake" loading="lazy"></span>
-      <span class="name">Psyllium Husk Mug Cake</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/magnesium-smoothie-cacao-nib" data-meal="smoothie,breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/magnesium-smoothie-cacao-nib.jpg" alt="Cacao Nib Magnesium Smoothie" loading="lazy"></span>
-      <span class="name">Cacao Nib Magnesium Smoothie</span>
-      
-    </a>
-    <a class="recipe-card" href="/recipes/two-ingredient-protein-powder" data-meal="protein powder">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/two-ingredient-protein-powder.jpg" alt="Two Ingredient Protein Powder (Chocolate)" loading="lazy"></span>
-      <span class="name">Two Ingredient Protein Powder (Chocolate)</span>
-      <span class="numbers">140 calories per portion &middot; 20g protein per portion</span>
-    </a>
-    <a class="recipe-card" href="/recipes/magnesium-hot-chocolate-powder" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/magnesium-hot-chocolate-powder.jpg" alt="Magnesium Hot Chocolate Powder" loading="lazy"></span>
-      <span class="name">Magnesium Hot Chocolate Powder</span>
-      <span class="numbers">80 calories per serve &middot; 4g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/flourless-banana-bread-mug" data-meal="breakfast,snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/flourless-banana-bread-mug.jpg" alt="Flourless Banana Bread in a Mug" loading="lazy"></span>
-      <span class="name">Flourless Banana Bread in a Mug</span>
-      <span class="numbers">110 calories per serve &middot; 4g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/the-og-chia-hot-chocolate" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/the-og-chia-hot-chocolate.jpg" alt="The OG" loading="lazy"></span>
-      <span class="name">The OG</span>
-      <span class="numbers">140 calories per portion &middot; 5g protein per portion</span>
-    </a>
-    <a class="recipe-card" href="/recipes/protein-magnesium-drink" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/protein-magnesium-drink.jpg" alt="Protein Magnesium Drink" loading="lazy"></span>
-      <span class="name">Protein Magnesium Drink</span>
-      <span class="numbers">430 calories per serve &middot; 34g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/chia-matcha-thick-drink" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/chia-matcha-thick-drink.jpg" alt="Chia Matcha Thick Drink" loading="lazy"></span>
-      <span class="name">Chia Matcha Thick Drink</span>
-      <span class="numbers">225 calories per serve &middot; 12g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/chia-matcha-latte" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/chia-matcha-latte.jpg" alt="Chia Matcha Latte" loading="lazy"></span>
-      <span class="name">Chia Matcha Latte</span>
-      <span class="numbers">160 calories per serve &middot; 6g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-meal="snack">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/overnight-magnesium-chocolate-ice-cream.jpg" alt="Overnight Magnesium Chocolate Ice Cream" loading="lazy"></span>
-      <span class="name">Overnight Magnesium Chocolate Ice Cream</span>
-      <span class="numbers">300 calories per serve &middot; 12g protein per serve</span>
-    </a>
-    <a class="recipe-card" href="/recipes/five-minute-overnight-oats-bowl" data-meal="breakfast">
-      <span class="lock" aria-hidden="true">&#128274;</span>
-      <span class="thumb"><img src="/recipe-img/five-minute-overnight-oats-bowl.jpg" alt="Five Minute Overnight Oats Bowl" loading="lazy"></span>
-      <span class="name">Five Minute Overnight Oats Bowl</span>
-      <span class="numbers">370 calories per serve &middot; 15g protein per serve</span>
-    </a>
-    <!-- recipe-list:end -->
+  <div class="wrap rlist"><div class="rwhy only-out"><img src="/recipe-img/t/stefan.webp" alt="Stefan" width="56" height="56">
+      <div><p><b>These are my own recipes.</b> Some of them cost me $100 to make. I film every one, then keep refining it until I get it right. All I ask for is your email.</p>
+      <a class="btn-primary" href="#join">Unlock all 35 free</a></div></div></div>
+
+  <div class="rbar-top"></div>
+  <div class="rbar"><div class="rbar-in">
+    <button type="button" class="rbar-s" aria-label="Search recipes" aria-expanded="false" aria-controls="recipe-search"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="7" stroke="currentColor"/><path d="M15.8 15.8 L21 21" stroke="currentColor"/><circle cx="10.5" cy="10.5" r="1.8" fill="currentColor" stroke="none"/></svg></button>
+    <input type="search" id="recipe-search" placeholder="Search recipes" aria-label="Search recipes">
+    <div class="chips" role="group" aria-label="Filter recipes"><button type="button" class="chip on" data-chip="" aria-pressed="true">All</button><button type="button" class="chip" data-chip="magnesium" aria-pressed="false"><span class="c-green"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/></svg></span>Magnesium</button><button type="button" class="chip" data-chip="calm" aria-pressed="false"><span class="c-pink"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 C12 20.5 3 15 3 8.8 C3 6 5 4 7.5 4 C9.4 4 11 5 12 6.7 C13 5 14.6 4 16.5 4 C19 4 21 6 21 8.8 C21 15 12 20.5 12 20.5 Z" stroke="currentColor"/><path d="M7 11.5 H9.5 L11 9 L13 14 L14.5 11.5 H17" stroke="currentColor"/></svg></span>Anti-inflammatory foods</button><button type="button" class="chip" data-chip="protein" aria-pressed="false"><span class="c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg></span>High protein</button><button type="button" class="chip" data-chip="fibre" aria-pressed="false"><span class="c-purple"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg></span>High fibre</button><button type="button" class="chip" data-chip="omega" aria-pressed="false"><span class="c-cyan"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 C12 3 5.5 10 5.5 14.7 A6.5 6.5 0 0 0 18.5 14.7 C18.5 10 12 3 12 3 Z" stroke="currentColor"/></svg></span>Omega 3</button><button type="button" class="chip" data-chip="chocolate" aria-pressed="false"><span class="c-amber"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg></span>Chocolate fix</button><button type="button" class="chip" data-chip="light" aria-pressed="false"><span class="c-amber"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg></span>Under 160 calories</button><button type="button" class="chip" data-chip="breakfast" aria-pressed="false"><span class="c-pink"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.8 C10.5 6.2 7.5 6 5.8 8.2 C3.8 10.7 4.5 15 6.8 18.3 C8 20 9.8 20.8 12 19.8 C14.2 20.8 16 20 17.2 18.3 C19.5 15 20.2 10.7 18.2 8.2 C16.5 6 13.5 6.2 12 7.8 Z" stroke="currentColor"/><path d="M12 7.8 C12 5.6 12.9 4 14.6 3" stroke="currentColor"/><circle cx="8.6" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Breakfast</button><button type="button" class="chip" data-chip="mains" aria-pressed="false"><span class="c-green"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3 V7.5 C3 9 4 10 5 10 C6 10 7 9 7 7.5 V3" stroke="currentColor"/><path d="M5 10 V21" stroke="currentColor"/><circle cx="12.5" cy="12" r="3.6" stroke="currentColor"/><path d="M21 21 V3 C19 5 18.8 8 18.8 11.5 H21" stroke="currentColor"/></svg></span>Lunch and dinner</button><button type="button" class="chip" data-chip="smoothies" aria-pressed="false"><span class="c-purple"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><circle cx="8" cy="7.2" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="16" cy="7.2" r="1.7" fill="currentColor" stroke="none"/></svg></span>Smoothies</button><button type="button" class="chip" data-chip="powder" aria-pressed="false"><span class="c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></span>Protein powder</button></div>
+  </div></div>
+
+  <div class="wrap rlist">
+    <div id="recipe-rows"><section class="rrow" data-row="new"><div class="rrow-h"><h2>New in my kitchen</h2></div><div class="rrow-s" tabindex="0" role="group" aria-label="New in my kitchen, swipe for more"><a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a><a class="rc" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-id="overnight-magnesium-chocolate-ice-cream" data-tags="magnesium,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/overnight-magnesium-chocolate-ice-cream.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Overnight Magnesium Chocolate Ice Cream</span><span class="rc-facts">12g protein, 300 cal</span></a><a class="rc" href="/recipes/the-og-chia-hot-chocolate" data-id="the-og-chia-hot-chocolate" data-tags="fibre,omega,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/the-og-chia-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">The OG</span><span class="rc-facts">5g protein, 140 cal</span></a><a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a><a class="rc" href="/recipes/chia-matcha-thick-drink" data-id="chia-matcha-thick-drink" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-thick-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Thick Drink</span><span class="rc-facts">12g protein, 225 cal</span></a><a class="rc" href="/recipes/chia-matcha-latte" data-id="chia-matcha-latte" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-latte.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Latte</span><span class="rc-facts">6g protein, 160 cal</span></a><a class="rc" href="/recipes/flourless-banana-bread-mug" data-id="flourless-banana-bread-mug" data-tags="fibre,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/flourless-banana-bread-mug.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Flourless Banana Bread in a Mug</span><span class="rc-facts">4g protein, 110 cal</span></a><a class="rc" href="/recipes/magnesium-hot-chocolate-powder" data-id="magnesium-hot-chocolate-powder" data-tags="magnesium,calm,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/magnesium-hot-chocolate-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Hot Chocolate Powder</span><span class="rc-facts">4g protein, 80 cal</span></a></div></section><section class="rrow" data-row="magnesium"><div class="rrow-h"><h2><span class="rrow-ic c-green"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.5 C12 21.5 4.5 18 4.5 11 V5 L12 2.5 L19.5 5 V11 C19.5 18 12 21.5 12 21.5 Z" stroke="currentColor"/><circle cx="12" cy="10.5" r="2" fill="currentColor" stroke="none"/><path d="M12 12.5 V15.5" stroke="currentColor"/></svg></span>Magnesium</h2><button type="button" class="rrow-all" data-show="magnesium">See all</button></div><p class="rrow-n">Built around pumpkin seeds, cacao and chia, some of the best food sources of magnesium.</p><div class="rrow-s" tabindex="0" role="group" aria-label="Magnesium, swipe for more"><a class="rc" href="/recipes/magnesium-hot-chocolate-powder" data-id="magnesium-hot-chocolate-powder" data-tags="magnesium,calm,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/magnesium-hot-chocolate-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Hot Chocolate Powder</span><span class="rc-facts">4g protein, 80 cal</span></a><a class="rc" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-id="overnight-magnesium-chocolate-ice-cream" data-tags="magnesium,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/overnight-magnesium-chocolate-ice-cream.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Overnight Magnesium Chocolate Ice Cream</span><span class="rc-facts">12g protein, 300 cal</span></a><a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a><a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/magnesium-chocolate-bar" data-id="magnesium-chocolate-bar" data-tags="magnesium,chocolate"><span class="rc-ph"><img src="/recipe-img/t/magnesium-chocolate-bar.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Chocolate Bar</span><span class="rc-facts">15g protein, 515 cal a batch</span></a><a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/homemade-protein-powder" data-id="homemade-protein-powder" data-tags="magnesium,protein,powder"><span class="rc-ph"><img src="/recipe-img/t/homemade-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Seed Protein Powder</span><span class="rc-facts">20g protein, 205 cal</span></a><a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a><a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a></div></section><section class="rrow" data-row="calm"><div class="rrow-h"><h2><span class="rrow-ic c-pink"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5 C12 20.5 3 15 3 8.8 C3 6 5 4 7.5 4 C9.4 4 11 5 12 6.7 C13 5 14.6 4 16.5 4 C19 4 21 6 21 8.8 C21 15 12 20.5 12 20.5 Z" stroke="currentColor"/><path d="M7 11.5 H9.5 L11 9 L13 14 L14.5 11.5 H17" stroke="currentColor"/></svg></span>Anti-inflammatory foods</h2><button type="button" class="rrow-all" data-show="calm">See all</button></div><p class="rrow-n">Berries, chia, flax, cacao and matcha are foods studied for their anti-inflammatory compounds. This is good food, not a treatment.</p><div class="rrow-s" tabindex="0" role="group" aria-label="Anti-inflammatory foods, swipe for more"><a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/chia-matcha-latte" data-id="chia-matcha-latte" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-latte.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Latte</span><span class="rc-facts">6g protein, 160 cal</span></a><a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a><a class="rc" href="/recipes/magnesium-hot-chocolate-powder" data-id="magnesium-hot-chocolate-powder" data-tags="magnesium,calm,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/magnesium-hot-chocolate-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Hot Chocolate Powder</span><span class="rc-facts">4g protein, 80 cal</span></a><a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a><a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/strawberry-date-chia-jam" data-id="strawberry-date-chia-jam" data-tags="calm,breakfast"><span class="rc-ph"><img src="/recipe-img/t/strawberry-date-chia-jam.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Strawberry Date Chia Jam</span><span class="rc-facts">6g protein, 295 cal a batch</span></a><a class="rc" href="/recipes/chia-matcha-thick-drink" data-id="chia-matcha-thick-drink" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-thick-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Thick Drink</span><span class="rc-facts">12g protein, 225 cal</span></a><a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a></div></section><section class="rrow" data-row="protein"><div class="rrow-h"><h2><span class="rrow-ic c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3 C7 8 17 9 17 12 C17 15 7 16 7 21" stroke="currentColor"/><path d="M17 3 C17 8 7 9 7 12 C7 15 17 16 17 21" stroke="currentColor"/></svg></span>High protein</h2><button type="button" class="rrow-all" data-show="protein">See all</button></div><p class="rrow-n">20g of protein or more in the recipe or the serve.</p><div class="rrow-s" tabindex="0" role="group" aria-label="High protein, swipe for more"><a class="rc" href="/recipes/choc-mousse" data-id="choc-mousse" data-tags="protein,chocolate"><span class="rc-ph"><img src="/recipe-img/t/choc-mousse.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">High-Protein Chocolate Mousse</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/cheeseburgers" data-id="cheeseburgers" data-tags="protein,mains"><span class="rc-ph"><img src="/recipe-img/t/cheeseburgers.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Savoury Rice Cake Cheeseburgers</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/creme-brulee" data-id="creme-brulee" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/creme-brulee.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">High-Protein Crème Brûlée (Gelato Option)</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a><a class="rc" href="/recipes/protein-waffles" data-id="protein-waffles" data-tags="protein,breakfast"><span class="rc-ph"><img src="/recipe-img/t/protein-waffles.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Oat Flour Protein Waffles &amp; Pancakes</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a><a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/spiced-pumpkin-latte-creami" data-id="spiced-pumpkin-latte-creami" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/spiced-pumpkin-latte-creami.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Spiced Pumpkin Latte Creami</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/two-ingredient-protein-powder" data-id="two-ingredient-protein-powder" data-tags="protein,chocolate,powder"><span class="rc-ph"><img src="/recipe-img/t/two-ingredient-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Two Ingredient Protein Powder (Chocolate)</span><span class="rc-facts">20g protein, 140 cal</span></a><a class="rc" href="/recipes/homemade-protein-powder" data-id="homemade-protein-powder" data-tags="magnesium,protein,powder"><span class="rc-ph"><img src="/recipe-img/t/homemade-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Seed Protein Powder</span><span class="rc-facts">20g protein, 205 cal</span></a><a class="rc" href="/recipes/protein-jellies" data-id="protein-jellies" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/protein-jellies.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Monster Energy Protein Jellies</span><span class="rc-facts">42g protein, 190 cal a batch</span></a></div></section><section class="rrow" data-row="chocolate"><div class="rrow-h"><h2><span class="rrow-ic c-amber"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg></span>Chocolate fix</h2><button type="button" class="rrow-all" data-show="chocolate">See all</button></div><div class="rrow-s" tabindex="0" role="group" aria-label="Chocolate fix, swipe for more"><a class="rc" href="/recipes/choc-mousse" data-id="choc-mousse" data-tags="protein,chocolate"><span class="rc-ph"><img src="/recipe-img/t/choc-mousse.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">High-Protein Chocolate Mousse</span><span class="rc-facts">High protein</span></a><a class="rc" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-id="overnight-magnesium-chocolate-ice-cream" data-tags="magnesium,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/overnight-magnesium-chocolate-ice-cream.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Overnight Magnesium Chocolate Ice Cream</span><span class="rc-facts">12g protein, 300 cal</span></a><a class="rc" href="/recipes/magnesium-chocolate-bar" data-id="magnesium-chocolate-bar" data-tags="magnesium,chocolate"><span class="rc-ph"><img src="/recipe-img/t/magnesium-chocolate-bar.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Chocolate Bar</span><span class="rc-facts">15g protein, 515 cal a batch</span></a><a class="rc" href="/recipes/the-og-chia-hot-chocolate" data-id="the-og-chia-hot-chocolate" data-tags="fibre,omega,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/the-og-chia-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">The OG</span><span class="rc-facts">5g protein, 140 cal</span></a><a class="rc" href="/recipes/ice-cream-sandwich" data-id="ice-cream-sandwich" data-tags="chocolate"><span class="rc-ph"><img src="/recipe-img/t/ice-cream-sandwich.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Sweet Potato Brownie Ice Cream Sandwich</span><span class="rc-facts">Chocolate fix</span></a><a class="rc" href="/recipes/chocolate-psyllium-mug-cake" data-id="chocolate-psyllium-mug-cake" data-tags="fibre,chocolate,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chocolate-psyllium-mug-cake.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Mug Cake</span><span class="rc-facts">High fibre</span></a><a class="rc" href="/recipes/thick-dreamy-hot-chocolate" data-id="thick-dreamy-hot-chocolate" data-tags="chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/thick-dreamy-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Hot Chocolate</span><span class="rc-facts">2g protein, 45 cal</span></a><a class="rc" href="/recipes/magnesium-hot-chocolate-powder" data-id="magnesium-hot-chocolate-powder" data-tags="magnesium,calm,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/magnesium-hot-chocolate-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Hot Chocolate Powder</span><span class="rc-facts">4g protein, 80 cal</span></a><a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a><a class="rc" href="/recipes/two-ingredient-protein-powder" data-id="two-ingredient-protein-powder" data-tags="protein,chocolate,powder"><span class="rc-ph"><img src="/recipe-img/t/two-ingredient-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Two Ingredient Protein Powder (Chocolate)</span><span class="rc-facts">20g protein, 140 cal</span></a></div></section><section class="rrow" data-row="fibre"><div class="rrow-h"><h2><span class="rrow-ic c-purple"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 C5 10 10 5 20 4.5 C20 14 15 19 5 19 Z" stroke="currentColor"/><path d="M5 19 L13 11" stroke="currentColor"/></svg></span>High fibre</h2><button type="button" class="rrow-all" data-show="fibre">See all</button></div><p class="rrow-n">7g of fibre or more a serve. If you&#39;re new to chia or psyllium, start small and drink plenty of water.</p><div class="rrow-s" tabindex="0" role="group" aria-label="High fibre, swipe for more"><a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a><a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a><a class="rc" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-id="overnight-magnesium-chocolate-ice-cream" data-tags="magnesium,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/overnight-magnesium-chocolate-ice-cream.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Overnight Magnesium Chocolate Ice Cream</span><span class="rc-facts">12g protein, 300 cal</span></a><a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a><a class="rc" href="/recipes/chocolate-psyllium-mug-cake" data-id="chocolate-psyllium-mug-cake" data-tags="fibre,chocolate,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chocolate-psyllium-mug-cake.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Mug Cake</span><span class="rc-facts">High fibre</span></a><a class="rc" href="/recipes/flourless-banana-bread-mug" data-id="flourless-banana-bread-mug" data-tags="fibre,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/flourless-banana-bread-mug.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Flourless Banana Bread in a Mug</span><span class="rc-facts">4g protein, 110 cal</span></a><a class="rc" href="/recipes/chia-matcha-thick-drink" data-id="chia-matcha-thick-drink" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-thick-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Thick Drink</span><span class="rc-facts">12g protein, 225 cal</span></a><a class="rc" href="/recipes/the-og-chia-hot-chocolate" data-id="the-og-chia-hot-chocolate" data-tags="fibre,omega,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/the-og-chia-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">The OG</span><span class="rc-facts">5g protein, 140 cal</span></a><a class="rc" href="/recipes/chia-matcha-latte" data-id="chia-matcha-latte" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-latte.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Latte</span><span class="rc-facts">6g protein, 160 cal</span></a><a class="rc" href="/recipes/quick-set-chia-seed-wraps" data-id="quick-set-chia-seed-wraps" data-tags="fibre,omega,light,mains"><span class="rc-ph"><img src="/recipe-img/t/quick-set-chia-seed-wraps.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">One Ingredient Chia Wrap</span><span class="rc-facts">High fibre</span></a><a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a></div></section><section class="rrow" data-row="breakfast"><div class="rrow-h"><h2><span class="rrow-ic c-pink"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7.8 C10.5 6.2 7.5 6 5.8 8.2 C3.8 10.7 4.5 15 6.8 18.3 C8 20 9.8 20.8 12 19.8 C14.2 20.8 16 20 17.2 18.3 C19.5 15 20.2 10.7 18.2 8.2 C16.5 6 13.5 6.2 12 7.8 Z" stroke="currentColor"/><path d="M12 7.8 C12 5.6 12.9 4 14.6 3" stroke="currentColor"/><circle cx="8.6" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>Breakfast</h2><button type="button" class="rrow-all" data-show="breakfast">See all</button></div><div class="rrow-s" tabindex="0" role="group" aria-label="Breakfast, swipe for more"><a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a><a class="rc" href="/recipes/flourless-banana-bread-mug" data-id="flourless-banana-bread-mug" data-tags="fibre,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/flourless-banana-bread-mug.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Flourless Banana Bread in a Mug</span><span class="rc-facts">4g protein, 110 cal</span></a><a class="rc" href="/recipes/chocolate-psyllium-mug-cake" data-id="chocolate-psyllium-mug-cake" data-tags="fibre,chocolate,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chocolate-psyllium-mug-cake.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Mug Cake</span><span class="rc-facts">High fibre</span></a><a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/strawberry-date-chia-jam" data-id="strawberry-date-chia-jam" data-tags="calm,breakfast"><span class="rc-ph"><img src="/recipe-img/t/strawberry-date-chia-jam.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Strawberry Date Chia Jam</span><span class="rc-facts">6g protein, 295 cal a batch</span></a><a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a><a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a><a class="rc" href="/recipes/protein-waffles" data-id="protein-waffles" data-tags="protein,breakfast"><span class="rc-ph"><img src="/recipe-img/t/protein-waffles.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Oat Flour Protein Waffles &amp; Pancakes</span><span class="rc-facts">High protein</span></a></div></section></div>
+    <section class="rall">
+      <div class="rall-h"><h2 id="recipe-all-title">All recipes</h2></div>
+      <p class="rall-n" id="recipe-all-note" hidden></p>
+      <p class="rall-n" id="recipe-count">35 recipes</p>
+      <div class="rgrid" id="recipe-grid">
+<a class="rc" href="/recipes/five-minute-overnight-oats-bowl" data-id="five-minute-overnight-oats-bowl" data-tags="magnesium,calm,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/five-minute-overnight-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Five Minute Overnight Oats Bowl</span><span class="rc-facts">15g protein, 370 cal</span></a>
+<a class="rc" href="/recipes/overnight-magnesium-chocolate-ice-cream" data-id="overnight-magnesium-chocolate-ice-cream" data-tags="magnesium,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/overnight-magnesium-chocolate-ice-cream.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Overnight Magnesium Chocolate Ice Cream</span><span class="rc-facts">12g protein, 300 cal</span></a>
+<a class="rc" href="/recipes/the-og-chia-hot-chocolate" data-id="the-og-chia-hot-chocolate" data-tags="fibre,omega,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/the-og-chia-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">The OG</span><span class="rc-facts">5g protein, 140 cal</span></a>
+<a class="rc" href="/recipes/protein-magnesium-drink" data-id="protein-magnesium-drink" data-tags="magnesium,protein,fibre,omega,chocolate"><span class="rc-ph"><img src="/recipe-img/t/protein-magnesium-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Protein Magnesium Drink</span><span class="rc-facts">34g protein, 430 cal</span></a>
+<a class="rc" href="/recipes/chia-matcha-thick-drink" data-id="chia-matcha-thick-drink" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-thick-drink.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Thick Drink</span><span class="rc-facts">12g protein, 225 cal</span></a>
+<a class="rc" href="/recipes/chia-matcha-latte" data-id="chia-matcha-latte" data-tags="calm,fibre,omega"><span class="rc-ph"><img src="/recipe-img/t/chia-matcha-latte.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Matcha Latte</span><span class="rc-facts">6g protein, 160 cal</span></a>
+<a class="rc" href="/recipes/flourless-banana-bread-mug" data-id="flourless-banana-bread-mug" data-tags="fibre,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/flourless-banana-bread-mug.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Flourless Banana Bread in a Mug</span><span class="rc-facts">4g protein, 110 cal</span></a>
+<a class="rc" href="/recipes/magnesium-hot-chocolate-powder" data-id="magnesium-hot-chocolate-powder" data-tags="magnesium,calm,chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/magnesium-hot-chocolate-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Hot Chocolate Powder</span><span class="rc-facts">4g protein, 80 cal</span></a>
+<a class="rc" href="/recipes/two-ingredient-protein-powder" data-id="two-ingredient-protein-powder" data-tags="protein,chocolate,powder"><span class="rc-ph"><img src="/recipe-img/t/two-ingredient-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Two Ingredient Protein Powder (Chocolate)</span><span class="rc-facts">20g protein, 140 cal</span></a>
+<a class="rc" href="/recipes/chocolate-psyllium-mug-cake" data-id="chocolate-psyllium-mug-cake" data-tags="fibre,chocolate,light,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chocolate-psyllium-mug-cake.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Mug Cake</span><span class="rc-facts">High fibre</span></a>
+<a class="rc" href="/recipes/magnesium-smoothie-cacao-nib" data-id="magnesium-smoothie-cacao-nib" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie-cacao-nib.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Cacao Nib Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a>
+<a class="rc" href="/recipes/thick-dreamy-hot-chocolate" data-id="thick-dreamy-hot-chocolate" data-tags="chocolate,light"><span class="rc-ph"><img src="/recipe-img/t/thick-dreamy-hot-chocolate.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Psyllium Husk Hot Chocolate</span><span class="rc-facts">2g protein, 45 cal</span></a>
+<a class="rc" href="/recipes/magnesium-chocolate-bar" data-id="magnesium-chocolate-bar" data-tags="magnesium,chocolate"><span class="rc-ph"><img src="/recipe-img/t/magnesium-chocolate-bar.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Magnesium Chocolate Bar</span><span class="rc-facts">15g protein, 515 cal a batch</span></a>
+<a class="rc" href="/recipes/strawberry-date-chia-jam" data-id="strawberry-date-chia-jam" data-tags="calm,breakfast"><span class="rc-ph"><img src="/recipe-img/t/strawberry-date-chia-jam.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Strawberry Date Chia Jam</span><span class="rc-facts">6g protein, 295 cal a batch</span></a>
+<a class="rc" href="/recipes/homemade-protein-powder" data-id="homemade-protein-powder" data-tags="magnesium,protein,powder"><span class="rc-ph"><img src="/recipe-img/t/homemade-protein-powder.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Seed Protein Powder</span><span class="rc-facts">20g protein, 205 cal</span></a>
+<a class="rc" href="/recipes/chia-oats-bowl" data-id="chia-oats-bowl" data-tags="magnesium,calm,protein,fibre,omega,breakfast"><span class="rc-ph"><img src="/recipe-img/t/chia-oats-bowl.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Oats Bowl</span><span class="rc-facts">40g protein, 540 cal</span></a>
+<a class="rc" href="/recipes/quick-set-chia-seed-wraps" data-id="quick-set-chia-seed-wraps" data-tags="fibre,omega,light,mains"><span class="rc-ph"><img src="/recipe-img/t/quick-set-chia-seed-wraps.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">One Ingredient Chia Wrap</span><span class="rc-facts">High fibre</span></a>
+<a class="rc" href="/recipes/blackberry-magnesium-smoothie" data-id="blackberry-magnesium-smoothie" data-tags="magnesium,calm,protein,fibre,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/blackberry-magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Berry Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a>
+<a class="rc" href="/recipes/zooper-dooper-protein-pops" data-id="zooper-dooper-protein-pops" data-tags="light"><span class="rc-ph"><img src="/recipe-img/t/zooper-dooper-protein-pops.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Zooper Dooper Protein Pops</span><span class="rc-facts">Under 160 calories</span></a>
+<a class="rc" href="/recipes/spiced-pumpkin-latte-creami" data-id="spiced-pumpkin-latte-creami" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/spiced-pumpkin-latte-creami.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Spiced Pumpkin Latte Creami</span><span class="rc-facts">High protein</span></a>
+<a class="rc" href="/recipes/cacao-chia-pumpkin-smoothie" data-id="cacao-chia-pumpkin-smoothie" data-tags="magnesium,calm,protein,fibre,omega,breakfast,smoothies"><span class="rc-ph"><img src="/recipe-img/t/magnesium-smoothie.webp" alt="" loading="lazy" decoding="async" width="480" height="480"><em class="rc-free">Free</em></span><span class="rc-name">Magnesium Smoothie</span><span class="rc-facts">Magnesium</span></a>
+<a class="rc" href="/recipes/pb-replacement" data-id="pb-replacement" data-tags="light"><span class="rc-ph"><img src="/recipe-img/t/pb-replacement.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Sweet Potato Peanut Butter Replacement</span><span class="rc-facts">3g protein, 50 cal</span></a>
+<a class="rc" href="/recipes/choc-mousse" data-id="choc-mousse" data-tags="protein,chocolate"><span class="rc-ph"><img src="/recipe-img/t/choc-mousse.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">High-Protein Chocolate Mousse</span><span class="rc-facts">High protein</span></a>
+<a class="rc" href="/recipes/chia-lemon-creatine-tonic" data-id="chia-lemon-creatine-tonic" data-tags="light,smoothies"><span class="rc-ph"><img src="/recipe-img/t/chia-lemon-creatine-tonic.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Chia Lemon Thick Tonic</span><span class="rc-facts">Under 160 calories</span></a>
+<a class="rc" href="/recipes/cheeseburgers" data-id="cheeseburgers" data-tags="protein,mains"><span class="rc-ph"><img src="/recipe-img/t/cheeseburgers.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Savoury Rice Cake Cheeseburgers</span><span class="rc-facts">High protein</span></a>
+<a class="rc" href="/recipes/protein-waffles" data-id="protein-waffles" data-tags="protein,breakfast"><span class="rc-ph"><img src="/recipe-img/t/protein-waffles.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Oat Flour Protein Waffles &amp; Pancakes</span><span class="rc-facts">High protein</span></a>
+<a class="rc" href="/recipes/lamb-chimichurri" data-id="lamb-chimichurri" data-tags="light,mains"><span class="rc-ph"><img src="/recipe-img/t/lamb-chimichurri.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Lean Lamb Herb &amp; Yoghurt Chimichurri Sauce</span><span class="rc-facts">6g protein, 45 cal a batch</span></a>
+<a class="rc" href="/recipes/ice-cream-sandwich" data-id="ice-cream-sandwich" data-tags="chocolate"><span class="rc-ph"><img src="/recipe-img/t/ice-cream-sandwich.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Sweet Potato Brownie Ice Cream Sandwich</span><span class="rc-facts">Chocolate fix</span></a>
+<a class="rc" href="/recipes/protein-jellies" data-id="protein-jellies" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/protein-jellies.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">Monster Energy Protein Jellies</span><span class="rc-facts">42g protein, 190 cal a batch</span></a>
+<a class="rc" href="/recipes/creme-brulee" data-id="creme-brulee" data-tags="protein"><span class="rc-ph"><img src="/recipe-img/t/creme-brulee.webp" alt="" loading="lazy" decoding="async" width="480" height="480"></span><span class="rc-name">High-Protein Crème Brûlée (Gelato Option)</span><span class="rc-facts">High protein</span></a>
+<a class="rc" href="/recipes/strawberry-chia-pudding" data-id="strawberry-chia-pudding" data-tags="calm,protein,fibre,omega,breakfast"><span class="rc-ph"><span class="rph c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><i>Photo on its way</i></span></span><span class="rc-name">Strawberry Chia Pudding with Greek Yoghurt</span><span class="rc-facts">Anti-inflammatory foods</span></a>
+<a class="rc" href="/recipes/chia-pita-pocket" data-id="chia-pita-pocket" data-tags="fibre,omega,light,mains"><span class="rc-ph"><span class="rph c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><i>Photo on its way</i></span></span><span class="rc-name">Chia Pita Pocket</span><span class="rc-facts">High fibre</span></a>
+<a class="rc" href="/recipes/pre-workout-rice-cake-banana" data-id="pre-workout-rice-cake-banana" data-tags="light"><span class="rc-ph"><span class="rph c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><i>Photo on its way</i></span></span><span class="rc-name">Pre-Workout Rice Cake and Banana</span><span class="rc-facts">Under 160 calories</span></a>
+<a class="rc" href="/recipes/chia-seed-doritos" data-id="chia-seed-doritos" data-tags="omega"><span class="rc-ph"><span class="rph c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><i>Photo on its way</i></span></span><span class="rc-name">Chia Seed Doritos</span><span class="rc-facts">5g protein, 146 cal a batch</span></a>
+<a class="rc" href="/recipes/microwave-brownie" data-id="microwave-brownie" data-tags="chocolate,light"><span class="rc-ph"><span class="rph c-lime"><svg class="ric" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12 H21 C21 17 17 21 12 21 C7 21 3 17 3 12 Z" stroke="currentColor"/><path d="M12.5 12 L17.5 5" stroke="currentColor"/><circle cx="18.5" cy="3.8" r="2" fill="currentColor" stroke="none"/></svg><i>Photo on its way</i></span></span><span class="rc-name">Microwave Brownie</span><span class="rc-facts">8g protein, 108 cal</span></a>
+      </div>
+      <p class="rempty" id="recipe-empty" hidden>Nothing matches that. Try another word.</p>
+    </section>
+    <div style="max-width:720px;margin:48px auto 72px">
+      <section class="rjoin only-out" id="join" aria-labelledby="join-title">
+    <h2 id="join-title">Unlock all 35 recipes</h2>
+    <div class="rwhy"><img src="/recipe-img/t/stefan.webp" alt="Stefan" width="56" height="56">
+      <div><p><b>These are my own recipes.</b> Some of them cost me $100 to make. I film every one, then keep refining it until I get it right. All I ask for is your email.</p></div></div>
+    <form id="join-up">
+      <label>First name<input type="text" id="join-name" required autocomplete="given-name"></label>
+      <label>Email<input type="email" id="join-email" required autocomplete="email" inputmode="email"></label>
+      <label>Make a password<input type="password" id="join-password" required minlength="6" autocomplete="new-password"></label>
+      <button type="submit" class="btn-primary">Unlock them free</button>
+    </form>
+    <form id="join-in" hidden>
+      <label>Email<input type="email" id="login-email" required autocomplete="email" inputmode="email"></label>
+      <label>Password<input type="password" id="login-password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn-primary">Log in</button>
+      <p class="rjoin-s"><a href="/dashboard#login">Forgot your password?</a></p>
+    </form>
+    <p class="rjoin-m" id="join-msg" role="status"></p>
+    <button type="button" class="rjoin-sw" id="join-switch">Already signed up? Log in</button>
+    <p class="rjoin-s">Free, no card needed. Here is how I look after your details: <a href="/privacy-policy">privacy</a>.</p>
+  </section>
+      <div class="rdone" id="recipe-done" hidden>You're in. Every recipe is unlocked. Tap any one to open it.</div>
     </div>
-    <p class="empty-state" id="recipe-empty" hidden>No recipes in this category yet.</p>
   </div>
+    <!-- recipe-list:end -->
 </main>
 
-<script>
-// The recipe list is static HTML, generated by scripts/build-recipe-teasers.js.
-// The filters only show or hide those cards by their data-meal values.
-const FILTERS = [["all","All"],["breakfast","Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks"],["smoothie","Smoothies"],["protein powder","Protein powder"]];
-let activeFilter = "all";
-
-function renderFilters() {
-  const el = document.getElementById("filters");
-  el.innerHTML = FILTERS.map(([k, label]) =>
-    `<button type="button" data-filter="${k}" aria-pressed="${k === activeFilter}">${label}</button>`
-  ).join("");
-  el.querySelectorAll("[data-filter]").forEach(btn => {
-    btn.addEventListener("click", () => { activeFilter = btn.getAttribute("data-filter"); renderFilters(); renderGrid(); });
-  });
-}
-
-function renderGrid() {
-  const cards = document.querySelectorAll("#recipe-grid .recipe-card");
-  let shown = 0;
-  cards.forEach(card => {
-    const meals = (card.getAttribute("data-meal") || "").split(",");
-    const on = activeFilter === "all" || meals.includes(activeFilter);
-    card.hidden = !on;
-    if (on) shown++;
-  });
-  document.getElementById("recipe-count").textContent = shown + (shown === 1 ? " recipe" : " recipes");
-  document.getElementById("recipe-empty").hidden = shown > 0;
-}
-
-renderFilters();
-renderGrid();
-</script>
 <footer class="site-footer">
   <div class="site-footer-inner">
     <a href="/" class="brand-mark" aria-label="Beast Coach home"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-ftr" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-ftr)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></a>
@@ -391,5 +207,9 @@ renderGrid();
 
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/recipe-ui.js"></script>
+<script src="/recipes-public.js"></script>
+<script src="/recipe-page.js"></script>
 </body>
 </html>

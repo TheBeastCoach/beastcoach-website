@@ -48,6 +48,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/recipe.css">
 <link rel="stylesheet" href="/tools.css">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -153,18 +154,6 @@
 
   /* Recipes */
   .chip-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-  .recipe-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-family: var(--body); font-weight: 700; font-size: 15px; color: var(--ink); cursor: pointer; min-height: 44px; }
-  .recipe-chip:hover { border-color: var(--lime); color: var(--lime); }
-  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 20px; }
-  .recipe-card { position: relative; display: flex; flex-direction: column; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; padding: 0; cursor: pointer; font-family: var(--body); color: var(--ink); transition: border-color .15s, transform .15s; }
-  .recipe-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-  .recipe-card .thumb { aspect-ratio: 1 / 1; width: 100%; background: var(--surface-raised); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .recipe-card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .recipe-card .thumb .ph { font-family: var(--display); font-weight: 800; font-size: 34px; text-transform: uppercase; color: var(--muted); }
-  .recipe-card .thumb .ph-text { font-family: var(--body); font-weight: 600; font-size: 15px; color: var(--muted); text-align: center; padding: 0 12px; }
-  .recipe-hero-placeholder { width: 100%; height: 200px; border-radius: 20px; margin-bottom: 22px; background: var(--surface); border: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
-  .recipe-hero-placeholder[hidden] { display: none; }
-  .recipe-card .name { padding: 10px 12px 12px; font-weight: 700; font-size: 15px; line-height: 1.35; color: var(--ink); }
   .recipe-hero { width: 100%; max-height: 420px; object-fit: cover; border-radius: 20px; margin-bottom: 22px; display: block; }
   .recipe-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
   .recipe-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -172,44 +161,30 @@
   #print-recipe-btn:disabled, #print-recipe-btn:disabled:hover { opacity: 1; cursor: not-allowed; background: transparent; color: #A3A69A; border: 2px solid var(--line-strong); }
   #print-recipe-btn .print-lock { display: none; flex: none; }
   #print-recipe-btn:disabled .print-lock { display: inline-block; }
-  .recipe-macros { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 24px; }
-  .recipe-macro { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px; text-align: center; flex: 1 1 100px; min-width: 100px; }
-  .recipe-macro .val { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--ink); white-space: nowrap; }
-  .recipe-macro .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
   @media (max-width: 480px) {
-    .recipe-macros { gap: 10px; }
-    .recipe-macro { flex: 1 1 calc(50% - 10px); min-width: 0; padding: 14px 10px; }
-    .recipe-macro .val { font-size: 32px; }
-  }
-  .recipe-section h4 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 26px; line-height: 1; color: var(--ink); margin: 18px 0 10px; }
-  .recipe-section ul, .recipe-section ol { padding-left: 20px; font-size: 16px; line-height: 1.8; color: var(--ink-soft); }
+        }
 
   /* Recipe filter / sort / search bar */
-  .recipe-toolbar { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; margin-top: 18px; }
-  .recipe-toolbar-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .recipe-toolbar-row:last-child { margin-bottom: 0; }
-  .recipe-toolbar input[type="text"], .recipe-toolbar select { flex: 1 1 140px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px; font-family: var(--body); color: var(--ink); background: var(--surface-raised); outline: none; }
-  .recipe-toolbar input[type="text"]:focus, .recipe-toolbar select:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
-  .recipe-toolbar .meal-pill { background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--ink-soft); cursor: pointer; font-family: var(--body); }
-  .recipe-toolbar .meal-pill.active { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
-  .recipe-toolbar details { margin-top: 2px; }
-  .recipe-toolbar summary { cursor: pointer; font-size: 15px; font-weight: 700; color: var(--lime); list-style: none; min-height: 44px; display: flex; align-items: center; }
+  .recipe-more { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 20px; padding: 16px; margin-top: 14px; }
+  .recipe-more input[type="search"], .recipe-more select { width: 100%; }
+  .recipe-sortl { display: block; margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--ink); } .recipe-sortl select { display: block; margin-top: 4px; }
+  #view-recipes .rbar { margin: 14px -24px 0; } #view-recipes .rbar-in { padding-left: 24px; }
+  #view-recipes .rrow-s, #view-recipe-detail .rrow-s { margin-left: -24px; margin-right: -24px; padding: 0 24px 4px; scroll-padding: 0 24px; }
+  #view-recipe-detail .rpage-ph { margin: -48px -24px 0; width: calc(100% + 48px); }
+  #view-recipe-detail .recipe-actions > * { flex: 1 1 150px; }
+  body[data-view="recipes"] main.container, body[data-view="recipe-detail"] main.container { padding-bottom: 150px; }
+  .rtags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .rating-block { margin-top: 40px; }
   .range-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
   .range-grid label { display: block; font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
   .range-grid .range-pair { display: flex; gap: 6px; align-items: center; }
   .range-grid input[type="number"] { width: 100%; min-height: 48px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 12px; font-size: 16px; font-family: var(--body); color: var(--ink); background: var(--surface-raised); outline: none; }
   .range-grid input[type="number"]:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
   .toolbar-clear { background: none; border: none; font-size: 15px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; font-family: var(--body); padding: 0; min-height: 44px; }
-  .recipe-toolbar-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
-  .recipe-count { font-size: 15px; color: var(--muted); }
   .recipe-links { display: flex; gap: 14px; margin: 14px 0 4px; flex-wrap: wrap; }
   .recipe-links button { background: none; border: none; font-size: 16px; font-weight: 700; color: var(--lime); text-decoration: underline; cursor: pointer; font-family: var(--body); padding: 0; min-height: 44px; }
 
   /* Recipe card select (for shopping list) */
-  .recipe-card .select-check { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-raised); border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--ink); z-index: 2; }
-  .recipe-card .select-check.checked { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
-  .recipe-card .badge-row { display: flex; gap: 6px; padding: 8px 10px 0; flex-wrap: wrap; }
-  .recipe-card .mini-badge { font-size: 15px; font-weight: 700; color: var(--ink-soft); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; }
 
   /* Floating shopping bar */
   .shopping-bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 28px; padding: 8px 10px 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; z-index: 50; }
@@ -219,14 +194,10 @@
   .shopping-bar button.clear { background: none; border: none; color: var(--ink-soft); font-size: 15px; text-decoration: underline; cursor: pointer; font-family: var(--body); min-height: 44px; padding: 0 6px; }
 
   /* Word from Stefan */
-  .recipe-notes p { font-size: 16px; line-height: 1.7; margin: 0 0 8px; color: var(--ink-soft); }
   .nutrient-table { width: 100%; border-collapse: collapse; font-size: 16px; margin-top: 6px; }
   .nutrient-table th, .nutrient-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
   .nutrient-table th { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
   .nutrient-cap { font-size: 15px; color: var(--muted); margin-top: 6px; }
-  .stefan-blurb { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--lime); border-radius: 20px; padding: 14px 18px; margin: 4px 0 20px; }
-  .stefan-blurb .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--lime); margin-bottom: 6px; }
-  .stefan-blurb p { font-size: 16px; color: var(--ink); line-height: 1.6; font-style: italic; }
 
   /* Rating */
   .rating-block { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -256,7 +227,7 @@
   .idea-card textarea.form-input { resize: vertical; min-height: 96px; }
 
   @media print {
-    .nav, footer.site, .back-link, #print-recipe-btn, .signout, .recipe-toolbar, .recipe-links, .shopping-bar, .rating-block, .idea-card, .select-check { display: none !important; }
+    .nav, footer.site, .back-link, #print-recipe-btn, .signout, .rbar, .rrow, .rhint, #add-to-list-btn, .recipe-links, .shopping-bar, .rating-block, .idea-card, .select-check { display: none !important; }
     body { background: white; }
     main.container { padding: 0; max-width: none; }
     .recipe-hero { max-height: 240px; }
@@ -395,7 +366,7 @@
 </div>
 <div class="shopping-bar" id="shopping-bar" hidden>
   <span id="shopping-bar-count"></span>
-  <button type="button" class="go" id="shopping-bar-go">Get shopping list</button>
+  <button type="button" class="go" id="shopping-bar-go">Shopping list</button>
   <button type="button" class="clear" id="shopping-bar-clear">Clear</button>
 </div>
 
@@ -677,63 +648,51 @@
   <section class="view" id="view-recipes">
     <button class="back-link" data-nav="dashboard">&larr; Back to dashboard</button>
     <h1 class="page-title">Recipes</h1>
-    <p class="page-sub">Welcome to my recipe page. Every recipe you see me post on social media lands here automatically, so come back any time and it'll be waiting for you.</p>
-    <div class="card">
-      <p style="margin-bottom:10px;">Here's what you can do here:</p>
-      <ul class="freebies-list">
-        <li>Filter and search to find exactly what you're after, by meal type, difficulty, health rating, calories, protein, or fibre</li>
-        <li>Tick a few recipes and grab a combined, printable shopping list</li>
-        <li>Rate a recipe once you've tried it</li>
-        <li>Got an idea for a healthy version of your favourite meal? Drop it in the suggestion box at the bottom, I'll have a look at every one</li>
-      </ul>
+    <p class="page-sub">All of them, unlocked. Tap + on a few and I'll make you one shopping list.</p>
+
+    <div class="rbar-top"></div>
+    <div class="rbar" id="recipe-bar"><div class="rbar-in">
+      <button type="button" class="rbar-s" id="recipe-find" aria-label="Search and more filters" aria-expanded="false" aria-controls="recipe-more"></button>
+      <div class="chips" id="recipe-meal-pills" role="group" aria-label="Filter recipes"></div>
+    </div></div>
+    <div class="recipe-more" id="recipe-more" hidden>
+      <input type="search" id="recipe-search" placeholder="Search recipes" aria-label="Search recipes">
+      <label class="recipe-sortl">Sort by
+        <select id="recipe-sort">
+          <option value="latest">Newest</option>
+          <option value="health">Health rating</option>
+          <option value="difficulty">Easiest</option>
+        </select>
+      </label>
+      <div class="range-grid">
+        <div>
+          <label for="filter-kcal-min">Calories</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-kcal-min" placeholder="Min" aria-label="Lowest calories"><input type="number" inputmode="numeric" id="filter-kcal-max" placeholder="Max" aria-label="Highest calories"></div>
+        </div>
+        <div>
+          <label for="filter-protein-min">Protein (g)</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-protein-min" placeholder="Min" aria-label="Lowest protein"><input type="number" inputmode="numeric" id="filter-protein-max" placeholder="Max" aria-label="Highest protein"></div>
+        </div>
+        <div>
+          <label for="filter-fibre-min">Fibre (g)</label>
+          <div class="range-pair"><input type="number" inputmode="numeric" id="filter-fibre-min" placeholder="Min" aria-label="Lowest fibre"><input type="number" inputmode="numeric" id="filter-fibre-max" placeholder="Max" aria-label="Highest fibre"></div>
+        </div>
+      </div>
+      <button type="button" class="toolbar-clear" id="recipe-filters-clear">Clear everything</button>
     </div>
 
-    <div class="recipe-toolbar">
-      <div class="recipe-toolbar-row">
-        <input type="text" id="recipe-search" placeholder="Search recipes…">
-        <select id="recipe-sort">
-          <option value="latest">Sort: Latest</option>
-          <option value="health">Sort: Health rating</option>
-          <option value="difficulty">Sort: Difficulty</option>
-        </select>
-      </div>
-      <div class="recipe-toolbar-row" id="recipe-meal-pills">
-        <button type="button" class="meal-pill active" data-meal="all">All</button>
-        <button type="button" class="meal-pill" data-meal="breakfast">Breakfast</button>
-        <button type="button" class="meal-pill" data-meal="lunch">Lunch</button>
-        <button type="button" class="meal-pill" data-meal="dinner">Dinner</button>
-        <button type="button" class="meal-pill" data-meal="snack">Snack</button>
-        <button type="button" class="meal-pill" data-meal="smoothie">Smoothie</button>
-        <button type="button" class="meal-pill" data-meal="protein powder">Protein powder</button>
-      </div>
-      <details>
-        <summary>More filters (calories, protein, fibre)</summary>
-        <div class="range-grid">
-          <div>
-            <label>Calories (kcal)</label>
-            <div class="range-pair"><input type="number" id="filter-kcal-min" placeholder="Min"><input type="number" id="filter-kcal-max" placeholder="Max"></div>
-          </div>
-          <div>
-            <label>Protein (g)</label>
-            <div class="range-pair"><input type="number" id="filter-protein-min" placeholder="Min"><input type="number" id="filter-protein-max" placeholder="Max"></div>
-          </div>
-          <div>
-            <label>Fibre (g)</label>
-            <div class="range-pair"><input type="number" id="filter-fibre-min" placeholder="Min"><input type="number" id="filter-fibre-max" placeholder="Max"></div>
-          </div>
-        </div>
-      </details>
-      <div class="recipe-toolbar-footer">
-        <span class="recipe-count" id="recipe-count"></span>
-        <button type="button" class="toolbar-clear" id="recipe-filters-clear">Clear filters</button>
-      </div>
-    </div>
+    <div id="recipe-rows"></div>
+    <section class="rall">
+      <div class="rall-h"><h2 id="recipe-all-title">All recipes</h2></div>
+      <p class="rall-n" id="recipe-all-note" hidden></p>
+      <p class="rall-n" id="recipe-count"></p>
+      <div class="rgrid" id="recipe-chips"></div>
+      <p class="rempty" id="recipe-empty" hidden>Nothing matches that. Try clearing a filter.</p>
+    </section>
 
     <div class="recipe-links">
       <button type="button" data-nav="recipe-book">View the full Recipe Book &rarr;</button>
     </div>
-
-    <div class="recipe-grid" id="recipe-chips"></div>
 
     <div class="card idea-card">
       <h4 style="font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;color:var(--ink);margin-bottom:8px;">Got a recipe request?</h4>
@@ -746,39 +705,28 @@
 
   <!-- ===================== RECIPE DETAIL ===================== -->
   <section class="view" id="view-recipe-detail">
-    <button class="back-link" data-nav="recipes">&larr; Back to Recipes</button>
-    <div class="recipe-actions">
-      <button class="btn-primary btn-outline" id="print-recipe-btn"><svg class="print-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Print Recipe</button>
-      <button class="btn-primary btn-outline" id="add-to-list-btn">Add to shopping list</button>
+    <div class="rpage-ph"><button class="rback" data-nav="recipes" id="recipe-back"></button>
+      <img id="recipe-hero" alt="" hidden>
+      <div id="recipe-hero-placeholder" hidden></div>
     </div>
-    <img class="recipe-hero" id="recipe-hero" alt="" hidden>
-    <div class="recipe-hero-placeholder" id="recipe-hero-placeholder" hidden>Image coming soon</div>
-    <h1 class="page-title" id="recipe-title"></h1>
-    <p class="page-sub" id="recipe-desc"></p>
+    <h1 class="h-display rpage-t" id="recipe-title"></h1>
+    <p class="rpage-l" id="recipe-desc"></p>
+    <div id="recipe-macros"></div>
     <div id="recipe-badges"></div>
-    <div class="recipe-macros" id="recipe-macros"></div>
+
+    <div id="recipe-gate" hidden></div>
+    <div id="recipe-body"></div>
 
     <div class="rating-block">
-      <span class="rating-label">Rate this recipe</span>
+      <span class="rating-label">Made it? Rate it</span>
       <div class="rating-stars" id="rating-stars"></div>
       <span class="rating-summary" id="rating-summary"></span>
     </div>
-
-    <div id="recipe-gate" hidden></div>
-    <div class="stefan-blurb" id="stefan-blurb" hidden>
-      <div class="lbl">A word from Stefan</div>
-      <p id="stefan-blurb-text"></p>
+    <div class="recipe-actions">
+      <button class="btn-primary" id="add-to-list-btn">Add to shopping list</button>
+      <button class="btn-primary btn-outline" id="print-recipe-btn"><svg class="print-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Print Recipe</button>
     </div>
-
-    <div class="recipe-section" id="recipe-ingredients-block" hidden>
-      <h4>Ingredients</h4>
-      <ul id="recipe-ingredients"></ul>
-    </div>
-    <div class="recipe-section" id="recipe-instructions-block" hidden>
-      <h4>Instructions</h4>
-      <ol id="recipe-instructions"></ol>
-    </div>
-    <div id="recipe-extra"></div>
+    <section class="rrow" id="recipe-more-like"></section>
   </section>
 
   <!-- ===================== SHOPPING LIST ===================== -->
@@ -811,6 +759,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/recipe-ui.js"></script>
 <script src="/recipes-public.js"></script>
 <script>
 const SUPABASE_URL = "https://jgbcgbdbmqtsozwlllfj.supabase.co";
@@ -853,9 +802,12 @@ const RECIPE_NUM_FILTERS = [
 const RECIPE_FILTER_INPUTS = RECIPE_NUM_FILTERS.flatMap(f => [f.min, f.max]);
 
 function matchesRecipeFilter(r) {
-  if (recipeFilter.meal !== "all" && !(r.meal || []).includes(recipeFilter.meal)) return false;
+  if (recipeFilter.meal !== "all" && !(r.tags || []).includes(recipeFilter.meal)) return false;
   const s = recipeFilter.search.trim().toLowerCase();
-  if (s && !r.title.toLowerCase().includes(s) && !(r.line || "").toLowerCase().includes(s)) return false;
+  if (s) {
+    const text = [r.title, r.line].concat(r.meal || [], (r.tags || []).map(t => RECIPE_PAGE.tags[t].label)).join(" ").toLowerCase();
+    if (!s.split(/\s+/).every(w => text.includes(w))) return false;
+  }
   for (const f of RECIPE_NUM_FILTERS) {
     const min = parseFloat(document.getElementById(f.min).value);
     const max = parseFloat(document.getElementById(f.max).value);
@@ -887,35 +839,38 @@ function filteredSortedRecipes() {
   return sortRecipes(RECIPES.filter(matchesRecipeFilter));
 }
 
-function renderRecipeChips() {
-  const container = document.getElementById("recipe-chips");
-  const list = filteredSortedRecipes();
-  document.getElementById("recipe-count").textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
-  container.innerHTML = list.map(r => {
-    const thumb = r.image
-      ? `<img src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}" loading="lazy">`
-      : `<span class="ph-text">Image coming soon</span>`;
-    const checked = shoppingList.has(r.id);
-    return `<div class="recipe-card" data-recipe="${r.id}">
-      <div class="select-check${checked ? " checked" : ""}" data-select="${r.id}">${checked ? "&check;" : "+"}</div>
-      <div class="thumb">${thumb}</div>
-      <div class="badge-row"><span class="mini-badge">${escapeHtml(r.difficulty || "")}</span><span class="mini-badge">Health ${r.healthScore || "-"}/10</span></div>
-      <div class="name">${escapeHtml(r.title)}</div>
-    </div>`;
-  }).join("");
-  container.querySelectorAll("[data-recipe]").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest("[data-select]")) return;
-      openRecipe(card.getAttribute("data-recipe"));
-    });
-  });
-  container.querySelectorAll("[data-select]").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleShoppingItem(btn.getAttribute("data-select"));
-    });
-  });
+const cardFor = (r) => RecipeUI.card(r, { tags: RECIPE_PAGE.tags, pick: true, picked: shoppingList.has(r.id) });
+function recipeFilterOn() {
+  return recipeFilter.meal !== "all" || !!recipeFilter.search.trim() || RECIPE_FILTER_INPUTS.some(id => document.getElementById(id).value !== "") || document.getElementById("recipe-sort").value !== "latest";
 }
+function renderRecipeChips() {
+  const list = filteredSortedRecipes(), on = recipeFilterOn(), tag = RECIPE_PAGE.tags[recipeFilter.meal];
+  const rows = document.getElementById("recipe-rows"), note = document.getElementById("recipe-all-note");
+  // Redrawing keeps every row where it was swiped to.
+  const at = {};
+  rows.querySelectorAll("[data-row]").forEach(x => { at[x.dataset.row] = x.querySelector(".rrow-s").scrollLeft; });
+  rows.hidden = on;
+  rows.innerHTML = RecipeUI.rows(RECIPES, RECIPE_PAGE, r => ({ free: false, pick: true, picked: shoppingList.has(r.id) }));
+  rows.querySelectorAll("[data-row]").forEach(x => { if (at[x.dataset.row]) x.querySelector(".rrow-s").scrollLeft = at[x.dataset.row]; });
+  document.getElementById("recipe-count").textContent = list.length + (list.length === 1 ? " recipe" : " recipes");
+  document.getElementById("recipe-all-title").textContent = tag ? tag.label : on ? "Your results" : "All recipes";
+  note.textContent = tag ? tag.note : ""; note.hidden = !(tag && tag.note);
+  document.getElementById("recipe-empty").hidden = list.length > 0;
+  document.getElementById("recipe-chips").innerHTML = list.map(cardFor).join("");
+}
+// One listener for every recipe card on the page: the rows, the full list and "You might like these".
+document.addEventListener("click", (e) => {
+  const pick = e.target.closest("[data-select]");
+  if (pick) { toggleShoppingItem(pick.getAttribute("data-select")); return; }
+  const all = e.target.closest("[data-show]");
+  if (all) { pickRecipeFilter(all.getAttribute("data-show"), true); return; }
+  const card = e.target.closest("[data-recipe]");
+  if (card) { e.preventDefault(); openRecipe(card.getAttribute("data-recipe")); }
+});
+document.getElementById("recipe-find").innerHTML = RecipeUI.ic("search");
+document.getElementById("recipe-back").innerHTML = RecipeUI.ic("back") + "All recipes";
+document.getElementById("recipe-hero-placeholder").innerHTML = RecipeUI.photo({});
+document.getElementById("recipe-meal-pills").innerHTML = RecipeUI.chips(RECIPE_PAGE.tags);
 renderRecipeChips();
 
 document.getElementById("recipe-search").addEventListener("input", (e) => { recipeFilter.search = e.target.value; renderRecipeChips(); });
@@ -923,24 +878,31 @@ document.getElementById("recipe-sort").addEventListener("change", renderRecipeCh
 RECIPE_FILTER_INPUTS.forEach(id => {
   document.getElementById(id).addEventListener("input", renderRecipeChips);
 });
-document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    recipeFilter.meal = btn.getAttribute("data-meal");
-    renderRecipeChips();
+function pickRecipeFilter(tag, jump) {
+  recipeFilter.meal = tag || "all";
+  document.querySelectorAll("#recipe-meal-pills [data-chip]").forEach(b => {
+    const on = b.getAttribute("data-chip") === (tag || "");
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+    if (on) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 60;
   });
+  renderRecipeChips();
+  const top = Math.round(document.querySelector("#view-recipes .rbar-top").getBoundingClientRect().top + window.scrollY) - 64;
+  if (jump || window.scrollY > top) window.scrollTo(0, top);
+}
+document.querySelectorAll("#recipe-meal-pills [data-chip]").forEach(btn => btn.addEventListener("click", () => pickRecipeFilter(btn.getAttribute("data-chip"))));
+document.getElementById("recipe-find").addEventListener("click", () => {
+  const more = document.getElementById("recipe-more"); more.hidden = !more.hidden;
+  document.getElementById("recipe-find").setAttribute("aria-expanded", String(!more.hidden));
+  if (!more.hidden) { const y = Math.round(document.querySelector("#view-recipes .rbar-top").getBoundingClientRect().top + window.scrollY) - 64; if (window.scrollY > y) window.scrollTo(0, y); document.getElementById("recipe-search").focus({ preventScroll: true }); }
 });
 document.getElementById("recipe-filters-clear").addEventListener("click", () => {
   recipeFilter.search = ""; recipeFilter.meal = "all";
   document.getElementById("recipe-search").value = "";
   document.getElementById("recipe-sort").value = "latest";
-  document.querySelectorAll("#recipe-meal-pills [data-meal]").forEach(b => b.classList.remove("active"));
-  document.querySelector('#recipe-meal-pills [data-meal="all"]').classList.add("active");
   RECIPE_FILTER_INPUTS.forEach(id => {
     document.getElementById(id).value = "";
   });
-  renderRecipeChips();
+  pickRecipeFilter("");
 });
 
 function fmtNum(n) {
@@ -948,27 +910,9 @@ function fmtNum(n) {
   const rounded = Math.round(n * 10) / 10;
   return (rounded % 1 === 0) ? String(Math.round(rounded)) : String(rounded);
 }
-function recipeExtraHTML(r) {
-  let h = "";
-  if (r.notes && r.notes.length) h += `<div class="recipe-section recipe-notes"><h4>Notes</h4>${r.notes.map(n => `<p>${escapeHtml(n)}</p>`).join("")}</div>`;
-  if (r.nutrients) h += `<div class="recipe-section"><h4>Nutrients per scoop</h4><table class="nutrient-table"><thead><tr><th>Nutrient</th><th>Per scoop</th><th>% daily</th></tr></thead><tbody>${r.nutrients.rows.map(x => `<tr><td>${escapeHtml(x[0])}</td><td>${escapeHtml(x[1])}</td><td>${escapeHtml(x[2])}</td></tr>`).join("")}</tbody></table><p class="nutrient-cap">${escapeHtml(r.nutrients.caption || "")}</p></div>`;
-  return h;
-}
-// Public numbers only (kcal, protein) until the full recipe loads. Null numbers get no tile.
-function macroTilesHTML(r, full) {
-  const tiles = [];
-  if (r.kcal !== null && r.kcal !== undefined) tiles.push([fmtNum(r.kcal), "Kcal"]);
-  if (r.protein !== null && r.protein !== undefined) tiles.push([fmtNum(r.protein) + "g", "Protein"]);
-  if (full) {
-    tiles.push([fmtNum(r.carbs) + "g", "Carbs"], [fmtNum(r.fibre) + "g", "Fibre"], [fmtNum(r.fat) + "g", "Fat"]);
-  }
-  return tiles.map(m => `<div class="recipe-macro"><div class="val">${m[0]}</div><div class="lbl">${m[1]}</div></div>`).join("");
-}
+function macroTilesHTML(r) { return RecipeUI.numbers(r); }
 function badgeRowHTML(r) {
-  return `<div class="badge-row" style="padding:0;margin-bottom:16px;">
-    <span class="mini-badge">${escapeHtml(r.difficulty || "")}</span>
-    <span class="mini-badge">Health ${r.healthScore || "-"}/10</span>
-  </div>`;
+  return `<div class="rtags"><span>${escapeHtml(r.difficulty || "Easy")} to make</span>${r.healthScore ? `<span>Health rating ${r.healthScore} out of 10</span>` : ""}</div>`;
 }
 
 /* ---------- Full recipes (signed in only): GET /api/recipes?id=<id> with the Supabase access token ---------- */
@@ -1021,19 +965,14 @@ function bindGate(container, onRetry) {
   if (retry) retry.addEventListener("click", () => onRetry());
 }
 
-// Ingredients, method, notes and the blurb are only drawn from the full recipe.
+// The word from Stefan, ingredients, method and notes are only drawn from the full recipe.
 function setDetailFullVisible(show) {
-  document.getElementById("recipe-ingredients-block").hidden = !show;
-  document.getElementById("recipe-instructions-block").hidden = !show;
   const printBtn = document.getElementById("print-recipe-btn");
   printBtn.disabled = !show;
   // Tooltip only when signed out. Signed in with no recipe loaded yet: no tooltip.
   if (!show && !currentUser) printBtn.title = "Sign in to print";
   else printBtn.removeAttribute("title");
-  if (!show) document.getElementById("stefan-blurb").hidden = true;
-  document.getElementById("recipe-extra").innerHTML = "";
-  if (!show) document.getElementById("recipe-ingredients").innerHTML = "";
-  if (!show) document.getElementById("recipe-instructions").innerHTML = "";
+  if (!show) document.getElementById("recipe-body").innerHTML = "";
 }
 
 let detailRequestNo = 0;   // only the latest load for the open recipe may draw
@@ -1055,14 +994,16 @@ function loadFullRecipeDetail(id) {
   });
 }
 function renderFullRecipe(full) {
-  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(full, true);
-  document.getElementById("recipe-ingredients").innerHTML = (full.ingredients || []).map(i => `<li>${escapeHtml(i)}</li>`).join("");
-  document.getElementById("recipe-instructions").innerHTML = (full.instructions || []).map(i => `<li>${escapeHtml(i)}</li>`).join("");
-  document.getElementById("recipe-extra").innerHTML = recipeExtraHTML(full);
-  const blurbBox = document.getElementById("stefan-blurb");
-  if (full.blurb) { blurbBox.hidden = false; document.getElementById("stefan-blurb-text").textContent = full.blurb; }
-  else { blurbBox.hidden = true; }
+  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(full);
+  document.getElementById("recipe-body").innerHTML = RecipeUI.full(full);
   setDetailFullVisible(true);
+}
+
+// The recipes that share the most filters with the open one.
+function moreLikeHTML(r) {
+  const same = x => (x.tags || []).filter(t => (r.tags || []).includes(t)).length;
+  const list = RecipeUI.newest(RECIPES).filter(x => x.id !== r.id && x.image).sort((a, b) => same(b) - same(a)).slice(0, 8);
+  return `<div class="rrow-h"><h2>You might like these</h2></div><div class="rrow-s" tabindex="0" role="group" aria-label="You might like these, swipe for more">${list.map(cardFor).join("")}</div>`;
 }
 
 function openRecipe(id) {
@@ -1076,7 +1017,8 @@ function openRecipe(id) {
   document.getElementById("recipe-title").textContent = r.title;
   document.getElementById("recipe-desc").textContent = r.line || "";
   document.getElementById("recipe-badges").innerHTML = badgeRowHTML(r);
-  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(r, false);
+  document.getElementById("recipe-macros").innerHTML = macroTilesHTML(r);
+  document.getElementById("recipe-more-like").innerHTML = moreLikeHTML(r);
   setDetailFullVisible(false);
   updateAddToListBtn();
   loadRatingFor(id);
@@ -1106,13 +1048,15 @@ function toggleShoppingItem(id) {
   renderShoppingBar();
   renderRecipeChips();
   updateAddToListBtn();
+  const open = RECIPES.find(x => x.id === currentRecipeId), more = document.getElementById("recipe-more-like");
+  if (open && more.innerHTML) { const s = more.querySelector(".rrow-s").scrollLeft; more.innerHTML = moreLikeHTML(open); more.querySelector(".rrow-s").scrollLeft = s; }
 }
 function renderShoppingBar() {
   const bar = document.getElementById("shopping-bar");
   if (!bar) return;
   if (shoppingList.size === 0) { bar.hidden = true; return; }
   bar.hidden = false;
-  document.getElementById("shopping-bar-count").textContent = shoppingList.size + (shoppingList.size === 1 ? " recipe selected" : " recipes selected");
+  document.getElementById("shopping-bar-count").textContent = shoppingList.size + " picked";
 }
 let shopRequestNo = 0;
 async function renderShoppingListView() {
@@ -1190,15 +1134,12 @@ async function renderRecipeBook() {
     const full = results[i].status === "ok" ? results[i].recipe : null;
     return `
     <div class="book-recipe">
-      ${r.image ? `<img class="recipe-hero" src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}">` : `<div class="recipe-hero-placeholder">Image coming soon</div>`}
+      ${r.image ? `<img class="recipe-hero" src="${escapeHtml(r.image)}" alt="${escapeHtml(r.title)}">` : ""}
       <h2>${escapeHtml(r.title)}</h2>
       <p class="page-sub">${escapeHtml(r.line || "")}</p>
       ${badgeRowHTML(r)}
-      <div class="recipe-macros">${macroTilesHTML(full || r, !!full)}</div>
-      ${full && full.blurb ? `<div class="stefan-blurb"><div class="lbl">A word from Stefan</div><p>${escapeHtml(full.blurb)}</p></div>` : ""}
-      ${full ? `<div class="recipe-section"><h4>Ingredients</h4><ul>${(full.ingredients || []).map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul></div>
-      <div class="recipe-section"><h4>Instructions</h4><ol>${(full.instructions || []).map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ol></div>
-      ${recipeExtraHTML(full)}` : ""}
+      ${macroTilesHTML(full || r)}
+      ${full ? RecipeUI.full(full) : ""}
     </div>`;
   }).join("");
   bindGate(body, () => renderRecipeBook());
@@ -1512,6 +1453,13 @@ async function loadFreeTile() {
 }
 loadFreeTile();
 
+function recipeIntent() {
+  let want = null;
+  try { want = JSON.parse(localStorage.getItem("bc_open_recipe") || "null"); localStorage.removeItem("bc_open_recipe"); } catch (e) {}
+  if (!want || !(Date.now() - want.at < 3 * 86400000)) return false;
+  if (RECIPES.some(r => r.id === want.id)) openRecipe(want.id); else showView("recipes");
+  return true;
+}
 function enterPortal(user) {
   // Came from /my-coach while signed out: take them back there now that they are signed in.
   const nextPage = new URLSearchParams(window.location.search).get("next");
@@ -1535,6 +1483,10 @@ function enterPortal(user) {
   if (hash === "calculator" || hash === "shop" || hash === "recipes" || hash === "study" || hash === "advent") {
     showView(hash);
     if (hash === "advent") loadAdvent();
+  } else if (/^recipe=[a-z0-9-]+$/.test(hash)) {
+    openRecipe(hash.slice(7));
+  } else if (recipeIntent()) {
+    // Signed up on a recipe page and had to confirm by email first: open the recipe they wanted.
   } else if (advIntent) {
     showView("advent");
     loadAdvent();

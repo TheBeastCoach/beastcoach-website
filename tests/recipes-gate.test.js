@@ -98,8 +98,10 @@ function publicFiles() {
   return out;
 }
 
-test('no publicly served file contains ingredient or method text from a full recipe', () => {
-  const files = publicFiles();
+const FREE = JSON.parse(fs.readFileSync(path.join(ROOT, 'private/recipes-page.json'), 'utf8')).free;
+
+test('no publicly served file contains ingredient or method text from a full recipe, except the free recipe on its own page', () => {
+  const files = publicFiles().filter(f => f !== 'recipes/' + FREE + '.html');
   assert.ok(files.length > 20, 'the scan covers the public files');
   const texts = [];
   for (const r of FULL) for (const key of ['ingredients', 'instructions']) for (const item of (r[key] || [])) {
