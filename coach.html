@@ -465,6 +465,8 @@ async function enterApp() {
   if (['replies', 'emails', 'content', 'analytics', 'admin'].includes(next)) { location.replace('/' + next); return; }
   C.screen = 'app';
   try { await loadAll(); } catch (err) { C.screen = 'app'; toast(friendly(err)); }
+  // The admin home links straight to the free places.
+  if (window.location.hash === '#free') { C.page = 'free'; history.replaceState(null, '', '/coach'); render(); loadFree(); }
   render();
 }
 async function loadAll() {
@@ -1415,15 +1417,19 @@ function freeHtml() {
   const left = Math.max(0, f.limit - f.taken), pct = Math.min(100, Math.round(f.ai_cents / Math.max(1, f.ai_limit_cents) * 100));
   const who = p => `<b>${esc(p.name || p.email)}</b>${p.name ? `<div class="mini">${esc(p.email)}</div>` : ''}`;
   const last = p => p.last_log_at ? 'Last logged ' + ago(p.last_log_at).toLowerCase() : p.quiet ? 'Never logged' : 'Not logged yet';
-  const cancelBox = p => `<div class="free-ask"><p style="margin:0 0 10px">Open up this spot? Their history is kept. ${f.waiting} waiting.</p>
-      <button class="btn-block" data-act="freeCancel" data-id="${p.id}" data-mail="1" ${f.waiting ? '' : 'disabled'}>Cancel and email the waitlist</button>
-      <button class="btn-ghost btn-block" data-act="freeCancel" data-id="${p.id}">Cancel, no email</button>
+  const cancelBox = p => `<div class="free-ask"><p style="margin:0 0 10px">Remove them and open up this spot? Their history is kept. ${f.waiting} waiting.</p>
+      <button class="btn-block" data-act="freeCancel" data-id="${p.id}" data-mail="1" ${f.waiting ? '' : 'disabled'}>Remove and email the waitlist</button>
+      <button class="btn-ghost btn-block" data-act="freeCancel" data-id="${p.id}">Remove, no email</button>
       <button class="btn-link" data-act="freeKeep" style="width:100%">Keep them</button></div>`;
   const row = (p, amber) => `<div class="card free-row"><div class="row" style="flex-wrap:nowrap"><div style="min-width:0">${who(p)}<div class="mini ${amber ? 'c-amber' : p.last_log_at ? 'c-green' : ''}">${last(p)}</div>
       <div class="mini">${freeDay(p)}${p.last_open_at ? '. Opened ' + ago(p.last_open_at).toLowerCase() : ''}</div></div>
-      ${C.freeAsk === p.id ? '' : `<button class="btn-ghost btn-sm" data-act="freeAsk" data-id="${p.id}">Cancel</button>`}</div>${C.freeAsk === p.id ? cancelBox(p) : ''}</div>`;
+      ${C.freeAsk === p.id ? '' : `<button class="btn-ghost btn-sm" data-act="freeAsk" data-id="${p.id}">Remove</button>`}</div>${C.freeAsk === p.id ? cancelBox(p) : ''}</div>`;
   return `<section class="hero"><h1>Free places</h1>
       <div class="free-nums"><div><b>${f.taken}</b><span>taken</span></div><div><b class="c-amber">${left}</b><span>open</span></div><div><b>${f.waiting}</b><span>waiting</span></div></div></section>
+    <div class="card"><h3>Spots</h3><p class="mini">${f.open ? 'Open. Everyone can see how many are left.' : 'Closed. Nobody can see or claim a spot.'}</p>
+      <div class="row two"><button data-act="freeAdd" data-n="1">Add 1 spot</button><button data-act="freeAdd" data-n="10">Add 10 spots</button></div>
+      <label for="freeLimit" style="margin-top:16px">Or set the total</label><div class="row" style="justify-content:flex-start;flex-wrap:nowrap"><input id="freeLimit" type="number" min="0" max="1000" inputmode="numeric" value="${f.limit}" style="max-width:120px"><button class="btn-ghost" data-act="freeSave">Save the total</button></div>
+      <button class="${f.open ? 'btn-ghost ' : ''}btn-block" data-act="freeToggle" style="margin-top:14px">${f.open ? 'Close the spots' : 'Open the spots'}</button></div>
     ${flagged.length ? `<div class="card"><h3>Health check</h3><p class="mini">Beast AI holds their plan until you clear them. If you are unsure, ask them to check with their doctor and leave them on hold.</p>${flagged.map(p => `<div class="free-line"><div style="min-width:0">${who(p)}${freeHealth(p).map(x => `<div>${esc(x)}</div>`).join('')}<div class="mini">${(p.health || {}).doctor === 'true' ? 'They say their doctor has cleared them.' : ''}</div></div><button class="btn-sm" data-act="freeClear" data-id="${p.id}">Clear them</button></div>`).join('')}</div>` : ''}
     <h2 class="free-h c-amber">Quiet for 48 hours</h2>
     ${quiet.length ? quiet.map(p => row(p, true)).join('') : '<p class="muted">Nobody right now.</p>'}
@@ -1431,10 +1437,7 @@ function freeHtml() {
     ${using.length ? using.map(p => row(p, false)).join('') : '<p class="muted">Nobody yet.</p>'}
     <div class="card"><div class="row"><b>Beast AI cost, last 30 days</b><b>$${(f.ai_cents / 100).toFixed(2)} of $${Math.round(f.ai_limit_cents / 100)}</b></div>
       <div class="free-bar"><span style="width:${pct}%"></span></div><p class="mini" style="margin:8px 0 0">At the limit it pauses for free places only. Your paying clients are not affected.</p></div>
-    <div class="card"><h3>Spots</h3><p class="mini">${f.open ? 'Open. The dashboard shows the count to everyone.' : 'Closed. Nobody can see or claim a spot.'}</p>
-      <label for="freeLimit">How many spots in total</label><input id="freeLimit" type="number" min="0" max="1000" inputmode="numeric" value="${f.limit}" style="max-width:160px">
-      <div class="row" style="justify-content:flex-start;margin-top:12px"><button data-act="freeSave">Save the number</button><button class="btn-ghost" data-act="freeToggle">${f.open ? 'Close the spots' : 'Open the spots'}</button></div></div>
-    <div class="card"><h3>Waitlist email</h3><p class="mini">This goes out only when you tap the button above. At most 80 a day, in the order people joined.</p><button class="btn-ghost" data-act="freePreview">${C.freeMail ? 'Hide it' : 'See the email'}</button>
+    <div class="card"><h3>Waitlist email</h3><p class="mini">This goes out only when you remove someone and choose to email the waitlist. At most 80 a day, in the order people joined.</p><button class="btn-ghost" data-act="freePreview">${C.freeMail ? 'Hide it' : 'See the email'}</button>
       ${C.freeMail ? `<p style="margin:14px 0 6px"><b>Subject:</b> ${esc(C.freeMail.subject)}</p><iframe title="The waitlist email" sandbox="" srcdoc="${esc(C.freeMail.html)}" style="width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>` : ''}</div>
     ${done.length ? `<div class="card"><h3>Finished or cancelled</h3>${done.map(p => `<div class="free-line"><div style="min-width:0">${who(p)}<div class="mini">${p.bought ? 'Bought the next 12 weeks.' : `${p.status === 'finished' ? 'Finished' : 'Cancelled'}. Logged ${p.days_logged} day${p.days_logged === 1 ? '' : 's'}.`}</div></div>${p.status === 'cancelled' && !p.bought ? `<button class="btn-ghost btn-sm" data-act="freeAgain" data-id="${p.id}">Let them claim again</button>` : ''}</div>`).join('')}</div>` : ''}`;
 }
@@ -1459,15 +1462,16 @@ ACT.freeCancel = async el => {
   const mail = el.dataset.mail === '1';
   if (!(await freeCall('coach_free_cancel', { p_client_id: Number(el.dataset.id) }))) return;
   C.freeAsk = null;
-  let msg = 'Cancelled. The spot is open on the dashboard.';
+  let msg = 'Removed. Their spot is open again.';
   if (mail) {
-    try { const d = await freeApi({ send: true }); msg = d.preview ? 'Cancelled. This is a preview link, so no email was sent.' : d.already ? 'Cancelled. The waitlist was emailed a moment ago, so it was not sent twice.' : `Cancelled. Emailing ${d.queued} waiting.`; }
-    catch (e) { msg = 'Cancelled, but the email could not be sent. Please try again later.'; }
+    try { const d = await freeApi({ send: true }); msg = d.preview ? 'Removed. This is a preview link, so no email was sent.' : d.already ? 'Removed. The waitlist was emailed a moment ago, so it was not sent twice.' : `Removed. Emailing ${d.queued} waiting.`; }
+    catch (e) { msg = 'Removed, but the email could not be sent. Please try again later.'; }
   }
   await loadFree(); toast(msg);
 };
 ACT.freeClear = async el => { if (await freeCall('coach_basic_clear_health', { p_client_id: Number(el.dataset.id) }, 'Cleared. They can build their plan now.')) await loadFree(); };
 ACT.freeAgain = async el => { if (await freeCall('coach_free_allow_again', { p_client_id: Number(el.dataset.id) }, 'They can claim again.')) await loadFree(); };
+ACT.freeAdd = async el => { const n = Number(el.dataset.n); if (await freeCall('coach_free_settings', { p_open: null, p_limit: C.free.limit + n }, n === 1 ? '1 spot added.' : n + ' spots added.')) await loadFree(); };
 ACT.freeSave = async () => { if (await freeCall('coach_free_settings', { p_open: null, p_limit: parseInt(document.getElementById('freeLimit').value, 10) || 0 }, 'Saved.')) await loadFree(); };
 ACT.freeToggle = async () => { const open = !C.free.open; if (await freeCall('coach_free_settings', { p_open: open, p_limit: C.free.limit }, open ? 'Open. The dashboard shows the spots now.' : 'Closed.')) await loadFree(); };
 ACT.freePreview = async () => { if (C.freeMail) { C.freeMail = null; return render(); } try { C.freeMail = await freeApi({ send: false }); } catch (e) { toast('Could not load the email.'); } render(); };

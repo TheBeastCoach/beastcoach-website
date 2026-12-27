@@ -214,8 +214,9 @@ async function answer(page, over) {
 test('closed: the dashboard says nothing, /free says it is not open; the coach opens 2 spots', SKIP, async () => {
   let p = await open(null, '/dashboard'); await p.waitForTimeout(600); assert.equal(await p.locator('.free-tile:visible').count(), 0); await p.done();
   p = await open(null, '/free'); await see(p, 'Not open'); await look(p, 'free-closed'); await p.done();
-  p = await open('coach', '/coach', 'aal2'); await act(p, 'coachPage', '[data-p="free"]'); await see(p, 'How many spots in total'); await look(p, 'coach-empty');
+  p = await open('coach', '/coach#free', 'aal2'); await see(p, 'Add 10 spots'); await look(p, 'coach-empty');
   await p.fill('#freeLimit', '2'); await act(p, 'freeSave'); await see(p, 'Saved.'); await act(p, 'freeToggle'); await see(p, 'Close the spots');
+  await act(p, 'freeAdd', '[data-n="10"]'); await see(p, '10 spots added.'); assert.equal(await p.inputValue('#freeLimit'), '12'); await p.fill('#freeLimit', '2'); await act(p, 'freeSave'); await p.waitForFunction(() => document.querySelector('.free-nums .c-amber').textContent === '2');
   await act(p, 'freePreview'); await p.waitForSelector('iframe[title="The waitlist email"]'); await look(p, 'coach-email'); await p.done();
 });
 
