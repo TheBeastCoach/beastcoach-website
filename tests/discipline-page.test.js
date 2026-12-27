@@ -60,9 +60,12 @@ test('step one runs like the real one: a new habit each day, the old ones stay, 
   await list.first().click(); await page.click('#t1-go');
   for (const d of [2, 3]) {
     assert.equal(await page.textContent('#t1-day'), 'Day ' + d);
-    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), 0, 'a new day starts unticked');
+    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d - 1, 'earlier days stay ticked');
     await pick(d); assert.equal(await list.count(), d);
-    for (let i = 0; i < d; i++) { assert.equal(await page.locator('#t1-go').isVisible(), false); await list.nth(i).click(); }
+    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d - 1, 'and still are after picking');
+    assert.equal(await page.locator('#t1-go').isVisible(), false);
+    await list.last().click(); // one tap, only the new one
+    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d);
     assert.equal(await on(), d); await page.click('#t1-go');
   }
   await page.waitForFunction(() => document.querySelectorAll('.t1-d .on').length === 30);

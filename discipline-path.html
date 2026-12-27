@@ -101,6 +101,8 @@ html{scroll-behavior:smooth}
 .t1-o{display:grid;gap:8px}
 .t1-o button::after{content:"+";margin-left:auto;font:500 26px/1 var(--body);color:var(--lime)}
 .t1-l button::before{content:"";flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:9px;border:2px solid var(--lime)}
+.t1-l button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.t1-l button[data-day]::after{content:attr(data-day);margin-left:auto;flex:none;font:600 14px/1 var(--body);color:var(--muted)}
 .t1-l button[aria-checked="true"]{border-color:var(--lime);background:var(--ground)}
 .t1-l button[aria-checked="true"]::before{background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0C0A' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 L10.5 17 L18 8'/%3E%3C/svg%3E") center/19px no-repeat}
 .t1-m{margin:16px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}.t1-m b{color:var(--ink)}
@@ -399,7 +401,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
       b.after($('wa'));
     });
   });
-  // Step one, the way it works inside: one new habit a day, and the earlier ones stay on the list. Nothing is saved.
+  // Step one: one new habit a day. What they have already ticked stays ticked, so it never looks like it was lost. Nothing is saved.
   var DAYS = [
     { q: 'Pick one for today', o: [
       ['Charge my phone outside the bedroom', 'You sleep better, and your morning starts with you instead of a screen.'],
@@ -424,11 +426,13 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     var picked = mine.length > day, all = picked && mine.every(function (h) { return h.done; }), last = day === DAYS.length - 1;
     $('t1-day').textContent = 'Day ' + (day + 1); $('t1-of').textContent = 'of 30';
     paint(day + (all ? 1 : 0));
-    $('t1-lq').hidden = !mine.length; $('t1-lq').textContent = all ? 'All done' : 'Tap each one when it\'s done';
+    $('t1-lq').hidden = !mine.length; $('t1-lq').textContent = all ? 'All done' : picked ? 'Tap it when it\'s done' : 'Done so far';
     $('t1-l').innerHTML = '';
     mine.forEach(function (h, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(h.done)); b.textContent = h.t;
+      // Earlier days stay ticked. Only today's can be changed.
+      if (i < day) { b.disabled = true; b.dataset.day = 'Day ' + (i + 1); }
       b.addEventListener('click', function () { h.done = !h.done; draw(); $('t1-l').children[i].focus({ preventScroll: true }); });
       $('t1-l').appendChild(b);
     });
@@ -440,7 +444,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
       $('t1-o').appendChild(b);
     });
     $('t1-m').hidden = !picked;
-    if (picked) $('t1-m').innerHTML = all ? ['<b>That\'s one.</b> You said you\'d do it, and you did.', '<b>Two days in a row.</b> Yesterday\'s one was easier today, wasn\'t it?', '<b>Three small things.</b> None of them was hard on the day you added it. That\'s the whole idea.'][day] : '';
+    if (picked) $('t1-m').innerHTML = all ? ['<b>That\'s one.</b> You said you\'d do it, and you did.', '<b>Two days in a row.</b> The first one stays on your list, and you\'ve added another.', '<b>Three small things.</b> None of them was hard on the day you added it. That\'s the whole idea.'][day] : '';
     if (picked && !all) $('t1-m').textContent = mine[day].why;
     $('t1-go').hidden = !all; $('t1-go').textContent = last ? 'Show me day 30' : 'Go to day ' + (day + 2);
     $('t1-x').hidden = !picked || all; $('t1-x').textContent = 'Pick a different one';
@@ -461,7 +465,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
   $('t1-go').addEventListener('click', function () {
     if (ended) { document.querySelector('.path').closest('section').scrollIntoView(); return; }
     if (day === DAYS.length - 1) { finish(); top(); return; }
-    day++; mine.forEach(function (h) { h.done = false; }); draw(); top();
+    day++; draw(); top();
   });
   $('t1-x').addEventListener('click', function () {
     if (ended) { clearTimeout(timer); ended = false; day = 0; mine = []; draw(); top(); return; }
