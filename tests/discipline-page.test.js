@@ -47,16 +47,29 @@ test('each answer names a step that is really on the page', SKIP, async () => {
   assert.deepEqual(page.errors, []);
 });
 
-test('step one: pick a habit, tick day one, change your mind', SKIP, async () => {
+test('step one runs like the real one: a new habit each day, the old ones stay, then day 30', SKIP, async () => {
   const page = await open(390);
-  assert.ok(await page.locator('#t1-go').isDisabled());
-  await page.click('.t1-h button:nth-child(3)'); await page.click('#t1-go');
-  assert.equal(await page.locator('.t1-d .on').count(), 1);
-  assert.equal(await page.locator('#t1-go').isVisible(), false);
-  assert.match(await page.textContent('#t1-m'), /day one/);
-  await page.click('.t1-h button:nth-child(1)');
-  assert.equal(await page.locator('.t1-d .on').count(), 0);
-  assert.ok(await page.locator('#t1-go').isVisible());
+  const on = () => page.locator('.t1-d .on').count(), list = page.locator('#t1-l button'), pick = n => page.click('#t1-o button:nth-child(' + n + ')');
+  assert.equal(await page.locator('#t1-o button').count(), 4);
+  await pick(2);
+  assert.equal(await page.locator('#t1-go').isVisible(), false, 'nothing to press until it is ticked');
+  await page.click('#t1-x'); await pick(1);
+  assert.match(await list.first().textContent(), /phone outside the bedroom/, 'they can change their mind');
+  await list.first().click(); assert.equal(await on(), 1);
+  await list.first().click(); assert.equal(await on(), 0, 'and untick it');
+  await list.first().click(); await page.click('#t1-go');
+  for (const d of [2, 3]) {
+    assert.equal(await page.textContent('#t1-day'), 'Day ' + d);
+    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), 0, 'a new day starts unticked');
+    await pick(d); assert.equal(await list.count(), d);
+    for (let i = 0; i < d; i++) { assert.equal(await page.locator('#t1-go').isVisible(), false); await list.nth(i).click(); }
+    assert.equal(await on(), d); await page.click('#t1-go');
+  }
+  await page.waitForFunction(() => document.querySelectorAll('.t1-d .on').length === 30);
+  assert.equal(await page.textContent('#t1-day'), 'Day 30');
+  await page.waitForTimeout(100); await page.click('#t1-x');
+  assert.equal(await page.textContent('#t1-day'), 'Day 1'); assert.equal(await on(), 0); assert.equal(await list.count(), 0);
+  assert.deepEqual(page.errors, []);
 });
 
 test('checkout opens, and says so when it does not', SKIP, async () => {

@@ -89,15 +89,23 @@ html{scroll-behavior:smooth}
 .kg .now{border-color:var(--lime)}.kg .now .disp{color:var(--lime)}
 .story p{margin:0 0 16px;font-size:19px;line-height:1.6;color:var(--ink-soft)}.story p b{color:var(--ink)}
 /* step one, live */
-.t1{margin-top:24px;border:1px solid var(--line-strong);border-radius:26px;padding:20px;background:var(--surface)}
-.t1-h{display:flex;flex-wrap:wrap;gap:10px}
-.t1-h button{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-raised);color:var(--ink);font:600 16px/1 var(--body);cursor:pointer}
-.t1-h button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
-.t1-d{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:22px 0}
-.t1-d i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line-strong);box-sizing:border-box;transition:background .3s,transform .3s}
-.t1-d i.on{background:var(--lime);border-color:var(--lime);transform:scale(1.12)}.t1-d i.next{border-color:var(--lime)}
-.t1 .cta:disabled{background:var(--surface-raised);border-color:var(--line-strong);color:var(--muted);opacity:1}
-.t1-m{margin:16px 0 0;font-size:18px;line-height:1.5;color:var(--ink)}
+.t1{margin-top:24px;border:1px solid var(--line-strong);border-radius:26px;padding:20px 16px;background:var(--surface);scroll-margin-top:80px}
+.t1-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.t1-top .disp{font-size:44px;color:var(--lime)}.t1-top span{font-size:15px;color:var(--muted)}
+.t1-d{display:grid;grid-template-columns:repeat(15,1fr);gap:5px;margin:14px 0 20px}
+.t1-d i{aspect-ratio:1;border-radius:50%;border:2px solid var(--line-strong);box-sizing:border-box;transition:background .25s,border-color .25s,transform .25s}
+.t1-d i.now{border-color:var(--lime)}.t1-d i.on{background:var(--lime);border-color:var(--lime);transform:scale(1.1)}
+.t1-q{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.35;color:var(--ink)}
+.t1-l{display:grid;gap:8px}.t1-l:not(:empty)+*{margin-top:18px}
+.t1-l button,.t1-o button{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:58px;padding:12px 14px;border-radius:18px;border:1px solid var(--line-strong);background:var(--surface-raised);color:var(--ink);font:600 17px/1.35 var(--body);text-align:left;cursor:pointer}
+.t1-o{display:grid;gap:8px}
+.t1-o button::after{content:"+";margin-left:auto;font:500 26px/1 var(--body);color:var(--lime)}
+.t1-l button::before{content:"";flex:none;width:28px;height:28px;box-sizing:border-box;border-radius:9px;border:2px solid var(--lime)}
+.t1-l button[aria-checked="true"]{border-color:var(--lime);background:var(--ground)}
+.t1-l button[aria-checked="true"]::before{background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0C0A' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 L10.5 17 L18 8'/%3E%3C/svg%3E") center/19px no-repeat}
+.t1-m{margin:16px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}.t1-m b{color:var(--ink)}
+.t1 .cta{margin-top:16px}
+.t1-x{display:block;min-height:44px;margin:6px auto 0;padding:0 12px;border:0;background:none;color:var(--lime);font:700 15px/1.3 var(--body);cursor:pointer}
 /* the path */
 .path{position:relative;margin-top:28px}
 .path::before{content:"";position:absolute;left:25px;top:28px;bottom:28px;width:2px;background:var(--line-strong)}
@@ -232,13 +240,18 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <!-- step one, for real -->
 <section class="ds alt" id="try"><div class="dw">
 <h2 class="disp">Try step one. It's this small.</h2>
-<p class="lead">Pick one thing you could do today, even on a bad day.</p>
-<div class="t1">
-<div class="t1-h" role="group" aria-label="Pick one small habit"><button type="button" aria-pressed="false">Make my bed</button><button type="button" aria-pressed="false">Glass of water first</button><button type="button" aria-pressed="false">10 minute walk</button><button type="button" aria-pressed="false">Bed by 9:30</button></div>
+<p class="lead">One new thing a day, and you keep the ones you've got. Here are your first three days.</p>
+<div class="t1" id="t1">
+<div class="t1-top"><p class="disp" id="t1-day">Day 1</p><span id="t1-of">of 30</span></div>
 <div class="t1-d" id="t1-d" role="img" aria-label="30 days, none done yet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<button type="button" class="cta" id="t1-go" disabled>Pick one first</button>
+<p class="t1-q" id="t1-lq" hidden></p>
+<div class="t1-l" id="t1-l" role="group" aria-label="Your habits"></div>
+<div id="t1-pick"><p class="t1-q" id="t1-q"></p><div class="t1-o" id="t1-o" role="group" aria-label="Pick one"></div></div>
 <p class="t1-m" id="t1-m" role="status" hidden></p>
+<button type="button" class="cta" id="t1-go" hidden></button>
+<button type="button" class="t1-x" id="t1-x" hidden></button>
 </div>
+<p class="small">Just a taste. Nothing here is saved.</p>
 </div></section>
 
 <!-- the path -->
@@ -386,23 +399,75 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
       b.after($('wa'));
     });
   });
-  // Step one: pick a habit, tick day one. Nothing is saved.
-  var hs = [].slice.call(document.querySelectorAll('.t1-h button')), go = $('t1-go'), d = $('t1-d'), m = $('t1-m'), pick = '';
-  hs.forEach(function (b) {
-    b.addEventListener('click', function () {
-      pick = b.textContent;
-      hs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      d.children[0].className = 'next'; d.setAttribute('aria-label', '30 days, none done yet');
-      go.disabled = false; go.hidden = false; go.textContent = 'I did it'; m.hidden = false;
-      m.textContent = 'Go and do it, then come back and tap the button. Or tap it now to see how it feels.';
+  // Step one, the way it works inside: one new habit a day, and the earlier ones stay on the list. Nothing is saved.
+  var DAYS = [
+    { q: 'Pick one for today', o: [
+      ['Charge my phone outside the bedroom', 'You sleep better, and your morning starts with you instead of a screen.'],
+      ['No snooze tomorrow', 'It means the first promise of the day is one you kept.'],
+      ['Put my shoes by the front door', 'You don\'t have to go anywhere. You\'ve just made it easier to.'],
+      ['Water before coffee', 'It takes ten seconds, and it goes on top of something you already do.']] },
+    { q: 'Now add one for food', o: [
+      ['Eat one meal at the table, no screen', 'You notice when you\'ve had enough. It\'s hard to notice in front of the TV.'],
+      ['Walk for 5 minutes after dinner', 'It gets you out of the kitchen at the time it\'s hardest to leave it.'],
+      ['Take the delivery apps off my home screen', 'You can still order. You just have to mean it.'],
+      ['Cook a bit extra for tomorrow', 'Tomorrow, when you\'re tired, dinner is already sorted.']] },
+    { q: 'And one for your head', o: [
+      ['Unfollow an account that makes me feel worse about my body', 'You\'d never let a friend talk to you like that every morning.'],
+      ['Say "I choose to", not "I have to"', 'Same walk, same dinner. It just stops being a punishment.'],
+      ['Write down one thing I did well', 'You already keep a list of what went wrong. This is the other one.'],
+      ['Do one thing tomorrow me will thank me for', 'It can be as small as washing the pan tonight.']] }
+  ];
+  var day = 0, mine = [], ended = false, timer = null;
+  var dots = [].slice.call($('t1-d').children);
+  function paint(n) { dots.forEach(function (x, i) { x.className = i < n ? 'on' : i === n && !ended ? 'now' : ''; }); $('t1-d').setAttribute('aria-label', '30 days, ' + (n || 'none') + ' done'); }
+  function draw() {
+    var picked = mine.length > day, all = picked && mine.every(function (h) { return h.done; }), last = day === DAYS.length - 1;
+    $('t1-day').textContent = 'Day ' + (day + 1); $('t1-of').textContent = 'of 30';
+    paint(day + (all ? 1 : 0));
+    $('t1-lq').hidden = !mine.length; $('t1-lq').textContent = all ? 'All done' : 'Tap each one when it\'s done';
+    $('t1-l').innerHTML = '';
+    mine.forEach(function (h, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(h.done)); b.textContent = h.t;
+      b.addEventListener('click', function () { h.done = !h.done; draw(); $('t1-l').children[i].focus({ preventScroll: true }); });
+      $('t1-l').appendChild(b);
     });
+    $('t1-pick').hidden = picked; $('t1-q').textContent = DAYS[day].q; $('t1-o').innerHTML = '';
+    if (!picked) DAYS[day].o.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = o[0];
+      b.addEventListener('click', function () { mine.push({ t: o[0], why: o[1], done: false }); draw(); $('t1-l').lastChild.focus({ preventScroll: true }); });
+      $('t1-o').appendChild(b);
+    });
+    $('t1-m').hidden = !picked;
+    if (picked) $('t1-m').innerHTML = all ? ['<b>That\'s one.</b> You said you\'d do it, and you did.', '<b>Two days in a row.</b> Yesterday\'s one was easier today, wasn\'t it?', '<b>Three small things.</b> None of them was hard on the day you added it. That\'s the whole idea.'][day] : '';
+    if (picked && !all) $('t1-m').textContent = mine[day].why;
+    $('t1-go').hidden = !all; $('t1-go').textContent = last ? 'Show me day 30' : 'Go to day ' + (day + 2);
+    $('t1-x').hidden = !picked || all; $('t1-x').textContent = 'Pick a different one';
+  }
+  function top() { var y = $('t1').getBoundingClientRect().top; if (y < 70 || y > innerHeight / 2) window.scrollTo(0, y + window.scrollY - 80); }
+  function finish() {
+    ended = true;
+    $('t1-lq').hidden = true; $('t1-l').innerHTML = ''; $('t1-pick').hidden = true; $('t1-m').hidden = true; $('t1-go').hidden = true; $('t1-x').hidden = true;
+    var n = 3, end = function () {
+      $('t1-m').hidden = false;
+      $('t1-m').innerHTML = '<b>Thirty days, one small thing at a time.</b> You\'re not hoping you can follow through any more. You\'ve watched yourself do it. That\'s what the other seven steps are built on.';
+      $('t1-go').hidden = false; $('t1-go').textContent = 'See all eight steps';
+      $('t1-x').hidden = false; $('t1-x').textContent = 'Start again';
+    };
+    var step = function () { n++; paint(n); $('t1-day').textContent = 'Day ' + n; if (n < 30) timer = setTimeout(step, 45); else end(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { n = 29; } step();
+  }
+  $('t1-go').addEventListener('click', function () {
+    if (ended) { document.querySelector('.path').closest('section').scrollIntoView(); return; }
+    if (day === DAYS.length - 1) { finish(); top(); return; }
+    day++; mine.forEach(function (h) { h.done = false; }); draw(); top();
   });
-  go.addEventListener('click', function () {
-    if (!pick) return;
-    d.children[0].className = 'on'; d.children[1].className = 'next'; d.setAttribute('aria-label', '30 days, day one done');
-    go.hidden = true;
-    m.innerHTML = '<b>That\'s day one.</b> You said you would, and you did. Inside, you add one more small habit each day. After 30 days you\'re not hoping you can follow through. You\'ve watched yourself do it.';
+  $('t1-x').addEventListener('click', function () {
+    if (ended) { clearTimeout(timer); ended = false; day = 0; mine = []; draw(); top(); return; }
+    mine.pop(); draw(); $('t1-o').firstChild.focus({ preventScroll: true });
   });
+  draw();
   // The buy bar shows once they are past the opening, and hides while the price is on screen.
   var bar = document.querySelector('.bar'), hero = document.querySelector('.dh'), buy = $('buy');
   function place() { var r = buy.getBoundingClientRect(); bar.classList.toggle('away', hero.getBoundingClientRect().bottom > 80 || (r.top < innerHeight - 80 && r.bottom > 80)); }
