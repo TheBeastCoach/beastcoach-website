@@ -94,6 +94,28 @@ ol{margin:12px 0 0;padding-left:20px;font-size:17px;line-height:1.5}
 .test button.f{background:var(--on-accent);color:var(--ink)}
 @media(max-width:350px){.pick.top{font-size:28px}.test{font-size:14px}.test button{padding:0 11px}.own{flex-direction:column}.own input{flex:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.stops{list-style:none;margin:26px 0 0;padding:0;position:relative}
+.stops::before{content:"";position:absolute;left:15px;top:16px;bottom:40px;width:4px;border-radius:4px;background:linear-gradient(#C6F432,#FFC21F 60%,#FF8A2A)}
+.stops li{position:relative;padding:0 0 24px 52px}
+.stops li::before{content:"";position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--ground);border:4px solid var(--lime)}
+.stops li.last::before{border-color:var(--orange)}.stops h2{font-size:29px}.stops p{font-size:16px;margin-top:5px}
+.three{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:22px}.three h3{font-size:20px}.three p{margin-top:4px}
+.more{justify-self:start}
+.line{display:grid;grid-template-columns:112px 1fr 44px;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:60px;padding:6px 0}
+.line:last-of-type{border-bottom:1px solid var(--line)}
+.line b{color:var(--ink);font-weight:600;font-size:17px;line-height:1.3}.line.new b{color:var(--lime)}
+.line button{width:44px;height:44px;border:0;background:none;color:var(--ink-soft);font-size:26px;line-height:1;border-radius:50%}
+input[type=time]{font:600 17px var(--body);min-height:46px;width:100%;background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;padding:0 8px;color-scheme:dark;-webkit-appearance:none;appearance:none}input[type=time]::-webkit-calendar-picker-indicator{display:none}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding:14px 0;font-size:18px;font-weight:600;color:var(--ink)}.ask input{width:140px;flex:none}
+.clock{font:800 104px/1 var(--display);color:var(--ink);margin:26px 0 0;font-variant-numeric:tabular-nums}
+.chat{display:grid;gap:10px;margin-top:22px}.chat p{max-width:84%;padding:12px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);justify-self:start}.chat p.me{justify-self:end;background:var(--lime);border-color:var(--lime);color:var(--on-accent)}
+.wk{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:62px 1fr;gap:12px;font-size:17px;color:var(--ink-soft);line-height:1.4}.wk b{color:var(--ink)}
+.pick.many[aria-pressed=true]::after{content:"Yes"}
+.sheet h2{margin-top:34px;padding-top:22px;border-top:3px solid var(--lime)}.sheet p{margin-top:9px;color:var(--ink)}
+textarea{width:100%;min-height:110px;font:500 18px/1.45 var(--body);background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:14px;padding:14px 16px;resize:vertical}textarea:focus{outline:2px solid var(--lime)}textarea::placeholder{color:var(--muted);opacity:1}
+@media(max-width:350px){.line{grid-template-columns:106px 1fr 44px;gap:8px}.clock{font-size:84px}}
+@media print{.test,header,button{display:none!important}body,html{background:#fff}h1,h2,p,.sheet p,b{color:#111!important}}
 </style>
 </head>
 <body>
@@ -103,30 +125,10 @@ ol{margin:12px 0 0;padding-left:20px;font-size:17px;line-height:1.5}
 <script>
 /* A playable preview of the redesigned Discipline Path. Nothing here is saved to an account and no AI is called. */
 const THEMES = [
-  { say: 'I keep my word', to: 1, intro: "Three days of small promises. They're so small you can't lose. Keep them and you start believing yourself again.",
-    why: "I didn't trust myself after 23 years of starting and stopping. Keeping one tiny promise a day is how I got that back.",
-    days: [
-      [['Make your bed', "Do it now if you haven't. It takes two minutes."], ['Clear the kitchen bench before bed', ''], ['Drink a glass of water before coffee', '']],
-      [['Lay out tomorrow\'s clothes tonight', 'One less decision in the morning.'], ['Get up on the first alarm', ''], ['Reply to one message you\'ve been putting off', '']],
-      [['Finish one thing you started', 'Something small that\'s been sitting there.'], ['Tidy your car or your bag', ''], ['Do the boring job first', '']]] },
-  { say: 'I look after my body', to: 4, intro: "Three days on food and moving. No diet, no gym. You're just someone who looks after themselves now.",
-    why: "I started with whole foods. Nothing tracked, nothing banned. It was enough to get going.",
-    days: [
-      [['Walk 10 minutes after your biggest meal', 'Around the block counts.'], ['Drink a glass of water before each meal', ''], ['Take the stairs all day', '']],
-      [['Have protein at breakfast', 'Eggs, Greek yoghurt, or last night\'s chicken.'], ['Swap one sugary drink for a zero one', ''], ['Eat one meal at the table, no screen', '']],
-      [['Cook extra protein for tomorrow', 'Tomorrow\'s lunch is sorted before you\'re hungry.'], ['Walk while you\'re on a phone call', ''], ['Put a protein snack in your bag', '']]] },
-  { say: 'I own my evenings', to: 7, intro: "Three nights. Most bad choices happen when you're tired, so we fix the part of the day where it falls over.",
-    tip: "Tired and hungry at 10 pm is a hard fight to win. A closed kitchen and an early night mean you don't have to have it.",
-    days: [
-      [['Charge your phone outside the bedroom', 'Pick the spot now, before tonight.'], ['Screens off 45 minutes before bed', ''], ['Read five pages before sleep', '']],
-      [['Close the kitchen after dinner', 'Lights off, bench wiped, done for the night.'], ['Finish dinner two hours before bed', ''], ['No caffeine after 2 pm', '']],
-      [['Pick your bedtime and be in bed for it', 'A time you can keep on a normal week.'], ['Dim the lights after 8 pm', ''], ['Write tomorrow\'s top three jobs', '']]] },
-  { say: 'I back myself', to: 10, intro: "Three days on how you talk to yourself. You'd never speak to a mate the way you speak to you.",
-    why: "Don't say I can't do it. Say I have not done it yet.",
-    days: [
-      [['Say "I haven\'t yet" instead of "I can\'t"', 'Catch yourself once today. That\'s all.'], ['Write down one thing you did well', ''], ['Say "I choose to" instead of "I have to"', '']],
-      [['Unfollow one account that makes you feel worse', 'Thirty seconds. Do it now.'], ['Say no to one thing you\'d normally agree to', ''], ['Tell someone what you\'re working on', '']],
-      [['Ask "what would the person I\'m becoming do?"', 'Once, before one real decision today.'], ['Do one thing tomorrow-you will thank you for', ''], ['Say out loud one thing you\'re proud of', '']]] }
+{"say":"I keep my word","to":1,"intro":"Three days of small promises. They're so small you can't lose. Keep them and you start believing yourself again.","why":"I didn't trust myself after 23 years of starting and stopping. Keeping one tiny promise a day is how I got that back.","days":[[["Make your bed","Do it now if you haven't. It takes two minutes."],["Clear the kitchen bench before bed","You wake up to a clean start."],["Drink a glass of water before coffee",""],["Never hit snooze",""],["Write tomorrow's top three jobs",""]],[["Plan tomorrow in two minutes","I'll build the day with you. You just change what doesn't fit.","plan"],["Lay out tomorrow's clothes tonight","One less decision in the morning."],["Get up on the first alarm",""],["Reply to one message you've been putting off",""]],[["Finish one thing you started","Something small that's been sitting there.","timer20"],["Tidy your car or your bag","Ten minutes, bag it, bin it."],["Do the boring job first",""],["Clear one surface at home",""],["Throw out what's expired in the pantry",""]]]},
+{"say":"I look after my body","to":4,"intro":"Three days on food and moving. No diet, no gym. You're just someone who looks after themselves now.","why":"I started with whole foods. Nothing tracked, nothing banned. It was enough to get going.","days":[[["Walk 10 minutes after your biggest meal","Around the block counts.","timer10"],["Drink a glass of water before each meal","The easiest one on the list."],["Take the stairs all day",""],["Park at the far end of the car park",""],["Do five push-ups with your shoes on",""]],[["Have protein at breakfast","Not sure what? Beast AI has a few ideas.","breakfast"],["Swap one sugary drink for a zero one","Cola to cola zero counts."],["Eat one meal at the table, no screen",""],["Swap an afternoon sugary snack for a protein one",""],["Weigh your cooking oil once",""]],[["Cook extra protein for tomorrow","Tomorrow's lunch is sorted before you're hungry.","batch"],["Walk while you're on a phone call","You were going to talk anyway."],["Put a protein snack in your bag",""],["Write a shopping list before you shop",""],["Stop at 80% full, wait 10 minutes",""]]]},
+{"say":"I own my evenings","to":7,"intro":"Three nights. Most bad choices happen when you're tired, so we fix the part of the day where it falls over.","tip":"Tired and hungry at 10 pm is a hard fight to win. A closed kitchen and an early night mean you don't have to have it.","days":[[["Charge your phone outside the bedroom","Pick the spot now, before tonight.","charge"],["Screens off 45 minutes before bed","Set an alarm for it now."],["Read five pages before sleep",""],["Clear your kitchen bench before bed",""],["Stretch for 5 minutes before bed",""]],[["Close the kitchen after dinner","We'll pick your closing time and put it in your day.","close"],["Finish dinner two hours before bed","You sleep better on an emptier stomach."],["No caffeine after 2 pm",""],["Skip alcohol tonight, find another treat",""],["Prep tomorrow's clothes",""]],[["Set a bedtime and keep it tonight","Tell me when you get up and I'll work it back.","sleep"],["Dim the lights after 8 pm","Tell the house it's winding down."],["Write tomorrow's top three jobs",""],["Keep the bedroom a bit cooler",""],["White noise instead of TV",""]]]},
+{"say":"I back myself","to":10,"intro":"Three days on how you talk to yourself. You'd never speak to a mate the way you speak to you.","why":"Don't say I can't do it. Say I have not done it yet.","days":[[["Say \"I haven't yet\" instead of \"I can't\"","Catch yourself once today. That's all.","swap"],["Write down one thing you did well","One line on your phone is fine."],["Say \"I choose to\" instead of \"I have to\"",""],["Speak to yourself like someone you respect",""],["Give one genuine compliment",""]],[["Unfollow one account that makes you feel worse","Thirty seconds. Do it now."],["Say no to one thing you'd normally agree to","You don't owe anyone a reason."],["Tell someone what you're working on",""],["Set one boundary out loud",""],["Keep a promise nobody else knows about",""]],[["Write down who you're becoming","One line. You'll read it again on day 30.","future"],["Do one thing tomorrow-you will thank you for","Pack the bag, fill the bottle, book the thing."],["Say out loud one thing you're proud of",""],["Forgive one small thing",""],["Do it badly instead of skipping it",""]]]}
 ];
 // Rooms: one instruction at a time. "clear" gives the same three answers, "set" gives a real choice.
 const clear = (h, d, mine) => ({ t: 'clear', h, d, mine }), set = (h, d, o) => ({ t: 'set', h, d, o });
@@ -163,120 +165,263 @@ const ROOMS = [
     set('Leave one thing out.', 'Out, not packed away. You should see it when you walk past.', ['Shoes', 'A mat', 'Dumbbells or bands']),
     { t: 'set', h: 'Use it once. Right now.', d: 'So it counts.', o: ['Five push-ups', 'Ten squats', 'A two minute stretch'] }] }
 ];
-const CH = [
-  { d: '1 to 12', h: 'Who you are', p: 'Four themes, three days each. One small promise a day. You keep the ones that stick.' },
-  { d: '13 to 18', h: 'Your home', p: 'One room a day. I tell you what to do, you do it, the room lights up.' },
-  { d: '19 to 21', h: 'Other people', p: 'Friends, family, work. One situation a day. You pick your words, then say them out loud before you need them.' },
-  { d: '22 to 24', h: 'Your week', p: 'Day one, sleep and walks. Day two, Beast AI builds your meals. Day three, it builds your training.' },
-  { d: '25 to 26', h: 'Your bad day', p: 'You write your rule for when it goes wrong, and get your first meal back on track ready in the freezer.' },
-  { d: '27 to 30', h: 'Run it', p: 'Four days living the whole thing. On day 30 you get your system on one page.' }
+const SC = [
+["friend","Drinks or dinner out with a friend","A friend invites you out. Not your closest friend, and things tend to get big and late.",[["straight","Straight up","Hey, before we go out I want to tell you something. I'm changing things for the long term, and it's for my health. I really want to stay your friend, so I wanted you to hear it from me first. On the night, if I say no to a drink, please just take it as no.",["If they push, say: \"I'm good, thanks. I told you this matters to me.\"","If they keep pushing, tell them you are heading home, and do it","Keep a soda and lime in your hand so nobody tops you up","Eat a proper meal before you go"]],["light","Keep it light","Heads up, I'm doing a 30 day challenge, so I'll be on soda and lime. I'm still keen for the night though. Where are we heading?",["Order a soda and lime first, before anyone offers","If they push, smile and say: \"Not tonight\"","Decide when you will leave and stick to it","Eat a proper meal before you go"]],["plan","Change the plan","I'd love to catch up. I'm not drinking for a while, so how about a late breakfast or a walk instead? If it has to be the pub, I'll come for a couple of hours and stick to soda.",["Suggest the place and the time yourself","If it has to be the pub, set a leaving time and stick to it","Look at the menu before you go","Have one line ready: \"I'm good, thanks\""]],["none","No conversation","I will not say anything beforehand. I will handle it on the night.",["Have one line ready: \"I'm good, thanks\"","Set your drink limit before you arrive","Alternate every drink with water","Decide when you will leave and stick to it","Eat a proper meal before you go"]]]],
+["family","Family or someone close","Food is love here, and saying no can feel like turning them down. A family meal is coming up.",[["host","Tell the host privately","Before Sunday I wanted to tell you something. I'm working on my health and it's going well. Please don't think it's rude, but I'll be having smaller portions, and I'm hoping you'll be supportive of my health.",["Take a small portion and say you loved it","When they offer seconds, say: \"It was great, I'm full, thank you\"","Pick the one or two things you actually want","Plan a walk with someone after the meal"]],["warm","Warm and brief","I can't wait for Sunday. I'm eating a bit differently at the moment, so please don't think I'm rude, but I'm going to love it anyway.",["Take a small portion and say you loved it","Pick the one or two things you actually want","Eat slowly and stop when comfortably full"]],["bring","Offer to bring something","Would it be okay if I brought a dish on Sunday? Only if it's not a bother. I'm eating a little differently these days and I'd love you to try it.",["Only bring a dish if they say yes. If it is a no, leave it at that","Take a small portion of the rest and say you loved it","Eat slowly and stop when comfortably full"]],["none","No conversation","I will not say anything beforehand. I will handle it on the day.",["Pick the one or two things you actually want","Take a small portion and say you loved it","Eat slowly and stop when comfortably full","Keep it short and change the subject if they comment"]]]],
+["best","Your best friend","They will probably understand. Let them help.",[["full","The full story","I need to tell you something before we catch up. I'm changing how I live, for the long term, for my health, and it matters a lot to me. I'd like your help. If I'm drifting, a quiet nudge from you is all I need, and please don't push a second round.",["Agree a signal for when you want to leave","Tell them what helps: a quiet nudge, not a lecture","Check in with them the next day on how it went"]],["short","Short and honest","I'm working on my health at the moment, so I'm doing things a bit differently when we go out. Can you back me up?",["Pick a place with options you like","Eat a proper meal before you go","Check in with them the next day on how it went"]],["plan","Change the plan","I want to see you more, just not always over food and drinks. Can we do a walk, the gym or a coffee?",["Suggest the walk or the session yourself","Put the plan in the calendar","Pick a place with options you like"]],["none","Not ready to tell them","I am not ready to tell them yet.",["Have one line ready: \"I'm good, thanks\"","Eat a proper meal before you go","Set your drink limit before you arrive"]]]],
+["doughnuts","Work: doughnuts in the kitchen","There is always something sweet on the bench.",[["tell","Tell a colleague","I'm working on my eating at the moment, so I'll skip the doughnuts. Don't take it personally, and no need to save me one.",["Eat your planned breakfast or snack first","Keep a protein snack in your desk","Have one line ready: \"I'm good, thanks\""]],["ask","Ask for a change","Could we add some fruit or yoghurt to morning tea? I'd love an option I can have.",["Bring a bag of fruit in yourself","Eat your planned breakfast or snack first","Follow up with whoever organises it in a week"]],["casual","Say it when offered","Not today, thanks. I'm good.",["Decide now if you will have one, and when. A planned one is not a slip","Keep a protein snack in your desk","Drink water or walk for 5 minutes before you reach for one"]],["none","No conversation","I will not say anything. I will handle it myself.",["Skip the kitchen at the usual times","Eat your planned breakfast or snack first","Keep a protein snack in your desk","Drink water or walk for 5 minutes before you reach for one"]]]],
+["conference","Work: a conference or trip","Long days, buffets, and no kitchen of your own.",[["organiser","Ask the organiser","Hi, I'm attending the conference and I'm watching what I eat. Could you tell me what the meals will be, and whether there is a protein or vegetable option?",["Check the menu and schedule before you go","Fill half your plate with veg and protein first","Pack protein bars, nuts and a water bottle"]],["team","Tell your colleagues","On this trip I'm keeping an eye on what I eat and drink. I'm in for the dinners, I'll just skip the late drinks. Don't let me stop you.",["Eat before the evening event","Set a drink limit before the dinner","Plan your first meal back home"]],["walk","Invite someone to walk","I'm going to walk between sessions to get my steps in. Want to join me?",["Walk between sessions","Pack protein bars, nuts and a water bottle","Set a drink limit before the dinner"]],["none","No conversation","I will not say anything. I will handle it myself.",["Check the menu and schedule before you go","Pack protein bars, nuts and a water bottle","Eat before the evening event","Set a drink limit before the dinner","Fill half your plate with veg and protein first","Plan your first meal back home"]]]],
+["partner","Your partner at home","This is probably the hardest conversation, because you live together and share food every day. Make it a really good, honest one.",[["join","Ask them to join you","I need to have an honest conversation with you, and it's an important one. I'm changing how I eat and live, for the long term, for my health. This isn't about you or your cooking. I'm asking for more than support. I'd love you to do this with me: a walk after dinner, one meal a week we both love, and planning the shopping together. If that's too much, tell me what you can do.",["Choose a calm moment, not at the table","Plan the weekly shop and meals together on Sunday","Walk together after dinner","Plan one meal a week you both love","Check in with each other after a week"]],["support","Ask them to support you","I need to have an honest conversation with you. I'm changing how I eat and live, for the long term, for my health. This isn't about you or your cooking, and I'm not asking you to change what you eat. What would really help is that you back me up: no comments on my plate, and keeping the treats on your own shelf. It means a lot to me.",["Choose a calm moment, not at the table","Put their treats on their own shelf","If they comment, say calmly that it is not helping","Check in with them after a week on how it is going"]],["understand","Ask them to understand","I need to tell you something, and I'd like you to hear all of it. I'm changing how I eat and live, for the long term, for my health. I'm not asking you to do anything differently. I just want you to understand what I'm doing and why, so when I take a smaller portion or pass on takeaway, you know it's not about you.",["Choose a calm moment, not at the table","Take smaller portions without making a point of it","When they order takeaway, stick to your plan and say it is not about them","Thank them when they respect it"]],["none","Not ready to tell them","I am not ready to tell them yet.",["Keep your own snacks out of sight","Eat before they start cooking or ordering","Choose a calm moment to tell them later"]]]]
 ];
-const NOTES = { 3: ['If sugar is calling you today', "That's normal in the first week. It gets quieter. Eat a proper meal first, then decide."], 8: ['Food might taste flat this week', "It's your taste catching up. Salt gets easier first, usually after a few weeks. Try lemon, garlic or chilli instead of sauce."], 15: ['Have a piece of fruit today', "Eat it slowly. When you've had less sugar for a while, some foods taste sweeter. If you don't notice it yet, that's fine."] };
+const CH = [
+  { a: 1, z: 12, h: 'Who you are', p: 'We start with your identity. Four themes, three days each. Two options a day, or use your own.', go: ['Four themes. Three days on each.', 'Every day I give you two options. Pick one, or use your own.', 'After three days you keep the one that suits you and drop the rest.'] },
+  { a: 13, z: 18, h: 'Your home', p: 'Then we reset one room a day, so the easy choice is the good one.', go: ['One room a day, 10 to 20 minutes each.', 'I tell you what to do, one job at a time. You do it standing in the room.', 'Finish a room and it lights up in your house.'] },
+  { a: 19, z: 21, h: 'Other people', p: 'Friends, family and work. You choose your words before you need them.', go: ['Three days: a friend, someone close, and work.', 'You pick what you\'ll say and what you\'ll do on the day.', 'Then you practise it, so it isn\'t the first time you\'ve said it.'] },
+  { a: 22, z: 24, h: 'Your week', p: 'Your day plan becomes a full week, with meals and training that fit it.', go: ['Your day plan becomes a whole week.', 'Beast AI builds your meals around it.', 'Then your training, on the days you chose.'] },
+  { a: 25, z: 26, h: 'Your bad day', p: 'You decide what happens after a bad meal, before you have one.', go: ['Everyone has a bad day. We plan yours now, while it\'s easy.', 'You write your rule in about three minutes.', 'Then you get your comeback meal ready.'] },
+  { a: 27, z: 30, h: 'Run it', p: 'Four days living all of it. On day 30 you get the whole thing on one page.', go: ['Nothing new to learn. You run the day you built.', 'Tick things off as you go.', 'On day 30 it all goes on one page, and it\'s yours.'] }
+];
+const chOf = d => CH.findIndex(c => d >= c.a && d <= c.z);
+const NOTES = { 3: ['If sugar is calling you today', "That's normal in the first week. Eat a proper meal first, then decide."], 8: ['Food might taste flat this week', "It's your taste catching up. Salt gets easier first, usually after a few weeks. Try lemon, garlic or chilli instead of sauce."], 15: ['Have a piece of fruit today', "Eat it slowly. When you've had less sugar for a while, some foods taste sweeter. If you don't notice it yet, that's fine."] };
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const sc = id => SC.find(x => x[0] === id);
+// Practice runs: they push, you answer, they push once more.
+const CHAT = {
+  friend: [["Come on, just one. It's Friday."], ["I'm good, thanks.", 'Not tonight. Soda and lime for me.'], ["One won't kill you. You've gone boring."], ['I told you this matters to me.', "Then you'll save money on my round."], 'Ha, fair enough. Soda and lime it is.'],
+  best: [['So what do you actually need from me?'], ["A quiet nudge if I'm drifting.", "Please don't push a second round."], ["Easy. What if you're the one ordering it?"], ['Then ask me if I still want it tomorrow.', 'Then we leave. That\'s our signal.'], "Done. I've got you."],
+  family: [["That's all you're having? Did I do something wrong?"], ['It was great. I\'m full, thank you.', "Not at all. I picked my favourites."], ['Just a little more. I made it for you.'], ["Can I take some home for tomorrow?", "I'm really full. Come for a walk with me?"], "Alright then. I'll pack you some."],
+  partner: [["So what, I can't have chips in the house now?"], ["You can. Let's put them on your shelf.", "I'm not asking you to change. I'm asking you to back me."], ['And what about Friday takeaway?'], ["Let's keep it, and pick a place that suits us both.", "You order what you like. I'll stick to my plan."], 'Okay. I can do that.'],
+  doughnuts: [['Doughnuts in the kitchen! Grab one before they go.'], ["Not today, thanks. I'm good.", "I've already eaten, you have mine."], ["Live a little! It's Dave's birthday."], ["I'll come and say happy birthday though.", "I'm good. How old is he now?"], "He won't tell anyone. Come on, let's go."],
+  conference: [["We're all heading to the bar. You're coming, yeah?"], ["I'm in for dinner. I'll skip the late drinks.", "For one soda, then I'm off to bed."], ['The client will be there. Just have a couple.'], ["I'll say hello to them, then head off.", "I'll be sharper for them tomorrow if I don't."], "Good point. See you at breakfast."]
+};
+const WHO = { friend: 'your friend', best: 'your best friend', family: 'family', partner: 'your partner', doughnuts: 'a workmate', conference: 'a colleague' };
+const people = (h, d, x, y) => [
+  { t: 'who', h, d, o: [x, y] },
+  { t: 'words', h: 'Pick your words.', d: "You say this before the day, not in the moment." },
+  { t: 'backup', h: 'Now back it up on the day.', d: 'Pick one thing you\'ll do.' },
+  { t: 'chat', h: 'Practise it.', d: '' }];
+const MOVES = { home: ['Goblet squat', 'Push-up', 'One-arm row', 'Glute bridge', 'Plank'], gym: ['Leg press', 'Chest press', 'Seated row', 'Romanian deadlift', 'Cable crunch'] };
+const FLOWS = {
+  plan: [{ t: 'times', h: 'Three times. That\'s all I need.', d: 'A normal day, not a perfect one.' }, { t: 'plan', h: 'Here\'s your tomorrow.', d: 'Change any time. Take out what doesn\'t fit.', btn: 'Save my day' }],
+  timer20: [{ t: 'timer', m: 20, h: 'Twenty minutes on it.', d: 'Phone face down. Stop when it ends, finished or not.' }],
+  timer10: [{ t: 'timer', m: 10, h: 'Ten minutes, out the door.', d: 'Five out, five back.' }],
+  breakfast: [{ t: 'set', k: 'bk', h: 'How long have you got in the morning?', d: 'Beast AI fits it to that.', o: ['Five minutes', 'No time at all', 'I like to cook'] }, { t: 'eg', k: 'bk', h: 'Try this one.' }],
+  batch: [{ t: 'set', k: 'batch', h: 'What are you cooking extra of?', d: 'Double it. Half for tonight, half for tomorrow.', o: ['Chicken', 'Mince', 'Eggs, boiled', 'Fish', 'Tofu or beans'] }, { t: 'say', h: 'In the fridge, at eye level.', d: 'Cool it, lid on, in the fridge within two hours. Lunch tomorrow is already decided.', btn: 'Got it' }],
+  charge: [{ t: 'set', k: 'charge', add: 'phone', h: 'Where does the phone sleep?', d: "Go and plug the charger in there now. I'll add it to your day.", o: ['The kitchen', 'The hallway', 'The lounge', 'The other side of the bedroom'] }],
+  close: [{ t: 'set', k: 'close', add: 'close', h: 'When does the kitchen close?', d: 'Lights off, bench wiped, done for the night.', o: ['An hour after dinner', 'Straight after dinner', '8:30 pm', '9:00 pm'] }],
+  sleep: [{ t: 'wake', h: 'When do you need to be up?', d: 'On a normal work day.' }, { t: 'set', k: 'bed', add: 'bed', h: 'How much sleep do you want?', d: 'Most adults do best on seven hours or more.', o: ['8 hours', '7 and a half hours', '7 hours', '9 hours'] }],
+  swap: [{ t: 'swap', h: 'What do you keep saying you can\'t do?', d: 'Type it the way you say it to yourself.' }],
+  future: [{ t: 'write', k: 'future', h: 'I\'m becoming someone who...', d: 'Finish the line.', ph: 'keeps going when it gets boring', btn: 'Keep it for day 30' }],
+  19: people('Who\'s the friend?', 'One of them is coming to mind already.', ['friend', 'The one who pushes drinks'], ['best', 'My best friend']),
+  20: people('Who\'s it hardest with?', 'Food is how a lot of families say they love you.', ['family', 'Family meals'], ['partner', 'My partner at home']),
+  21: people('What gets you at work?', 'Pick the next one that\'s coming up.', ['doughnuts', 'Food in the kitchen'], ['conference', 'Trips and work dinners']),
+  22: [{ t: 'plan', h: 'This is your normal day.', d: 'Still right? Fix anything that\'s changed.', btn: 'That\'s my day' }, { t: 'days', h: 'Which days do you train?', d: 'Two or three is plenty to start.' }, { t: 'set', k: 'shop', h: 'When do you shop and prep?', d: 'One day that makes the other six easier.', o: ['Sunday', 'Saturday', 'Wednesday', 'It changes every week'] }, { t: 'week', h: 'That\'s your week.', d: 'Same times every day. Only this part changes.', btn: 'Save my week' }],
+  23: [{ t: 'set', k: 'goal', h: 'What are we feeding?', d: 'It sets how much goes on the plate.', o: ['Losing fat', 'Building muscle', 'Staying where I am'] }, { t: 'set', k: 'cook', h: 'How often will you really cook?', d: 'Be honest. The plan has to survive a bad week.', o: ['Twice, then leftovers', 'Most nights', 'As little as possible'] }, { t: 'write', k: 'avoid', opt: 1, h: 'Anything you can\'t or won\'t eat?', d: 'Dislikes and allergies. Always check the labels yourself too.', ph: 'nuts, mushrooms', btn: 'Build my meals' }, { t: 'meals', h: 'Your dinners, sorted.', d: '', btn: 'Save my meals' }],
+  24: [{ t: 'set', k: 'where', h: 'Where will you train?', d: 'The place you\'ll actually go.', o: ['At home', 'At the gym'] }, { t: 'set', k: 'mins', h: 'How long have you got?', d: 'Including getting ready.', o: ['30 minutes', '45 minutes', '60 minutes', '20 minutes'] }, { t: 'set', k: 'lvl', h: 'How long since you last trained?', d: 'We start from where you are.', o: ['A while, or never', 'I train now', 'A few months'] }, { t: 'train', h: 'Your training, sorted.', d: '', btn: 'Save my training' }],
+  25: [{ t: 'many', k: 'when', h: 'What does your bad day look like?', d: 'Tick any that sound like you.', o: ['One off-plan meal', 'Eating when I\'m stressed or tired', 'A whole day off the rails', 'A big night out with drinks', 'A missed training session'] }, { t: 'set', k: 'fix', h: 'What do you do at the very next meal?', d: 'Not tomorrow. The next one.', o: ['Eat the next meal as planned', 'Walk 10 minutes, then eat as planned', 'Log it honestly and move on', 'If it\'s late, bed. Breakfast is the restart'] }, { t: 'set', k: 'not', h: 'What won\'t you do?', d: 'This is the part that turns one meal into a week.', o: ['Skip meals to make up for it', 'Wait until tomorrow to restart', 'Add extra cardio to burn it off', 'Tell myself the week is ruined'] }, { t: 'write', k: 'line', h: 'Leave yourself a note.', d: 'You\'ll read it on the day you need it.', ph: "It was one meal. You've got this.", btn: 'Save my plan' }],
+  26: [{ t: 'set', k: 'back', h: 'Pick your comeback meal.', d: 'Boring, quick, something you always like.', o: ['Eggs on toast', 'Chicken and rice', 'Yoghurt, oats and fruit', 'Tuna and crackers'] }, { t: 'say', h: 'Get it into the house today.', d: 'In the fridge, freezer or pantry, ready to go. On a bad day you won\'t feel like shopping.', btn: 'It\'s here' }]
+};
+const HOME = {
+  19: ['Today, a friend', 'The food on the table was never the problem. I just hadn\'t decided anything before I got there.'], 20: ['Today, someone close', 'This one\'s harder, because they love you. Five minutes.'], 21: ['Today, work', 'There\'s always something sweet on the bench. Five minutes and you\'re ready for it.'],
+  22: ['Today, your week', 'You already have a day. Now we make it a week.'], 23: ['Today, your meals', 'Three questions, then Beast AI fills your dinners.'], 24: ['Today, your training', 'Three questions, then it goes on the days you picked.'],
+  25: ['Today, your rule', 'I don\'t wait for tomorrow to fix a bad meal. I fix it at the next one. Write yours now.'], 26: ['Today, your comeback meal', 'Your rule only works if the food is there.'],
+  27: ['Run your day', 'This is the day you built. Tick it off as you go.'], 28: ['Again', 'Same day. That\'s the point.'], 29: ['Without me', 'Run it from your head today. Come back tonight and tick it off.']
+};
+const DONE = { 19: 'Next time they push, you\'ve already said it once.', 20: 'That was the hard one.', 21: 'You\'ve planned for the people around you. Tomorrow, your week.', 22: 'Tomorrow, Beast AI fills in the dinners.', 23: 'Tomorrow, your training.', 24: 'You have a week. Tomorrow we plan for when it goes wrong.', 25: 'Read it when you need it. Tomorrow we get the food ready.', 26: 'That\'s everything built. Tomorrow you run it.', 27: 'One down. Same again tomorrow.', 28: 'It\'s starting to look like who you are.', 29: 'Tomorrow is day 30. I\'ve got something for you.' };
 
-const KEY = 'bc_path_demo', FRESH = { day: 0, name: '', picks: {}, done: {}, keep: {}, ticks: {}, share: null, rooms: {}, ans: {}, at: 0, v: 'today', food: ['Chicken', 'Rice'] };
-let S = Object.assign({}, FRESH);
-try { S = Object.assign({}, FRESH, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const KEY = 'bc_path_demo2', FRESH = { day: 0, intro: 0, name: '', met: { 0: 1 }, picks: {}, tool: {}, used: {}, done: {}, keep: {}, ticks: {}, share: null, rooms: {}, ans: {}, at: 0, v: 'today', food: ['Chicken', 'Rice'], a: {}, t: { up: '06:30', dinner: '18:30', bed: '22:00' }, plan: [], days: [], say: {}, chat: [] };
+const copy = x => JSON.parse(JSON.stringify(x));
+let S = copy(FRESH);
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const theme = d => Math.floor((d - 1) / 3), inTheme = d => (d - 1) % 3;
-const kept = () => [0, 1, 2, 3].flatMap(t => S.keep[t] || []);
+const kept = () => [0, 1, 2, 3].flatMap(t => S.keep[t] || []).filter((x, i, a) => a.indexOf(x) === i);
 const $ = s => document.querySelector(s);
 const TICK = '<span class="bx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const btn = (c, a, l, v) => '<button class="' + c + '" data-a="' + a + '"' + (v === undefined ? '' : ' data-v="' + esc(v) + '"') + '>' + l + '</button>';
 
-const strip = () => '<div class="where"><b>Day ' + S.day + ' of 30</b><span>' + (S.day <= 12 ? 'Theme ' + (theme(S.day) + 1) + ' of 4' : 'Room ' + (S.day - 12) + ' of 6') + '</span></div><div class="days" aria-hidden="true">' +
-  Array.from({ length: 30 }, (_, i) => { const d = i + 1; return '<i class="' + (d < S.day || S.done[d] ? 'on' : d === S.day ? 'now' : '') + ([4, 7, 10, 13, 19, 22, 25, 27].includes(d) ? ' gap' : '') + '"></i>'; }).join('') + '</div>';
+/* the day plan: one list that every tool adds to */
+const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, clock = m => { m = (m + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const nice = t => { const [h, m] = t.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); };
+const put = (id, t, n) => { S.plan = S.plan.filter(x => x.id !== id).concat({ id, t, n }); sortPlan(); };
+const sortPlan = () => { const up = mins(S.t.up), k = x => (mins(x.t) - up + 1440) % 1440; S.plan.sort((a, b) => k(a) - k(b)); };
+function makePlan() {
+  const { up, dinner, bed } = S.t;
+  S.plan = []; put('up', up, 'Get up'); put('bfast', clock(mins(up) + 45), 'Breakfast, with protein'); put('lunch', '12:30', 'Lunch'); put('dinner', dinner, 'Dinner'); put('walk', clock(mins(dinner) + 40), 'Walk 10 minutes'); put('phone', clock(mins(bed) - 45), 'Screens off'); put('bed', bed, 'Bed');
+  if (Object.values(S.picks).concat(kept()).includes('Make your bed')) put('make', clock(mins(up) + 5), 'Make your bed');
+}
+const TIME = id => (S.plan.find(x => x.id === id) || {}).t;
+function added(kind, v) {   // a tool writes its answer into the day plan
+  if (!S.plan.length) makePlan();
+  if (kind === 'phone') put('phone', clock(mins(TIME('bed') || S.t.bed) - 45), 'Phone on charge, ' + v.toLowerCase());
+  if (kind === 'close') put('close', { 'An hour after dinner': clock(mins(S.t.dinner) + 60), 'Straight after dinner': clock(mins(S.t.dinner) + 30), '8:30 pm': '20:30', '9:00 pm': '21:00' }[v], 'Kitchen closes');
+  if (kind === 'bed') { const h = { '8 hours': 8, '7 and a half hours': 7.5, '7 hours': 7, '9 hours': 9 }[v]; const was = mins(S.t.bed); S.t.bed = clock(mins(S.t.up) - h * 60 - 15); put('up', S.t.up, 'Get up'); put('bed', S.t.bed, 'Bed'); const p = S.plan.find(x => x.id === 'phone'); if (p) put('phone', clock(mins(p.t) - was + mins(S.t.bed)), p.n); }
+}
 
+const strip = () => { const c = CH[chOf(S.day)]; return '<div class="where"><b>Day ' + S.day + ' of 30</b><span>' + (S.day <= 12 ? 'Theme ' + (theme(S.day) + 1) + ' of 4' : S.day <= 18 ? 'Room ' + (S.day - 12) + ' of 6' : c.h) + '</span></div><div class="days" aria-hidden="true">' +
+  Array.from({ length: 30 }, (_, i) => { const d = i + 1; return '<i class="' + (d < S.day || S.done[d] ? 'on' : d === S.day ? 'now' : '') + ([4, 7, 10].includes(d) || CH.some(x => x.a === d && d > 1) ? ' gap' : '') + '"></i>'; }).join('') + '</div>'; };
 function house() {
   const R = [['bedroom', 20, 92, 150, 84], ['bathroom', 170, 92, 130, 84], ['move', 300, 92, 160, 84], ['kitchen', 20, 176, 170, 96], ['pantry', 190, 176, 116, 96], ['out', 306, 176, 154, 96]];
-  const nowK = S.day >= 13 && S.day <= 18 ? ROOMS[S.day - 13].k : '', all = ROOMS.every(r => S.rooms[r.k]);
-  const lit = ROOMS.filter(r => S.rooms[r.k]).map(r => r.n);
+  const nowK = S.day >= 13 && S.day <= 18 ? ROOMS[S.day - 13].k : '', all = ROOMS.every(r => S.rooms[r.k]), lit = ROOMS.filter(r => S.rooms[r.k]).map(r => r.n);
   return '<svg class="house' + (all ? ' full' : '') + '" viewBox="0 0 480 280" role="img" aria-label="Your home. ' + (lit.length ? 'Reset so far: ' + lit.join(', ') : 'No rooms reset yet') + '"><path class="roof" d="M8 92 L240 10 L472 92"/>' +
     R.map(([k, x, y, w, h]) => '<g class="' + (S.rooms[k] ? 'lit' : k === nowK ? 'now' : '') + '"><rect class="r" x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (w - 6) + '" height="' + (h - 6) + '" rx="6"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 6) + '" text-anchor="middle">' + ROOMS.find(r => r.k === k).n + '</text></g>').join('') + '</svg>';
 }
-const still = () => { const k = kept(); if (!k.length) return ''; const t = S.ticks[S.day] || [];
-  return '<section class="sec"><h3>' + (k.length === 1 ? 'The one you kept' : 'The ones you kept') + '</h3>' + k.map(x => '<button class="tick" role="checkbox" aria-checked="' + t.includes(x) + '" data-a="tick" data-v="' + esc(x) + '">' + TICK + '<span>' + esc(x) + '</span></button>').join('') + '</section>'; };
-const dinner = () => '<section class="sec"><button class="row" data-a="go" data-v="dinner"><span><h3>What\'s for dinner?</h3><p>Tell Beast AI what\'s in the fridge.</p></span></button></section>';
+const tickRow = (x, label) => '<button class="tick" role="checkbox" aria-checked="' + (S.ticks[S.day] || []).includes(x) + '" data-a="tick" data-v="' + esc(x) + '">' + TICK + '<span>' + label + '</span></button>';
+const still = () => { const k = kept(); return k.length ? '<section class="sec"><h3>' + (k.length === 1 ? 'The one you kept' : 'The ones you kept') + '</h3>' + k.map(x => tickRow(x, esc(x))).join('') + '</section>' : ''; };
+const extras = () => '<section class="sec" style="display:grid;gap:12px">' + (S.plan.length ? '<button class="row" data-a="go" data-v="plan"><span><h3>Your day</h3><p>' + nice(S.plan[0].t) + ' to ' + nice(S.plan[S.plan.length - 1].t) + ', ' + S.plan.length + ' things</p></span></button>' : '') + '<button class="row" data-a="go" data-v="dinner"><span><h3>What\'s for dinner?</h3><p>Tell Beast AI what\'s in the fridge.</p></span></button></section>';
 const note = () => NOTES[S.day] ? '<div class="note"><p><b>' + NOTES[S.day][0] + '.</b> ' + NOTES[S.day][1] + '</p></div>' : '';
+// Two choices, then a small link for the rest.
+const two = (items, f, own) => { const n = S.more ? items.length : 2; return items.slice(0, n).map(f).join('') + (!S.more && (items.length > 2 || own) ? btn('link more', 'more', 'See more options') : '') + (S.more && own ? own : ''); };
 
 const V = {
-  welcome: () => '<h1 style="margin-top:44px">Thirty days. One thing a day.</h1><p class="lead">I\'ll tell you what to do each day. You do it and tick it off. No lists to build, nothing to plan.</p><p class="lead">Miss a day and you carry on from where you were.</p><div class="stack"><label for="nm"><h3>What do I call you?</h3></label><input type="text" id="nm" maxlength="30" autocomplete="given-name" placeholder="First name"><button class="btn-primary big" data-a="start">Start day 1</button></div>',
-  today() {
-    if (S.day > 18) return V.end();
-    if (S.day > 12) return V.roomHome();
-    const t = THEMES[theme(S.day)], i = inTheme(S.day), pick = S.picks[S.day], done = S.done[S.day], opts = t.days[i];
-    let h = strip() + '<h1 tabindex="-1">' + t.say + '</h1>';
-    if (done && i === 2 && !S.keep[theme(S.day)]) return h + V.keep(t);
-    if (done) h += '<p class="lead">' + (S.name ? esc(S.name) + ', you' : 'You') + ' said you\'d do it, and you did. ' + (i < 2 ? 'Come back tomorrow for the next one.' : theme(S.day) < 3 ? 'Tomorrow the theme changes: "' + THEMES[theme(S.day) + 1].say + '".' : 'Tomorrow we start on your home, with the kitchen.') + '</p><div class="note"><p><b>Done today.</b> ' + esc(pick) + '</p></div>';
-    else if (pick) h += '<div class="promise"><p>Today\'s promise</p><h2>' + esc(pick) + '</h2><button class="btn-primary big" data-a="done">Done it</button><button class="link" data-a="unpick">Pick something else</button></div>' + '<div class="note"><p>' + (t.tip || '<b>Stefan.</b> ' + t.why) + '</p></div>';
-    else h += '<p class="lead">' + (i === 0 ? t.intro : i === 1 ? 'Day two of three on this one. Here\'s today\'s.' : 'Last day on this theme. Tomorrow we change it up.') + '</p><div class="stack"><button class="pick top" data-a="pick" data-v="' + esc(opts[0][0]) + '">' + esc(opts[0][0]) + '<small>' + opts[0][1] + '</small></button><p class="or">That\'s my pick. Doesn\'t fit your day? Take one of these.</p>' + opts.slice(1).map(o => '<button class="pick" data-a="pick" data-v="' + esc(o[0]) + '">' + esc(o[0]) + '</button>').join('') + '<div class="own"><input type="text" id="own" maxlength="70" aria-label="Your own idea" placeholder="Or your own idea"><button class="btn-outline" data-a="own">Use it</button></div></div>';
-    return h + note() + still() + dinner();
+  welcome() {
+    if (S.intro === 0) return '<h1 style="margin-top:44px">I\'m going to take you through a path</h1><p class="lead">Day by day, step by step, for 30 days. You don\'t have to plan anything or work out where to start. That\'s my job.</p><div class="stack"><label for="nm"><h3>What do I call you?</h3></label><input type="text" id="nm" maxlength="30" autocomplete="given-name" placeholder="First name" value="' + esc(S.name) + '">' + btn('btn-primary big', 'intro', 'Show me the path', 1) + '</div>';
+    if (S.intro === 1) return '<h1 style="margin-top:28px">' + (S.name ? esc(S.name) + ', here\'s the path' : 'Here\'s the path') + '</h1><ol class="stops">' + CH.map((c, i) => '<li' + (i === 5 ? ' class="last"' : '') + '><span class="d" style="font-size:16px">Days ' + c.a + ' to ' + c.z + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p></li>').join('') + '</ol>' + btn('btn-primary big', 'intro', 'What does a day look like?', 2) + '<p style="margin-top:8px">' + btn('link', 'intro', 'Back', 0) + '</p>';
+    return '<h1 style="margin-top:28px">A day takes a few minutes</h1><ul class="three"><li><h3>You get one job</h3><p>I give you two options. Pick one, or use your own.</p></li><li><h3>If a tool helps, it\'s right there</h3><p>A day planner, a timer, Beast AI for your meals. Only when you need it.</p></li><li><h3>You do it and tick it off</h3><p>Then you\'re done until tomorrow. Miss a day and you carry on from where you were.</p></li></ul><div class="promise"><p>We start with who you are. Your first theme is</p><h2>' + THEMES[0].say + '</h2>' + btn('btn-primary big', 'start', 'Okay, I\'m ready to start') + '</div><p style="margin-top:14px">' + btn('link', 'intro', 'Back', 1) + '</p>';
   },
-  keep(t) {
+  chapter() { const i = chOf(S.day), c = CH[i]; return strip() + '<p class="lead" style="margin:0 0 8px">Next on the path</p><h1>' + c.h + '</h1>' + (i === 1 ? house() : '') + '<ul class="three">' + c.go.map(x => '<li><p style="font-size:19px;color:var(--ink);margin:0">' + x + '</p></li>').join('') + '</ul><div class="stack" style="margin-top:32px">' + btn('btn-primary big', 'met', 'Okay, I\'m ready') + '</div>'; },
+  today() {
+    if (S.day > 12) return S.day <= 18 ? V.roomHome() : S.day === 30 ? V.system() : S.day >= 27 ? V.run() : V.job();
+    const t = THEMES[theme(S.day)], i = inTheme(S.day), pick = S.picks[S.day], done = S.done[S.day], opts = t.days[i], o = opts.find(x => x[0] === pick), tool = o && o[2];
+    let h = strip() + '<h1>' + t.say + '</h1>';
+    if (done && i === 2 && !S.keep[theme(S.day)]) return h + V.keep();
+    if (done) h += '<p class="lead">' + (S.name ? esc(S.name) + ', you' : 'You') + ' said you\'d do it, and you did. ' + (i < 2 ? 'Come back tomorrow for the next one.' : theme(S.day) < 3 ? 'Tomorrow the theme changes: "' + THEMES[theme(S.day) + 1].say + '".' : 'That\'s the first part of the path done. Tomorrow we start on your home.') + '</p><div class="note"><p><b>Done today.</b> ' + esc(pick) + '</p></div>';
+    else if (pick) h += '<div class="promise"><p>Today\'s promise</p><h2>' + esc(pick) + '</h2>' + (tool && !S.used[S.day] ? btn('btn-primary big', 'tool', { plan: 'Open the day planner', timer20: 'Start the timer', timer10: 'Start the timer', breakfast: 'Get a breakfast idea', batch: 'Set it up', charge: 'Pick the spot', close: 'Set my closing time', sleep: 'Work out my bedtime', swap: 'Turn one around', future: 'Write mine' }[tool]) + '<div>' + btn('link', 'done', 'I\'ve already done it') + '</div>' : btn('btn-primary big', 'done', 'Done it')) + '<div>' + btn('link', 'unpick', 'Pick something else') + '</div></div>' + (S.used[S.day] ? '<div class="note"><p>' + V.after(tool) + '</p></div>' : '<div class="note"><p>' + (t.tip || '<b>Stefan.</b> ' + t.why) + '</p></div>');
+    else h += '<p class="lead">' + (i === 0 ? t.intro : i === 1 ? 'Day two of three on this one. Two options today.' : 'Last day on this theme. Tomorrow we change it up.') + '</p><div class="stack">' + two(opts, (x, n) => '<button class="pick' + (n === 0 ? ' top' : '') + '" data-a="pick" data-v="' + esc(x[0]) + '">' + esc(x[0]) + (x[1] ? '<small>' + x[1] + '</small>' : '') + '</button>', '<div class="own"><input type="text" id="own" maxlength="70" aria-label="Your own idea" placeholder="Or your own idea">' + btn('btn-outline', 'own', 'Use it') + '</div>') + '</div>';
+    return h + note() + still() + extras();
+  },
+  after: t => ({ plan: '<b>Your day is saved.</b> Open it any time below. Tick this off once you\'ve had a look at tomorrow.', timer20: '<b>Time\'s up.</b> Finished or not, you showed up for it.', timer10: '<b>Ten minutes done.</b>', breakfast: '<b>Tomorrow\'s breakfast is decided.</b> Tick it off once you\'ve eaten it.', batch: '<b>' + esc(S.a.batch || '') + ', double.</b> Tick it off once it\'s in the fridge.', charge: '<b>' + esc(S.a.charge || '') + '.</b> It\'s in your day at ' + (TIME('phone') ? nice(TIME('phone')) : 'night') + '.', close: '<b>Kitchen closes at ' + (TIME('close') ? nice(TIME('close')) : 'night') + '.</b> It\'s in your day.', sleep: '<b>In bed by ' + nice(S.t.bed) + '.</b> That leaves 15 minutes to fall asleep. It\'s in your day.', swap: '<b>' + esc(S.a.swap || '') + '</b>', future: '<b>I\'m becoming someone who ' + esc(S.a.future || '') + '.</b> See you on day 30.' }[t] || ''),
+  keep() {
     const k = theme(S.day), mine = [0, 1, 2].map(i => S.picks[k * 3 + 1 + i]).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i), sel = S.sel || [];
     return '<p class="lead">Three days, done. You don\'t have to keep all of them. Which one do you want to keep doing?</p><div class="stack">' + mine.map(x => '<button class="pick" data-a="sel" data-v="' + esc(x) + '" aria-pressed="' + sel.includes(x) + '">' + esc(x) + '</button>').join('') + '<button class="btn-primary big" data-a="keep"' + (sel.length ? '' : ' disabled') + '>' + (sel.length > 1 ? 'Keep these ' + sel.length : 'Keep this one') + '</button></div>';
   },
   roomHome() {
     const r = ROOMS[S.day - 13], lit = S.rooms[r.k];
-    let h = strip() + '<h1 tabindex="-1">' + (lit ? r.n + (r.k === 'out' ? ' reset' : ' reset') : r.k === 'out' ? 'Today, your desk and car' : r.k === 'move' ? 'Today, your space to move' : 'Today, the ' + r.n.toLowerCase()) + '</h1>' + house();
+    let h = strip() + '<h1>' + (lit ? r.n + ' reset' : r.k === 'out' ? 'Today, your desk and car' : r.k === 'move' ? 'Today, your space to move' : 'Today, the ' + r.n.toLowerCase()) + '</h1>' + house();
     if (lit) h += '<p class="lead">' + (S.day < 18 ? 'Leave it alone now. Tomorrow we do ' + ({ out: 'your desk and car', move: 'your space to move' }[ROOMS[S.day - 12].k] || 'the ' + ROOMS[S.day - 12].n.toLowerCase()) + '.' : 'Every light is on. Your home does half the work for you now.') + '</p>';
     else if (S.share === null) h += '<p class="lead">First, one question. It changes what I ask you to do.</p><div class="stack"><button class="pick" data-a="share" data-v="0">I live alone<small>You decide what stays. We clear the lot.</small></button><button class="pick" data-a="share" data-v="1">I share my home<small>Their food gets its own shelf. We clear yours.</small></button></div>';
-    else h += '<p class="lead">' + r.mins + ' minutes. Grab ' + r.bring + '. Put some music on and treat it like a send-off.</p><div class="stack"><button class="btn-primary big" data-a="room">' + (S.at ? 'Carry on' : 'I\'m in the ' + ({ out: 'right spot', move: 'right spot' }[r.k] || r.n.toLowerCase()) + ', go') + '</button></div>';
-    return h + note() + still() + dinner();
+    else h += '<p class="lead">' + r.mins + ' minutes. Grab ' + r.bring + '. Put some music on and treat it like a send-off.</p><div class="stack">' + btn('btn-primary big', 'flow', S.at ? 'Carry on' : 'I\'m in the ' + ({ out: 'right spot', move: 'right spot' }[r.k] || r.n.toLowerCase()) + ', go') + '</div>';
+    return h + note() + still() + extras();
   },
-  room() {
-    const r = ROOMS[S.day - 13], s = r.steps[S.at], n = r.steps.length;
-    let h = '<div class="count"><button class="link" data-a="back">' + (S.at ? 'Back a step' : 'Leave the room') + '</button><span>' + (S.at + 1) + ' of ' + n + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + (S.at / n * 100) + '%"></i></div><div class="job"><h1 tabindex="-1">' + esc(s.h) + '</h1><p class="lead">' + esc(s.d) + '</p>';
-    if (S.shelf) return h + '<div class="say"><p><b style="color:var(--ink)">Then it goes in the box, on their shelf.</b> One shelf, theirs, not at your eye level.</p><p>Say this: "I\'m cutting a few things out for 30 days. Can we keep yours up here, out of my way?"</p></div><div class="stack"><button class="btn-primary big" data-a="step" data-v="On their shelf">It\'s on their shelf</button></div></div>';
-    if (s.t === 'clear') h += '<div class="stack"><button class="btn-primary big" data-a="step" data-v="Done">Done</button>' + (S.share && !s.mine ? '<button class="btn-outline big" data-a="shelf">It belongs to someone else</button>' : '') + '<button class="btn-outline big" data-a="step" data-v="None here">Nothing here to clear</button></div>';
-    else if (s.t === 'ai') h += S.photo ? '<div class="say"><span class="eg">Example answer</span><h3>These go</h3><p>Choc chip biscuits, salt and vinegar chips, hazelnut spread.</p><h3 style="margin-top:14px">These stay</h3><p>Rolled oats, basmati rice, tinned tuna, chickpeas.</p><h3 style="margin-top:14px">Move it to the back</h3><p>Peanut butter. It\'s good food, just easy to overdo.</p></div><div class="stack"><button class="btn-primary big" data-a="step" data-v="Photo checked">Right, let\'s clear it</button></div>' : '<div class="stack"><button class="btn-primary big" data-a="photo">See an example</button><button class="btn-outline big" data-a="step" data-v="Skipped">I\'ll do it myself</button></div><p class="or" style="margin-top:14px">The camera isn\'t switched on in this preview.</p>';
-    else h += '<div class="stack">' + s.o.map(o => '<button class="pick" data-a="step" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
-    return h + '</div>';
+  job() { const x = HOME[S.day], d = S.done[S.day]; return strip() + '<h1>' + (d ? 'Done for today' : x[0]) + '</h1><p class="lead">' + (d ? DONE[S.day] : x[1]) + '</p>' + (d ? V.made() : '<div class="stack">' + btn('btn-primary big', 'flow', S.at ? 'Carry on' : 'Let\'s do it') + '</div>') + still() + extras(); },
+  made() {   // what today built, shown back to them
+    if (S.day <= 21) { const w = S.say[S.day]; return w ? '<div class="say"><p style="color:var(--ink)">"' + esc(w.words) + '"</p><p>On the day: ' + esc(w.back) + '</p></div>' : ''; }
+    if (S.day === 22) return week(); if (S.day === 23) return dinners(); if (S.day === 24) return sessions();
+    return bad();
+  },
+  run() { const x = HOME[S.day], d = S.done[S.day]; return strip() + '<h1>' + (d ? 'That\'s a day' : x[0]) + '</h1><p class="lead">' + (d ? DONE[S.day] : x[1]) + '</p>' + (d ? '' : '<section class="sec" style="margin-top:22px">' + S.plan.map(p => tickRow(p.id, '<b style="color:var(--ink)">' + nice(p.t) + '</b>&ensp;' + esc(p.n))).join('') + '</section><div class="stack">' + btn('btn-primary big', 'done', 'That\'s my day done') + '</div>') + (d ? '' : '<section class="sec"><h3>If today goes wrong</h3>' + bad() + '</section>') + still() + '<section class="sec"><button class="row" data-a="go" data-v="dinner"><span><h3>What\'s for dinner?</h3><p>Tell Beast AI what\'s in the fridge.</p></span></button></section>'; },
+  system() {
+    return strip() + '<h1>' + (S.name ? esc(S.name) + ', this is your system' : 'This is your system') + '</h1><p class="lead">You didn\'t follow a plan for 30 days. You built one. Print it and stick it on the fridge.</p>' + (S.a.future ? '<div class="promise"><p>On day 12 you wrote</p><h2>I\'m becoming someone who ' + esc(S.a.future) + '</h2></div>' : '') +
+      '<div class="sheet"><h2>Who I am</h2>' + THEMES.map((t, i) => '<p><b>' + t.say + '.</b> ' + esc((S.keep[i] || []).join(', ')) + '</p>').join('') + '<h2>My day</h2>' + S.plan.map(p => '<p>' + nice(p.t) + '&ensp;' + esc(p.n) + '</p>').join('') + '<h2>My home</h2>' + house() + '<h2>What I say</h2>' + [19, 20, 21].filter(d => S.say[d]).map(d => '<p><b>To ' + WHO[S.say[d].who] + '.</b> "' + esc(S.say[d].words) + '"</p>').join('') + '<h2>My week</h2>' + week() + '<h2>My bad day rule</h2>' + bad() + '</div><div class="stack">' + btn('btn-primary big', 'print', 'Print it or save it') + '</div>' + still() + extras();
+  },
+  plan: () => '<h1 style="margin-top:26px">Your day</h1><p class="lead">Change any time. The whole path adds to this as you go.</p>' + editor() + '<div class="stack">' + btn('btn-primary big', 'go', 'Back to today', 'today') + '</div>',
+  flow() {
+    const f = flow(), s = f[S.at], n = f.length;
+    let h = '<div class="count">' + btn('link', 'back', S.at ? 'Back a step' : 'Back to today') + '<span>' + (n > 1 ? (S.at + 1) + ' of ' + n : '') + '</span></div>' + (n > 1 ? '<div class="bar" aria-hidden="true"><i style="width:' + (S.at / n * 100) + '%"></i></div>' : '') + '<div class="job"><h1>' + esc(s.h) + '</h1>' + (s.d ? '<p class="lead">' + esc(s.d) + '</p>' : '');
+    return h + (S.shelf ? '<div class="say"><p><b style="color:var(--ink)">Then it goes in the box, on their shelf.</b> One shelf, theirs, not at your eye level.</p><p>Say this: "I\'m cutting a few things out for 30 days. Can we keep yours up here, out of my way?"</p></div><div class="stack">' + btn('btn-primary big', 'step', 'It\'s on their shelf', 'On their shelf') + '</div>' : STEP[s.t](s)) + '</div>';
   },
   dinner() {
     const F = ['Chicken', 'Eggs', 'Mince', 'Tuna', 'Rice', 'Potatoes', 'Broccoli', 'Spinach'];
-    return '<h1 style="margin-top:26px" tabindex="-1">What\'s for dinner?</h1><p class="lead">Tap what you\'ve got.</p><div class="food">' + F.map(f => '<button data-a="food" data-v="' + f + '" aria-pressed="' + S.food.includes(f) + '">' + f + '</button>').join('') + '</div><div class="stack"><button class="btn-primary big" data-a="cook">Give me a dinner</button></div>' + (S.meal ? '<div class="say"><span class="eg">Example answer</span><h2>Garlic chicken and rice</h2><div class="nums"><div><b>520</b><span>calories</span></div><div><b>48 g</b><span>protein</span></div></div><ol><li>Fry the chicken with garlic and pepper, 6 minutes a side.</li><li>Cook the rice while it rests.</li><li>Slice, serve, done in 20 minutes.</li></ol></div>' : '') + '<p style="margin-top:22px"><button class="link" data-a="go" data-v="today">Back to today</button></p>';
+    return '<h1 style="margin-top:26px">What\'s for dinner?</h1><p class="lead">Tap what you\'ve got.</p><div class="food">' + F.map(f => '<button data-a="food" data-v="' + f + '" aria-pressed="' + S.food.includes(f) + '">' + f + '</button>').join('') + '</div><div class="stack">' + btn('btn-primary big', 'cook', 'Give me a dinner') + '</div>' + (S.meal ? '<div class="say"><span class="eg">Example answer</span><h2>Garlic chicken and rice</h2><div class="nums"><div><b>520</b><span>calories</span></div><div><b>48 g</b><span>protein</span></div></div><ol><li>Fry the chicken with garlic and pepper until it\'s cooked right through.</li><li>Cook the rice while it rests.</li><li>Slice and serve.</li></ol></div>' : '') + '<p style="margin-top:22px">' + btn('link', 'go', 'Back to today', 'today') + '</p>';
   },
-  path() {
-    const on = S.day <= 12 ? 0 : S.day <= 18 ? 1 : 2;
-    return '<h1 style="margin-top:26px" tabindex="-1">The 30 days</h1><div style="margin-top:22px">' + CH.map((c, i) => '<section class="ch' + (i === on ? ' on' : '') + '"><span class="d">Days ' + c.d + (i === on && S.day <= 18 ? ', you are here' : '') + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p>' + (i === 0 ? '<ol>' + THEMES.map(t => '<li>' + t.say + '</li>').join('') + '</ol>' : i === 1 ? house() : '') + '</section>').join('') + '</div><button class="btn-primary big" data-a="go" data-v="today">Back to today</button>';
-  },
-  end: () => '<h1 style="margin-top:34px" tabindex="-1">That\'s as far as this preview goes</h1>' + house() + '<p class="lead">Days 1 to 18 are ready to try. This is what the last 12 days do.</p><div style="margin-top:22px">' + CH.slice(2).map(c => '<section class="ch"><span class="d">Days ' + c.d + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p></section>').join('') + '</div>'
+  path() { const on = chOf(S.day); return '<h1 style="margin-top:26px">The path</h1><div style="margin-top:22px">' + CH.map((c, i) => '<section class="ch' + (i === on ? ' on' : '') + '"><span class="d">Days ' + c.a + ' to ' + c.z + (i === on ? ', you are here' : i < on ? ', done' : '') + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p>' + (i === 0 ? '<ol>' + THEMES.map(t => '<li>' + t.say + '</li>').join('') + '</ol>' : i === 1 ? house() : '') + '</section>').join('') + '</div>' + btn('btn-primary big', 'go', 'Back to today', 'today'); }
 };
+const editor = () => '<div style="margin-top:22px">' + S.plan.map(p => '<div class="line"><input type="time" data-p="' + p.id + '" value="' + p.t + '" aria-label="Time for ' + esc(p.n) + '"><b>' + esc(p.n) + '</b><button data-a="cut" data-v="' + p.id + '" aria-label="Take out ' + esc(p.n) + '">&times;</button></div>').join('') + '</div><div class="own" style="margin-top:16px"><input type="text" id="addp" maxlength="40" aria-label="Add something to your day" placeholder="Add something">' + btn('btn-outline', 'addp', 'Add') + '</div>';
+const week = () => '<div style="margin-top:16px">' + WD.map(d => '<div class="wk"><b>' + d + '</b><span>' + ([S.days.includes(d) ? 'Train' : '', (S.a.shop || '').slice(0, 3) === d ? 'Shop and prep' : ''].filter(Boolean).join(', ') || 'Walk and rest') + '</span></div>').join('') + '</div>';
+const dinners = () => { const M = S.a.cook === 'Most nights' ? ['Garlic chicken, rice, broccoli', 'Beef mince bolognese', 'Salmon, potatoes, green beans', 'Chicken stir-fry', 'Homemade burgers, salad', 'Prawn and tomato pasta', 'Roast chicken, veg'] : ['Roast chicken, veg', 'Chicken and rice bowl, leftovers', 'Chicken wraps, leftovers', 'Big pot of chilli', 'Chilli on a baked potato', 'Chilli and rice, leftovers', 'Eggs on toast']; return '<div class="say" style="padding-bottom:6px"><span class="eg">Example answer</span>' + WD.map((d, i) => '<div class="wk"><b>' + d + '</b><span>' + M[i] + '</span></div>').join('') + '</div>' + (S.a.avoid ? '<p style="margin-top:12px">The real one leaves out ' + esc(S.a.avoid) + '.</p>' : ''); };
+const sessions = () => { const gym = S.a.where === 'At the gym', m = MOVES[gym ? 'gym' : 'home'], n = { '20 minutes': 3, '30 minutes': 4 }[S.a.mins] || 5, sets = S.a.lvl === 'I train now' ? '3 sets of 8 to 12' : '2 sets of 10'; return '<div class="say"><span class="eg">Example answer</span><h3>' + (S.days.length ? S.days.join(', ') : 'Your training days') + ', ' + (S.a.mins || '30 minutes') + '</h3><p>' + sets + ' of each.</p><ol>' + m.slice(0, n).map(x => '<li>' + x + '</li>').join('') + '</ol></div>'; };
+const bad = () => '<div class="say"><p>If it\'s ' + esc((S.a.when || ['a bad day']).map(x => x.toLowerCase().replace(/\bi'm\b/g, "I'm")).join(', or ')) + ':</p><h2 style="margin-top:8px;padding:0;border:0">' + esc(S.a.fix || 'Eat the next meal as planned') + '</h2>' + (S.a.not ? '<p>I won\'t ' + esc(S.a.not[0].toLowerCase() + S.a.not.slice(1)).replace('tell myself', 'tell myself') + '.</p>' : '') + (S.a.line ? '<p style="color:var(--ink)">"' + esc(S.a.line) + '"</p>' : '') + (S.a.back ? '<p>Comeback meal: ' + esc(S.a.back.toLowerCase()) + '</p>' : '') + '</div>';
+
+const flow = () => S.day >= 13 && S.day <= 18 ? ROOMS[S.day - 13].steps : FLOWS[S.day <= 12 ? S.tool[S.day] : S.day];
+const go = l => '<div class="stack">' + btn('btn-primary big', 'step', l || 'Next', 'Done') + '</div>';
+const opt = o => '<button class="pick" data-a="step" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+const STEP = {
+  clear: s => '<div class="stack">' + btn('btn-primary big', 'step', 'Done', 'Done') + (S.share && !s.mine ? btn('btn-outline big', 'shelf', 'It belongs to someone else') + btn('link more', 'step', 'Nothing here to clear', 'None') : btn('btn-outline big', 'step', 'Nothing here to clear', 'None')) + '</div>',
+  set: s => '<div class="stack">' + two(s.o, opt) + '</div>',
+  many(s) { const v = S.a[s.k] || []; return '<div class="stack">' + two(s.o, o => '<button class="pick many" data-a="many" data-v="' + esc(o) + '" aria-pressed="' + v.includes(o) + '">' + esc(o) + '</button>') + '<button class="btn-primary big" data-a="step" data-v="Done"' + (v.length ? '' : ' disabled') + '>Next</button></div>'; },
+  ai: () => S.photo ? '<div class="say"><span class="eg">Example answer</span><h3>These go</h3><p>Choc chip biscuits, salt and vinegar chips, hazelnut spread.</p><h3 style="margin-top:14px">These stay</h3><p>Rolled oats, basmati rice, tinned tuna, chickpeas.</p><h3 style="margin-top:14px">Move it to the back</h3><p>Peanut butter. It\'s good food, just easy to overdo.</p></div><div class="stack">' + btn('btn-primary big', 'step', 'Right, let\'s clear it', 'Checked') + '</div>' : '<div class="stack">' + btn('btn-primary big', 'photo', 'See an example') + btn('btn-outline big', 'step', 'I\'ll do it myself', 'Skipped') + '</div><p style="margin-top:14px;font-size:16px">The camera isn\'t switched on in this preview.</p>',
+  say: s => go(s.btn),
+  eg() { const m = { 'Five minutes': ['Scrambled eggs on toast', 350, '24 g', 'Three eggs, one slice of toast. Done before the kettle boils twice.'], 'No time at all': ['Yoghurt, berries and oats', 330, '25 g', 'Make it in a jar tonight. Grab it on the way out.'], 'I like to cook': ['Spinach and feta omelette', 410, '31 g', 'Three eggs, a handful of spinach, a bit of feta.'] }[S.a.bk]; return '<div class="say"><span class="eg">Example answer</span><h2>' + m[0] + '</h2><div class="nums"><div><b>' + m[1] + '</b><span>calories</span></div><div><b>' + m[2] + '</b><span>protein</span></div></div><p>' + m[3] + '</p></div>' + go('That\'ll do'); },
+  times: () => '<div style="margin-top:22px">' + [['up', 'Get up'], ['dinner', 'Dinner'], ['bed', 'Bed']].map(([k, l]) => '<label class="ask">' + l + '<input type="time" data-t="' + k + '" value="' + S.t[k] + '"></label>').join('') + '</div>' + go('Build my day'),
+  wake: () => '<div style="margin-top:22px"><label class="ask">Get up<input type="time" data-t="up" value="' + S.t.up + '"></label></div>' + go(),
+  plan: s => editor() + go(s.btn),
+  timer(s) { const left = S.end ? Math.max(0, Math.ceil((S.end - Date.now()) / 1000)) : s.m * 60; return '<div class="clock" id="clock" role="timer">' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '</div><div class="stack">' + (S.end ? btn('btn-primary big', 'step', left ? 'Finished early' : 'Done', 'Done') : btn('btn-primary big', 'timer', 'Start', s.m)) + '</div>'; },
+  swap: s => S.a.swap && S.sw ? '<div class="promise"><p>Say this instead</p><h2>' + esc(S.a.swap) + '</h2></div>' + go('I\'ll use that') : '<div class="stack"><label class="sr" for="wr" style="color:var(--ink);font-size:18px;font-weight:600">I can\'t...</label><textarea id="wr" maxlength="80" placeholder="stick to anything"></textarea>' + btn('btn-primary big', 'swap', 'Turn it around') + '</div>',
+  write: s => '<div class="stack"><textarea id="wr" maxlength="140" aria-label="' + esc(s.h) + '" placeholder="' + esc(s.ph) + '">' + esc(S.a[s.k] || '') + '</textarea>' + btn('btn-primary big', 'write', s.btn) + (s.opt ? btn('link more', 'step', 'No, I eat everything', '') : '') + '</div>',
+  who: s => '<div class="stack">' + s.o.map(o => '<button class="pick" data-a="who" data-v="' + o[0] + '">' + o[1] + '</button>').join('') + '</div>',
+  words: () => '<div class="stack">' + two(sc(S.say[S.day].who)[3], o => '<button class="pick" data-a="words" data-v="' + o[0] + '">' + o[1] + '<small>' + (o[0] === 'none' ? esc(o[2]) : '"' + esc(o[2]) + '"') + '</small></button>') + '</div>',
+  backup() { const w = S.say[S.day]; return '<div class="stack">' + two(sc(w.who)[3].find(x => x[0] === w.key)[3], o => '<button class="pick" data-a="backup" data-v="' + esc(o) + '">' + esc(o) + '</button>') + '</div>'; },
+  chat() { const w = S.say[S.day].who, c = CHAT[w], n = S.chat.length; return '<p style="margin-top:14px;font-size:16px"><span class="eg" style="margin:0 8px 0 0">Example</span>In the real one Beast AI plays ' + WHO[w] + ' and you can type anything.</p><div class="chat" aria-live="polite"><p>' + c[0][0] + '</p>' + (n > 0 ? '<p class="me">' + esc(S.chat[0]) + '</p><p>' + c[2][0] + '</p>' : '') + (n > 1 ? '<p class="me">' + esc(S.chat[1]) + '</p><p>' + c[4] + '</p>' : '') + '</div>' + (n < 2 ? '<div class="stack">' + c[n * 2 + 1].map(o => '<button class="pick" data-a="chat" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>' : go('I\'m ready for that one')); },
+  days: () => '<div class="food" style="margin-top:22px">' + WD.map(d => '<button data-a="wd" data-v="' + d + '" aria-pressed="' + S.days.includes(d) + '">' + d + '</button>').join('') + '</div><div class="stack"><button class="btn-primary big" data-a="step" data-v="Done"' + (S.days.length ? '' : ' disabled') + '>Next</button></div>',
+  week: s => week() + go(s.btn), meals: s => dinners() + go(s.btn), train: s => sessions() + go(s.btn)
+};
+let clockT;
 function draw(moved) {
-  save();
-  const v = S.day === 0 ? 'welcome' : S.v;
-  $('#top').innerHTML = '<span class="brand">The Discipline Path</span>' + (v === 'today' && S.day <= 18 ? '<button class="link" data-a="go" data-v="path">See all 30 days</button>' : '');
+  save(); clearInterval(clockT);
+  const v = S.day === 0 ? 'welcome' : S.v === 'today' && !S.met[chOf(S.day)] ? 'chapter' : S.v;
+  $('#top').innerHTML = '<span class="brand">The Discipline Path</span>' + (v === 'today' ? btn('link', 'go', 'See the path', 'path') : '');
   $('#app').innerHTML = V[v]();
-  $('#t-next').hidden = S.day > 18;
+  $('#t-next').hidden = S.day === 30;
+  if (S.end && $('#clock')) clockT = setInterval(() => { const l = Math.max(0, Math.ceil((S.end - Date.now()) / 1000)); $('#clock').textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); if (!l) { clearInterval(clockT); draw(); } }, 500);
   if (moved) { window.scrollTo(0, 0); const h = $('#app h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
+const flip = (l, v) => l.includes(v) ? l.filter(x => x !== v) : l.concat(v);
 const A = {
-  start() { S.name = $('#nm').value.trim(); S.day = 1; S.v = 'today'; },
-  pick(v) { S.picks[S.day] = v; }, own() { const v = $('#own').value.trim(); if (!v) { $('#own').focus(); return false; } S.picks[S.day] = v; },
-  unpick() { delete S.picks[S.day]; }, done() { S.done[S.day] = 1; S.sel = []; },
-  sel(v) { const s = S.sel || []; S.sel = s.includes(v) ? s.filter(x => x !== v) : s.concat(v); return 'stay'; },
-  keep() { S.keep[theme(S.day)] = S.sel; },
-  tick(v) { const t = S.ticks[S.day] || []; S.ticks[S.day] = t.includes(v) ? t.filter(x => x !== v) : t.concat(v); return 'stay'; },
-  go(v) { S.v = v; S.meal = 0; }, share(v) { S.share = +v; }, room() { S.v = 'room'; }, shelf() { S.shelf = 1; }, photo() { S.photo = 1; },
-  back() { if (S.shelf) S.shelf = 0; else if (S.at) S.at--; else S.v = 'today'; },
-  step(v) { const r = ROOMS[S.day - 13]; (S.ans[r.k] = S.ans[r.k] || {})[S.at] = v; S.shelf = 0; if (++S.at >= r.steps.length) { S.rooms[r.k] = 1; S.done[S.day] = 1; S.at = 0; S.v = 'today'; } },
-  food(v) { S.food = S.food.includes(v) ? S.food.filter(x => x !== v) : S.food.concat(v); S.meal = 0; return 'stay'; }, cook() { S.meal = 1; return 'stay'; }
+  intro(v) { if ($('#nm')) S.name = $('#nm').value.trim(); S.intro = +v; }, start() { S.day = 1; S.v = 'today'; }, met() { S.met[chOf(S.day)] = 1; },
+  more() { S.more = 1; return 'more'; },
+  pick(v) { S.picks[S.day] = v; const o = THEMES[theme(S.day)].days[inTheme(S.day)].find(x => x[0] === v); S.tool[S.day] = o && o[2]; },
+  own() { const v = $('#own').value.trim(); if (!v) { $('#own').focus(); return false; } S.picks[S.day] = v; delete S.tool[S.day]; },
+  unpick() { delete S.picks[S.day]; delete S.used[S.day]; }, done() { S.done[S.day] = 1; S.sel = []; }, tool() { S.v = 'flow'; S.at = 0; }, flow() { S.v = 'flow'; },
+  sel(v) { S.sel = flip(S.sel || [], v); return 'stay'; }, keep() { S.keep[theme(S.day)] = S.sel; }, tick(v) { S.ticks[S.day] = flip(S.ticks[S.day] || [], v); return 'stay'; },
+  go(v) { S.v = v; S.meal = 0; }, share(v) { S.share = +v; }, shelf() { S.shelf = 1; }, photo() { S.photo = 1; }, print() { window.print(); return false; },
+  back() { S.end = 0; S.sw = 0; if (S.shelf) S.shelf = 0; else if (S.at) { S.at--; S.chat = []; } else S.v = 'today'; },
+  step(v) {
+    const f = flow(), s = f[S.at];
+    if (s.k && s.t === 'set') { S.a[s.k] = v; if (s.add) added(s.add, v); }
+    if (s.t === 'times') makePlan();
+    S.shelf = 0; S.end = 0; S.sw = 0;
+    if (++S.at < f.length) return;
+    S.at = 0; S.v = 'today'; S.chat = [];
+    if (S.day <= 12) S.used[S.day] = 1; else { if (S.day <= 18) S.rooms[ROOMS[S.day - 13].k] = 1; S.done[S.day] = 1; }
+  },
+  many(v) { const k = flow()[S.at].k; S.a[k] = flip(S.a[k] || [], v); return 'stay'; },
+  timer(m) { S.end = Date.now() + m * 60000; }, write() { const v = $('#wr').value.trim().replace(/[.]+$/, ''); if (!v) { $('#wr').focus(); return false; } S.a[flow()[S.at].k] = v; A.step(v); },
+  swap() { const v = $('#wr').value.trim().replace(/^i can'?t\s+/i, '').replace(/[.]+$/, ''); if (!v) { $('#wr').focus(); return false; } S.a.swap = 'I haven\'t learnt to ' + v + ' yet'; S.sw = 1; },
+  who(v) { S.say[S.day] = { who: v }; S.chat = []; A.step(v); }, words(v) { const w = S.say[S.day], o = sc(w.who)[3].find(x => x[0] === v); w.key = v; w.words = v === 'none' ? "I'm good, thanks." : o[2]; A.step(v); }, backup(v) { S.say[S.day].back = v; A.step(v); },
+  chat(v) { S.chat.push(v); return 'end'; }, wd(v) { S.days = flip(S.days, v).sort((a, b) => WD.indexOf(a) - WD.indexOf(b)); return 'stay'; },
+  cut(v) { S.plan = S.plan.filter(x => x.id !== v); return 'keep'; }, addp() { const v = $('#addp').value.trim(); if (!v) { $('#addp').focus(); return false; } put('x' + Date.now(), '12:00', v); return 'keep'; },
+  food(v) { S.food = flip(S.food, v); S.meal = 0; return 'stay'; }, cook() { S.meal = 1; return 'stay'; }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, v = b.dataset.v, r = A[a](v); if (r === false) return;
-  draw(r !== 'stay');
+  if (!r) S.more = 0;
+  draw(!r);
   if (r === 'stay') { const n = [...document.querySelectorAll('[data-a="' + a + '"]')].find(x => x.dataset.v === v); if (n) n.focus({ preventScroll: true }); }
+  if (r === 'more') { const n = document.querySelectorAll('.stack .pick')[2] || $('#own'); if (n) n.focus({ preventScroll: true }); }
+  if (r === 'end') { const n = $('.stack'); if (n) n.scrollIntoView({ block: 'end' }); }
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nm: '[data-a=start]', own: '[data-a=own]' }[e.target.id]; if (b) $(b).click(); });
-$('#t-reset').onclick = () => { S = JSON.parse(JSON.stringify(FRESH)); draw(true); };
-$('#t-next').onclick = () => {   // skipping counts the day as done, so the later days look like they would for a real person
-  if (S.day === 0) { S.day = 1; return draw(true); }
-  if (S.day <= 12) { const t = theme(S.day); S.picks[S.day] = S.picks[S.day] || THEMES[t].days[inTheme(S.day)][0][0]; if (inTheme(S.day) === 2 && !S.keep[t]) S.keep[t] = [S.picks[S.day - 2] || S.picks[S.day]]; }
-  else if (S.day <= 18) { S.rooms[ROOMS[S.day - 13].k] = 1; if (S.share === null) S.share = 0; }
-  S.done[S.day] = 1; S.day++; S.at = 0; S.shelf = 0; S.sel = []; S.v = 'today'; draw(true);
+document.addEventListener('change', e => {
+  const d = e.target.dataset; if (!e.target.value) return;
+  if (d.t) { S.t[d.t] = e.target.value; save(); }
+  if (d.p) { const p = S.plan.find(x => x.id === d.p); p.t = e.target.value; if (S.t[d.p]) S.t[d.p] = p.t; sortPlan(); draw(); const n = $('[data-p="' + d.p + '"]'); if (n) n.focus({ preventScroll: true }); }
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nm: '[data-a=intro]', own: '[data-a=own]', addp: '[data-a=addp]' }[e.target.id]; if (b) $(b).click(); });
+$('#t-reset').onclick = () => { S = copy(FRESH); draw(true); };
+$('#t-next').onclick = () => {   // skipping fills the day in, so later days look like they would for a real person
+  if (S.day === 0) { S.day = 1; S.v = 'today'; return draw(true); }
+  const d = S.day, f = (k, v) => { if (!S.a[k]) S.a[k] = v; };
+  if (d <= 12) { const t = theme(d); S.picks[d] = S.picks[d] || THEMES[t].days[inTheme(d)][0][0]; if (d === 2 && !S.plan.length) makePlan(); if (d === 7 && !S.a.charge) { S.a.charge = 'The hallway'; added('phone', 'The hallway'); } if (d === 8 && !TIME('close')) added('close', 'An hour after dinner'); if (d === 12) f('future', 'keeps going when it gets boring'); if (inTheme(d) === 2 && !S.keep[t]) S.keep[t] = [S.picks[d - 2] || S.picks[d]]; }
+  else if (d <= 18) { S.rooms[ROOMS[d - 13].k] = 1; if (S.share === null) S.share = 0; }
+  else if (d <= 21) { if (!S.say[d] || !S.say[d].back) { const c = sc({ 19: 'friend', 20: 'family', 21: 'doughnuts' }[d]); S.say[d] = { who: c[0], key: c[3][0][0], words: c[3][0][2], back: c[3][0][3][0] }; } }
+  else if (d === 22) { if (!S.days.length) S.days = ['Mon', 'Wed', 'Fri']; f('shop', 'Sunday'); } else if (d === 24) { f('where', 'At home'); f('mins', '30 minutes'); }
+  else if (d === 25) { f('when', ['One off-plan meal']); f('fix', 'Eat the next meal as planned'); f('not', 'Wait until tomorrow to restart'); f('line', "It was one meal. You've got this."); } else if (d === 26) f('back', 'Eggs on toast');
+  if (!S.plan.length && d >= 12) makePlan();
+  S.done[d] = 1; S.met[chOf(d)] = 1; S.day++; S.at = 0; S.shelf = 0; S.end = 0; S.more = 0; S.photo = 0; S.sel = []; S.chat = []; S.v = 'today'; draw(true);
 };
 draw();
+
 </script>
 </body>
 </html>
