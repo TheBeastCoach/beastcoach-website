@@ -65,13 +65,15 @@ function button(href, label) {
 function welcome({ name, plan }) {
   const first = esc((name || '').split(' ')[0] || 'there');
   const site = siteUrl();
+  const builder = plan === 'basic' ? 'Beast AI uses them to build your meals and training.' : 'Stefan uses them to build your plan.';
+  const third = plan === 'basic' ? 'Your targets and your plan are ready straight after, and you can start logging that day.' : 'Stefan builds your plan and sets your start date. Logging opens when your plan is active.';
   const text = `Hi ${name || 'there'},
 
 Thanks for joining ${planName(plan)} with Beast Coach. Here is what happens next:
 
 1. Sign in or create your account at ${site}/dashboard with this email address. Use exactly this email, so your plan is linked to you.
-2. Open My Coach and answer the onboarding questions. Stefan uses them to build your plan.
-3. Stefan builds your plan and sets your start date. Logging opens when your plan is active.
+2. Open My Coach and answer the onboarding questions. ${builder}
+3. ${third}
 
 Reply to this email if you have a question.
 
@@ -81,8 +83,8 @@ Stefan`;
     + P('Thanks for joining ' + B(esc(planName(plan))) + '. Here is what happens next:')
     + `<ol style="margin:0 0 6px;padding-left:20px;font-family:${FONT};font-size:16px;line-height:1.55;color:${SOFT};">
 <li style="margin:0 0 10px;">Sign in or create your account at ${A(site + '/dashboard', 'beastcoach.fit/dashboard')} with ${B('this email address')}. Use exactly this email, so your plan is linked to you.</li>
-<li style="margin:0 0 10px;">Open My Coach and answer the onboarding questions. Stefan uses them to build your plan.</li>
-<li style="margin:0 0 10px;">Stefan builds your plan and sets your start date. Logging opens when your plan is active.</li>
+<li style="margin:0 0 10px;">Open My Coach and answer the onboarding questions. ${builder}</li>
+<li style="margin:0 0 10px;">${third}</li>
 </ol>`
     + button(site + '/dashboard#login', 'Sign in to Beast Coach')
     + P('Reply to this email if you have a question.', 'margin-top:20px;')

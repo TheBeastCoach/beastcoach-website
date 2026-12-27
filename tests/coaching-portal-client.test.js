@@ -676,38 +676,13 @@ test('time zone picker: nothing is chosen until the client picks; the phone zone
   await ctx.close();
 });
 
-test('onboarding: a Basic client fills the one-screen form and sees their targets straight away, then starts tracking', SKIP, async () => {
+test('onboarding: a Basic client gets the 6 steps, from step 1 (the whole walk is in free-month-flow.test.js)', SKIP, async () => {
   const backend = newBackend({ row: { tier: 'basic', status: 'awaiting_onboarding', activated_at: null, start_date: null, onboarding: {}, targets: null, whatsapp: null } });
   const { ctx, page } = await open(backend);
   await waitForApp(page);
-  await page.fill('#f-age', '34');
-  await page.check('input[name="f-sex"][value="Male"]');
-  await page.fill('#f-heightCm', '182');
-  await page.fill('#f-weight', '84');
-  await page.click('button[data-act="tzPick"][data-iana="Australia/Melbourne"]');
-  await page.check('input[name="f-goalKind"][value="fatloss"]');
-  await page.check('input[name="f-jobMult"][value="1.15"]');
-  await page.fill('#f-stepsEveryday', '5000');
-  await page.fill('#f-stepsRealistic', '9000');
-  await page.fill('#f-trainingSessions', '3');
-  await page.check('input[name="f-trainingIntensity"][value="350"]');
-  await page.check('input[name="f-proteinPowder"][value="yes"]');
-  await page.fill('#f-proteinBrand', 'Brand X vanilla');
-  await page.check('input[data-f="agreeNotCoach"]');
-  await page.check('input[data-f="agreeTerms"]');
-  await page.click('button[data-act="basicSubmit"]');
-  await page.waitForSelector('text=Your daily targets');
-  const sent = backend.rpc.find(r => r.name === 'submit_onboarding');
-  assert.equal(sent.args.p_answers.goalKind, 'fatloss');
-  assert.equal(sent.args.p_answers.heightCm, 182);
-  assert.equal(await page.locator('.target-val').first().textContent().then(t => /1,?900/.test(t)), true, 'the server\'s targets are shown');
-  await page.click('button[data-act="startTracking"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Tracking started'));
-  await page.waitForSelector('#addMealCard');
-  assert.deepEqual(await page.$$eval('#addMealCard .seg button', bs => bs.map(b => b.textContent.trim())), ['Describe it'], 'Basic opens on Describe it');
-  const proteinSent = backend.rpc.find(r => r.name === 'submit_onboarding');
-  assert.equal(proteinSent.args.p_answers.proteinPowder, 'yes', 'the protein answer is sent');
-  assert.equal(proteinSent.args.p_answers.proteinBrand, 'Brand X vanilla', 'and the brand and flavour');
+  assert.match(await txt(page, '#app'), /Step 1 of 6/);
+  assert.equal(await page.locator('button[data-act="basicSubmit"]').count(), 0, 'the send button is only on the last step');
+  assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
   await ctx.close();
 });
 

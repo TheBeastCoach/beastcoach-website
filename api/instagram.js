@@ -18,11 +18,13 @@
 // From the Content page (/content), coach only: GET ?action=content_insights&id=<item>, POST ?action=content_ai (Claude feedback);
 // the timer refreshes linked reels daily.
 // The Analytics page (/analytics) reads its tables straight from Supabase; the timer fills them (api/_analytics.js).
+// The free month of Basic: POST ?action=free_waitlist (anyone), POST ?action=free_notify (coach only): see api/_free.js
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 const Emails = require('./_email-campaigns.js');
 const Content = require('./_content.js');
 const Analytics = require('./_analytics.js');
+const Free = require('./_free.js');
 
 const GRAPH = 'https://graph.facebook.com/v24.0';
 const IG_GRAPH = 'https://graph.instagram.com/v24.0';
@@ -461,10 +463,15 @@ async function handler(req, res) {
     if (req.method === 'POST') {
       const raw = await readRawBody(req);
       if (!action) return webhook(req, res, raw);
+      if (action === 'free_waitlist') {
+        let b; try { b = JSON.parse(raw.toString('utf8') || '{}'); } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
+        return await Free.join(req, res, b || {});
+      }
       if (!(await isCoach(req))) return res.status(401).json({ error: 'not_coach' });
       let body = {}; try { body = raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
       if (action === 'rule_save') return adminRuleSave(req, res, body);
       if (action === 'rule_delete') return adminRuleDelete(req, res, body);
+      if (action === 'free_notify') return await Free.notify(req, res, body);
       if (action === 'email_test') return Emails.test(req, res, body);
       if (action === 'content_ai') return Content.aiAssist(req, res, body);
       if (action === 'content_import') return Content.importReels(req, res, body, { igAccount, graph });

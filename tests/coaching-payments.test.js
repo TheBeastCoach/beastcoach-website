@@ -43,6 +43,8 @@ function mock(routes) {
     if (u.includes('/rest/v1/rpc/coaching_rate_hit')) return json(200, r.rate === undefined ? true : r.rate);
     if (u.includes('/rest/v1/rpc/coaching_begin_event')) return r.begin ? r.begin() : json(200, 'run');
     if (u.includes('/rest/v1/rpc/coaching_create_from_purchase')) return r.create ? r.create(body) : json(200, { ok: true, client_id: 9, repeat: false });
+    if (u.includes('/rest/v1/rpc/coaching_continue_basic')) return json(200, { continued: !!r.continued });
+    if (u.includes('/rest/v1/rpc/free_offer_for')) return json(200, !!r.offer);
     if (u.includes('/rest/v1/rpc/coaching_finish_event')) return json(200, null);
     if (u.includes('/rest/v1/rpc/coaching_apply_refund')) return r.refund ? r.refund(body) : json(200, { found: true, email: 'sam@example.com', name: 'Sam', tier: 'core', cancelled: true });
     if (u.includes('/rest/v1/coaching_settings')) return json(200, [r.settings || { gst_registered: false, abn: null }]);
@@ -132,21 +134,50 @@ test('Core checkout: one payment in AUD at the server price, the consents and ve
   assert.match(body, /price_data%5D%5Bcurrency%5D=aud/);
   assert.match(body, /metadata%5Bplan%5D=core/);
   assert.match(body, /metadata%5Bnews%5D=yes/);
-  assert.match(body, /metadata%5Bterms_version%5D=2026-11-25/);
+  assert.match(body, /metadata%5Bterms_version%5D=2026-12-27/);
   assert.match(body, /metadata%5Bhealth_version%5D=2026-11-25/);
   assert.match(body, /customer_email=sam%40example\.com/);
   assert.match(body, /success_url=https%3A%2F%2Fpreview\.example\.test%2Fmy-coach/);
   assert.equal(res.body.amount, '$299 AUD');
 });
 
-test('Basic checkout is a subscription: $30 AUD every 12 weeks (interval week, count 12)', async () => {
+test('Basic checkout is a subscription: $60 AUD every 12 weeks (interval week, count 12)', async () => {
   env(); const calls = mock({});
   await checkoutCall(baseBody({ plan: 'basic' }));
   const body = called(calls, 'checkout/sessions')[0].body;
   assert.match(body, /mode=subscription/);
-  assert.match(body, /unit_amount%5D=3000/);
+  assert.match(body, /unit_amount%5D=6000/);
   assert.match(body, /%5Brecurring%5D%5Binterval%5D=week/);
   assert.match(body, /%5Brecurring%5D%5Binterval_count%5D=12/);
+});
+
+test('the half price 12 weeks: signed in only, only after a finished free month, $30 once, and never a subscription', async () => {
+  env(); mock({ offer: true });
+  assert.equal((await checkoutCall(baseBody({ plan: 'basic', offer: true }))).statusCode, 401);
+  const user = () => json(200, { id: 'u1', email: 'Free.Sam@example.com' });
+  let calls = mock({ user, offer: false });
+  assert.equal((await checkoutCall(baseBody({ plan: 'basic', offer: true }), { authorization: 'Bearer ' + TOKEN })).statusCode, 403);
+  assert.equal(called(calls, 'checkout/sessions').length, 0);
+  calls = mock({ user, offer: true });
+  const res = await checkoutCall(baseBody({ plan: 'basic', offer: true, email: 'someone.else@example.com' }), { authorization: 'Bearer ' + TOKEN });
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  const body = called(calls, 'checkout/sessions')[0].body;
+  assert.match(body, /mode=payment/); assert.match(body, /unit_amount%5D=3000/); assert.doesNotMatch(body, /recurring|subscription/);
+  assert.match(body, /customer_email=free\.sam%40example\.com/, 'the signed in email, not the one typed in');
+  // the offer cannot be used to get another plan cheaper
+  calls = mock({ user, offer: true });
+  await checkoutCall(baseBody({ plan: 'core', offer: true }), { authorization: 'Bearer ' + TOKEN });
+  for (const c of called(calls, 'checkout/sessions')) assert.doesNotMatch(c.body, /unit_amount%5D=3000&/);
+});
+
+test('buying the half price 12 weeks: carries on from the free month, a receipt but no second welcome', async () => {
+  env(); const calls = mock({ continued: true });
+  await hook({ id: 'evt_offer', type: 'checkout.session.completed', data: { object: { id: 'cs_o', mode: 'payment', payment_intent: 'pi_o', customer: 'cus_o', amount_total: 3000, currency: 'aud', payment_status: 'paid',
+    metadata: { plan: 'basic', name: 'Bo', email: 'bo@example.com', news: 'no' } } } });
+  assert.deepEqual(called(calls, 'coaching_continue_basic')[0].body, { p_session_id: 'cs_o', p_one_off: true });
+  const mine = calls.filter(c => c.url.includes('api.resend.com') && c.body.to[0] === 'bo@example.com');
+  assert.equal(mine.length, 1);
+  assert.doesNotMatch(mine[0].body.text, /every 12 weeks|renews/i, 'the receipt does not say it renews');
 });
 
 test('renewal: signed out, the discount is refused (401); a user with no finished plan is refused (403)', async () => {
@@ -177,7 +208,7 @@ test('drop to Basic for a finished client: the Basic subscription, with no disco
   await checkoutCall(baseBody({ plan: 'basic', renew: true }), { authorization: 'Bearer ' + TOKEN });
   const body = called(calls, 'checkout/sessions')[0].body;
   assert.match(body, /mode=subscription/);
-  assert.match(body, /unit_amount%5D=3000/);
+  assert.match(body, /unit_amount%5D=6000/);
   assert.doesNotMatch(body, /discount_percent%5D=20/);
 });
 

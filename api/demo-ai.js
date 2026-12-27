@@ -116,15 +116,19 @@ async function useCap(serviceKey) {
   return { allowed: !!(row && row.allowed), used: row ? row.used : 0 };
 }
 
-async function ask(anthropicKey, system, messages, maxTokens) {
+// opts (optional): model, and meter(usage, model), told what each call used so its cost can be counted.
+async function ask(anthropicKey, system, messages, maxTokens, opts) {
+  const model = (opts && opts.model) || MODEL;
   const ai = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': anthropicKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages })
+    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages })
   });
   if (!ai.ok) throw new Step('ai', ai.status + ' ' + (await ai.text()));
   const data = await ai.json();
-  const raw = data.content && data.content[0] && data.content[0].text;
+  if (opts && opts.meter) await opts.meter(data.usage || {}, model);
+  const block = (data.content || []).find(c => c && typeof c.text === 'string');
+  const raw = block && block.text;
   let parsed;
   try { parsed = parseJson(raw); } catch (e) { throw new Step('parse', e.message); }
   return { raw, parsed };
@@ -208,7 +212,7 @@ function readInput(body) {
 }
 
 async function runLog(anthropicKey, input, res) {
-  const r = await ask(anthropicKey, LOG_PROMPT + proteinRule(input.protein), [{ role: 'user', content: input.text }], 500);
+  const r = await ask(anthropicKey, LOG_PROMPT + proteinRule(input.protein), [{ role: 'user', content: input.text }], 500, input);
   if (r.parsed.error) return send(res, 422, { error: 'not_food' });
   const c = cleanLog(r.parsed);
   return send(res, 200, {
@@ -222,7 +226,7 @@ async function runDay(anthropicKey, input, res) {
   const messages = [{ role: 'user', content: numbered }];
   let meals = null;
   for (let attempt = 0; attempt < 2 && !meals; attempt++) {
-    const r = await ask(anthropicKey, DAY_PROMPT + proteinRule(input.protein), messages, 1200);
+    const r = await ask(anthropicKey, DAY_PROMPT + proteinRule(input.protein), messages, 1200, input);
     const list = Array.isArray(r.parsed.meals) ? r.parsed.meals : [];
     if (list.length === input.lines.length) {
       meals = list.map((m, i) => Object.assign(parseDayLine(input.lines[i], i), nutrition(m)));
@@ -237,7 +241,7 @@ async function runDay(anthropicKey, input, res) {
 
 // "How to do it" for an exercise that is not in the page's library.
 async function runExercise(anthropicKey, input, res) {
-  const r = await ask(anthropicKey, EXERCISE_PROMPT, [{ role: 'user', content: input.name }], 700);
+  const r = await ask(anthropicKey, EXERCISE_PROMPT, [{ role: 'user', content: input.name }], 700, input);
   if (r.parsed.error) return send(res, 422, { error: 'not_exercise' });
   const list = (x, n, len) => Array.isArray(x) ? x.map(i => String(i).trim().slice(0, len)).filter(Boolean).slice(0, n) : [];
   const steps = list(r.parsed.steps, 5, 200);
@@ -256,9 +260,11 @@ async function runFridge(anthropicKey, input, res) {
   const r = await ask(anthropicKey, FRIDGE_PROMPT, [{ role: 'user', content: [
     { type: 'image', source: { type: 'base64', media_type: input.image.type, data: input.image.data } },
     { type: 'text', text: 'List the food and drink you can see.' }
-  ] }], 500);
+  ] }], 500, input);
   if (r.parsed.error) return send(res, 422, { error: 'not_food' });
   const c = cleanFridge(r.parsed);
+  // Food this person cannot or will not eat (someone else's, in a shared fridge) is left out.
+  if (input.skipFood) c.items = c.items.filter(x => !input.skipFood(x));
   if (!c.items.length) return send(res, 422, { error: 'not_food' });
   return send(res, 200, { items: c.items });
 }
@@ -269,7 +275,7 @@ async function runCreate(anthropicKey, input, res) {
   const messages = [{ role: 'user', content: createText(input, t) }];
   let best = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await ask(anthropicKey, CREATE_PROMPT + proteinRule(input.protein), messages, 1400);
+    const r = await ask(anthropicKey, CREATE_PROMPT + proteinRule(input.protein) + (input.avoid ? '\nThis person must not be given: ' + input.avoid + '. Never use these, even if they are in the list of foods.' : ''), messages, 1400, input);
     if (r.parsed.error) return send(res, 422, { error: 'not_food' });
     const all = cleanCreate(r.parsed).meals;
     const bad = [];
@@ -327,4 +333,4 @@ module.exports = async function handler(req, res) {
 
 module.exports._test = { readInput, proteinRule, parseDayLine, cleanTargets, createText, keyMatches, DAILY_LIMIT, MAX_DAY_LINES, EXERCISE_PROMPT };
 // The mode runners, shared with api/coach-ai.js (the real clients' Beast AI endpoint). Same prompts and checks.
-module.exports._core = { readInput, proteinRule, runLog, runDay, runFridge, runExercise, runCreate, send };
+module.exports._core = { ask, nutrition, int, IMAGE_TYPES, MAX_IMAGE, readInput, proteinRule, runLog, runDay, runFridge, runExercise, runCreate, send };

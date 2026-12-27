@@ -228,6 +228,17 @@ summary::-webkit-details-marker{display:none}
 /* Tables scroll sideways inside their card on phones instead of squeezing their cells */
 .table-wrap table{min-width:560px}
 .table-wrap .tag-pill,.table-wrap .pill{white-space:nowrap}
+.free-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.free-nums b{display:block;font-family:var(--display);font-weight:900;font-size:52px;line-height:.95;color:var(--ink)}
+.free-nums b.c-amber{color:var(--amber)}
+.free-nums span{font-size:15px}
+.free-h{font-size:28px;margin:22px 0 12px}
+.free-row b,.free-line b{color:var(--ink);overflow-wrap:anywhere}
+.free-ask{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:grid;gap:8px}
+.free-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.free-line button{flex:none}
+.free-bar{height:10px;border-radius:999px;background:var(--line-strong);overflow:hidden;margin-top:10px}
+.free-bar span{display:block;height:100%;background:var(--lime);border-radius:999px}
 </style>
 </head>
 <body>
@@ -283,7 +294,7 @@ const WEIGH_TIMES = ['05:00','05:30','06:00','06:30','07:00','07:30','08:00','08
 const CHECKIN_TYPES = ['Kick-off call', 'Check-in', 'Video call'];
 const CHECKIN_SLOTS = (() => { const out = []; for (let h = 6; h <= 21; h++) out.push(pad(h) + ':00', pad(h) + ':30'); return out; })();
 const SOURCES = { ai: 'Beast AI', plan: 'From plan', builder: 'Meal Builder', typed: 'Typed in' };
-const CLIENT_COLS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,health_flag,health_cleared_at,health_cleared_by,paused_at,pause_days_used';
+const CLIENT_COLS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,health_flag,health_cleared_at,health_cleared_by,paused_at,pause_days_used,is_free,auto_end';
 
 /* ---------------------------------------------------------------- small helpers */
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -585,6 +596,7 @@ function render() {
   let body;
   if (C.page === 'client' && clientById(C.clientId)) body = clientPageHtml(clientById(C.clientId));
   else if (C.page === 'customers') body = customersHtml();
+  else if (C.page === 'free') body = freeHtml();
   else if (C.page === 'settings') body = settingsHtml();
   else body = clientsHtml();
   app.innerHTML = coachTabs() + body;
@@ -594,7 +606,7 @@ function render() {
 function coachTabs() {
   const page = C.page === 'client' ? 'clients' : C.page;
   const tab = (p, label) => `<button class="tab ${page === p ? 'on' : ''}" data-act="coachPage" data-p="${p}">${label}</button>`;
-  return `<nav class="tabs">${tab('clients', 'Clients')}${tab('customers', 'Customers')}${tab('settings', 'Settings')}</nav>`;
+  return `<nav class="tabs">${tab('clients', 'Clients')}${tab('free', 'Free places')}${tab('customers', 'Customers')}${tab('settings', 'Settings')}</nav>`;
 }
 
 /* ---------------------------------------------------------------- sign-in screens */
@@ -648,10 +660,10 @@ function challengeHtml() {
 function clientsHtml() {
   const capCard = t => {
     if (t === 'basic') {
-      const n = C.clients.filter(c => c.tier === 'basic' && OPEN.includes(c.status)).length;
-      return `<div class="card"><div class="row"><h3 style="margin:0">Basic</h3><span class="muted">$2.50 AUD a week</span></div>
+      const n = C.clients.filter(c => c.tier === 'basic' && !c.is_free && OPEN.includes(c.status)).length;
+      return `<div class="card"><div class="row"><h3 style="margin:0">Basic</h3><span class="muted">$5 AUD a week</span></div>
         <div class="cap-nums"><div><b>${n}</b><span>active</span></div><div><b class="c-green">Unlimited</b><span>places</span></div></div>
-        <p class="mini" style="margin:0">Basic clients run themselves, so there is no limit to set.</p></div>`;
+        <p class="mini" style="margin:0">Paying clients only. Free months are under Free places.</p></div>`;
     }
     const left = placeLimit(t) - placesTaken(t);
     return `<div class="card"><div class="row"><h3 style="margin:0">${PLAN_NAMES[t]}</h3></div>
@@ -741,12 +753,12 @@ function basicViewHtml(c) {
   const paid = paidFor(c);
   return `<section class="hero"><div class="row"><div><h1>${esc(c.name || c.email)}</h1><div class="muted">${esc(c.email)} · Basic</div></div><div>${statusPill(c.status)}</div></div></section>
     <div class="card"><h3>Plan</h3><dl class="dl">
-      <dt>Plan</dt><dd>Basic: $2.50 AUD a week, $30 AUD billed every 12 weeks</dd>
+      <dt>Plan</dt><dd>${c.is_free ? 'Basic: free month' : c.auto_end ? 'Basic: paid once for 12 weeks' : 'Basic: billed every 12 weeks'}</dd>
       <dt>Status</dt><dd>${esc(STATUS[c.status] ? STATUS[c.status][0] : c.status)}</dd>
       <dt>Paid</dt><dd>${paid ? esc(fmtDate(ymdIn(new Date(paid.purchased_at), MELB)) + ', ' + money(paid.amount_cents)) : 'Not recorded'}</dd>
       <dt>Started</dt><dd>${esc(c.activated_at ? fmtDate(c.start_date) : 'Not started')}</dd>
       <dt>Ends</dt><dd>${esc(c.end_date ? fmtDate(c.end_date) : 'Not set')}</dd></dl>
-      <p class="mini" style="margin-top:12px">Basic clients log privately. You see their plan, status and billing only. Their meals, steps, workouts and weigh-ins are not shown here, and the database does not let you read them.</p></div>`;
+      <p class="mini" style="margin-top:12px">Basic clients log privately. You see their plan, status, billing and when they last logged. Their meals, steps, workouts and weigh-ins are not shown here, and the database does not let you read them.</p></div>`;
 }
 function tzText(c) {
   const ob = c.onboarding || {};
@@ -1298,7 +1310,7 @@ function settingsHtml() {
    ========================================================================== */
 const ACT = {}, CH = {}, INP = {};
 ACT.signOut = () => signOut('');
-ACT.coachPage = el => { C.page = el.dataset.p; C.clientId = null; C.confirm = null; C.backup = null; render(); };
+ACT.coachPage = el => { C.page = el.dataset.p; C.clientId = null; C.confirm = null; C.backup = null; render(); if (C.page === 'free') loadFree(); };
 ACT.openClient = async el => {
   await flushSave();
   C.page = 'client'; C.clientId = el.dataset.id; C.tab = 'overview'; C.confirm = null; C.ciEditId = null; C.planDay = 1; C.startDate = null; C.d = null; C.noteState = '';
@@ -1362,6 +1374,103 @@ ACT.addClient = async () => {
   C.addResult = { ok: true, email, name, tier };
   await loadAll(); render();
 };
+
+/* ==========================================================================
+   Free places: who has a free month of Basic, who has gone quiet, and the waitlist.
+   The database gives only times and a count of days, never what anyone logged.
+   ========================================================================== */
+function ago(iso) {
+  if (!iso) return '';
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (m < 60) return m <= 1 ? 'Just now' : m + ' min ago';
+  const h = Math.floor(m / 60);
+  if (h < 48) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  return Math.floor(h / 24) + ' days ago';
+}
+async function loadFree() {
+  const { data, error } = await sb.rpc('coach_free_list');
+  if (error) { C.free = { error: friendly(error) }; render(); return; }
+  C.free = data; render();
+}
+function freeDay(p) {
+  if (!p.start_date) return 'Claimed ' + ago(p.claimed_at).toLowerCase();
+  const d = Math.min(30, Math.max(1, diffDays(p.start_date, p.today) + 1));
+  return `Day ${d} of 30, logged ${p.days_logged} day${p.days_logged === 1 ? '' : 's'}`;
+}
+function freeHealth(p) {
+  const h = p.health || {}, out = [];
+  if (h.heart === 'yes') out.push('Heart condition or high blood pressure');
+  if (h.chest === 'yes') out.push('Chest pain, dizziness or fainting during exercise');
+  if (h.other === 'yes') out.push('Another condition or medication' + (h.note ? ': ' + h.note : ''));
+  if (h.injuries) out.push('Injury: ' + h.injuries);
+  return out;
+}
+function freeHtml() {
+  const f = C.free;
+  if (!f) return '<section class="hero"><h1>Free places</h1></section><p class="muted">Loading...</p>';
+  if (f.error) return `<section class="hero"><h1>Free places</h1></section><div class="card"><p>${esc(f.error)}</p><button data-act="freeRefresh">Try again</button></div>`;
+  const live = f.people.filter(p => ['awaiting_onboarding', 'active'].includes(p.status));
+  const quiet = live.filter(p => p.quiet), using = live.filter(p => !p.quiet).reverse(), done = f.people.filter(p => !['awaiting_onboarding', 'active'].includes(p.status));
+  const flagged = live.filter(p => p.health_flag);
+  const left = Math.max(0, f.limit - f.taken), pct = Math.min(100, Math.round(f.ai_cents / Math.max(1, f.ai_limit_cents) * 100));
+  const who = p => `<b>${esc(p.name || p.email)}</b>${p.name ? `<div class="mini">${esc(p.email)}</div>` : ''}`;
+  const last = p => p.last_log_at ? 'Last logged ' + ago(p.last_log_at).toLowerCase() : p.quiet ? 'Never logged' : 'Not logged yet';
+  const cancelBox = p => `<div class="free-ask"><p style="margin:0 0 10px">Open up this spot? Their history is kept. ${f.waiting} waiting.</p>
+      <button class="btn-block" data-act="freeCancel" data-id="${p.id}" data-mail="1" ${f.waiting ? '' : 'disabled'}>Cancel and email the waitlist</button>
+      <button class="btn-ghost btn-block" data-act="freeCancel" data-id="${p.id}">Cancel, no email</button>
+      <button class="btn-link" data-act="freeKeep" style="width:100%">Keep them</button></div>`;
+  const row = (p, amber) => `<div class="card free-row"><div class="row" style="flex-wrap:nowrap"><div style="min-width:0">${who(p)}<div class="mini ${amber ? 'c-amber' : p.last_log_at ? 'c-green' : ''}">${last(p)}</div>
+      <div class="mini">${freeDay(p)}${p.last_open_at ? '. Opened ' + ago(p.last_open_at).toLowerCase() : ''}</div></div>
+      ${C.freeAsk === p.id ? '' : `<button class="btn-ghost btn-sm" data-act="freeAsk" data-id="${p.id}">Cancel</button>`}</div>${C.freeAsk === p.id ? cancelBox(p) : ''}</div>`;
+  return `<section class="hero"><h1>Free places</h1>
+      <div class="free-nums"><div><b>${f.taken}</b><span>taken</span></div><div><b class="c-amber">${left}</b><span>open</span></div><div><b>${f.waiting}</b><span>waiting</span></div></div></section>
+    ${flagged.length ? `<div class="card"><h3>Health check</h3><p class="mini">Beast AI holds their plan until you clear them. If you are unsure, ask them to check with their doctor and leave them on hold.</p>${flagged.map(p => `<div class="free-line"><div style="min-width:0">${who(p)}${freeHealth(p).map(x => `<div>${esc(x)}</div>`).join('')}<div class="mini">${(p.health || {}).doctor === 'true' ? 'They say their doctor has cleared them.' : ''}</div></div><button class="btn-sm" data-act="freeClear" data-id="${p.id}">Clear them</button></div>`).join('')}</div>` : ''}
+    <h2 class="free-h c-amber">Quiet for 48 hours</h2>
+    ${quiet.length ? quiet.map(p => row(p, true)).join('') : '<p class="muted">Nobody right now.</p>'}
+    <h2 class="free-h">Using it</h2>
+    ${using.length ? using.map(p => row(p, false)).join('') : '<p class="muted">Nobody yet.</p>'}
+    <div class="card"><div class="row"><b>Beast AI cost, last 30 days</b><b>$${(f.ai_cents / 100).toFixed(2)} of $${Math.round(f.ai_limit_cents / 100)}</b></div>
+      <div class="free-bar"><span style="width:${pct}%"></span></div><p class="mini" style="margin:8px 0 0">At the limit it pauses for free places only. Your paying clients are not affected.</p></div>
+    <div class="card"><h3>Spots</h3><p class="mini">${f.open ? 'Open. The dashboard shows the count to everyone.' : 'Closed. Nobody can see or claim a spot.'}</p>
+      <label for="freeLimit">How many spots in total</label><input id="freeLimit" type="number" min="0" max="1000" inputmode="numeric" value="${f.limit}" style="max-width:160px">
+      <div class="row" style="justify-content:flex-start;margin-top:12px"><button data-act="freeSave">Save the number</button><button class="btn-ghost" data-act="freeToggle">${f.open ? 'Close the spots' : 'Open the spots'}</button></div></div>
+    <div class="card"><h3>Waitlist email</h3><p class="mini">This goes out only when you tap the button above. At most 80 a day, in the order people joined.</p><button class="btn-ghost" data-act="freePreview">${C.freeMail ? 'Hide it' : 'See the email'}</button>
+      ${C.freeMail ? `<p style="margin:14px 0 6px"><b>Subject:</b> ${esc(C.freeMail.subject)}</p><iframe title="The waitlist email" sandbox="" srcdoc="${esc(C.freeMail.html)}" style="width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>` : ''}</div>
+    ${done.length ? `<div class="card"><h3>Finished or cancelled</h3>${done.map(p => `<div class="free-line"><div style="min-width:0">${who(p)}<div class="mini">${p.status === 'finished' ? 'Finished' : 'Cancelled'}. Logged ${p.days_logged} day${p.days_logged === 1 ? '' : 's'}.</div></div>${p.status === 'cancelled' ? `<button class="btn-ghost btn-sm" data-act="freeAgain" data-id="${p.id}">Let them claim again</button>` : ''}</div>`).join('')}</div>` : ''}`;
+}
+async function freeCall(name, args, done) {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) { toast(friendly(error)); return false; }
+  if (data && data.ok === false) { toast(data.error); await loadFree(); return false; }
+  if (done) toast(done);
+  return true;
+}
+async function freeApi(body) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch('/api/instagram?action=free_notify', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('email');
+  return d;
+}
+ACT.freeRefresh = () => loadFree();
+ACT.freeAsk = el => { C.freeAsk = Number(el.dataset.id); render(); };
+ACT.freeKeep = () => { C.freeAsk = null; render(); };
+ACT.freeCancel = async el => {
+  const mail = el.dataset.mail === '1';
+  if (!(await freeCall('coach_free_cancel', { p_client_id: Number(el.dataset.id) }))) return;
+  C.freeAsk = null;
+  let msg = 'Cancelled. The spot is open on the dashboard.';
+  if (mail) {
+    try { const d = await freeApi({ send: true }); msg = d.preview ? 'Cancelled. This is a preview link, so no email was sent.' : d.already ? 'Cancelled. The waitlist was emailed a moment ago, so it was not sent twice.' : `Cancelled. Emailing ${d.queued} waiting.`; }
+    catch (e) { msg = 'Cancelled, but the email could not be sent. Please try again later.'; }
+  }
+  await loadFree(); toast(msg);
+};
+ACT.freeClear = async el => { if (await freeCall('coach_basic_clear_health', { p_client_id: Number(el.dataset.id) }, 'Cleared. They can build their plan now.')) await loadFree(); };
+ACT.freeAgain = async el => { if (await freeCall('coach_free_allow_again', { p_client_id: Number(el.dataset.id) }, 'They can claim again.')) await loadFree(); };
+ACT.freeSave = async () => { if (await freeCall('coach_free_settings', { p_open: null, p_limit: parseInt(document.getElementById('freeLimit').value, 10) || 0 }, 'Saved.')) await loadFree(); };
+ACT.freeToggle = async () => { const open = !C.free.open; if (await freeCall('coach_free_settings', { p_open: open, p_limit: C.free.limit }, open ? 'Open. The dashboard shows the spots now.' : 'Closed.')) await loadFree(); };
+ACT.freePreview = async () => { if (C.freeMail) { C.freeMail = null; return render(); } try { C.freeMail = await freeApi({ send: false }); } catch (e) { toast('Could not load the email.'); } render(); };
 
 /* check-ins */
 CH.ciPreview = () => {
