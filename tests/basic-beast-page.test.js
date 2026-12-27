@@ -11,11 +11,13 @@ const ROOT = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(ROOT, 'basic-beast.html'), 'utf8');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.js': 'text/javascript', '.json': 'application/json' };
 
-test('basic beast page: accurate basics, five tabs, no half price offer, no dashes', () => {
-  for (const t of ['today', 'log', 'plan', 'progress', 'settings']) {
-    assert.match(src, new RegExp('id="tab-' + t + '"')); assert.match(src, new RegExp('href="#tab-' + t + '"'));
-    assert.ok(fs.existsSync(path.join(ROOT, 'app-img', 'web-' + t + '.jpg')));
-  }
+test('basic beast page: the five sections, accountable first, no half price offer, no dashes', () => {
+  for (const t of ['plan', 'train', 'log', 'deficit', 'progress']) { assert.match(src, new RegExp('id="tab-' + t + '"')); assert.match(src, new RegExp('href="#tab-' + t + '"')); }
+  for (const t of ['log', 'progress']) assert.ok(fs.existsSync(path.join(ROOT, 'app-img', 'web-' + t + '.jpg')));
+  assert.doesNotMatch(src, /tab-today|tab-settings/);
+  const hero = src.slice(src.indexOf('<section class="hero">'), src.indexOf('id="drive"'));
+  assert.match(hero, /accountable/); assert.doesNotMatch(hero, /class="btn/, 'no buttons at the top');
+  assert.match(src, /very small taster of what's coming in the Beast Coach app\.<\/p><a href="\/">/);
   assert.doesNotMatch(src, /\$30|half price/i, 'the half price offer is only for people already on a free month');
   assert.doesNotMatch(src, /[\u2013\u2014]/);
   assert.match(src, /\$60 AUD, billed every 12 weeks/);
@@ -50,10 +52,13 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
   try {
     await t.test('spots open: leads with the free month', async () => {
       const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
-      assert.equal(await page.locator('.hero [data-cta]').textContent(), 'Claim my free month');
-      assert.equal(await page.locator('.hero [data-cta]').getAttribute('href'), '/free');
+      assert.equal(await page.locator('.what [data-cta]').textContent(), 'Claim my free month');
+      assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '/free');
+      assert.ok(await page.locator('.press').isVisible(), 'Press me shows until they do');
+      if (shots) { await page.locator('.eats').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(shots, 'bb-top.png') }); }
       assert.match(await page.locator('.hero [data-spots]').textContent(), /68 of 100 free spots left/);
       for (const b of await page.locator('.eat').all()) await b.click();
+      assert.ok(!(await page.locator('.press').isVisible()));
       assert.equal(await page.locator('#dEat').textContent(), '1,801'); assert.equal(await page.locator('#dLeft').textContent(), '323 kcal left');
       assert.equal(await page.locator('#d1').textContent(), '142g');
       await page.locator('.eat').first().click(); assert.equal(await page.locator('#dEat').textContent(), '1,389');
@@ -61,19 +66,54 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.src)); assert.deepEqual(broken, []);
       assert.deepEqual(page.errors, []);
       await page.evaluate(() => document.getElementById('tab-plan').scrollIntoView()); await page.waitForTimeout(300);
-      assert.equal(await page.locator('.menu a.on').textContent(), 'My plan', 'the menu follows the reader');
+      assert.equal(await page.locator('.menu a.on').textContent(), 'Meals', 'the menu follows the reader');
       if (shots) await page.screenshot({ path: path.join(shots, 'bb-tab.png') });
+    });
+    await t.test('Beast AI box: example, result, into the ring, and every problem', async () => {
+      const page = await open({ open: true, limit: 100, taken: 32, left: 68 }); let reply, asked = [];
+      await page.route('**/api/demo-ai', r => { asked.push(r.request().postDataJSON()); r.fulfill(reply); });
+      await page.click('#tryGo'); assert.match(await page.locator('#tryErr').textContent(), /Type what you ate first/); assert.equal(asked.length, 0);
+      await page.click('#tryEg');
+      reply = { json: { name: 'Chicken <b>rice</b> and broccoli', calories: 545, protein: 61, carbs: 41, fat: 13, fibre: 5, items: [{ name: 'Chicken breast', grams: 180, calories: 297 }, { name: 'Brown rice', grams: 150, calories: 168 }], note: 'Allowed 1 teaspoon of oil.' } };
+      await page.click('#tryGo'); await page.waitForSelector('#tryOut:not([hidden])');
+      assert.deepEqual(asked[0], { try: true, text: '180 g of chicken breast cooked with olive oil, 150 g of brown rice, and broccoli' });
+      assert.match(await page.locator('#tryOut').textContent(), /Chicken <b>rice<\/b> and broccoli545 kcal61gProtein/, 'shown as text, never as code');
+      if (shots) await page.locator('#tryForm').screenshot({ path: path.join(shots, 'bb-try.png') });
+      await page.click('#tryRing'); assert.equal(await page.locator('#dEat').textContent(), '545'); await flat(page, 390);
+      if (shots) { await page.waitForTimeout(200); await page.screenshot({ path: path.join(shots, 'bb-ring.png') }); }
+      reply = { status: 429, json: { error: 'your_limit', message: 'That is your goes.' } }; await page.click('#tryGo'); await page.waitForFunction(() => /your goes/.test(document.getElementById('tryErr').textContent));
+      reply = { status: 422, json: { error: 'not_food' } }; await page.click('#tryGo'); await page.waitForFunction(() => /look like food/.test(document.getElementById('tryErr').textContent));
+      assert.equal(await page.locator('#tryGo').textContent(), 'Work it out'); assert.deepEqual(page.errors, []);
+    });
+    await t.test('meal plan, workout and deficit can be played with', async () => {
+      const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
+      const total = () => page.locator('#planOut .daytot b').textContent().then(x => Number(x.replace(/\D/g, '')));
+      for (let d = 0; d < 7; d++) { await page.click(`[data-day="${d}"]`); const n = await total(); assert.ok(n > 1980 && n < 2270, 'day ' + d + ' is ' + n); assert.equal(await page.locator('#planOut .fold').count(), 5); }
+      await page.click('[data-day="1"]'); const first = await page.locator('#planOut .fold span').first().textContent();
+      await page.click('[data-swap="0"]'); assert.notEqual(await page.locator('#planOut .fold span').first().textContent(), first);
+      await page.click('[data-ate="0"]'); assert.match(await page.locator('#planOut .daytot span').textContent(), /\d+ eaten/);
+      for (let i = 0; i < 6; i++) { await page.click('[data-open="1"]'); await page.click('[data-swap="1"]'); await page.click('[data-open="1"]'); const n = await page.locator('#planOut .fold button span').allTextContents(); assert.notEqual(n[1], n[3], 'the two snacks differ'); }
+      await page.click('[data-ex="0"]'); assert.match(await page.locator('#trainOut').textContent(), /Step by step.*Form tips.*Common mistakes.*Easier version/);
+      if (shots) await page.locator('#trainDemo').screenshot({ path: path.join(shots, 'bb-train.png') });
+      await page.click('[data-where="gym"]'); assert.match(await page.locator('#trainOut').textContent(), /Lat pulldown/);
+      await page.click('[data-done]'); assert.match(await page.locator('[data-done]').textContent(), /240 kcal burnt/);
+      // 1717.5 x 1.15 = 1975 a day. At 3pm: 1234 body + 274 steps - 1130 food = 378.
+      assert.equal(await page.locator('#eGap').textContent(), '380'); assert.match(await page.locator('#eSay').textContent(), /under.*3pm/);
+      await page.locator('.tog [data-w]').click(); assert.equal(await page.locator('#eGap').textContent(), '620');
+      await page.locator('#sTime').fill('7'); assert.match(await page.locator('#eSay').textContent(), /over.*7am/);
+      await page.locator('#sTime').fill('24'); assert.match(await page.locator('#eSay').textContent(), /midnight/);
+      await flat(page, 390); assert.deepEqual(page.errors, []);
     });
     await t.test('all taken: leads with starting now, waiting list still there', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
-      assert.equal(await page.locator('.hero [data-cta]').textContent(), 'Start today');
+      assert.equal(await page.locator('.what [data-cta]').textContent(), 'Start today');
       assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
       assert.equal(await page.locator('.ways .way').first().getAttribute('id'), 'payWay');
       if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-full.png') });
     });
     await t.test('closed, or the count cannot load: still makes sense', async () => {
       assert.match(await (await open({ open: false, limit: 10, taken: 0, left: 10 })).locator('.hero [data-spots]').textContent(), /closed right now/);
-      const page = await open(null); assert.equal(await page.locator('.hero [data-cta]').getAttribute('href'), '#start'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
+      const page = await open(null); assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '#start'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
     });
     await t.test('buying: checks every box, then goes to payment', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
@@ -90,9 +130,9 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
     });
     await t.test('a missing recording falls back to the picture; small phones and desktop fit', async () => {
       const ctx = await browser.newContext(); const page = await ctx.newPage();
-      await page.route('**/basic-beast', async r => r.fulfill({ contentType: 'text/html', body: src.replace('data-tab="today"', 'data-tab="today" data-video="/app-img/none.mp4"').replace('data-tab="log"', 'data-tab="log" data-video="/app-img/smart-logging.mp4"') }));
-      await page.goto(base + '/basic-beast'); await page.locator('#tab-today').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
-      assert.equal(await page.locator('#tab-today figure img').count(), 1); assert.equal(await page.locator('#tab-log figure video').count(), 1);
+      await page.route('**/basic-beast', async r => r.fulfill({ contentType: 'text/html', body: src.replace('data-tab="progress"', 'data-tab="progress" data-video="/app-img/none.mp4"').replace('data-tab="log"', 'data-tab="log" data-video="/app-img/smart-logging.mp4"') }));
+      await page.goto(base + '/basic-beast'); await page.locator('#tab-progress').scrollIntoViewIfNeeded(); await page.waitForTimeout(800);
+      assert.equal(await page.locator('#tab-progress figure img').count(), 1); assert.equal(await page.locator('#tab-log figure video').count(), 1);
       await flat(await open({ open: true, limit: 100, taken: 32, left: 68 }, 320), 320);
       const wide = await open({ open: true, limit: 100, taken: 32, left: 68 }, 1280); await flat(wide, 1280); await snap(wide, 'bb-desktop');
     });

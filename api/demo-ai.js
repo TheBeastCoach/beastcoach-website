@@ -1,15 +1,21 @@
 // Beast AI for the coaching demo (/coaching-demo). Test data only, no login.
 // Gate: header x-demo-key must match the DEMO_KEY env var.
+// The one public use is the "type what you ate" box on /basic-beast: { try: true, text }. No key and no login, meal
+// text only, 300 characters, with a limit per person and a limit for everyone together (publicTry below).
 // Needs these Vercel environment variables: ANTHROPIC_API_KEY, SUPABASE_SERVICE_ROLE_KEY, DEMO_KEY.
 // Needs supabase/coaching-demo.sql to have been run once (demo_ai_use function).
 // Parsing and ingredient checks are shared with api/beast-ai.js (its _test exports).
 
 const crypto = require('crypto');
 const { parseJson, cleanLog, cleanCreate, cleanFridge, ingredientProblems, offTarget } = require('./beast-ai.js')._test;
+const { underLimit, clientIp } = require('./_coaching.js');
 
 const SUPABASE_URL = 'https://jgbcgbdbmqtsozwlllfj.supabase.co';
 const DAILY_LIMIT = 200;      // shared by the whole demo, per Melbourne day (enforced in SQL)
 const MAX_LOG_TEXT = 600;     // characters
+const TRY_PER_PERSON = 5;     // public box: tries per connection, per 24 hours
+const TRY_EVERYONE = 200;     // public box: tries for the whole site, per 24 hours. This is what caps the cost.
+const MAX_TRY_TEXT = 300;     // characters
 const MAX_DAY_TEXT = 2000;    // characters
 const MAX_DAY_LINES = 20;     // meals per day sent to the AI
 const MAX_IMAGE = 2800000;    // characters of base64 (about 2 MB of photo)
@@ -300,6 +306,29 @@ async function runCreate(anthropicKey, input, res) {
   return send(res, 200, { meals });
 }
 
+// The public box. Limits are in the database (coaching_rate_hit), and if they cannot be checked nothing is sent to the AI.
+async function publicTry(anthropicKey, req, res) {
+  const text = typeof req.body.text === 'string' ? req.body.text.trim() : '';
+  if (text.length < 2) return send(res, 400, { error: 'empty', message: 'Type what you ate first.' });
+  if (text.length > MAX_TRY_TEXT) return send(res, 400, { error: 'too_long', message: 'Keep it to one meal here, up to 300 characters.' });
+  const who = crypto.createHash('sha256').update('try:' + clientIp(req)).digest('hex').slice(0, 32);
+  try {
+    if (!(await underLimit('try:' + who, TRY_PER_PERSON, 86400))) {
+      return send(res, 429, { error: 'your_limit', message: 'That\'s your free goes for today. In the web app you get plenty more.' });
+    }
+    if (!(await underLimit('try:everyone', TRY_EVERYONE, 86400))) {
+      return send(res, 429, { error: 'daily_limit', message: 'Lots of people have tried this today, so it\'s having a rest. It\'s back tomorrow.' });
+    }
+  } catch (e) {
+    console.error('try limit check failed:', e && e.message);
+    return send(res, 503, { error: 'busy', message: 'Beast AI is resting for a moment. Please try again shortly.' });
+  }
+  try { return await runLog(anthropicKey, { mode: 'log', text }, res); } catch (e) {
+    console.error('try error:', e && e.stage, e && e.detail, e && e.message);
+    return send(res, 502, { error: 'try_again', message: 'Beast AI could not work that one out. Please try again.' });
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return send(res, 405, { error: 'method_not_allowed' });
@@ -307,6 +336,10 @@ module.exports = async function handler(req, res) {
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const demoKey = process.env.DEMO_KEY;
+  if (req.body && req.body.try === true) {
+    if (!anthropicKey || !serviceKey) return send(res, 500, { error: 'not_configured', message: 'Beast AI is resting for a moment. Please try again shortly.' });
+    return publicTry(anthropicKey, req, res);
+  }
   if (!anthropicKey || !serviceKey || !demoKey) return send(res, 500, { error: 'not_configured' });
 
   const given = req.headers && req.headers['x-demo-key'];
@@ -331,6 +364,6 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._test = { readInput, proteinRule, parseDayLine, cleanTargets, createText, keyMatches, DAILY_LIMIT, MAX_DAY_LINES, EXERCISE_PROMPT };
+module.exports._test = { readInput, proteinRule, parseDayLine, cleanTargets, createText, keyMatches, DAILY_LIMIT, TRY_PER_PERSON, TRY_EVERYONE, MAX_DAY_LINES, EXERCISE_PROMPT };
 // The mode runners, shared with api/coach-ai.js (the real clients' Beast AI endpoint). Same prompts and checks.
 module.exports._core = { ask, nutrition, int, IMAGE_TYPES, MAX_IMAGE, readInput, proteinRule, runLog, runDay, runFridge, runExercise, runCreate, send };
