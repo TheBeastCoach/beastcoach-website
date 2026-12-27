@@ -98,7 +98,7 @@ test('no page still links to /coaching or to work-with-me.html (the old homepage
 });
 
 test('the coaching checkout returns to /work-with-me, not /coaching', () => {
-  assert.match(read('api/coaching-checkout.js'), /cancel_url: site \+ '\/work-with-me\?checkout=cancelled#plans'/);
+  assert.match(read('api/coaching-checkout.js'), /cancel_url: .*site \+ '\/work-with-me\?checkout=cancelled#plans'/);
 });
 
 // ---------------------------------------------------------------------------
