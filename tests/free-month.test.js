@@ -238,7 +238,7 @@ test('deleting their data gives the place back, but they cannot claim twice', as
 /* ------------------------------------------------------------------ the plan engine */
 const T = { calories: 2000, protein: 150, carbs: 200, fat: 60, fibre: 28 };
 const ob = o => Object.assign({}, ANSWERS, o);
-function week(mealsPerDay, make) { return { days: [1, 2, 3, 4, 5, 6, 7].map(d => ({ d, m: Plans.slotsFor(mealsPerDay).map((s, i) => make(s, i, d)) })) }; }
+function week(mealsPerDay, make) { return { days: [1, 2, 3, 4, 5, 6, 7].map(d => ({ d, m: Plans.slotsFor(T).map((s, i) => make(s, i, d)) })) }; }
 
 test('allergies: typed or ticked, those foods are gone before the AI sees the list', () => {
   const ids = o => new Set(Plans.context(ob(o)).foods.map(f => f.id));
@@ -375,4 +375,18 @@ test('waitlist email: coach only, only when sent on purpose, skips people who op
     calls = waitWorld({ recent: [{ id: 1 }] }); r = await ig('free_notify', { send: true }, tok('aal2')); assert.equal(r.body.already, true); assert.deepEqual(queued(calls), []);
     process.env.VERCEL_ENV = 'preview'; calls = waitWorld(); r = await ig('free_notify', { send: true }, tok('aal2')); assert.equal(r.body.preview, true); assert.deepEqual(queued(calls), []);
   } finally { global.fetch = real; process.env = env; }
+});
+
+test('nobody is asked how many meals: 3 meals and 2 snacks, one snack when calories are very low', () => {
+  assert.deepEqual(Plans.slotsFor({ calories: 2000 }), ['Breakfast', 'Morning snack', 'Lunch', 'Afternoon snack', 'Dinner']);
+  assert.deepEqual(Plans.slotsFor({ calories: 1250 }), ['Breakfast', 'Lunch', 'Afternoon snack', 'Dinner']);
+});
+
+test('typed foods: matched to the table however they are written, starred for the AI, and anything unknown is reported', () => {
+  const r = Plans.likedFoods({ likedFoods: ['Chicken', 'sweet potatoes', 'kangaroo', 'Weet-Bix', 'sourdough', 'BERRIES', 'dragonfruit', 'protein powder'] });
+  for (const id of ['chicken_breast', 'chicken_thigh', 'sweet_potato', 'kangaroo', 'wheat_biscuits', 'bread', 'berries']) assert.ok(r.ids.has(id), id);
+  assert.deepEqual(r.missing, ['dragonfruit']);
+  const o = ob({ likedFoods: ['salmon', 'peanut butter'], allergyList: ['Peanuts'] }), p = Plans.mealPrompt(o, T, Plans.context(o));
+  assert.match(p.user, /salmon: salmon, cooked \*/); assert.doesNotMatch(p.user, /peanut_butter/, 'an allergy always beats a like');
+  assert.match(p.system, /Breakfast, Morning snack, Lunch, Afternoon snack, Dinner/);
 });

@@ -189,11 +189,12 @@ async function answer(page, over) {
   await see(page, 'Step 2 of 6');
   await page.check('input[name="f-goalKind"][value="fatloss"]'); await page.check('input[name="f-jobMult"][value="1.15"]'); await page.fill('#f-stepsEveryday', '5000'); await page.fill('#f-stepsRealistic', '9000');
   if (over && over.shots) await look(page, 'q2'); await act(page, 'obNext'); await see(page, 'Step 3 of 6');
-  await act(page, 'obNext'); assert.match(await page.textContent('#err-likedFoods'), /\S/, 'at least 3 foods');
-  for (const i of [0, 1, 2, 5]) await page.locator('input[data-group="likedFoods"]').nth(i).check();
+  await see(page, 'put a comma in between'); await act(page, 'obNext'); assert.match(await page.textContent('#err-likedProteins'), /at least 3 foods/);
+  await page.fill('#f-likedProteins', 'chicken, beef mince, tuna'); await page.fill('#f-likedCarbs', 'rice, sweet potato'); await page.fill('#f-likedFruit', 'berries, dragonfruit');
   await page.check('input[name="f-proteinPowder"][value="open"]'); if (over && over.shots) await look(page, 'q3'); await act(page, 'obNext'); await see(page, 'Step 4 of 6');
   if (o.allergy) await page.check(`input[data-group="allergyList"][value="${o.allergy}"]`);
-  for (const k of ['diet', 'mealsPerDay', 'cookTime']) await page.locator(`input[name="f-${k}"]`).first().check();
+  assert.equal(await page.locator('input[name="f-mealsPerDay"]').count(), 0, 'nobody is asked how many meals');
+  for (const k of ['diet', 'cookTime']) await page.locator(`input[name="f-${k}"]`).first().check();
   if (over && over.shots) await look(page, 'q4'); await act(page, 'obNext'); await see(page, 'Step 5 of 6');
   for (const d of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']) await page.check(`input[data-group="trainingDays"][value="${d}"]`);
   await page.locator('input[name="f-sessionLength"]').first().check(); await page.check('input[name="f-trainingIntensity"][value="350"]'); await page.check('input[name="f-place"][value="Home"]');
@@ -224,7 +225,7 @@ test('claim, all the questions, the plan is built, and every promised thing work
   await see(p, 'Step 1 of 6'); await act(p, 'obNext'); assert.ok(await p.locator('.err:visible').count() >= 4, 'empty answers are pointed out');
   await answer(p, { allergy: 'Peanuts', shots: true }); await look(p, 'targets');
   await act(p, 'buildPlan'); await see(p, 'Building your plan'); await see(p, 'Your training'); await see(p, 'I ate this'); await look(p, 'plan');
-  assert.doesNotMatch(await text(p), /peanut/i, 'the allergen is nowhere in the plan');
+  assert.doesNotMatch(await text(p), /peanut/i, 'the allergen is nowhere in the plan'); await see(p, 'dragonfruit'); assert.equal(await p.locator('.plan-meal').count(), 5, '3 meals and 2 snacks');
   const plan = (await root('select plan from public.coaching_plans where is_current'))[0].plan;
   assert.equal(Object.keys(plan.meals).length, 7); assert.doesNotMatch(JSON.stringify(plan), /peanut/i); assert.equal(plan.training.split('\n\n').length, 6);
   // swap, I ate this
@@ -233,12 +234,15 @@ test('claim, all the questions, the plan is built, and every promised thing work
   // how to do it
   await p.locator('[data-act="howTo"]').first().click(); await p.waitForSelector('.sheet'); await look(p, 'howto'); await p.click('.sheet button[data-act="closeSheet"]');
   // today: text, photo, typed
-  await act(p, 'tab', '[data-tab="today"]'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await see(p, 'Two eggs on toast');
+  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="describe"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await see(p, 'So far: 2 meals');
   await act(p, 'addMode', '[data-m="describe"]'); await p.setInputFiles('#mealPhoto', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
-  await see(p, 'Photo ready'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await see(p, 'Steak and salad');
-  await p.fill('#st-val', '8000'); await act(p, 'saveSteps'); await see(p, '8,000 of');
-  if (await p.locator('[data-act="woMode"][data-m="other"]').count()) await act(p, 'woMode', '[data-m="other"]'); await p.fill('#wo-what', 'Walk'); await p.fill('#wo-min', '30'); await act(p, 'saveWorkout'); await see(p, '30 min');
-  await act(p, 'addMode', '[data-m="builder"]'); await see(p, 'fridge or pantry'); await look(p, 'today');
+  await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await see(p, 'So far: 3 meals');
+  // the test client trains 6 days, so Sunday is a rest day: no dead button, just the boxes
+  if (await p.locator('[data-act="woMode"][data-m="other"]').count()) await act(p, 'woMode', '[data-m="other"]'); else await see(p, 'Nothing in your plan for this day');
+  await p.fill('#wo-what', 'Walk'); await p.fill('#wo-min', '30'); await act(p, 'saveWorkout'); await see(p, 'About 150 kcal burnt');   // 3.5 x 84 kg x half an hour
+  await act(p, 'addMode', '[data-m="builder"]'); assert.match(await p.getAttribute('#have', 'placeholder'), /List all the ingredients/); assert.equal(await p.locator('#fridgeCam').count(), 1); await look(p, 'log-builder');
+  await p.fill('#have', 'chicken, rice');
+  await act(p, 'tab', '[data-tab="today"]'); await see(p, 'About 150 kcal burnt'); await see(p, 'Steak and salad'); await p.fill('#st-val', '8000'); await act(p, 'saveSteps'); await see(p, '8,000 of'); await look(p, 'today');
   await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings');
   await p.reload(); await see(p, 'of your free month'); await p.done();
   const n = (await root('select (select count(*) from public.coaching_meal_logs)::int m, (select count(*) from public.coaching_step_logs)::int s, (select count(*) from public.coaching_workout_logs)::int w'))[0];

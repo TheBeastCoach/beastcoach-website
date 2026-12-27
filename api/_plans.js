@@ -26,7 +26,7 @@ const FOODS = [
   F('prawns', 'prawns, cooked', [99, 24, 0.2, 0.3, 0], 'p', 80, 260, 10, { a: ['shellfish'], d: ['shell'], k: 'seafood shrimp' }),
   F('eggs', 'eggs', [143, 12.6, 0.7, 9.5, 0], 'p', 55, 220, 55, { a: ['egg'], d: ['egg'], u: [55, 'large egg'] }),
   F('egg_whites', 'liquid egg whites', [52, 11, 0.7, 0.2, 0], 'p', 50, 300, 10, { a: ['egg'], d: ['egg'], k: 'eggs' }),
-  F('greek_yoghurt', 'low fat Greek yoghurt', [73, 10, 4, 1.9, 0], 'p', 80, 350, 10, { a: ['dairy'], d: ['dairy'], k: 'yogurt' }),
+  F('greek_yoghurt', 'low fat Greek yoghurt', [73, 10, 4, 1.9, 0], 'p', 80, 350, 10, { a: ['dairy'], d: ['dairy'], k: 'yogurt skyr' }),
   F('cottage_cheese', 'low fat cottage cheese', [82, 12, 3.5, 2, 0], 'p', 60, 300, 10, { a: ['dairy'], d: ['dairy'] }),
   F('tofu', 'firm tofu', [144, 15.5, 2.5, 8.5, 2], 'p', 80, 300, 10, { a: ['soy'], k: 'soya' }),
   F('tempeh', 'tempeh', [192, 20, 8, 11, 5], 'p', 60, 220, 10, { a: ['soy'], k: 'soya' }),
@@ -46,9 +46,9 @@ const FOODS = [
   F('couscous', 'couscous, cooked', [112, 3.8, 23, 0.2, 1.4], 'e', 60, 400, 10, { a: ['gluten'], k: 'wheat' }),
   F('rice_noodles', 'rice noodles, cooked', [108, 1.8, 24, 0.2, 1], 'e', 60, 420, 10, {}),
   F('oats', 'rolled oats, dry', [380, 13, 60, 7, 10], 'e', 20, 120, 5, { a: ['gluten'], k: 'porridge oat' }),
-  F('bread', 'wholemeal bread', [245, 11, 41, 3.5, 7], 'e', 40, 160, 40, { a: ['gluten'], k: 'wheat toast', u: [40, 'slice'] }),
+  F('bread', 'wholemeal bread', [245, 11, 41, 3.5, 7], 'e', 40, 160, 40, { a: ['gluten'], k: 'wheat toast sourdough roll rolls', u: [40, 'slice'] }),
   F('gf_bread', 'gluten free bread', [250, 4, 45, 5, 6], 'e', 40, 160, 40, { k: 'toast', only: 'gf', u: [40, 'slice'], a: ['egg'], d: ['egg'] }),
-  F('wrap', 'wholemeal wrap', [290, 9, 48, 6, 6], 'e', 60, 180, 60, { a: ['gluten'], k: 'wheat tortilla wraps', u: [60, 'wrap'] }),
+  F('wrap', 'wholemeal wrap', [290, 9, 48, 6, 6], 'e', 60, 180, 60, { a: ['gluten'], k: 'wheat tortilla wraps pita burrito', u: [60, 'wrap'] }),
   F('rice_cakes', 'plain rice cakes', [385, 8, 81, 3, 4], 'e', 9, 54, 9, { u: [9, 'rice cake'] }),
   F('avocado', 'avocado', [160, 2, 8.5, 14.7, 6.7], 'e', 25, 120, 5, {}),
   F('olive_oil', 'olive oil', [884, 0, 0, 100, 0], 'e', 5, 25, 5, { k: 'oil' }),
@@ -73,7 +73,7 @@ const FOODS = [
   F('grapes', 'grapes', [69, 0.7, 18, 0.2, 0.9], 'v', 50, 200, 10, { k: 'fruit' }),
   F('broccoli', 'broccoli', [35, 2.4, 7, 0.4, 3.3], 'v', 50, 250, 10, { k: 'vegetables' }),
   F('spinach', 'baby spinach', [23, 2.9, 3.6, 0.4, 2.2], 'v', 20, 150, 10, { k: 'vegetables' }),
-  F('salad', 'mixed salad leaves', [17, 1.5, 3, 0.2, 1.5], 'v', 30, 150, 10, { k: 'lettuce vegetables' }),
+  F('salad', 'mixed salad leaves', [17, 1.5, 3, 0.2, 1.5], 'v', 30, 150, 10, { k: 'lettuce rocket vegetables' }),
   F('capsicum', 'capsicum', [28, 1, 6, 0.3, 2], 'v', 40, 200, 10, { k: 'pepper vegetables' }),
   F('carrot', 'carrot', [41, 0.9, 9.6, 0.2, 2.8], 'v', 40, 200, 10, { k: 'carrots vegetables' }),
   F('zucchini', 'zucchini', [17, 1.2, 3.1, 0.3, 1], 'v', 50, 250, 10, { k: 'courgette vegetables' }),
@@ -83,6 +83,45 @@ const FOODS = [
   F('cauliflower', 'cauliflower', [25, 1.9, 5, 0.3, 2], 'v', 50, 250, 10, { k: 'vegetables' }),
   F('cucumber', 'cucumber', [15, 0.7, 3.6, 0.1, 0.5], 'v', 40, 200, 10, { k: 'vegetables' }),
   F('peas', 'green peas', [81, 5.4, 14, 0.4, 5], 'v', 40, 160, 10, { a: ['legume'], k: 'vegetables' }),
+  F('turkey_breast', 'turkey breast, cooked', [147, 30, 0, 2.1, 0], 'p', 80, 260, 10, { d: ['meat'], k: 'poultry' }),
+  F('kangaroo', 'kangaroo, cooked', [135, 30, 0, 1.5, 0], 'p', 80, 260, 10, { d: ['meat'], k: 'red meat' }),
+  F('ham', 'lean ham', [115, 19, 1.5, 3.5, 0], 'p', 40, 150, 10, { d: ['meat', 'pork'], k: 'deli' }),
+  F('bacon', 'short cut bacon, trimmed, cooked', [200, 30, 0.5, 8.5, 0], 'p', 30, 100, 10, { d: ['meat', 'pork'] }),
+  F('biltong', 'lean biltong or beef jerky', [250, 50, 2, 5, 0], 'p', 20, 60, 5, { d: ['meat'], k: 'red meat', a: ['soy', 'gluten'] }),
+  F('sardines', 'tinned sardines, drained', [208, 24.6, 0, 11.5, 0], 'p', 60, 180, 10, { a: ['fish'], d: ['fish'], k: 'seafood' }),
+  F('mackerel', 'mackerel, cooked', [260, 24, 0, 18, 0], 'p', 60, 180, 10, { a: ['fish'], d: ['fish'], k: 'seafood' }),
+  F('ricotta', 'low fat ricotta', [120, 10, 5, 6.5, 0], 'p', 50, 250, 10, { a: ['dairy'], d: ['dairy'], k: 'cheese' }),
+  F('protein_bar', 'protein bar', [360, 33, 30, 12, 10], 'p', 60, 60, 60, { a: ['dairy', 'soy', 'nuts', 'peanut', 'gluten', 'egg'], d: ['dairy', 'egg'], u: [60, 'protein bar'], k: 'bars', slots: ['Snack'] }),
+  F('corn', 'corn', [96, 3.4, 21, 1.5, 2.4], 'e', 50, 250, 10, { k: 'sweetcorn maize cob' }),
+  F('popcorn', 'plain air popped popcorn', [387, 13, 78, 4.5, 14.5], 'e', 10, 40, 5, { slots: ['Snack'] }),
+  F('muesli', 'natural muesli', [370, 11, 58, 8, 9], 'e', 30, 100, 5, { a: ['gluten', 'nuts'], k: 'granola cereal' }),
+  F('wheat_biscuits', 'wholegrain wheat biscuits', [355, 12, 67, 1.5, 11], 'e', 30, 90, 15, { a: ['gluten'], u: [15, 'wholegrain wheat biscuit'], k: 'weetbix weet bix weetabix cereal' }),
+  F('bagel', 'bagel', [265, 10.5, 52, 1.5, 2.5], 'e', 45, 180, 45, { a: ['gluten', 'sesame'], u: [90, 'bagel'], k: 'bagels' }),
+  F('gnocchi', 'potato gnocchi, cooked', [150, 3.5, 32, 0.5, 1.5], 'e', 80, 350, 10, { a: ['gluten', 'egg'], d: ['egg'] }),
+  F('polenta', 'polenta or maize meal, cooked', [70, 1.6, 15, 0.4, 1], 'e', 100, 500, 10, { k: 'pap mielie mieliepap grits' }),
+  F('kidney_beans', 'kidney beans, tinned, drained', [105, 7.5, 17, 0.6, 6.5], 'e', 50, 300, 10, { a: ['legume'], k: 'legumes pulses beans' }),
+  F('baked_beans', 'reduced salt baked beans', [85, 4.8, 13.5, 0.5, 4.5], 'e', 60, 300, 10, { a: ['legume'], k: 'legumes beans' }),
+  F('cashews', 'cashews', [580, 18, 27, 46, 4], 'e', 10, 45, 5, { a: ['nuts'], k: 'nuts' }),
+  F('mozzarella', 'reduced fat mozzarella', [255, 25, 2, 16, 0], 'e', 15, 80, 5, { a: ['dairy'], d: ['dairy'], k: 'cheese' }),
+  F('halloumi', 'halloumi', [320, 22, 2, 25, 0], 'e', 20, 80, 5, { a: ['dairy'], d: ['dairy'], k: 'cheese haloumi' }),
+  F('oat_milk', 'oat milk', [48, 1, 7, 1.5, 0.8], 'e', 50, 350, 10, { a: ['gluten'] }),
+  F('dates', 'dates', [282, 2.5, 75, 0.4, 8], 'e', 10, 50, 5, { k: 'medjool' }),
+  F('pear', 'pear', [57, 0.4, 15, 0.1, 3.1], 'v', 80, 320, 80, { u: [160, 'medium pear'], k: 'fruit' }),
+  F('peach', 'peach', [39, 0.9, 9.5, 0.3, 1.5], 'v', 75, 300, 75, { u: [150, 'medium peach'], k: 'fruit nectarine' }),
+  F('plum', 'plum', [46, 0.7, 11.4, 0.3, 1.4], 'v', 70, 210, 70, { u: [70, 'plum'], k: 'fruit' }),
+  F('pineapple', 'pineapple', [50, 0.5, 13, 0.1, 1.4], 'v', 50, 250, 10, { k: 'fruit' }),
+  F('watermelon', 'watermelon', [30, 0.6, 7.6, 0.2, 0.4], 'v', 80, 400, 10, { k: 'fruit melon' }),
+  F('pumpkin', 'pumpkin, cooked', [42, 1.5, 9, 0.3, 2], 'v', 60, 300, 10, { k: 'butternut squash vegetables' }),
+  F('eggplant', 'eggplant, cooked', [33, 0.8, 8, 0.2, 2.5], 'v', 50, 250, 10, { k: 'aubergine vegetables' }),
+  F('asparagus', 'asparagus', [24, 2.4, 4.1, 0.2, 2], 'v', 40, 200, 10, { k: 'vegetables' }),
+  F('brussels_sprouts', 'Brussels sprouts', [36, 2.6, 7.1, 0.5, 2.6], 'v', 50, 200, 10, { k: 'vegetables' }),
+  F('cabbage', 'cabbage', [25, 1.3, 5.8, 0.1, 2.5], 'v', 50, 200, 10, { k: 'coleslaw slaw vegetables' }),
+  F('kale', 'kale', [35, 2.9, 4.4, 1.5, 4.1], 'v', 20, 120, 10, { k: 'vegetables' }),
+  F('bok_choy', 'bok choy', [13, 1.5, 2.2, 0.2, 1], 'v', 50, 250, 10, { k: 'pak choi vegetables' }),
+  F('celery', 'celery', [16, 0.7, 3, 0.2, 1.6], 'v', 40, 150, 10, { k: 'vegetables' }),
+  F('beetroot', 'beetroot', [44, 1.7, 10, 0.2, 2], 'v', 40, 200, 10, { k: 'beet vegetables' }),
+  F('onion', 'onion', [42, 1.2, 9.5, 0.1, 1.7], 'v', 20, 120, 10, { k: 'vegetables' }),
+  F('snow_peas', 'snow peas', [42, 2.8, 7.5, 0.2, 2.6], 'v', 40, 150, 10, { a: ['legume'], k: 'sugar snap peas vegetables' }),
   // Stefan's own recipes, one serve, with the numbers from the recipe page.
   F('r_chia_oats', 'Stefan\'s Chia Oats Bowl', [540, 40.1, 60.1, 15.3, 17.7], 'x', 1, 1, 1, { a: ['dairy', 'egg', 'gluten', 'nuts'], d: ['dairy', 'egg', 'honey'], k: 'oats chia yoghurt cottage cheese almond milk blackberries', slots: ['Breakfast'] }),
   F('r_strawberry_chia', 'Stefan\'s Strawberry Chia Pudding', [267, 25, 25, 8.5, 10], 'x', 1, 1, 1, { a: ['dairy'], d: ['dairy'], k: 'yoghurt chia strawberries', slots: ['Breakfast', 'Snack'] }),
@@ -155,9 +194,24 @@ function allowedFoods(ob) {
 }
 
 /* ------------------------------------------------------------------ meals */
-function slotsFor(mealsPerDay) {
-  return { '2': ['Lunch', 'Dinner'], '3': ['Breakfast', 'Lunch', 'Dinner'], '3 plus snacks': ['Breakfast', 'Lunch', 'Snack', 'Dinner'],
-    '4 or more': ['Breakfast', 'Lunch', 'Snack', 'Dinner', 'Evening snack'] }[String(mealsPerDay)] || ['Breakfast', 'Lunch', 'Dinner'];
+// Nobody is asked how many meals they want: that is what the plan is for. Three main meals and two snacks, or one
+// snack when the calories are so low that five sittings would leave the main meals tiny.
+function slotsFor(targets) {
+  const kcal = Number((targets || {}).calories) || 2000;
+  return kcal < 1400 ? ['Breakfast', 'Lunch', 'Afternoon snack', 'Dinner'] : ['Breakfast', 'Morning snack', 'Lunch', 'Afternoon snack', 'Dinner'];
+}
+// The foods they typed as liked, matched to the table: { ids, missing }. Every food sharing the most words with what they
+// typed counts, so "chicken" is breast and thigh. Missing ones are shown to them, never guessed at.
+function likedFoods(ob) {
+  const ids = new Set(), missing = [];
+  [].concat((ob || {}).likedFoods || [], (ob || {}).likedOther || []).flatMap(phrases).slice(0, 80).forEach(p => {
+    const w = words(p);
+    if (!w.length) return;
+    let best = 0, hits = [];
+    FOODS.forEach(f => { const n = w.filter(x => FOOD_WORDS.get(f.id).has(x)).length; if (n > best) { best = n; hits = [f.id]; } else if (n && n === best) hits.push(f.id); });
+    if (best) hits.forEach(id => ids.add(id)); else if (!/protein powder/i.test(p)) missing.push(p.replace(/[<>\r\n]/g, '').slice(0, 40));
+  });
+  return { ids, missing: Array.from(new Set(missing)) };
 }
 function nut(items) {
   const t = [0, 0, 0, 0, 0];
@@ -275,7 +329,7 @@ function dayOk(day, targets) {
 }
 // The AI's reply -> { days: {1..7: meals}, bad: [day numbers] }
 function readWeek(parsed, ob, targets, ctx, into) {
-  const slots = slotsFor((ob || {}).mealsPerDay), days = into || {};
+  const slots = slotsFor(targets), days = into || {};
   const list = parsed && Array.isArray(parsed.days) ? parsed.days : [];
   list.forEach(d => {
     const n = Number(d && d.d);
@@ -298,7 +352,7 @@ function fillWeek(days) {
 }
 const clean = (s, n) => String(s || '').replace(/[\r\n"{}<>]+/g, ' ').trim().slice(0, n);
 function mealPrompt(ob, targets, ctx, onlyDays) {
-  const slots = slotsFor(ob.mealsPerDay);
+  const slots = slotsFor(targets), liked = likedFoods(ob).ids;
   const system = `You plan a week of everyday meals for one Beast Coach member in Australia, the UK, the US, Canada or South Africa.
 You may use ONLY the foods in the list, by their id, with grams (millilitres for milk). Never mention any other food, sauce or ingredient, except salt, pepper, water, dried herbs and spices.
 Return ONLY valid JSON: {"days":[{"d":1,"m":[{"n":"short meal name","i":[["food_id",150]],"h":"one short sentence on how to make it"}]}]}
@@ -306,6 +360,7 @@ Rules:
 - One object in "m" for each of these meals, in this order: ${slots.join(', ')}.
 - Main meals: a protein food, a carb or fat food, and vegetables or fruit. Two to five foods. Snacks: one to three foods.
 - Foods that start with r_ are Stefan's own recipes. Amount 1. Use one as a whole meal, at most three times in the week.
+- Breakfast is breakfast food (oats, eggs, yoghurt, toast, fruit and the like), and snacks need little or no cooking.
 - Simple food people cook at home. Real meals that go together. Vary the days, but repeat ingredients so the shopping list is short.
 - Get close to the calories and protein for the day. The amounts are adjusted for you afterwards.
 - Names and methods in Australian spelling. No dashes. No health claims.
@@ -313,11 +368,12 @@ Rules:
 - No markdown and no text outside the JSON.`;
   const user = [
     'Days to plan: ' + (onlyDays || [1, 2, 3, 4, 5, 6, 7]).join(', ') + ' (1 is Monday).',
-    `Each day: about ${targets.calories} kcal and at least ${targets.protein} g protein.` + (slots.length < 2 ? '' :
-      ` So each main meal needs about ${Math.round(targets.protein * 0.9 / Math.max(1, slots.filter(s => !/snack/i.test(s)).length))} g protein: use a good serve of a protein food in every one.`),
+    `Each day: about ${targets.calories} kcal and at least ${targets.protein} g protein.` + (!targets.fat ? '' :
+      ` So each main meal needs about ${Math.round(targets.protein * 0.8 / 3)} g protein: use a good serve of a protein food in every one. Keep each snack to about ${Math.round(targets.calories * 0.1)} kcal.`),
     'Diet: ' + clean(ob.diet, 40) + '. Cooking time per meal: ' + clean(ob.cookTime, 40) + '.',
-    'Foods they like: ' + (clean((ob.likedFoods || []).concat(ob.likedOther || []).join(', '), 600) || 'not said') + '.',
-    'Food list (id: name):', ctx.foods.map(f => f.id + ': ' + f.n).join('\n')
+    'Foods they like: ' + (clean((ob.likedFoods || []).concat(ob.likedOther || []).join(', '), 1200) || 'not said') + '.',
+    'Foods marked * are ones they like. Build the meals mostly from those, and use others only where a meal needs them.',
+    'Food list (id: name):', ctx.foods.map(f => f.id + ': ' + f.n + (liked.has(f.id) ? ' *' : '')).join('\n')
   ].join('\n');
   return { system, user };
 }
@@ -480,5 +536,5 @@ function readTraining(parsed, ob) {
   return out.length ? out.join('\n\n') : null;
 }
 
-module.exports = { FOODS, BY_ID, MOVES, ALLERGY_CHOICES, allowedFoods, context, enoughFoods, slotsFor, readWeek, fillWeek, mealPrompt, swapPrompt, readSwap,
+module.exports = { FOODS, BY_ID, MOVES, ALLERGY_CHOICES, allowedFoods, context, enoughFoods, slotsFor, likedFoods, readWeek, fillWeek, mealPrompt, swapPrompt, readSwap,
   allowedMoves, trainingDays, ruleTraining, trainingPrompt, readTraining, words, nut, WORD_GROUP };

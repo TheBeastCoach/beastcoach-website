@@ -331,7 +331,7 @@ const T = { calories: 2000, protein: 150, carbs: 200, fat: 60, fibre: 28 };
 const basic = o => () => jsonResponse(200, [Object.assign({ id: 7, tier: 'basic', onboarding: OB, targets: T, health_flag: false, health_cleared_at: null }, o)]);
 const claude = o => jsonResponse(200, { usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: JSON.stringify(o) }] });
 const go = async (body, routes) => { const calls = mockFetch(routes), res = makeRes(); await handler(req({ body }), res); return { calls, res }; };
-const dayOf = d => ({ d, m: Plans.slotsFor(OB.mealsPerDay).map(() => ({ n: 'Chicken and rice', h: 'Cook it all.', i: [['chicken_breast', 150], ['rice', 150], ['broccoli', 100], ['peanut_butter', 40]] })) });
+const dayOf = d => ({ d, m: Plans.slotsFor(T).map(() => ({ n: 'Chicken and rice', h: 'Cook it all.', i: [['chicken_breast', 150], ['rice', 150], ['broccoli', 100], ['peanut_butter', 40]] })) });
 
 test('meal plan: a full week is saved, every day near the calories, and an allergen the AI slips in is dropped', async () => {
   const { calls, res } = await go({ mode: 'mealplan' }, { plan: basic(), ai: b => claude({ days: [1, 2, 3, 4, 5, 6, 7].map(dayOf) }) });

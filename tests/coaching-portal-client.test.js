@@ -297,6 +297,8 @@ test('active Core client: the check-in card, the Today screen and the WhatsApp b
   assert.match(await txt(page, '#checkinCard h3'), /^Next check-in: /);
   assert.match(await txt(page, '#checkinCard'), /I'll contact you on WhatsApp at this time\./);
   assert.equal(await page.locator('a', { hasText: 'Message Stefan on WhatsApp' }).count(), 0, 'WhatsApp is for The Beast only');
+  assert.equal(await page.locator('#addMealCard').count(), 0, 'logging has its own tab');
+  await page.click('button[data-act="tab"][data-tab="log"]');
   assert.equal(await page.locator('#addMealCard').count(), 1, 'add a meal is open today');
   assert.deepEqual(await page.$$eval('#addMealCard .seg button', bs => bs.map(b => b.textContent.trim())), ['From my plan', 'Describe it', 'Meal Builder']);
   assert.equal(await page.locator('#addMealCard .seg button.on').textContent(), 'From my plan', 'From my plan is the default for coached plans');
@@ -335,6 +337,7 @@ test('From my plan: logging a planned meal saves it as a plan meal for today', S
   const backend = newBackend();
   const { ctx, page } = await open(backend);
   await waitForApp(page);
+  await page.click('button[data-act="tab"][data-tab="log"]');
   await page.locator('button[data-act="logPlan"]').first().click();
   await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Logged from your plan'));
   const saved = backend.meals.find(m => m.source === 'plan');
@@ -349,6 +352,7 @@ test('Describe it: Calculate now asks Beast AI through the server, with the user
   const backend = newBackend();
   const { ctx, page } = await open(backend);
   await waitForApp(page);
+  await page.click('button[data-act="tab"][data-tab="log"]');
   await page.click('button[data-act="addMode"][data-m="describe"]');
   await page.fill('#describe', 'Two eggs on toast with butter');
   await page.click('button[data-act="calculate"]');
@@ -367,6 +371,7 @@ test('Meal Builder: a fridge photo, then meal ideas, then logging one', SKIP, as
   const backend = newBackend();
   const { ctx, page } = await open(backend);
   await waitForApp(page);
+  await page.click('button[data-act="tab"][data-tab="log"]');
   await page.click('button[data-act="addMode"][data-m="builder"]');
   await page.fill('#have', 'chicken thighs, rice');
   await page.click('button[data-act="buildIdeas"]');
@@ -379,10 +384,11 @@ test('Meal Builder: a fridge photo, then meal ideas, then logging one', SKIP, as
   await ctx.close();
 });
 
-test('workouts: a plan session with sets and reps, and Other activity with blank minutes saved as no minutes', SKIP, async () => {
+test('workouts: a plan session with sets and reps, and Other activity needs minutes for the calories burnt', SKIP, async () => {
   const backend = newBackend();
   const { ctx, page } = await open(backend);
   await waitForApp(page);
+  await page.click('button[data-act="tab"][data-tab="log"]');
   // Find the workout card; use today's plan session (every weekday has one in the fixture).
   await page.locator('[data-wo-kg]').first().fill('62.5');
   await page.locator('[data-wo-reps]').first().fill('8');
@@ -395,10 +401,13 @@ test('workouts: a plan session with sets and reps, and Other activity with blank
   await page.click('button[data-act="woMode"][data-m="other"]');
   await page.fill('#wo-what', 'Yoga');
   await page.click('button[data-act="saveWorkout"]');
+  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('how many minutes'));
+  await page.fill('#wo-min', '60');
+  await page.click('button[data-act="saveWorkout"]');
   await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Workout saved'));
   const other = backend.workouts.find(w => w.what === 'Yoga');
   assert.equal(other.kind, 'other');
-  assert.equal(other.minutes, null, 'blank minutes are not stored as 0');
+  assert.equal(other.minutes, 60);
   await ctx.close();
 });
 

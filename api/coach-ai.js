@@ -246,7 +246,7 @@ async function buildMeals(anthropicKey, serviceKey, plan, input, res) {
     await Promise.all(parts.map(get));
   }
   if (!Plans.fillWeek(days)) return send(res, 502, { error: 'try_again', message: 'Beast AI could not finish your meals. Please try again in a minute.' });
-  const saved = await savePart(serviceKey, plan.id, { meals: days, mealsBuiltAt: new Date().toISOString(), check: ctx.unmatched.slice(0, 5) });
+  const saved = await savePart(serviceKey, plan.id, { meals: days, mealsBuiltAt: new Date().toISOString(), check: ctx.unmatched.slice(0, 5), noMatch: Plans.likedFoods(ob).missing.slice(0, 8) });
   return send(res, 200, { plan: saved });
 }
 async function buildTraining(anthropicKey, serviceKey, plan, input, res) {

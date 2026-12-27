@@ -78,7 +78,7 @@ label{display:block;font-family:var(--body);font-weight:700;font-size:15px;color
 .ro-note{background:var(--surface-raised);border:1px solid var(--line);border-radius:20px;padding:14px 16px;font-size:15px;color:var(--ink-soft);margin-bottom:12px}
 /* Tabs: lime underline on the active tab */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
-.tab{flex:1 1 auto;min-height:48px;padding:0 8px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--muted);font:700 15px/1 var(--body);white-space:nowrap;cursor:pointer;filter:none}
+.tab{flex:1 1 auto;min-height:48px;padding:0 6px;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--muted);font:700 15px/1 var(--body);white-space:nowrap;cursor:pointer;filter:none}
 .tab:hover{color:var(--ink);filter:none}
 .tab.on,.tab.is-active,.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--lime)}
 /* Segmented choices (the same look as the tabs' pills, one row) */
@@ -148,6 +148,15 @@ details>summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:44px;
 .row.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row.two button{padding:12px 10px}
 .day-nav{flex-wrap:nowrap}
+.log-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.log-pair button,.log-pair .btn{width:100%;padding:12px 8px;margin:0;text-align:center;box-sizing:border-box}
+.photo-label{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
+label.photo-btn{position:relative;cursor:pointer;overflow:hidden}
+label.photo-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
+.photo-has{display:flex;gap:14px;align-items:center}
+.photo-has img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+#addMealCard,#logWorkout{scroll-margin-top:80px}
 .day-nav .btn-sm{padding:10px 12px;white-space:nowrap}
 .plan-meal h3{font-size:28px}
 .day-dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:18px 0}
@@ -214,6 +223,11 @@ const FOOD_GROUPS = {
   Fruit: ['Banana','Apple','Berries','Orange','Grapes','Mango','Kiwi'],
   Snacks: ['Nuts','Cheese','Popcorn','Rice cakes','Dark chocolate','Protein bars']
 };
+// Basic: people type the foods they like, one box for each kind. [answer key, label, example]
+const LIKED_BOXES = [['likedProteins', 'Proteins', 'chicken, beef mince, salmon, eggs', 'Proteins'], ['likedCarbs', 'Carbs', 'rice, potato, sourdough, oats', 'Carbs'], ['likedVegetables', 'Vegetables', 'broccoli, carrots, salad', 'Vegetables'],
+  ['likedFruit', 'Fruit', 'banana, berries, mango', 'Fruit'], ['likedSnacks', 'Snacks', 'nuts, rice cakes, dark chocolate', 'Snacks']];
+const splitFoods = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+const likedList = d => LIKED_BOXES.flatMap(([k]) => splitFoods(d[k]));
 const OB_STEPS = ['About you', 'Your goal and your day', 'Food you like', 'Food to avoid and how you eat', 'Training', 'Weigh-ins, what you have tried, health check and agreements'];
 const STEPS_EVERYDAY_Q = 'About how many steps do you do on a normal day, NOT counting any walks you do on purpose? (work, errands, around the house)';
 const STEPS_REALISTIC_Q = 'What daily steps target feels realistic for you, including walks you do on purpose?';
@@ -600,8 +614,8 @@ function render() {
   if (!S.cur) { app.innerHTML = noPlanHtml(); return; }
   if (S.cur.status === 'awaiting_onboarding') { app.innerHTML = S.cur.tier === 'basic' ? basicFormHtml() : sixStepHtml(); return; }
   if (S.redo) { app.innerHTML = basicFormHtml(); return; }
-  const body = S.tab === 'plan' ? planHtml() : S.tab === 'progress' ? progressHtml() : S.tab === 'settings' ? settingsHtml() : todayHtml();
-  const tabs = [['today', 'Today'], ['plan', 'My plan'], ['progress', 'Progress'], ['settings', 'Settings']];
+  const body = S.tab === 'plan' ? planHtml() : S.tab === 'progress' ? progressHtml() : S.tab === 'settings' ? settingsHtml() : S.tab === 'log' ? logHtml() : todayHtml();
+  const tabs = [['today', 'Today'], ['log', 'Log'], ['plan', 'My plan'], ['progress', 'Progress'], ['settings', 'Settings']];
   app.innerHTML = statusHeader() + statusNotice() + `<nav class="tabs">${tabs.map(([k, l]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>` + body;
 }
 function targetsHtml(t) {
@@ -675,6 +689,7 @@ function basicPlanHtml() {
     meals = `${seg}<div class="row" style="margin-bottom:12px"><div class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</div><div style="font-size:15px"><b class="c-green">${Math.round(tot.protein)} g protein</b>, target ${esc(t.protein)} g</div></div>
       ${short ? '<div class="note-box">Your protein target is high for the foods you eat, so this day falls a bit short. A bigger serve of any protein food helps.</div>' : ''}
       ${Array.isArray(plan.check) && plan.check.length ? `<div class="hl-amber">I could not match this to a food: <b>${plan.check.map(esc).join(', ')}</b>. Check your meals for it yourself.</div>` : ''}
+      ${Array.isArray(plan.noMatch) && plan.noMatch.length ? `<div class="note-box">Not in my food list yet, so not in your meals: <b>${plan.noMatch.map(esc).join(', ')}</b>. You can still log ${plan.noMatch.length === 1 ? 'it' : 'them'}.</div>` : ''}
       ${list.map((m, i) => `<div class="card plan-meal"><div class="mini">${esc(m.label)}</div><h3 style="margin:4px 0 6px">${esc(m.name)}</h3>
         <p style="font-size:15px">${esc(m.text)}</p><p class="mini">${m.calories} kcal, ${m.protein} g protein, ${m.carbs} g carbs, ${m.fat} g fat, ${m.fibre} g fibre</p>
         ${live ? `<div class="row two"><button data-act="ateMeal" data-i="${i}">I ate this</button><button class="btn-ghost" data-act="swapMeal" data-i="${i}" ${S.swapping === day + '-' + i ? 'disabled' : ''}>${S.swapping === day + '-' + i ? 'Swapping...' : 'Swap it'}</button></div>` : ''}</div>`).join('')}`;
@@ -947,9 +962,8 @@ function basicFormHtml() {
         ${tzField(d)}</div>`,
     () => `<div class="card"><h3>Your goal</h3>${radiosMap(d, 'goalKind', 'What do you want to do?', BASIC_GOALS)}</div>
       <div class="card"><h3>Your day</h3>${radiosMap(d, 'jobMult', 'How active is your job?', BASIC_JOBS)}${stepsFields(d)}</div>`,
-    () => `<div class="card"><h3>Food you like</h3><p class="muted">Tick what you like and can easily get. At least 3.</p><div class="err" id="err-likedFoods"></div>
-        ${Object.keys(FOOD_GROUPS).map(g => `<div style="margin-bottom:14px"><label>${g}</label>${checks(d, 'likedFoods', FOOD_GROUPS[g].filter(x => x !== 'Protein powder'))}</div>`).join('')}
-        <div class="field"><label for="f-likedOther">Other foods you like</label><input id="f-likedOther" data-f="likedOther" maxlength="300" value="${esc(d.likedOther)}"></div>
+    () => `<div class="card"><h3>Food you like</h3><p class="muted">Type whatever you like and can easily get. If you want to add more than one, put a comma in between.</p>
+        ${LIKED_BOXES.map(([k, label, eg]) => `<div class="field"><label for="f-${k}">${label}</label><textarea id="f-${k}" data-f="${k}" rows="2" maxlength="300" placeholder="e.g. ${eg}" style="min-height:76px">${esc(d[k])}</textarea><div class="err" id="err-${k}"></div></div>`).join('')}
         ${proteinField(d)}</div>`,
     () => `<div class="card"><h3>Food to avoid</h3>
         <div class="field"><label>Allergies and intolerances (tick any)</label>${checks(d, 'allergyList', ALLERGIES)}</div>
@@ -957,7 +971,6 @@ function basicFormHtml() {
         <div class="field"><label for="f-avoid">Foods you will not eat</label><input id="f-avoid" data-f="avoid" maxlength="300" value="${esc(d.avoid)}"><p class="hint">${comma}</p></div></div>
       <div class="card"><h3>How you eat</h3>
         ${radios(d, 'diet', 'Dietary style', DIETS.filter(x => x !== 'Other'))}
-        ${radios(d, 'mealsPerDay', 'How many meals do you want a day?', MEALS_PER_DAY)}
         ${radios(d, 'cookTime', 'Cooking time per meal', COOK_TIMES)}</div>`,
     () => `<div class="card"><h3>Training</h3>
         <div class="field"><label>Days you can train</label>${checks(d, 'trainingDays', DAYS)}<div class="err" id="err-trainingDays"></div></div>
@@ -994,7 +1007,10 @@ function basicFormHtml() {
 // The saved answers as a draft, for "Change my answers".
 function draftFromAnswers(ob) {
   ob = ob || {};
-  return Object.assign({}, ob, { step: 1, heightUnit: 'cm', weightUnit: 'kg', weight: ob.weightKg, tzIana: ob.timeZoneIana || zoneFor(S.cur), jobMult: String(ob.jobMult || ''), trainingIntensity: String(ob.trainingIntensity || ''), agreeTerms: false, agreeNotCoach: false });
+  // Answers from when foods were ticked: each one goes into the box for its kind.
+  const old = {};
+  if (!LIKED_BOXES.some(([k]) => ob[k])) LIKED_BOXES.forEach(([k, , , g]) => { old[k] = (ob.likedFoods || []).filter(f => FOOD_GROUPS[g].includes(f)).concat(g === 'Snacks' ? splitFoods(ob.likedOther) : []).join(', '); });
+  return Object.assign({}, ob, old, { step: 1, heightUnit: 'cm', weightUnit: 'kg', weight: ob.weightKg, tzIana: ob.timeZoneIana || zoneFor(S.cur), jobMult: String(ob.jobMult || ''), trainingIntensity: String(ob.trainingIntensity || ''), agreeTerms: false, agreeNotCoach: false });
 }
 
 /* Validation for the current onboarding step, with the same messages as the demo. */
@@ -1020,13 +1036,11 @@ function obErrors(d, step, tier) {
       Object.assign(e, stepsErrs(d));
     }
     if (step === 3) {
-      const liked = (d.likedFoods || []).length + String(d.likedOther || '').split(',').map(x => x.trim()).filter(Boolean).length;
-      if (liked < 3) e.likedFoods = 'Tick at least 3 foods you like.';
+      if (likedList(d).length < 3) e.likedProteins = 'Type at least 3 foods you like across these boxes, with a comma between each one.';
       if (!PROTEIN_CHOICES.some(([v]) => v === d.proteinPowder)) e.proteinPowder = 'Choose yes, no, or open to it.';
     }
     if (step === 4) {
       if (!DIETS.includes(d.diet)) e.diet = 'Choose one. Pick No restrictions if none applies.';
-      if (!MEALS_PER_DAY.includes(d.mealsPerDay)) e.mealsPerDay = OB_CHOOSE;
       if (!COOK_TIMES.includes(d.cookTime)) e.cookTime = OB_CHOOSE;
     }
     if (step === 5) {
@@ -1118,8 +1132,8 @@ function answersFrom(d, tier) {
     proteinPowder: d.proteinPowder || '', proteinBrand: d.proteinPowder === 'yes' ? String(d.proteinBrand || '').trim().slice(0, 80) : '' };
   if (tier === 'basic') {
     return Object.assign(base, { version: '2', goalKind: d.goalKind, jobMult: d.jobMult, trainingSessions: (d.trainingDays || []).length, trainingIntensity: d.trainingIntensity,
-      likedFoods: d.likedFoods || [], likedOther: d.likedOther || '', allergyList: d.allergyList || [], allergies: d.allergies || '', avoid: d.avoid || '',
-      diet: d.diet, mealsPerDay: d.mealsPerDay, cookTime: d.cookTime, trainingDays: d.trainingDays || [], sessionLength: d.sessionLength, place: d.place,
+      ...Object.fromEntries(LIKED_BOXES.map(([k]) => [k, String(d[k] || '').trim()])), likedFoods: likedList(d), likedOther: '', allergyList: d.allergyList || [], allergies: d.allergies || '', avoid: d.avoid || '',
+      diet: d.diet, mealsPerDay: 'Worked out from their calories', cookTime: d.cookTime, trainingDays: d.trainingDays || [], sessionLength: d.sessionLength, place: d.place,
       equipment: d.place === 'Home' ? (d.equipment || []) : ['Full gym'], experience: d.experience, hates: d.hates || '', injuries: d.injuries || '',
       health: d.health || {}, healthNote: d.healthNote || '', healthClearance: !!d.healthClearance });
   }
@@ -1142,24 +1156,31 @@ async function submitOnboarding(answers) {
 /* ==========================================================================
    Today
    ========================================================================== */
+function dayNavHtml() {
+  const r = S.cur, day = S.day, isToday = day === clientToday(r);
+  return `<div class="row day-nav" style="margin-bottom:12px">
+    <button class="btn-ghost btn-sm" data-act="dayPrev" ${canGoBack(r, day) ? '' : 'disabled'}>‹ Previous</button>
+    <div style="text-align:center"><b>${isToday ? 'Today' : esc(pd(day).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }))}</b><div class="mini">${fmtDate(day)}</div></div>
+    <button class="btn-ghost btn-sm" data-act="dayNext" ${isToday ? 'disabled' : ''}>Next ›</button></div>`;
+}
+// Log: one box for meals and one for workouts, and nothing else. What was logged shows on Today.
+function logHtml() {
+  if (!canLog(S.cur, S.day)) return dayNavHtml() + `<div class="ro-note">${esc(readOnlyDayText(S.day))}</div>`;
+  return dayNavHtml() + addMealCard(S.cur.tier === 'basic') + workoutForm();
+}
 function todayHtml() {
-  const r = S.cur, basic = r.tier === 'basic', day = S.day;
+  const r = S.cur, day = S.day;
   const editable = canLog(r, day);
-  const isToday = day === clientToday(r);
   const meals = S.meals || [];
   const tot = { calories: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 };
   meals.forEach(m => NUT.forEach(k => { tot[k] += Number(m[k]) || 0; }));
   const t = r.targets;
   const bars = NUT.map(k => nutRow(k, Math.round(tot[k]), t ? t[k] : null)).join('');
-  const nav = `<div class="row day-nav" style="margin-bottom:12px">
-    <button class="btn-ghost btn-sm" data-act="dayPrev" ${canGoBack(r, day) ? '' : 'disabled'}>‹ Previous</button>
-    <div style="text-align:center"><b>${day === clientToday(r) ? 'Today' : esc(pd(day).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }))}</b><div class="mini">${fmtDate(day)}</div></div>
-    <button class="btn-ghost btn-sm" data-act="dayNext" ${isToday ? 'disabled' : ''}>Next ›</button></div>`;
-  return checkinCard() + nav
+  return checkinCard() + dayNavHtml()
     + (!editable ? `<div class="ro-note">${esc(readOnlyDayText(day))}</div>` : '')
     + `<div class="card"><h3>Totals</h3>${t ? '' : '<p class="muted">Your targets will appear here once Stefan has set them.</p>'}${bars}</div>
+    ${editable ? '<div class="log-pair"><button data-act="goLog" data-to="addMealCard">Log a meal</button><button class="btn-ghost" data-act="goLog" data-to="logWorkout">Log a workout</button></div>' : ''}
     <div class="card"><h3>Meals</h3>${meals.length ? meals.map(m => mealRow(m, editable)).join('') : '<p class="muted">No meals logged for this day yet.</p>'}</div>
-    ${editable ? addMealCard(basic) : ''}
     ${workoutCard(editable)}
     ${stepsCard(editable)}
     ${weighCard()}`;
@@ -1197,13 +1218,15 @@ function mealEditHtml(m) {
     <div class="row" style="justify-content:flex-start"><button data-act="saveMealEdit" data-id="${esc(m.id)}">Save changes</button><button class="btn-ghost" data-act="cancelMealEdit">Cancel</button></div></div></div>`;
 }
 function addMealCard(basic) {
-  const cp = S.plans[S.cur.id], planned = !!(cp && cp.plan && cp.plan.meals && (cp.plan.meals[dowNum(S.day)] || []).length);
-  const mode = S.addMode || (basic && !planned ? 'describe' : 'plan');
+  // Basic opens on Describe it: it is quick, and it keeps the workout box close. Plan meals also have "I ate this" on My plan.
+  const mode = S.addMode || (basic ? 'describe' : 'plan');
   const modes = [['plan', 'From my plan'], ['describe', 'Describe it'], ['builder', 'Meal Builder']];
   const seg = `<div class="seg ${modes.length === 1 ? 'one' : ''}" role="group" aria-label="How to add the meal">${modes.map(([m, l]) => `<button type="button" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}" data-act="addMode" data-m="${m}">${l}</button>`).join('')}</div>`;
   const lede = 'Log what you ate: pick it from your plan, describe it, or take a photo.';
   const body = mode === 'plan' ? planPick() : mode === 'describe' ? describePanel() : builderPanel();
-  return `<div class="card add-card" id="addMealCard"><h3>Add a meal</h3><p class="lede">${lede}</p>${seg}${body}</div>`;
+  const n = (S.meals || []).length, t = S.cur.targets, kcal = Math.round((S.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0));
+  const so = n ? `<p class="mini" style="margin:12px 0 0">So far: ${n} meal${n === 1 ? '' : 's'}, ${kcal.toLocaleString('en-AU')}${t && t.calories ? ' of ' + Number(t.calories).toLocaleString('en-AU') : ''} kcal.</p>` : '';
+  return `<div class="card add-card" id="addMealCard"><h3>Log a meal</h3><p class="lede">${lede}</p>${seg}${body}${so}</div>`;
 }
 function planPick() {
   const p = S.plans[S.cur.id];
@@ -1222,7 +1245,7 @@ function describePanel() {
       <div class="row" style="justify-content:flex-start"><button data-act="saveDescribe">Save meal</button><button class="btn-ghost" data-act="clearDescribe">Start over</button></div></div>` : '';
   return `<div class="field"><label for="describe">What did you eat? (up to 600 characters)</label>
       <textarea id="describe" data-state="describe" maxlength="600" placeholder="e.g. Two slices of toast with peanut butter and a banana">${esc(S.describeText || '')}</textarea></div>
-    ${r ? '' : `<div class="field"><label for="mealPhoto">Or take a photo of it</label><input id="mealPhoto" type="file" accept="image/*" data-state="mealPhoto">${S.mealPhoto ? '<p class="hint c-green">Photo ready. Tap Calculate now.</p>' : '<p class="hint">Get the whole plate in, from above if you can.</p>'}</div>`}
+    ${r ? '' : photoField('mealPhoto', 'Or use a photo of it', S.mealPhoto, 'Photo ready. Tap Calculate now.', 'Get the whole plate in, from above if you can.')}
     ${r ? '' : '<button class="btn-block" data-act="calculate">Calculate now</button>'}
     ${result}
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Enter the numbers yourself</summary>
@@ -1230,18 +1253,25 @@ function describePanel() {
         ${['calories', 'protein', 'carbs', 'fat', 'fibre'].map(k => `<div class="field"><label for="m-${k}">${NUT_LABEL[k]}</label><input id="m-${k}" type="number" min="0"></div>`).join('')}</div>
       <button style="margin-top:10px" data-act="saveTyped">Save meal</button></details>`;
 }
+// Two buttons: the camera, or a file already on the phone. Then the photo itself, so they can see which one it is.
+function photoField(id, label, img, ready, hint) {
+  const pick = (cam, text) => `<label class="btn btn-ghost photo-btn">${text}<input id="${id}${cam ? 'Cam' : ''}" type="file" accept="image/*" ${cam ? 'capture="environment"' : ''} data-state="${id}"></label>`;
+  return `<div class="field"><div class="photo-label">${label}</div>${img ? `<div class="photo-has"><img src="data:${img.type};base64,${img.data}" alt="Your photo"><div><p class="c-green" style="margin:0 0 8px;font-weight:700">${ready}</p><button type="button" class="btn-ghost btn-sm" data-act="dropPhoto" data-w="${id}">Remove it</button></div></div>`
+    : `<div class="log-pair" style="margin:0">${pick(true, 'Take a photo')}${pick(false, 'Choose a file')}</div>${hint ? `<p class="hint">${hint}</p>` : ''}`}</div>`;
+}
 function builderPanel() {
   const b = S.build || {};
   const left = remainingFor(S.cur);
   return `<div class="note-box">Aiming at what is left today: about ${left.calories} kcal and ${left.protein}g protein.</div>
-    <div class="field"><label for="fridge">Photo of your fridge or pantry (optional)</label><input id="fridge" type="file" accept="image/*" data-state="photo"></div>
-    <div class="field"><label for="have">Or type what you have</label><textarea id="have" data-state="have" placeholder="e.g. chicken thighs, rice, spinach, eggs">${esc(b.have || '')}</textarea></div>
+    ${photoField('fridge', 'A photo of your fridge or pantry', b.image, 'Photo ready. Tap Get meal ideas.', '')}
+    <div class="field"><label for="have">Or type what you have</label><textarea id="have" data-state="have" placeholder="List all the ingredients that you can see or have, and we will design a meal for you">${esc(b.have || '')}</textarea></div>
     ${b.items ? `<div class="mini">Found: ${b.items.map(esc).join(', ')}</div>` : ''}
     <div class="grid2"><div class="field"><label for="bmeal">Meal</label><select id="bmeal" data-state="bmeal">${['Breakfast', 'Lunch', 'Dinner', 'Snack'].map(x => `<option ${(b.meal || 'Lunch') === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
       <div class="field"><label for="beffort">Effort</label><select id="beffort" data-state="beffort">${['5 minutes', '15 minutes', "I'll properly cook"].map(x => `<option ${(b.effort || '15 minutes') === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
     <button class="btn-block" data-act="buildIdeas">Get meal ideas</button>
     ${(b.results || []).map((m, i) => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(m.name)}</b><div class="mini">${m.calories} kcal · P ${m.protein}g · F ${m.fat}g · Fibre ${m.fibre}g</div>
-      <div class="mini">Uses: ${(m.uses || []).map(esc).join(', ')}</div></div><button class="btn-sm" data-act="logBuilt" data-i="${i}">Log this meal</button></div>`).join('')}`;
+      <div class="mini">Uses: ${(m.uses || []).map(esc).join(', ')}</div>
+      ${(m.steps || []).length ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700">How to make it</summary><ol style="margin:8px 0 0;padding-left:20px">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div><button class="btn-sm" data-act="logBuilt" data-i="${i}">Log this meal</button></div>`).join('')}`;
 }
 function remainingFor(row) {
   const t = row.targets || {};
@@ -1249,34 +1279,64 @@ function remainingFor(row) {
   (S.meals || []).forEach(m => { eaten.calories += Number(m.calories) || 0; eaten.protein += Number(m.protein) || 0; });
   return { calories: Math.max(0, Math.min(900, (t.calories || 0) - eaten.calories)), protein: Math.max(0, Math.min(60, (t.protein || 0) - eaten.protein)) };
 }
+/* A rough guess at the calories a workout burnt: MET value x weight x hours (values from the Compendium of Physical
+   Activities, rounded). First match wins, so the more exact words come first. */
+const METS = [[/table tennis|ping pong/, 4], [/water polo/, 10], [/paddle ?board|\bsup\b/, 6], [/hiit|circuit|crossfit|tabata|boot ?camp|f45/, 8], [/skipping|jump(ing)? rope/, 11], [/sprint/, 12], [/jog/, 7], [/\brun|running|parkrun|marathon/, 9],
+  [/hik(e|ing)|bush ?walk|rucking/, 6], [/stair|step ?mill/, 8], [/walk|stroll|pram|treadmill/, 3.5], [/spin|cycl|bik(e|ing)|peloton/, 7], [/swim|laps/, 6], [/row(ing|er)?\b|\berg\b/, 7], [/elliptical|cross ?trainer/, 5],
+  [/martial|karate|judo|jiu|bjj|mma|muay|kick ?box|taekwondo|wrestl/, 8], [/box(ing|ercise)/, 7], [/rugby|\bleague\b|\bafl\b|footy/, 8], [/football|soccer|futsal|hockey|netball|lacrosse/, 7], [/basketball|squash/, 7], [/tennis|padel|pickle/, 6.5], [/badminton/, 5.5], [/volleyball/, 4], [/cricket|softball|baseball|golf/, 4.8],
+  [/climb|boulder/, 7], [/ski|snowboard|skat/, 6.5], [/surf|kayak|canoe/, 5], [/danc|zumba|aerobic/, 6], [/pilates|barre/, 3], [/hot yoga|power yoga|vinyasa/, 4], [/yoga|tai chi/, 2.5], [/stretch|mobility|foam/, 2.3], [/garden|mow|lawn|yard/, 4], [/clean|housework|vacuum/, 3.3],
+  [/weight|gym|strength|lift|resistance|kettlebell|body ?weight|upper|lower|push|pull|legs?\b|full body|calisthenic|push ?up|squat/, 5], [/trampolin|play/, 4]];
+function weightOn(day) {
+  const w = (S.weighIns || []).filter(x => x.client_id === S.cur.id && x.weigh_date <= day).sort((a, b) => (a.weigh_date < b.weigh_date ? 1 : -1))[0];
+  return Number(w && w.kg) || Number((S.cur.onboarding || {}).weightKg) || 75;
+}
+function burnt(w) {
+  let min = Number(w.minutes) || 0, met = 5;
+  if (w.kind === 'plan') {
+    const ex = (w.session && w.session.exercises) || [], sets = ex.reduce((n, e) => n + (e.skipped ? 0 : (e.sets || []).length), 0);
+    if (!sets) return 0;
+    if (!min) min = sets * 2.5;
+  } else {
+    const t = (String(w.what || '') + ' ' + String(w.notes || '')).toLowerCase(), hit = METS.find(([re]) => re.test(String(w.what || '').toLowerCase()));
+    met = hit ? hit[1] : 4;
+    if (/\b(easy|slow|gentle|light|leisurely)\b/.test(t)) met *= 0.8; else if (/\b(hard|fast|intense|vigorous|hilly)\b/.test(t)) met *= 1.2;
+  }
+  return Math.round(met * weightOn(w.log_date) * min / 60 / 10) * 10;
+}
+const burntText = w => { const k = burnt(w); return k ? `About ${k.toLocaleString('en-AU')} kcal burnt` : ''; };
 function workoutCard(editable) {
-  const sessions = planSessions(S.plans[S.cur.id]);
-  const todays = sessions.filter(s => s.day === dowNum(S.day));
   const logged = (S.workouts || []);
-  const loggedHtml = logged.length ? logged.map(w => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(w.what)}</b> <span class="mini">${w.kind === 'plan' ? 'Sets and reps' : (w.minutes ? w.minutes + ' min' : '')}</span>${w.added_late ? '<span class="late">added later</span>' : ''}
-      ${w.notes ? `<div class="mini">${esc(w.notes)}</div>` : ''}${workoutSummary(w)}</div>${editable ? `<button class="btn-danger btn-sm" data-act="deleteWorkout" data-id="${esc(w.id)}">Delete</button>` : ''}</div>`).join('')
+  const loggedHtml = logged.length ? logged.map(w => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(w.what)}</b> <span class="mini">${w.minutes ? w.minutes + ' min' : w.kind === 'plan' ? 'Sets and reps' : ''}</span>${w.added_late ? '<span class="late">added later</span>' : ''}
+      ${burntText(w) ? `<div class="mini c-green">${burntText(w)}</div>` : ''}${w.notes ? `<div class="mini">${esc(w.notes)}</div>` : ''}${workoutSummary(w)}</div>${editable ? `<button class="btn-danger btn-sm" data-act="deleteWorkout" data-id="${esc(w.id)}">Delete</button>` : ''}</div>`).join('')
     : '<p class="muted">Nothing logged for this day.</p>';
-  if (!editable) return `<div class="card"><h3>Workout</h3>${loggedHtml}</div>`;
+  return `<div class="card"><h3>Workout</h3>${loggedHtml}${logged.some(burnt) ? BURNT_NOTE() : ''}</div>`;
+}
+const BURNT_NOTE = () => `<p class="mini" style="margin:10px 0 0">A rough guide from your weight, the activity and the time.${S.cur.tier === 'basic' ? ' Your daily calories already count your training, so there is no need to eat these back.' : ''}</p>`;
+function workoutForm() {
+  const todays = planSessions(S.plans[S.cur.id]).filter(s => s.day === dowNum(S.day));
   const mode = S.woMode === 'other' || !todays.length ? 'other' : 'plan';
-  const tabs = `<div class="seg ${todays.length ? '' : 'one'}" style="margin-bottom:10px">${todays.length ? `<button class="${mode === 'plan' ? 'on' : ''}" data-act="woMode" data-m="plan">${esc(todays[0].title)}</button>` : ''}<button class="${mode === 'other' ? 'on' : ''}" data-act="woMode" data-m="other">Other activity</button></div>`;
+  const tabs = todays.length ? `<div class="seg" style="margin-bottom:10px"><button class="${mode === 'plan' ? 'on' : ''}" data-act="woMode" data-m="plan">${esc(todays[0].title)}</button><button class="${mode === 'other' ? 'on' : ''}" data-act="woMode" data-m="other">Other activity</button></div>`
+    : '<p class="lede">Nothing in your plan for this day. Did something anyway? Log it here.</p>';
   let form = '';
   if (mode === 'plan') {
     const ex = S.wo && S.wo.ex ? S.wo.ex : todays[0].exercises.map(e => ({ name: e.name, planned: e.planned, reps: e.reps, skipped: false, sets: Array.from({ length: e.sets }, () => ({ kg: '', reps: e.reps != null ? String(e.reps) : '' })) }));
-    S.wo = { ex };
+    S.wo = { ex, min: S.wo && S.wo.min != null ? S.wo.min : String((S.cur.onboarding || {}).sessionLength || '') };
     form = ex.map((e, i) => `<div style="border-top:1px solid var(--line);padding:12px 0">
       <div class="row"><b>${esc(e.name)}</b><label class="check" style="margin:0"><input type="checkbox" data-wo-skip="${i}" ${e.skipped ? 'checked' : ''}>Skipped</label></div>
       <div class="mini">Planned: ${esc(e.planned)} <button class="btn-ghost btn-sm" style="margin-left:6px" data-act="howTo" data-name="${esc(e.name)}">How to do it</button></div>
       ${e.skipped ? '' : `<div class="wo-set wo-head mini"><span>Set</span><span>Weight (kg)</span><span>Reps</span><span></span></div>
         ${e.sets.map((st, j) => `<div class="wo-set"><span class="mini">${j + 1}</span><input type="number" inputmode="decimal" step="0.5" min="0" data-wo-kg="${i}" data-j="${j}" value="${esc(st.kg)}" aria-label="Weight in kg, set ${j + 1}"><input type="number" inputmode="numeric" min="0" data-wo-reps="${i}" data-j="${j}" value="${esc(st.reps)}" aria-label="Reps, set ${j + 1}"><button class="btn-ghost btn-sm" data-act="woSetDel" data-i="${i}" data-j="${j}">Remove</button></div>`).join('')}
-        <button class="btn-ghost btn-sm" data-act="woSetAdd" data-i="${i}" style="margin-top:8px">Add set</button>`}</div>`).join('');
+        <button class="btn-ghost btn-sm" data-act="woSetAdd" data-i="${i}" style="margin-top:8px">Add set</button>`}</div>`).join('')
+      + `<div class="field" style="border-top:1px solid var(--line);padding-top:12px;margin:0"><label for="wo-plan-min">How many minutes did it take?</label><input id="wo-plan-min" type="number" min="0" max="600" inputmode="numeric" data-wo-min value="${esc(S.wo.min)}"></div>`;
   } else {
     const o = S.wo && S.wo.other ? S.wo.other : { what: '', minutes: '', notes: '' };
-    form = `<div class="stack"><div class="field" style="margin:0"><label for="wo-what">What</label><input id="wo-what" data-wo-other="what" value="${esc(o.what)}" placeholder="e.g. Football, a walk with the dog"></div>
+    form = `<div class="stack"><div class="field" style="margin:0"><label for="wo-what">What did you do?</label><input id="wo-what" data-wo-other="what" value="${esc(o.what)}" placeholder="e.g. Football, a walk with the dog"></div>
       <div class="grid2"><div class="field" style="margin:0"><label for="wo-min">Minutes</label><input id="wo-min" type="number" min="0" inputmode="numeric" data-wo-other="minutes" value="${esc(o.minutes)}"></div>
       <div class="field" style="margin:0"><label for="wo-notes">Notes</label><input id="wo-notes" data-wo-other="notes" value="${esc(o.notes)}"></div></div></div>`;
   }
-  return `<div class="card"><h3>Workout</h3>${loggedHtml}<div style="margin-top:12px">${tabs}${form}</div>
-    <button class="btn-block" data-act="saveWorkout" style="margin-top:8px">Save workout</button></div>`;
+  const done = (S.workouts || []).map(w => `<p class="mini" style="margin:12px 0 0">Logged: ${esc(w.what)}${w.minutes ? ', ' + w.minutes + ' min' : ''}${burntText(w) ? '. ' + burntText(w) : ''}.</p>`).join('');
+  return `<div class="card add-card" id="logWorkout"><h3>Log a workout</h3>${tabs}${form}
+    <button class="btn-block" data-act="saveWorkout" style="margin-top:12px">Save workout</button>${done}</div>`;
 }
 function stepsCard(editable) {
   const v = S.dayStep ? S.dayStep.steps : null;
@@ -1460,7 +1520,7 @@ function progressBlock(r, current) {
   if (current) {
     const list = S.workoutsAll.filter(w => w.client_id === r.id && days.includes(w.log_date)).sort((a, b) => (a.log_date < b.log_date ? 1 : -1));
     workouts = `<div class="card"><h3>Workouts in the last 7 days</h3>${list.length ? list.map(w => `<div class="meal"><div style="flex:1 1 220px"><b>${esc(w.what)}</b>
-      <div class="mini">${esc(fmtDate(w.log_date))}${w.minutes ? ' · ' + w.minutes + ' min' : ''}${w.notes ? ' · ' + esc(w.notes) : ''}</div>${workoutSummary(w)}</div></div>`).join('') : '<p class="muted">No workouts in the last 7 days.</p>'}</div>`;
+      <div class="mini">${esc(fmtDate(w.log_date))}${w.minutes ? ' · ' + w.minutes + ' min' : ''}${burntText(w) ? ' · ' + burntText(w).toLowerCase() : ''}${w.notes ? ' · ' + esc(w.notes) : ''}</div>${workoutSummary(w)}</div></div>`).join('') : '<p class="muted">No workouts in the last 7 days.</p>'}</div>`;
   }
   const title = r.start_date ? `${fmtDate(r.start_date)} to ${r.end_date ? fmtDate(r.end_date) : 'now'}` : 'Not started yet';
   return `<section class="progress-block" aria-label="${label}">
@@ -1573,6 +1633,7 @@ document.addEventListener('input', (e) => {
   if (el.dataset.state === 'have') { S.build = Object.assign(S.build || {}, { have: el.value }); return; }
   if (el.hasAttribute('data-wo-kg')) { setSet(el, 'kg'); return; }
   if (el.hasAttribute('data-wo-reps')) { setSet(el, 'reps'); return; }
+  if (el.hasAttribute('data-wo-min')) { S.wo.min = el.value; return; }
   if (el.hasAttribute('data-wo-other')) {
     S.wo = S.wo || {};
     S.wo.other = Object.assign({ what: '', minutes: '', notes: '' }, S.wo.other || {}, { [el.dataset.woOther]: el.value });
@@ -1592,8 +1653,8 @@ document.addEventListener('change', (e) => {
     resizePhoto(el.files[0]).then(img => { S.mealPhoto = img; render(); toast('Photo ready. Tap Calculate now.'); }).catch(err => toast(friendly(err)));
     return;
   }
-  if (el.dataset.state === 'photo' && el.files && el.files[0]) {
-    resizePhoto(el.files[0]).then(img => { S.build = Object.assign(S.build || {}, { image: img, items: null }); toast('Photo ready. Tap Get meal ideas.'); })
+  if (el.dataset.state === 'fridge' && el.files && el.files[0]) {
+    resizePhoto(el.files[0]).then(img => { S.build = Object.assign(S.build || {}, { image: img, items: null }); render(); toast('Photo ready. Tap Get meal ideas.'); })
       .catch(err => toast(friendly(err)));
     return;
   }
@@ -1685,7 +1746,7 @@ const actions = {
     if (error) throw error;
     S.editId = null; await reloadToday(); toast('Meal changed.');
   },
-  startTracking() { S.basicTargets = null; S.day = clientToday(S.cur); loadDay().then(render); toast('Tracking started. Log your meals and steps on Today.'); },
+  startTracking() { S.basicTargets = null; S.day = clientToday(S.cur); loadDay().then(render); toast('Tracking started. Log your meals and workouts on the Log tab.'); },
   dayPrev() { if (canGoBack(S.cur, S.day)) { S.day = addDays(S.day, -1); S.wo = null; loadDay().then(render); } },
   dayNext() { if (S.day < clientToday(S.cur)) { S.day = addDays(S.day, 1); S.wo = null; loadDay().then(render); } },
   addMode(el) { S.addMode = el.dataset.m; S.describe = null; S.mealPhoto = null; S.build = null; render(); },
@@ -1703,6 +1764,8 @@ const actions = {
     S.describe = await callAi(S.mealPhoto ? { mode: 'photo', image: S.mealPhoto, text: text.slice(0, 300) } : { mode: 'log', text: text.slice(0, 600) }).then(r => Object.assign({}, r, { name: String(r.name || 'Meal').slice(0, 80) }));
     render();
   },
+  dropPhoto(el) { if (el.dataset.w === 'fridge') S.build = Object.assign(S.build || {}, { image: null, items: null }); else S.mealPhoto = null; render(); },
+  goLog(el) { S.tab = 'log'; render(); const box = document.getElementById(el.dataset.to); if (box) box.scrollIntoView({ block: 'start' }); },
   clearDescribe() { S.describe = null; S.mealPhoto = null; render(); },
   async saveDescribe() {
     const r = S.describe; if (!r) return;
@@ -1751,21 +1814,25 @@ const actions = {
   woSetAdd(el) { const e = S.wo.ex[Number(el.dataset.i)]; e.sets.push({ kg: '', reps: e.sets.length ? e.sets[e.sets.length - 1].reps : '' }); render(); },
   woSetDel(el) { S.wo.ex[Number(el.dataset.i)].sets.splice(Number(el.dataset.j), 1); render(); },
   async saveWorkout() {
+    let saved;
     if (S.woMode === 'other' || !S.wo || !S.wo.ex) {
       const o = (S.wo && S.wo.other) || {};
       const what = String(o.what || '').trim();
       if (!what) { toast('Say what you did.'); return; }
       const minutes = String(o.minutes == null ? '' : o.minutes).trim() === '' ? null : Math.max(0, Math.min(600, Math.round(Number(o.minutes))));
-      await insertLog('coaching_workout_logs', { log_date: S.day, kind: 'other', what: what.slice(0, 120), minutes, notes: String(o.notes || '').trim().slice(0, 300) || null });
+      if (!minutes) { toast('Add roughly how many minutes, so your calories can be worked out.'); return; }
+      saved = { log_date: S.day, kind: 'other', what: what.slice(0, 120), minutes, notes: String(o.notes || '').trim().slice(0, 300) || null };
     } else {
       const exercises = S.wo.ex.map(e => ({ name: e.name, skipped: !!e.skipped,
         sets: e.skipped ? [] : e.sets.map(st => ({ kg: st.kg === '' ? null : Number(st.kg), reps: st.reps === '' ? null : Number(st.reps) }))
           .filter(s => s.kg != null || s.reps != null) }));
       if (!exercises.some(e => e.skipped || e.sets.length)) { toast('Log a set for at least one exercise, or mark it skipped.'); return; }
       const sess = planSessions(S.plans[S.cur.id]).find(s => s.day === dowNum(S.day));
-      await insertLog('coaching_workout_logs', { log_date: S.day, kind: 'plan', what: sess ? sess.title : 'Workout', session: { exercises } });
+      const min = Math.round(Number(S.wo.min) || 0);
+      saved = { log_date: S.day, kind: 'plan', what: (sess ? sess.title : 'Workout').slice(0, 120), minutes: min > 0 ? Math.min(600, min) : null, session: { exercises } };
     }
-    S.wo = null; await reloadToday(); toast('Workout saved.');
+    await insertLog('coaching_workout_logs', saved);
+    S.wo = null; await reloadToday(); toast('Workout saved.' + (burntText(saved) ? ' ' + burntText(saved) + '.' : ''));
   },
   async deleteWorkout(el) {
     requireWindow(S.day);
