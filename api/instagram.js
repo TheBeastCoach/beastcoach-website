@@ -18,7 +18,7 @@
 // From the Content page (/content), coach only: GET ?action=content_insights&id=<item>, POST ?action=content_ai (Claude feedback);
 // the timer refreshes linked reels daily.
 // The Analytics page (/analytics) reads its tables straight from Supabase; the timer fills them (api/_analytics.js).
-// The free month of Basic: POST ?action=free_waitlist (anyone), POST ?action=free_notify (coach only): see api/_free.js
+// The free month of Basic: POST ?action=free_waitlist (anyone): see api/_free.js
 const crypto = require('crypto');
 const { svc, SUPABASE_URL, PUBLISHABLE_KEY } = require('./_coaching.js');
 const Emails = require('./_email-campaigns.js');
@@ -471,7 +471,6 @@ async function handler(req, res) {
       let body = {}; try { body = raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { return res.status(400).json({ error: 'bad_json' }); }
       if (action === 'rule_save') return adminRuleSave(req, res, body);
       if (action === 'rule_delete') return adminRuleDelete(req, res, body);
-      if (action === 'free_notify') return await Free.notify(req, res, body);
       if (action === 'email_test') return Emails.test(req, res, body);
       if (action === 'content_ai') return Content.aiAssist(req, res, body);
       if (action === 'content_import') return Content.importReels(req, res, body, { igAccount, graph });

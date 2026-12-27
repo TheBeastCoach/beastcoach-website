@@ -132,7 +132,8 @@ test.before(async () => {
   db = new PGlite();
   const shim = /const SHIM = `([\s\S]*?)`;/.exec(read('tests/coaching-portal-rls.test.js'))[1].replace('email_confirmed_at timestamptz', 'email_confirmed_at timestamptz, raw_user_meta_data jsonb');
   await db.exec(shim);
-  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'email-campaigns', 'free-month', 'free-month-2', 'free-month-3']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
+  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'admin-emails', 'email-campaigns', 'free-month', 'free-month-2', 'free-month-3']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
+  await db.exec('alter table auth.users add column if not exists last_sign_in_at timestamptz; alter table auth.users add column if not exists created_at timestamptz default now(); create table if not exists public.beast_challenge_profiles (user_id uuid, first_name text, created_at timestamptz default now()); create table if not exists public.purchases (email text, product text, created_at timestamptz default now()); revoke all on public.beast_challenge_profiles, public.purchases from anon, authenticated;');
   for (const [n, name] of [[1, 'Sam Lee'], [2, 'Bo Chan'], [3, 'Kim Ray'], [4, 'Ana Diaz']]) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), name.split(' ')[0].toLowerCase() + '@example.com', { full_name: name }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
   await db.query('insert into public.coaching_admins (user_id) values ($1)', [COACH]);
@@ -182,7 +183,7 @@ async function look(page, name) {   // fits the phone, and a picture if asked fo
 }
 const pop = async (p, name) => { await p.waitForTimeout(900); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, name + '.png') }); };
 const text = p => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-const see = (p, t) => p.waitForFunction(x => document.body.innerText.toLowerCase().includes(x.toLowerCase()), t, { timeout: 15000 });
+const see = (p, t) => p.waitForFunction(x => document.body.innerText.toLowerCase().includes(x.toLowerCase()), t, { timeout: 15000 }).catch(async () => { throw new Error('never saw "' + t + '" in: ' + (await text(p)).slice(0, 700)); });
 const done = async (p, t) => { await p.waitForFunction(x => document.getElementById('sheetRoot').textContent.includes(x), t, { timeout: 15000 }); await p.click('#doneBtn'); };
 const act = (p, a, extra) => p.click(`[data-act="${a}"]${extra || ''}`);
 const shift = (n, h) => root(`update public.coaching_clients set created_at = created_at - interval '${h} hours', last_log_at = last_log_at - interval '${h} hours' where user_id = $1`, [uid(n)]);
@@ -217,7 +218,7 @@ test('closed: the dashboard says nothing, /free says it is not open; the coach o
   p = await open('coach', '/coach#free', 'aal2'); await see(p, 'Add 10 spots'); await look(p, 'coach-empty');
   await p.fill('#freeLimit', '2'); await act(p, 'freeSave'); await see(p, 'Saved.'); await act(p, 'freeToggle'); await see(p, 'Close the spots');
   await act(p, 'freeAdd', '[data-n="10"]'); await see(p, '10 spots added.'); assert.equal(await p.inputValue('#freeLimit'), '12'); await p.fill('#freeLimit', '2'); await act(p, 'freeSave'); await p.waitForFunction(() => document.querySelector('.free-nums .c-amber').textContent === '2');
-  await act(p, 'freePreview'); await p.waitForSelector('iframe[title="The waitlist email"]'); await look(p, 'coach-email'); await p.done();
+  await p.done();
 });
 
 test('the dashboard tile shows the count to everyone; claiming needs an account and the tick', SKIP, async () => {
@@ -304,7 +305,24 @@ test('all gone: the waitlist, then 48 hours quiet, cancel, and the spot is open 
   await shift(2, 60); await shift(1, 3);
   const c = await open('coach', '/coach', 'aal2'); await act(c, 'coachPage', '[data-p="free"]'); await see(c, 'Bo Chan'); await look(c, 'coach');
   const t = await text(c); assert.doesNotMatch(t, /Steak|eggs/i, 'the coach never sees the food'); assert.match(t, /Never logged/);
-  await act(c, 'freeAsk'); await see(c, '1 waiting'); await look(c, 'coach-cancel'); await act(c, 'freeCancel', '[data-mail="1"]'); await see(c, 'no email was sent'); await c.done();
+  // a reminder: the writer opens for Bo only, ready to edit, and nothing goes until Send is pressed twice
+  const queue = () => root('select o.email, o.first_name, c.subject, c.blocks from public.email_outbox o join public.email_campaigns c on c.id = o.campaign_id order by o.id');
+  await c.evaluate(() => localStorage.setItem('bc-email-draft', JSON.stringify({ subject: 'Mine', blocks: [{ kind: 'text', text: 'Half written' }] })));
+  await act(c, 'freeWrite', '[data-t="remind"]'); await c.waitForURL('**/emails'); await see(c, 'To 1 person (Bo Chan)'); assert.equal(await c.inputValue('#subj'), 'Your free month is waiting for you');
+  await c.waitForSelector('#pv'); await c.waitForTimeout(400); assert.match(await c.frameLocator('#pv').locator('body').innerText(), /Hi Bo,/); await look(c, 'email-remind'); assert.deepEqual(await queue(), [], 'opening it sends nothing');
+  await act(c, 'sendask'); await see(c, 'Are you sure you want to send this to 1 person'); assert.deepEqual(await queue(), []); await act(c, 'sendyes'); await see(c, 'On its way');
+  let sent = await queue(); assert.deepEqual(sent.map(x => [x.email, x.first_name]), [['bo@example.com', 'Bo']]);
+  assert.match(await c.evaluate(() => localStorage.getItem('bc-email-draft')), /Half written/, 'an email he was already writing is left alone');
+  // the emails page: their own filter and flags, the waitlist included, and free is not paid
+  await act(c, 'done'); await act(c, 'filter', '[data-f="free"]'); await see(c, 'Free month: quiet 48 hours'); await see(c, 'Free month: waitlist'); await see(c, 'Free month: on it now'); await look(c, 'email-free');
+  await act(c, 'freeFilter', '[data-f="wait"]'); assert.equal(await c.locator('.em').count(), 1); await act(c, 'filter', '[data-f="paid"]'); assert.equal(await c.locator('.em').count(), 0, 'free people are not under Paid');
+  await c.goto(base + '/coach#free'); await see(c, 'Email waiting to go: Your free month is waiting for you');
+  // removing sends nothing; then a removed email with a link to buy, and one to the waitlist
+  await act(c, 'freeAsk'); await see(c, 'No email is sent'); await look(c, 'coach-cancel'); await act(c, 'freeCancel'); await see(c, 'Bo Chan is removed'); assert.equal((await queue()).length, 1); await look(c, 'coach-removed');
+  await c.click('#freeGone [data-t="removed"]'); await c.waitForURL('**/emails'); await see(c, 'To 1 person (Bo Chan)'); await look(c, 'email-removed');
+  await act(c, 'sendask'); await act(c, 'sendyes'); await see(c, 'On its way'); sent = await queue(); assert.equal(sent.length, 2); assert.match(JSON.stringify(sent[1].blocks), /basic-beast#buy/);
+  await c.goto(base + '/coach#free'); await act(c, 'freeWrite', '[data-t="open"]'); await c.waitForURL('**/emails'); await see(c, 'To 1 person (Kim Ray)'); await act(c, 'sendask'); await act(c, 'sendyes'); await see(c, 'On its way');
+  sent = await queue(); assert.equal(sent[2].email, 'kim@example.com'); assert.match(JSON.stringify(sent[2].blocks), /\/free/); await c.done();
   p = await open(2, '/my-coach'); await see(p, 'Your free spot has gone to someone else'); await look(p, 'cancelled'); await p.done();
   p = await open(3, '/free'); await see(p, '1 of 2 spots left'); await p.done();
 });

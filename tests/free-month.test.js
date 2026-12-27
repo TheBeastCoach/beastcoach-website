@@ -39,6 +39,7 @@ test.before(async () => {
   for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2']) await db.exec(read('supabase/' + f + '.sql'));
   await db.exec(read('supabase/free-month.sql'));
   await db.exec(read('supabase/free-month.sql'));   // safe to run twice
+  await db.exec(read('supabase/admin-emails.sql')); await db.exec(read('supabase/email-campaigns.sql').split(/^.*storage\.buckets/m)[0]);
   for (const f of ['free-month-2', 'free-month-2', 'free-month-3', 'free-month-3']) await db.exec(read('supabase/' + f + '.sql'));
   for (let n = 1; n <= 40; n++) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), `Person${n}@Example.com`, { full_name: 'Person ' + n }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
@@ -413,20 +414,11 @@ test('waitlist: joins, leaves, refuses rubbish, and never says whether an addres
   } finally { global.fetch = real; process.env = env; }
 });
 
-test('waitlist email: coach only, only when sent on purpose, skips people who opted out, never from a preview, never twice', async () => {
-  const real = global.fetch, env = Object.assign({}, process.env);
-  Object.assign(process.env, { SUPABASE_SERVICE_ROLE_KEY: 'x', SUPABASE_SECRET_KEY: 'x' }); delete process.env.VERCEL_ENV;
-  const queued = calls => calls.filter(c => c.u.includes('email_outbox')).flatMap(c => c.body.map(r => r.email));
-  try {
-    let calls = waitWorld(); assert.ok([401, 403].includes((await ig('free_notify', { send: true })).statusCode)); assert.deepEqual(queued(calls), []);
-    calls = waitWorld({ coach: false }); assert.ok([401, 403].includes((await ig('free_notify', { send: true }, tok('aal2'))).statusCode)); assert.deepEqual(queued(calls), []);
-    calls = waitWorld(); assert.ok([401, 403].includes((await ig('free_notify', { send: true }, tok('aal1'))).statusCode)); assert.deepEqual(queued(calls), []);
-    calls = waitWorld(); let r = await ig('free_notify', { send: false }, tok('aal2'));
-    assert.equal(r.statusCode, 200, JSON.stringify(r.body)); assert.equal(r.body.to, 2); assert.match(r.body.html, /Grab the spot/); assert.deepEqual(queued(calls), []);
-    calls = waitWorld(); r = await ig('free_notify', { send: true }, tok('aal2')); assert.equal(r.body.queued, 2); assert.deepEqual(queued(calls), ['a@x.com', 'b@x.com']);
-    calls = waitWorld({ recent: [{ id: 1 }] }); r = await ig('free_notify', { send: true }, tok('aal2')); assert.equal(r.body.already, true); assert.deepEqual(queued(calls), []);
-    process.env.VERCEL_ENV = 'preview'; calls = waitWorld(); r = await ig('free_notify', { send: true }, tok('aal2')); assert.equal(r.body.preview, true); assert.deepEqual(queued(calls), []);
-  } finally { global.fetch = real; process.env = env; }
+test('nothing emails the waitlist by itself: the old route is gone', async () => {
+  const real = global.fetch, env = Object.assign({}, process.env); Object.assign(process.env, { SUPABASE_SERVICE_ROLE_KEY: 'x', SUPABASE_SECRET_KEY: 'x' });
+  try { const calls = waitWorld(), r = await ig('free_notify', { send: true }, tok('aal2')); assert.notEqual(r.statusCode, 200); assert.ok(!calls.some(c => /email_outbox|email_campaigns|resend/.test(c.u))); }
+  finally { global.fetch = real; process.env = env; }
+  assert.doesNotMatch(read('api/_free.js'), /outbox|resend|campaign/i);
 });
 
 test('nobody is asked how many meals: 3 meals and 2 snacks, one snack when calories are very low', () => {

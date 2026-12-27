@@ -76,6 +76,84 @@ do $$ begin
   execute replace(replace(pg_get_functiondef('public.update_basic_answers(jsonb)'::regprocedure), 'active Basic Beast plan', 'active Basic plan'), 'active Basic plan', 'active Basic Beast plan');
 end $$;
 
+-- 5. The Free places screen says when each person was last emailed from the Emails page.
+do $$
+declare d text := pg_get_functiondef('public.coach_free_list()'::regprocedure);
+begin
+  if position('''emailed''' in d) = 0 then
+    execute replace(d, '''bought'', exists', '''emailed'', (select jsonb_build_object(''at'', coalesce(o.sent_at, o.created_at), ''subject'', k.subject, ''status'', o.status) from public.email_outbox o join public.email_campaigns k on k.id = o.campaign_id where o.email = lower(c.email) and o.created_at >= c.created_at order by o.created_at desc limit 1), ''bought'', exists');
+  end if;
+end $$;
+
+-- 6. The Emails page: free month people and the waitlist are on the list, each with their own flag, and free members no
+--    longer count as paying. free_at is when they last claimed or joined the waitlist, so new ones stand out.
+drop function if exists public.admin_email_list();
+create function public.admin_email_list()
+returns table (email text, name text, first_seen timestamptz, sources text[], confirmed boolean,
+               last_sign_in timestamptz, unsubscribed boolean, marketing_consent boolean, free_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_coach() then raise exception 'not allowed' using errcode = '42501'; end if;
+  return query
+  with s as (
+    select lower(trim(u.email)) as e,
+           nullif(coalesce(u.raw_user_meta_data->>'first_name', u.raw_user_meta_data->>'name', u.raw_user_meta_data->>'full_name'), '') as n,
+           u.created_at as t, 'Account'::text as src, (u.email_confirmed_at is not null) as conf,
+           u.last_sign_in_at as last_in, false as unsub, false as consent
+      from auth.users u where u.email is not null and u.email <> ''
+    union all
+    select lower(trim(u.email)), p.first_name, p.created_at, 'Challenge', null, null, false, false
+      from public.beast_challenge_profiles p join auth.users u on u.id = p.user_id where u.email is not null
+    union all
+    select lower(trim(c.email)), c.name, c.created_at, 'Customer', null, null,
+           (c.unsubscribed_at is not null), coalesce(c.marketing_consent, false)
+      from public.coaching_customers c where c.email is not null
+    union all
+    select lower(trim(c.email)), c.name, c.created_at, 'Coaching client', null, null, false, false
+      from public.coaching_clients c where c.email is not null and not c.is_free
+    union all
+    -- Their latest free month, and where it is up to.
+    select f.* from (
+      select distinct on (lower(trim(c.email))) lower(trim(c.email)), c.name, c.created_at,
+             'Free month: ' || case
+               when exists (select 1 from public.coaching_clients b where lower(b.email) = lower(c.email) and not b.is_free and b.created_at > c.created_at) then 'bought'
+               when c.status = 'cancelled' then 'removed'
+               when c.status not in ('awaiting_onboarding', 'active') or c.end_date < public.client_today(c.id) then 'finished'
+               when coalesce(c.last_log_at, c.created_at) < now() - interval '48 hours' then 'quiet 48 hours'
+               else 'on it now' end,
+             null::boolean, null::timestamptz, false, false
+        from public.coaching_clients c where c.email is not null and c.is_free
+       order by lower(trim(c.email)), c.created_at desc) f
+    union all
+    select w.email, null, w.created_at, 'Free month: waitlist', null, null, false, false
+      from public.coaching_free_waitlist w
+    union all
+    select lower(trim(p.email)), null, p.created_at, 'Bought ' || coalesce(p.product, 'something'), null, null, false, false
+      from public.purchases p where p.email is not null and p.email <> ''
+  )
+  select s.e,
+         (array_remove(array_agg(s.n order by s.t), null))[1],
+         min(s.t),
+         array_agg(distinct s.src),
+         coalesce(bool_or(s.conf), false),
+         max(s.last_in),
+         bool_or(s.unsub) or exists (select 1 from public.email_optouts o where o.email = s.e),
+         bool_or(s.consent),
+         max(s.t) filter (where s.src like 'Free month:%')
+    from s
+   where s.e like '%@%'
+   group by s.e
+   order by min(s.t) desc;
+end;
+$$;
+revoke all on function public.admin_email_list() from public, anon;
+grant execute on function public.admin_email_list() to authenticated;
+notify pgrst, 'reload schema';
+
 select case when to_regprocedure('public.my_plan_builds()') is null
             then 'STOP: the paste before this one (weight on any day) has not been run yet. Tell Claude.'
             else 'Done: everything is ready to go live' end as result;
