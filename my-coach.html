@@ -245,6 +245,26 @@ label.photo-btn:focus-within{outline:2px solid var(--lime);outline-offset:3px}
 .ai-busy{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px);transform:translateX(-50%);z-index:98;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border-radius:999px;background:var(--surface-raised);border:1px solid var(--line-strong);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}
 .ai-busy .loader{--s:34px;margin:0}
 .toast{bottom:calc(var(--nav-h) + 18px)}
+.txt-link{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--lime);font:inherit;font-weight:700;text-decoration:underline;border-radius:4px}
+.txt-link:hover:not(:disabled){filter:none;color:var(--ink)}
+button .loader{margin:0}
+.done-sheet{text-align:center;padding:30px 24px calc(28px + env(safe-area-inset-bottom))}
+.done-sheet h2{font-size:42px;margin:0 0 8px}
+.done-sheet .muted{margin-bottom:20px}
+.tick-ring{width:104px;height:104px;display:block;margin:0 auto 16px;fill:none;stroke:var(--lime);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.tick-ring circle{transform:rotate(-90deg);transform-origin:center}
+.tick-ring circle,.tick-ring path{stroke-dasharray:100}
+.en-top{display:flex;align-items:center;gap:14px;margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.35}
+.en-top b{font-family:var(--display);font-weight:900;font-size:64px;line-height:.9;color:var(--ink)}
+.en-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.en-row span{flex:1}.en-row b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--ink);white-space:nowrap}
+.en-row .ic{color:var(--t);width:20px;height:20px}
+@media(prefers-reduced-motion:no-preference){
+  .tick-ring circle{animation:drawIn .5s ease-out both}.tick-ring path{animation:drawIn .3s .4s ease-out both}
+  .done-sheet{animation:sheetUp .22s ease-out}
+}
+@keyframes drawIn{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes sheetUp{from{translate:0 40px;opacity:0}}
 .tab .ic{display:block}
 .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 /* On a phone the tabs sit at the bottom, like the app */
@@ -693,7 +713,7 @@ const S = {
   session: null, user: null, rows: [], cur: null,
   plans: {}, weighIns: [], steps: [], checkin: null,
   day: null, tab: 'today', addMode: null, wo: null, woMode: 'plan',
-  describe: null, build: null, sheet: null, confirmDelete: false, marketing: null, marketingError: false,
+  describe: null, build: null, sheet: null, confirmDelete: false,
   planDay: null, tzOpen: false, tzQuery: '', unit: 'kg', editId: null, loadProblems: [], mealsAll: [], workoutsAll: []
 };
 
@@ -722,59 +742,52 @@ async function loadCoachWhatsapp() {
   const { data, error } = await sb.rpc('get_coach_whatsapp');
   if (!error && typeof data === 'string') S.coachWa = data;
 }
-/* The signed-in client's own marketing setting, true or false (get_my_marketing_consent in the database). */
-// A returning client's checkout: the server checks they are signed in and finished, and sets the price.
-async function startCheckout(plan, offer) {
-  const agree = document.getElementById('renewAgree');
-  if (!agree || !agree.checked) { toast('Tick the box to agree to the terms and the health information first.'); return; }
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) { toast('Please sign in again.'); return; }
-  const r = await fetch('/api/coaching-checkout', { method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
-    body: JSON.stringify({ plan, name: S.cur.name || '', email: session.user.email, agreeTerms: true, agreeHealth: true, news: false, renew: !offer, offer: !!offer }) });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.url) { toast(d.message || 'Could not start checkout. Please try again.'); return; }
-  window.location.href = d.url;
-}
-async function loadMarketing() {
-  const { data, error } = await sb.rpc('get_my_marketing_consent');
-  S.marketingError = !!error;
-  S.marketing = error ? null : data === true;
-}
 async function loadAll() {
   const { data: rowsData, error } = await sb.from('coaching_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false });
   if (error) throw error;
   S.rows = rowsData || [];
   const open = S.rows.filter(r => r.status !== 'finished' && r.status !== 'cancelled');
   S.cur = open[0] || S.rows[0] || null;
-  S.plans = {}; S.weighIns = []; S.steps = []; S.mealsAll = []; S.workoutsAll = []; S.checkin = null; S.loadProblems = [];
+  const problems = [];
   // A failed read is recorded (Progress says so and offers a retry), never shown as an empty history.
-  const got = (res, what) => { if (res.error) { S.loadProblems.push(what); return []; } return res.data || []; };
-  for (const r of S.rows) {
-    const p = await sb.from('coaching_plans').select('client_id,version,is_current,plan').eq('client_id', r.id);
+  const got = (res, what) => { if (res.error) { problems.push(what); return []; } return res.data || []; };
+  const all = (table, cols, r) => sb.from(table).select(cols).eq('client_id', r.id);
+  // Everything is asked for at once, so a save comes back quickly.
+  const [builds, checkins, history] = await Promise.all([
+    S.cur && S.cur.tier === 'basic' ? sb.rpc('my_plan_builds') : { data: null },
+    S.cur ? sb.from('coaching_checkins').select('id,type,scheduled_at,status').eq('client_id', S.cur.id)
+      .eq('status', 'scheduled').gte('scheduled_at', new Date().toISOString()).order('scheduled_at', { ascending: true }).limit(1) : { data: [] },
+    Promise.all(S.rows.map(r => Promise.all([
+      all('coaching_plans', 'client_id,version,is_current,plan', r),
+      all('coaching_weigh_ins', 'client_id,weigh_date,kg,week_start,id', r).order('weigh_date', { ascending: true }),
+      all('coaching_step_logs', 'client_id,log_date,steps', r),
+      all('coaching_meal_logs', 'id,client_id,log_date,name,calories,protein,carbs,fat,fibre,source,meal_time,entry_text,edited,ai,added_late', r),
+      all('coaching_workout_logs', 'id,client_id,log_date,kind,what,minutes,notes,session', r)
+    ])))
+  ]);
+  S.plans = {}; S.weighIns = []; S.steps = []; S.mealsAll = []; S.workoutsAll = [];
+  S.rows.forEach((r, i) => {
+    const [p, w, st, m, wo] = history[i];
     S.plans[r.id] = got(p, 'plan').find(x => x.is_current) || null;
-    S.weighIns = S.weighIns.concat(got(await sb.from('coaching_weigh_ins').select('client_id,weigh_date,kg,week_start,id').eq('client_id', r.id).order('weigh_date', { ascending: true }), 'weigh-ins'));
-    S.steps = S.steps.concat(got(await sb.from('coaching_step_logs').select('client_id,log_date,steps').eq('client_id', r.id), 'steps'));
-    S.mealsAll = S.mealsAll.concat(got(await sb.from('coaching_meal_logs').select('id,client_id,log_date,name,calories,protein,carbs,fat,fibre,source,meal_time,entry_text,edited,ai,added_late').eq('client_id', r.id), 'meals'));
-    S.workoutsAll = S.workoutsAll.concat(got(await sb.from('coaching_workout_logs').select('id,client_id,log_date,kind,what,minutes,notes,session').eq('client_id', r.id), 'workouts'));
-  }
-  if (S.cur) {
-    const c = await sb.from('coaching_checkins').select('id,type,scheduled_at,status').eq('client_id', S.cur.id)
-      .eq('status', 'scheduled').gte('scheduled_at', new Date().toISOString()).order('scheduled_at', { ascending: true }).limit(1);
-    S.checkin = (c.data || [])[0] || null;
-  }
+    S.weighIns = S.weighIns.concat(got(w, 'weigh-ins')); S.steps = S.steps.concat(got(st, 'steps'));
+    S.mealsAll = S.mealsAll.concat(got(m, 'meals')); S.workoutsAll = S.workoutsAll.concat(got(wo, 'workouts'));
+  });
+  S.loadProblems = problems;
+  S.builds = builds.error ? null : builds.data;
+  S.checkin = (checkins.data || [])[0] || null;
 }
 async function loadDay() {
   S.meals = []; S.workouts = [];
   if (!S.cur) return;
   const day = S.day;
-  const m = await sb.from('coaching_meal_logs').select('id,log_date,meal_time,name,calories,protein,carbs,fat,fibre,source,entry_text,ai,edited,added_late')
-    .eq('client_id', S.cur.id).eq('log_date', day).order('logged_at', { ascending: true });
-  S.meals = m.data || [];
-  const w = await sb.from('coaching_workout_logs').select('id,log_date,kind,what,minutes,notes,session,added_late')
-    .eq('client_id', S.cur.id).eq('log_date', day);
-  S.workouts = w.data || [];
-  const s = await sb.from('coaching_step_logs').select('log_date,steps').eq('client_id', S.cur.id).eq('log_date', day);
+  const id = S.cur.id;
+  const [m, w, s] = await Promise.all([
+    sb.from('coaching_meal_logs').select('id,log_date,meal_time,name,calories,protein,carbs,fat,fibre,source,entry_text,ai,edited,added_late').eq('client_id', id).eq('log_date', day).order('logged_at', { ascending: true }),
+    sb.from('coaching_workout_logs').select('id,log_date,kind,what,minutes,notes,session,added_late').eq('client_id', id).eq('log_date', day),
+    sb.from('coaching_step_logs').select('log_date,steps').eq('client_id', id).eq('log_date', day)
+  ]);
+  if (S.day !== day) return;   // they have already moved to another day
+  S.meals = m.data || []; S.workouts = w.data || [];
   S.dayStep = (s.data || [])[0] || null;
 }
 
@@ -813,7 +826,7 @@ function targetsHtml(t) {
       <p class="muted" style="margin:10px 0 0">Worked out from your answers. If your weight changes, update your answers in Settings and these update too.</p></section>
     <div class="card">${rows.map(([name, val, unit, text]) => `<div class="aim"><div class="hd">${tile(...(name === 'Steps' ? ['steps', 'pink'] : NUT_IC[name.toLowerCase()]))}<b>${esc(name)}</b><div class="target-val">${esc(typeof val === 'number' ? val.toLocaleString('en-AU') : val)}<small> ${esc(unit)}</small></div></div><div class="mini">${esc(text)}</div></div>`).join('')}</div>
     ${planBlock('mealplan') === 'answers' ? '<button class="btn-block" data-act="startTracking">Start tracking</button>'
-      : `<button class="btn-block" data-act="buildPlan">Build my meals and training</button>
+      : `${buildsNote() ? `<p class="mini" style="text-align:center">${buildsNote()}</p>` : ''}<button class="btn-block" data-act="buildPlan" ${buildsLeft() === 0 ? 'disabled' : ''}>Build my meals and training</button>
     <button class="btn-ghost btn-block" data-act="startTracking" style="margin-top:10px">Skip for now and start logging</button>`}`;
 }
 
@@ -826,6 +839,14 @@ function planBlock(part) {
   if (String(ob.version) !== '2') return 'answers';
   if (r.health_flag && !r.health_cleared_at && (part === 'training' || (ob.health || {}).other === 'yes')) return 'health';
   return null;
+}
+// Builds left (3 in any 30 days). null when it is not known, and then the server still holds the limit.
+function buildsLeft() { const b = S.builds; return b && b.mealplan && b.training ? Math.min(b.mealplan.left, b.training.left) : null; }
+function buildsNote() {
+  const left = buildsLeft();
+  if (left == null) return '';
+  const next = [S.builds.mealplan, S.builds.training].map(x => x.next_at).filter(Boolean).sort().pop();
+  return left ? `<b style="color:var(--ink)">${left} of 3 builds left.</b> You get 3 every 30 days.` : `You have used your 3 builds for these 30 days.${next ? ' You can build again on ' + esc(fmtDate(ymdIn(new Date(next), zoneFor(S.cur)))) + '.' : ''} You can still swap single meals.`;
 }
 function buildingHtml() {
   const row = (label, st, i, col) => `<div class="target-row">${tile(i, col)}<b style="flex:1">${label}</b><span class="${st === 'done' ? 'c-green' : 'muted'}">${{ wait: 'Next', now: 'Building now', done: 'Ready', later: 'After your health check', fail: 'Try again later' }[st]}</span></div>`;
@@ -880,7 +901,7 @@ function basicPlanHtml() {
       ${x.exercises.map(e => `<div class="meal" style="padding:8px 0;align-items:center"><div style="flex:1 1 150px"><b>${esc(e.name)}</b> <div class="mini">${e.sets} sets of ${e.reps}${/seconds/.test(e.name) ? '' : ' reps'}</div></div>
       <button class="btn-ghost btn-sm" data-act="howTo" data-name="${esc(e.name)}">How to do it</button></div>`).join('')}</div>`).join('') + '<p class="mini" style="margin:8px 0 0">Pick a weight you could lift 2 more times when you finish a set. Stop if something hurts.</p>'
     : planBlock('training') === 'health' ? `<p>${HEALTH_WAIT}</p>` : `<p>Your training is not built yet.</p>${live ? '<button class="btn-block" data-act="buildTraining">Build my training</button>' : ''}`}</div>`;
-  const again = live && (pub || sessions.length) ? `<div class="card"><h3>Not quite right?</h3><p>Swap single meals above, or change your answers and build it again.</p><div class="row two"><button class="btn-ghost" data-act="redoAnswers">Change my answers</button><button class="btn-ghost" data-act="buildPlan">${ic('redo')}Build it again</button></div></div>` : '';
+  const again = live && (pub || sessions.length) ? `<div class="card"><h3>Not quite right?</h3><p>Swap single meals above, or change your answers and build it again.</p>${buildsNote() ? `<p class="mini">${buildsNote()}</p>` : ''}<div class="row two"><button class="btn-ghost" data-act="redoAnswers">Change my answers</button><button class="btn-ghost" data-act="buildPlan" ${buildsLeft() === 0 ? 'disabled' : ''}>${ic('redo')}Build it again</button></div></div>` : '';
   return `<p class="muted">Built by Beast AI from your answers. General guidance, not medical advice. If you have an allergy, always check the labels.</p>${meals}${training}${again}`;
 }
 function noPlanHtml() {
@@ -1340,10 +1361,10 @@ function dayNavHtml() {
     <div style="text-align:center"><b>${isToday ? 'Today' : esc(pd(day).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'short' }))}</b><div class="mini">${fmtDate(day)}</div></div>
     <button class="btn-ghost btn-sm" data-act="dayNext" ${isToday ? 'disabled' : ''}>Next ›</button></div>`;
 }
-// Log: one box for meals and one for workouts, and nothing else. What was logged shows on Today.
+// Log: everything that can be logged, meals and workouts first. What was logged shows on Today.
 function logHtml() {
   if (!canLog(S.cur, S.day)) return dayNavHtml() + `<div class="ro-note">${esc(readOnlyDayText(S.day))}</div>`;
-  return dayNavHtml() + addMealCard(S.cur.tier === 'basic') + workoutForm();
+  return dayNavHtml() + addMealCard(S.cur.tier === 'basic') + workoutForm() + stepsCard(true) + weighCard(true);
 }
 function todayHtml() {
   const r = S.cur, day = S.day;
@@ -1355,11 +1376,12 @@ function todayHtml() {
   return checkinCard() + dayNavHtml()
     + (!editable ? `<div class="ro-note">${esc(readOnlyDayText(day))}</div>` : '')
     + (!editable && !meals.length && ['finished', 'cancelled'].includes(r.status) ? '' : `<div class="card" id="dayTotals">${t ? dayRing(tot.calories, t.calories) + `<p class="muted" style="text-align:center;margin:-8px 0 20px">${Math.round(tot.calories).toLocaleString('en-AU')} of ${Number(t.calories).toLocaleString('en-AU')} kcal eaten</p>` : `<p class="muted">Your targets will appear here once Stefan has set them.</p><p><b class="big-num">${Math.round(tot.calories).toLocaleString('en-AU')} kcal</b></p>`}<div class="macros">${['protein', 'carbs', 'fat', 'fibre'].map(k => macroTile(k, Math.round(tot[k]), t ? t[k] : null)).join('')}</div></div>`) + `
+    ${deficitCard()}
     ${editable ? '<div class="log-pair"><button data-act="goLog" data-to="addMealCard">' + ic('nourish') + 'Log a meal</button><button class="btn-ghost" data-act="goLog" data-to="logWorkout">' + ic('dumbbell') + 'Log a workout</button></div>' : ''}
     <div class="card">${ih('nourish', 'Meals', 'pink')}${meals.length ? meals.map(m => mealRow(m, editable)).join('') : '<p class="muted">No meals logged for this day yet.</p>'}</div>
     ${workoutCard(editable)}
     ${stepsCard(editable)}
-    ${weighCard()}`;
+    ${weighCard(editable)}`;
 }
 function readOnlyDayText(day) {
   if (S.cur.status === 'awaiting_activation') return 'Not started yet. Your plan starts when Stefan activates you.';
@@ -1400,7 +1422,9 @@ function addMealCard(basic) {
   const body = mode === 'plan' ? planPick() : mode === 'describe' || mode === 'photo' ? describePanel(mode === 'photo') : builderPanel();
   const n = (S.meals || []).length, t = S.cur.targets, kcal = Math.round((S.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0));
   const so = n ? `<p class="mini" style="margin:12px 0 0">So far: ${n} meal${n === 1 ? '' : 's'}, ${kcal.toLocaleString('en-AU')}${t && t.calories ? ' of ' + Number(t.calories).toLocaleString('en-AU') : ''} kcal.</p>` : '';
-  return `<div class="card add-card" id="addMealCard">${ih('nourish', 'Log a meal')}${seg}${body}${so}</div>`;
+  const planned = S.plans[S.cur.id] && S.plans[S.cur.id].plan && S.plans[S.cur.id].plan.meals;
+  const change = planned ? `<p class="mini" style="margin:12px 0 0">Want different meals? <button type="button" class="txt-link" data-act="tab" data-tab="plan">Change them in My plan</button></p>` : '';
+  return `<div class="card add-card" id="addMealCard">${ih('nourish', 'Log a meal')}${seg}${body}${so}${basic ? change : ''}</div>`;
 }
 function planPick() {
   const p = S.plans[S.cur.id];
@@ -1453,8 +1477,8 @@ function remainingFor(row) {
   (S.meals || []).forEach(m => { eaten.calories += Number(m.calories) || 0; eaten.protein += Number(m.protein) || 0; });
   return { calories: Math.max(0, Math.min(900, (t.calories || 0) - eaten.calories)), protein: Math.max(0, Math.min(60, (t.protein || 0) - eaten.protein)) };
 }
-/* A rough guess at the calories a workout burnt: MET value x weight x hours (values from the Compendium of Physical
-   Activities, rounded). First match wins, so the more exact words come first. */
+/* A rough guess at the calories a workout burnt on top of resting: (MET value - 1) x weight x hours (values from the
+   Compendium of Physical Activities, rounded). Resting is left out because the body burns that anyway (see energy()). First match wins, so the more exact words come first. */
 const METS = [[/table tennis|ping pong/, 4], [/water polo/, 10], [/paddle ?board|\bsup\b/, 6], [/hiit|circuit|crossfit|tabata|boot ?camp|f45/, 8], [/skipping|jump(ing)? rope/, 11], [/sprint/, 12], [/jog/, 7], [/\brun|running|parkrun|marathon/, 9],
   [/hik(e|ing)|bush ?walk|rucking/, 6], [/stair|step ?mill/, 8], [/walk|stroll|pram|treadmill/, 3.5], [/spin|cycl|bik(e|ing)|peloton/, 7], [/swim|laps/, 6], [/row(ing|er)?\b|\berg\b/, 7], [/elliptical|cross ?trainer/, 5],
   [/martial|karate|judo|jiu|bjj|mma|muay|kick ?box|taekwondo|wrestl/, 8], [/box(ing|ercise)/, 7], [/rugby|\bleague\b|\bafl\b|footy/, 8], [/football|soccer|futsal|hockey|netball|lacrosse/, 7], [/basketball|squash/, 7], [/tennis|padel|pickle/, 6.5], [/badminton/, 5.5], [/volleyball/, 4], [/cricket|softball|baseball|golf/, 4.8],
@@ -1464,6 +1488,17 @@ function weightOn(day) {
   const w = (S.weighIns || []).filter(x => x.client_id === S.cur.id && x.weigh_date <= day).sort((a, b) => (a.weigh_date < b.weigh_date ? 1 : -1))[0];
   return Number(w && w.kg) || Number((S.cur.onboarding || {}).weightKg) || 75;
 }
+// "30 minutes", "1.5 hours", "half an hour" and "1h 20" typed in words.
+function minutesIn(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/an hour and a half/g, '90 min').replace(/half (an )?hour/g, '30 min').replace(/\b(an|one) hour/g, '60 min') + ' ';
+  let m = 0;
+  t.replace(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h)\s*(?:and\s*)?(\d{1,2})?(?=\W|m)/g, (x, h, u, extra) => { m += Number(h) * 60; if (extra && !new RegExp(extra + '\\s*m').test(t)) m += Number(extra); return ''; });
+  t.replace(/(\d+)\s*(minutes?|mins?|m)\b/g, (x, n) => { m += Number(n); return ''; });
+  return Math.round(m);
+}
+// The minutes, unless they are already in the words.
+const minsText = (w, before) => (w.minutes && !minutesIn(w.what) ? before + w.minutes + ' min' : '');
+const ON_FOOT = /walk|stroll|pram|treadmill|\brun|running|parkrun|marathon|jog|sprint|hik(e|ing)|rucking/;
 function burnt(w) {
   let min = Number(w.minutes) || 0, met = 5;
   if (w.kind === 'plan') {
@@ -1475,12 +1510,45 @@ function burnt(w) {
     met = hit ? hit[1] : 4;
     if (/\b(easy|slow|gentle|light|leisurely)\b/.test(t)) met *= 0.8; else if (/\b(hard|fast|intense|vigorous|hilly)\b/.test(t)) met *= 1.2;
   }
-  return Math.round(met * weightOn(w.log_date) * min / 60 / 10) * 10;
+  return Math.round((met - 1) * weightOn(w.log_date) * min / 60 / 10) * 10;
+}
+/* Where the day stands: what the body has burnt up to now, against what was eaten.
+   Resting burn is the same Mifflin formula and job level as the targets, spread evenly over 24 hours. Steps use the
+   targets' own number too. A logged walk or run is also in the step count, so it is only counted once. */
+function energy(day) {
+  const r = S.cur, ob = r.onboarding || {}, kg = weightOn(day), age = Number(ob.age), cm = Number(ob.heightCm);
+  if (!(age > 0 && cm > 0) || !['Male', 'Female'].includes(ob.sex)) return null;
+  const today = day === clientToday(r);
+  let part = 1;
+  if (today) { const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: zoneFor(r), hour: '2-digit', minute: '2-digit' }).split(':').map(Number); part = ((h % 24) * 60 + m) / 1440; }
+  const full = (10 * kg + 6.25 * cm - 5 * age + (ob.sex === 'Male' ? 5 : -161)) * (Number(ob.jobMult) || 1.15);
+  const list = S.workouts || [], train = list.reduce((a, w) => a + burnt(w), 0);
+  const foot = list.filter(w => w.kind === 'other' && ON_FOOT.test(String(w.what).toLowerCase())).reduce((a, w) => a + burnt(w), 0);
+  const stepK = n => Math.max(0, (Number(n) || 0) * kg * 0.00057 - foot);
+  const eaten = (S.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0);
+  const steps = stepK(S.dayStep && S.dayStep.steps), body = full * part, t = r.targets || {};
+  const gap = body + steps + train - eaten;
+  const end = today && t.calories ? full + Math.max(steps, stepK(t.steps)) + train - Math.max(eaten, t.calories) : null;
+  return { today, body, steps, train, eaten, gap, end };
+}
+const ten = n => (Math.round(n / 10) * 10).toLocaleString('en-AU');
+function deficitCard() {
+  const e = energy(S.day);
+  if (!e || !['active', 'finished', 'cancelled', 'paused'].includes(S.cur.status)) return '';
+  if (!(S.meals || []).length) return S.cur.status === 'active' ? `<div class="card" id="deficit">${ih('burn', 'Calorie deficit', 'amber')}<p class="muted" style="margin:0">${e.today ? 'Log your first meal and your deficit shows here.' : 'No food logged this day, so there is nothing to work out.'}</p></div>` : '';
+  const under = e.gap >= 0, row = (i, col, label, v, sign) => `<div class="en-row t-${col}">${ic(i)}<span>${label}</span><b>${sign}${ten(v)}</b></div>`;
+  const time = new Date().toLocaleTimeString('en-AU', { timeZone: zoneFor(S.cur), hour: 'numeric', minute: '2-digit' });
+  return `<div class="card" id="deficit">${ih('burn', under ? 'Calorie deficit' : 'Calorie surplus', 'amber')}
+    <div class="en-top"><b>${ten(Math.abs(e.gap))}</b><span>kcal ${under ? 'under' : 'over'}<br>${e.today ? 'as of ' + esc(time) : 'for the day'}</span></div>
+    ${row('heart', 'pink', 'Your body (BMR and daily life)', e.body, '+ ')}${row('steps', 'lime', 'Steps', e.steps, '+ ')}${row('dumbbell', 'cyan', 'Workouts', e.train, '+ ')}${row('nourish', 'amber', 'Food', e.eaten, '- ')}
+    ${e.end != null ? `<p style="margin:14px 0 0;font-size:15px">Hit your calorie and steps targets and today ends about <b style="color:var(--ink)">${ten(Math.abs(e.end))} kcal ${e.end >= 0 ? 'under' : 'over'}</b>.</p>` : ''}
+    ${!e.today && e.gap > 1000 ? '<p style="margin:14px 0 0;font-size:15px">That is a big gap. If you did eat more, add it. If not, eating closer to your target is easier to keep up.</p>' : ''}
+    <details style="margin-top:8px"><summary>How this works</summary><p class="mini" style="margin:4px 0 0">Your body burns energy all day, even asleep. This takes what you have burnt up to now, adds your steps and workouts, and takes off what you have eaten. Early in the day it can show a surplus, because breakfast goes in before the burning is done. A walk or run you log is taken out of your steps, so it only counts once. It is an estimate, not a measurement.</p></details></div>`;
 }
 const burntText = w => { const k = burnt(w); return k ? `About ${k.toLocaleString('en-AU')} kcal burnt` : ''; };
 function workoutCard(editable) {
   const logged = (S.workouts || []);
-  const loggedHtml = logged.length ? logged.map(w => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(w.what)}</b> <span class="mini">${w.minutes ? w.minutes + ' min' : w.kind === 'plan' ? 'Sets and reps' : ''}</span>${w.added_late ? '<span class="late">added later</span>' : ''}
+  const loggedHtml = logged.length ? logged.map(w => `<div class="meal"><div style="flex:1 1 200px"><b>${esc(w.what)}</b> <span class="mini">${minsText(w, '') || (w.kind === 'plan' ? 'Sets and reps' : '')}</span>${w.added_late ? '<span class="late">added later</span>' : ''}
       ${burntText(w) ? `<div class="c-green" style="font-size:15px;font-weight:700">${ic('burn')} ${burntText(w)}</div>` : ''}${w.notes ? `<div class="mini">${esc(w.notes)}</div>` : ''}${workoutSummary(w)}</div>${editable ? `<button class="btn-danger btn-sm" data-act="deleteWorkout" data-id="${esc(w.id)}">Delete</button>` : ''}</div>`).join('')
     : '<p class="muted">Nothing logged for this day.</p>';
   return `<div class="card">${ih('dumbbell', 'Workout', 'cyan')}${loggedHtml}${logged.some(burnt) ? BURNT_NOTE() : ''}</div>`;
@@ -1504,11 +1572,10 @@ function workoutForm() {
       + `<div class="field" style="border-top:1px solid var(--line);padding-top:12px;margin:0"><label for="wo-plan-min">How many minutes did it take?</label><input id="wo-plan-min" type="number" min="0" max="600" inputmode="numeric" data-wo-min value="${esc(S.wo.min)}"></div>`;
   } else {
     const o = S.wo && S.wo.other ? S.wo.other : { what: '', minutes: '', notes: '' };
-    form = `<div class="stack"><div class="field" style="margin:0"><label for="wo-what">What did you do?</label><input id="wo-what" data-wo-other="what" value="${esc(o.what)}" placeholder="e.g. Football, a walk with the dog"></div>
-      <div class="grid2"><div class="field" style="margin:0"><label for="wo-min">Minutes</label><input id="wo-min" type="number" min="0" inputmode="numeric" data-wo-other="minutes" value="${esc(o.minutes)}"></div>
-      <div class="field" style="margin:0"><label for="wo-notes">Notes</label><input id="wo-notes" data-wo-other="notes" value="${esc(o.notes)}"></div></div></div>`;
+    form = `<div class="stack"><div class="field" style="margin:0"><label for="wo-what">What did you do?</label><textarea id="wo-what" data-wo-other="what" maxlength="400" placeholder="e.g. 30 minutes full body exercise. Describe anything and we will calculate the calories.">${esc(o.what)}</textarea></div>
+      <div class="field" style="margin:0"><label for="wo-min">Minutes, if you didn't say above</label><input id="wo-min" type="number" min="0" max="600" inputmode="numeric" data-wo-other="minutes" value="${esc(o.minutes)}"></div></div>`;
   }
-  const done = (S.workouts || []).map(w => `<p class="mini" style="margin:12px 0 0">Logged: ${esc(w.what)}${w.minutes ? ', ' + w.minutes + ' min' : ''}${burntText(w) ? '. ' + burntText(w) : ''}.</p>`).join('');
+  const done = (S.workouts || []).map(w => `<p class="mini" style="margin:12px 0 0">Logged: ${esc(w.what)}${minsText(w, ', ')}${burntText(w) ? '. ' + burntText(w) : ''}.</p>`).join('');
   return `<div class="card add-card" id="logWorkout">${ih('dumbbell', 'Log a workout')}${tabs}${form}
     <button class="btn-block" data-act="saveWorkout" style="margin-top:12px">Save workout</button>${done}</div>`;
 }
@@ -1526,23 +1593,17 @@ function stepsCard(editable) {
     <p class="mini" style="margin:6px 0 0">${esc(note)}</p>
     ${editable ? `<div class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="st-val" type="number" inputmode="numeric" min="0" max="60000" value="${v == null ? '' : v}" placeholder="Steps" aria-label="Steps for the day" style="flex:1"><button data-act="saveSteps">Save steps</button></div>` : ''}</div>`;
 }
-function weighCard() {
-  const r = S.cur;
-  if (r.status !== 'active') return '';
-  const today = clientToday(r);
-  const ob = r.onboarding || {};
+// Weight can go in on any day. The weekly weigh-in day is still the one to compare week to week.
+function weighCard(editable) {
+  const r = S.cur, day = S.day, ob = r.onboarding || {};
+  if (r.status !== 'active' || !editable) return '';
   const wd = ob.weighInDay || 'Mon', dayName = DAYS_FULL[DAYS.indexOf(wd)] || 'Monday', time = ob.weighInTime || '07:00';
-  const entry = S.weighIns.find(w => w.client_id === r.id && w.week_start === weekStartOf(today));
-  const rule = 'Same day, same time each week, after the toilet and before eating or drinking.';
-  if (DAYS[dowNum(today) - 1] === wd && (!entry || entry.weigh_date === today)) {
-    const shown = entry ? unitVal(Number(entry.kg)).toFixed(1) : '';
-    return `<div class="card">${ih('ruler', 'Weigh-in', 'purple')}<p class="mini" style="margin-top:0">Today is your weigh-in day. Weigh in at ${esc(time)}. ${rule}</p>
-      <div class="row" style="flex-wrap:nowrap"><input id="wi-val" type="number" step="0.1" inputmode="decimal" value="${shown}" placeholder="${S.unit}" aria-label="Weight in ${S.unit}" style="flex:1"><button data-act="saveWeigh">${entry ? 'Update this week' : 'Save weigh-in'} (${S.unit})</button></div>
-      <p class="mini" style="margin:8px 0 0">${entry ? 'You can change this entry until the end of today.' : 'One weigh-in per week. Saving again today replaces it.'}</p></div>`;
-  }
-  const readOnly = entry ? `<p style="margin:0 0 8px"><b>This week:</b> ${unitVal(Number(entry.kg)).toFixed(1)} ${S.unit} on ${esc(fmtDate(entry.weigh_date))}.</p>` : '';
-  return `<div class="card">${ih('ruler', 'Weigh-in', 'purple')}${readOnly}<p style="margin:0"><b>Next weigh-in: ${esc(dayName)}, ${esc(time)}</b></p>
-    <p class="mini" style="margin:8px 0 0">Weigh-ins are only on your weigh-in day. ${rule}</p></div>`;
+  const mine = S.weighIns.filter(w => w.client_id === r.id).sort((a, b) => (a.weigh_date < b.weigh_date ? 1 : -1));
+  const entry = mine.find(w => w.weigh_date === day), last = mine.find(w => w.weigh_date < day);
+  const isDay = DAYS[dowNum(day) - 1] === wd;
+  return `<div class="card" id="logWeight">${ih('ruler', 'Weight', 'purple')}
+    <p class="mini" style="margin-top:0">${isDay ? `<b class="c-green">${day === clientToday(r) ? 'Today is' : 'This was'} your weigh-in day.</b> Best at ${esc(time)}, after the toilet and before eating or drinking.` : `Log it any day you like. Your weekly weigh-in is ${esc(dayName)}, ${esc(time)}.`}${last ? ` Last time: ${unitVal(Number(last.kg)).toFixed(1)} ${S.unit} on ${esc(fmtDate(last.weigh_date))}.` : ''}</p>
+    <div class="row" style="flex-wrap:nowrap"><input id="wi-val" type="number" step="0.1" min="0" inputmode="decimal" value="${entry ? unitVal(Number(entry.kg)).toFixed(1) : ''}" placeholder="${S.unit}" aria-label="Weight in ${S.unit}" style="flex:1"><button data-act="saveWeigh">${entry ? 'Update weight' : 'Save weight'}</button></div></div>`;
 }
 function weekStartOf(day) { const d = pd(day); const iso = (d.getDay() + 6) % 7; d.setDate(d.getDate() - iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
@@ -1693,7 +1754,7 @@ function progressBlock(r, current) {
   if (current) {
     const list = S.workoutsAll.filter(w => w.client_id === r.id && days.includes(w.log_date)).sort((a, b) => (a.log_date < b.log_date ? 1 : -1));
     workouts = `<div class="card">${ih('dumbbell', 'Workouts in the last 7 days', 'cyan')}${list.length ? list.map(w => `<div class="meal"><div style="flex:1 1 220px"><b>${esc(w.what)}</b>
-      <div class="mini">${esc(fmtDate(w.log_date))}${w.minutes ? ' · ' + w.minutes + ' min' : ''}${burntText(w) ? ' · ' + burntText(w).toLowerCase() : ''}${w.notes ? ' · ' + esc(w.notes) : ''}</div>${workoutSummary(w)}</div></div>`).join('') : '<p class="muted">No workouts in the last 7 days.</p>'}</div>`;
+      <div class="mini">${esc(fmtDate(w.log_date))}${minsText(w, ' · ')}${burntText(w) ? ' · ' + burntText(w).toLowerCase() : ''}${w.notes ? ' · ' + esc(w.notes) : ''}</div>${workoutSummary(w)}</div></div>`).join('') : '<p class="muted">No workouts in the last 7 days.</p>'}</div>`;
   }
   const title = r.start_date ? `${fmtDate(r.start_date)} to ${r.end_date ? fmtDate(r.end_date) : 'now'}` : 'Not started yet';
   return `<section class="progress-block" aria-label="${label}">
@@ -1741,17 +1802,12 @@ function progressHtml() {
 }
 function settingsHtml() {
   const r = S.cur;
-  const on = S.marketing === true;
   const basic = r && r.tier === 'basic';
   const bill = r.is_free ? `<div class="card">${ih('calendar', 'Your free month')}<p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
     : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
     : '<div class="card">' + ih('calendar', 'Your Basic plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic</button></div>';
   const basicCard = basic ? bill + (r.status === 'active' ? '<div class="card">' + ih('profile', 'Your answers', 'cyan') + '<p>Changed weight, goal, food or training days? Update your answers and your targets change with them.</p><button class="btn-ghost" data-act="redoAnswers">Change my answers</button></div>' : '') : '';
-  return `${basicCard}<div class="card">${ih('mail', 'Marketing emails: ' + (S.marketing === null ? 'Unknown' : (on ? 'On' : 'Off')), 'amber')}
-      <p class="muted">News and offers from Beast Coach by email. You can change this any time, and each email has an unsubscribe link.</p>
-      ${S.marketingError ? '<p class="mini error-text" style="margin:0 0 8px">Could not load your setting. Please try again.</p>' : ''}
-      <div class="row" style="justify-content:flex-start"><button data-act="toggleMarketing" ${S.marketing === null ? 'disabled' : ''}>${on ? 'Turn marketing emails off' : 'Turn marketing emails on'}</button></div></div>
-    <div class="card">${ih('bin', 'Delete my coaching data', 'pink')}
+  return `${basicCard}<div class="card">${ih('bin', 'Delete my coaching data', 'pink')}
       <p class="muted">This deletes your plan, meals, workouts, steps, weigh-ins and check-ins from Beast Coach. Your purchase record is kept for tax, and your email choice is respected.</p>
       ${S.confirmDelete
         ? `<div class="hl-red"><b>This cannot be undone.</b> Your coaching history will be gone for good.</div>
@@ -1796,9 +1852,49 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const act = el.dataset.act;
+  // A save or delete that is still going cannot be started twice, however often the button is tapped.
+  if (SAVING[act] && S.busy) return;
+  let was = null;
+  if (SAVING[act]) { S.busy = true; was = el.innerHTML; el.disabled = true; el.innerHTML = loader(22) + SAVING[act]; }
   try { await actions[act](el, e); }
   catch (err) { toast(friendly(err)); }
+  finally { if (SAVING[act]) { S.busy = false; if (el.isConnected) { el.disabled = false; el.innerHTML = was; } } }
 });
+const SAVING = { ateMeal: 'Saving', logPlan: 'Saving', saveDescribe: 'Saving', saveTyped: 'Saving', logBuilt: 'Saving', saveMealEdit: 'Saving', saveWorkout: 'Saving', saveSteps: 'Saving', saveWeigh: 'Saving', confirmYes: 'One moment', calculate: 'Calculating', buildIdeas: 'Thinking' };
+/* The clear yes after something is logged: what it was, what is left today, and a way to undo it. */
+function logged(o) {
+  const t = S.cur.targets, eaten = (S.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0), left = t && t.calories ? Math.round(t.calories - eaten) : null;
+  const when = S.day === clientToday(S.cur) ? 'today' : 'for ' + fmtDate(S.day);
+  S.undo = o.undo || null;
+  document.getElementById('toast').classList.remove('show');
+  document.getElementById('sheetRoot').innerHTML = `<div class="sheet-back" data-act="closeSheet"></div><div class="sheet done-sheet" role="dialog" aria-modal="true" aria-labelledby="doneT">
+    <svg class="tick-ring" viewBox="0 0 100 100" aria-hidden="true"><circle pathLength="100" cx="50" cy="50" r="42"/><path pathLength="100" d="M31 52 L45 66 L70 37"/></svg>
+    <h2 id="doneT">${esc(o.title)}</h2><p style="color:var(--ink);font-weight:700">${esc(o.what)}</p>
+    <p class="muted">${esc(o.line || (left == null ? 'Saved ' + when + '.' : left >= 0 ? left.toLocaleString('en-AU') + ' kcal left ' + when + '.' : Math.abs(left).toLocaleString('en-AU') + ' kcal over your target ' + when + '.'))}</p>
+    <button class="btn-block" data-act="closeSheet" id="doneBtn">Done</button>${S.undo ? '<button class="btn-ghost btn-block" data-act="undoLog" style="margin-top:10px">Undo</button>' : ''}</div>`;
+  document.getElementById('doneBtn').focus({ preventScroll: true });
+}
+function confirmFirst(title, text, yes, run, no) {
+  S.onYes = run;
+  document.getElementById('toast').classList.remove('show');
+  document.getElementById('sheetRoot').innerHTML = `<div class="sheet-back" data-act="closeSheet"></div><div class="sheet done-sheet" role="alertdialog" aria-modal="true" aria-labelledby="askT">
+    <h2 id="askT">${esc(title)}</h2><p>${esc(text)}</p><button class="btn-block" data-act="confirmYes">${esc(yes)}</button><button class="btn-ghost btn-block" data-act="closeSheet" id="askNo" style="margin-top:10px">${esc(no || 'Keep it')}</button></div>`;
+  document.getElementById('askNo').focus({ preventScroll: true });
+}
+// The row just saved: the one that was not there before.
+const newRow = (list, before) => { const x = (list || []).find(r => !before.includes(r.id)); return x ? x.id : null; };
+async function saveMeal(row) {
+  const before = (S.meals || []).map(m => m.id);
+  await insertLog('coaching_meal_logs', row);
+  await reloadToday();
+  logged({ title: 'Meal logged', what: `${row.name}, ${Number(row.calories).toLocaleString('en-AU')} kcal`, undo: { table: 'coaching_meal_logs', id: newRow(S.meals, before) } });
+}
+async function removeRow(table, id, msg) {
+  requireWindow(S.day);
+  const { error } = await sb.from(table).delete().eq('id', id);
+  if (error) throw error;
+  await reloadToday(); toast(msg);
+}
 const formOpen = () => !!S.cur && (S.cur.status === 'awaiting_onboarding' || !!S.redo);
 function onboardField(el) {
   const d = draft();
@@ -1884,7 +1980,12 @@ const actions = {
   renewPlan() { return startCheckout(S.cur.tier); },
   dropBasic() { return startCheckout('basic'); },
   takeOffer() { return startCheckout('basic', true); },
-  buildPlan() { return buildPlan(); },
+  buildPlan() {
+    const p = S.plans[S.cur.id], has = p && p.plan && (p.plan.meals || p.plan.training), left = buildsLeft();
+    if (!has) return buildPlan();
+    // Not awaited here: the sheet closes and the building screen takes over.
+    confirmFirst('Build a new plan?', `This replaces your meals and your training.${left == null ? '' : ` You have ${left} build${left === 1 ? '' : 's'} left, and you get 3 every 30 days.`}`, 'Yes, build it', () => { document.getElementById('sheetRoot').innerHTML = ''; buildPlan(); }, 'Keep my plan');
+  },
   buildMeals() { return buildPlan(['mealplan']); },
   buildTraining() { return buildPlan(['training']); },
   redoAnswers() { S.redo = true; saveDraft(draftFromAnswers(S.cur.onboarding)); render(); window.scrollTo(0, 0); },
@@ -1893,10 +1994,8 @@ const actions = {
   async ateMeal(el) {
     const p = S.plans[S.cur.id], m = ((p.plan.meals || {})[S.planDay || dowNum(clientToday(S.cur))] || [])[Number(el.dataset.i)];
     if (!m) return;
-    el.disabled = true;
-    try { await insertLog('coaching_meal_logs', { log_date: clientToday(S.cur), meal_time: null, name: m.name, calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'plan', entry_text: m.text || null }); }
-    finally { el.disabled = false; }
-    S.day = clientToday(S.cur); await loadAll(); await loadDay(); toast('Logged to today.');
+    if (S.day !== clientToday(S.cur)) { S.day = clientToday(S.cur); await loadDay(); }
+    await saveMeal({ log_date: S.day, meal_time: null, name: m.name, calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'plan', entry_text: m.text || null });
   },
   async swapMeal(el) {
     if (S.swapping) return;
@@ -1912,7 +2011,7 @@ const actions = {
     if (!r.ok || !d.url) { toast(d.message || 'Could not open billing right now.'); return; }
     window.location.href = d.url;
   },
-  tab(el) { S.tab = el.dataset.tab; render(); if (S.tab === 'progress') reloadProgress(); },
+  tab(el) { S.tab = el.dataset.tab; render(); window.scrollTo(0, 0); if (S.tab === 'progress') reloadProgress(); },
   unit(el) { S.unit = el.dataset.u === 'lb' ? 'lb' : 'kg'; render(); },
   refreshProgress() { reloadProgress(); },
   editMeal(el) { S.editId = el.dataset.id; render(); },
@@ -1935,8 +2034,7 @@ const actions = {
   async logPlan(el) {
     const p = S.plans[S.cur.id]; const m = ((p.plan.meals || {})[dowNum(S.day)] || [])[Number(el.dataset.i)];
     if (!m) return;
-    await insertLog('coaching_meal_logs', { log_date: S.day, meal_time: null, name: m.name, calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'plan', entry_text: m.text || null });
-    await reloadToday(); toast('Logged from your plan.');
+    await saveMeal({ log_date: S.day, meal_time: null, name: m.name, calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'plan', entry_text: m.text || null });
   },
   async calculate() {
     const text = String(S.describeText || '').trim();
@@ -1954,16 +2052,17 @@ const actions = {
     const name = (document.getElementById('r-name').value || r.name || 'Meal').trim().slice(0, 80);
     const vals = { calories: v('calories'), protein: v('protein'), carbs: v('carbs'), fat: v('fat'), fibre: v('fibre') };
     const edited = ['calories', 'protein', 'carbs', 'fat', 'fibre'].some(k => vals[k] !== r[k]);
-    await insertLog('coaching_meal_logs', Object.assign({ log_date: S.day, name, source: 'ai', entry_text: S.describeText || (S.mealPhoto ? 'From a photo' : null),
-      ai: { calories: r.calories, protein: r.protein, carbs: r.carbs, fat: r.fat, fibre: r.fibre }, edited }, vals));
-    S.describe = null; S.describeText = ''; S.mealPhoto = null; await reloadToday(); toast('Meal saved.');
+    const row = Object.assign({ log_date: S.day, name, source: 'ai', entry_text: S.describeText || (S.mealPhoto ? 'From a photo' : null),
+      ai: { calories: r.calories, protein: r.protein, carbs: r.carbs, fat: r.fat, fibre: r.fibre }, edited }, vals);
+    // Cleared only once it is saved, so a failed save loses nothing.
+    const keep = [S.describe, S.describeText, S.mealPhoto]; S.describe = null; S.describeText = ''; S.mealPhoto = null;
+    try { await saveMeal(row); } catch (err) { [S.describe, S.describeText, S.mealPhoto] = keep; throw err; }
   },
   async saveTyped() {
     const name = (document.getElementById('m-name').value || '').trim();
     if (!name) { toast('Give the meal a name.'); return; }
     const v = k => Math.max(0, Math.round(Number(document.getElementById('m-' + k).value) || 0));
-    await insertLog('coaching_meal_logs', { log_date: S.day, name: name.slice(0, 80), calories: v('calories'), protein: v('protein'), carbs: v('carbs'), fat: v('fat'), fibre: v('fibre'), source: 'typed' });
-    await reloadToday(); toast('Meal saved.');
+    await saveMeal({ log_date: S.day, name: name.slice(0, 80), calories: v('calories'), protein: v('protein'), carbs: v('carbs'), fat: v('fat'), fibre: v('fibre'), source: 'typed' });
   },
   async buildIdeas() {
     const b = S.build || {};
@@ -1983,14 +2082,12 @@ const actions = {
   },
   async logBuilt(el) {
     const m = (S.build.results || [])[Number(el.dataset.i)]; if (!m) return;
-    await insertLog('coaching_meal_logs', { log_date: S.day, name: String(m.name).slice(0, 80), calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'builder' });
-    S.build = null; await reloadToday(); toast('Meal logged.');
+    const keep = S.build; S.build = null;
+    try { await saveMeal({ log_date: S.day, name: String(m.name).slice(0, 80), calories: m.calories, protein: m.protein, carbs: m.carbs, fat: m.fat, fibre: m.fibre, source: 'builder' }); } catch (err) { S.build = keep; throw err; }
   },
-  async deleteMeal(el) {
-    requireWindow(S.day);
-    const { error } = await sb.from('coaching_meal_logs').delete().eq('id', el.dataset.id);
-    if (error) throw error;
-    await reloadToday(); toast('Meal deleted.');
+  deleteMeal(el) {
+    const id = el.dataset.id, m = (S.meals || []).find(x => String(x.id) === id);
+    confirmFirst('Delete this meal?', m ? `${m.name}, ${m.calories} kcal.` : '', 'Yes, delete it', () => removeRow('coaching_meal_logs', id, 'Meal deleted.'));
   },
   woSetAdd(el) { const e = S.wo.ex[Number(el.dataset.i)]; e.sets.push({ kg: '', reps: e.sets.length ? e.sets[e.sets.length - 1].reps : '' }); render(); },
   woSetDel(el) { S.wo.ex[Number(el.dataset.i)].sets.splice(Number(el.dataset.j), 1); render(); },
@@ -2000,9 +2097,9 @@ const actions = {
       const o = (S.wo && S.wo.other) || {};
       const what = String(o.what || '').trim();
       if (!what) { toast('Say what you did.'); return; }
-      const minutes = String(o.minutes == null ? '' : o.minutes).trim() === '' ? null : Math.max(0, Math.min(600, Math.round(Number(o.minutes))));
-      if (!minutes) { toast('Add roughly how many minutes, so your calories can be worked out.'); return; }
-      saved = { log_date: S.day, kind: 'other', what: what.slice(0, 120), minutes, notes: String(o.notes || '').trim().slice(0, 300) || null };
+      const minutes = Math.min(600, Math.round(Number(o.minutes)) || minutesIn(what));
+      if (!(minutes > 0)) { toast('Add roughly how many minutes, so your calories can be worked out.'); const box = document.getElementById('wo-min'); if (box) box.focus(); return; }
+      saved = { log_date: S.day, kind: 'other', what: what.slice(0, 120), minutes, notes: what.slice(120).trim() || null };
     } else {
       const exercises = S.wo.ex.map(e => ({ name: e.name, skipped: !!e.skipped,
         sets: e.skipped ? [] : e.sets.map(st => ({ kg: st.kg === '' ? null : Number(st.kg), reps: st.reps === '' ? null : Number(st.reps) }))
@@ -2012,14 +2109,14 @@ const actions = {
       const min = Math.round(Number(S.wo.min) || 0);
       saved = { log_date: S.day, kind: 'plan', what: (sess ? sess.title : 'Workout').slice(0, 120), minutes: min > 0 ? Math.min(600, min) : null, session: { exercises } };
     }
+    const before = (S.workouts || []).map(w => w.id);
     await insertLog('coaching_workout_logs', saved);
-    S.wo = null; await reloadToday(); toast('Workout saved.' + (burntText(saved) ? ' ' + burntText(saved) + '.' : ''));
+    S.wo = null; await reloadToday();
+    logged({ title: 'Workout logged', what: saved.what + minsText(saved, ', '), line: burntText(saved) ? burntText(saved) + '.' : 'Nice work.', undo: { table: 'coaching_workout_logs', id: newRow(S.workouts, before) } });
   },
-  async deleteWorkout(el) {
-    requireWindow(S.day);
-    const { error } = await sb.from('coaching_workout_logs').delete().eq('id', el.dataset.id);
-    if (error) throw error;
-    await reloadToday();
+  deleteWorkout(el) {
+    const id = el.dataset.id, w = (S.workouts || []).find(x => String(x.id) === id);
+    confirmFirst('Delete this workout?', w ? `${w.what}${minsText(w, ', ')}.` : '', 'Yes, delete it', () => removeRow('coaching_workout_logs', id, 'Workout deleted.'));
   },
   async saveSteps() {
     requireWindow(S.day);
@@ -2029,34 +2126,36 @@ const actions = {
       const { error } = await sb.from('coaching_step_logs').upsert({ client_id: S.cur.id, log_date: S.day, steps: Math.max(0, Math.min(60000, Math.round(Number(v)))) }, { onConflict: 'client_id,log_date' });
       if (error) throw error;
     }
-    await reloadToday(); toast('Steps saved.');
+    await reloadToday();
+    if (v === '') { toast('Steps cleared.'); return; }
+    const n = S.dayStep ? S.dayStep.steps : 0, goal = S.cur.targets && S.cur.targets.steps;
+    logged({ title: 'Steps logged', what: fmtSteps(n) + ' steps', line: !goal ? 'Saved.' : n >= goal ? 'You hit your target of ' + fmtSteps(goal) + '.' : fmtSteps(goal - n) + ' to go to your target.' });
   },
   async saveWeigh() {
-    const today = clientToday(S.cur);
-    requireWindow(today);
+    requireWindow(S.day);
     const entered = parseFloat(document.getElementById('wi-val').value);
     if (!(entered > 0)) { toast('Enter your weight first.'); return; }
     const kg = Math.round((S.unit === 'lb' ? entered / 2.20462 : entered) * 10) / 10;
-    const existing = S.weighIns.find(w => w.client_id === S.cur.id && w.week_start === weekStartOf(today));
+    if (kg < 30 || kg > 350) { toast('Check that number. It should be between 30 and 350 kg.'); return; }
+    const existing = S.weighIns.find(w => w.client_id === S.cur.id && w.weigh_date === S.day);
     if (existing) {
       const { error } = await sb.from('coaching_weigh_ins').update({ kg }).eq('id', existing.id);
       if (error) throw error;
     } else {
-      await insertLog('coaching_weigh_ins', { weigh_date: today, kg });
+      await insertLog('coaching_weigh_ins', { weigh_date: S.day, kg });
     }
-    await reloadToday(); toast('Weigh-in saved.');
+    await reloadToday();
+    logged({ title: 'Weight logged', what: unitVal(kg).toFixed(1) + ' ' + S.unit, line: 'See how it is trending in Progress.' });
   },
   howTo(el) { openExercise(el.dataset.name); },
   tzToggle() { S.tzOpen = !S.tzOpen; S.tzQuery = ''; render(); },
   tzPick(el) { const d = draft(); d.timezone = el.dataset.label; d.tzIana = el.dataset.iana; saveDraft(d); S.tzOpen = false; render(); },
-  closeSheet() { document.getElementById('sheetRoot').innerHTML = ''; },
-  toggleMarketing() {
-    if (S.marketing === null) return;
-    const next = !S.marketing;
-    sb.rpc('set_marketing_consent', { p_on: next }).then(({ data, error }) => {
-      if (error || !data || !data.ok) { toast(friendly(error) || 'Could not save. Please try again.'); return; }
-      S.marketing = next; render(); toast(next ? 'Marketing emails on.' : 'Marketing emails off.');
-    });
+  closeSheet() { if (S.busy) return; document.getElementById('sheetRoot').innerHTML = ''; S.onYes = null; S.undo = null; },
+  async confirmYes() { const run = S.onYes; if (!run) return; S.onYes = null; try { await run(); } finally { if (document.getElementById('askT')) document.getElementById('sheetRoot').innerHTML = ''; } },
+  undoLog() {
+    const u = S.undo; if (!u || !u.id) return;
+    S.undo = null; document.getElementById('sheetRoot').innerHTML = '';
+    return removeRow(u.table, u.id, 'Undone. It is not logged.');
   },
   askDelete() { S.confirmDelete = true; render(); },
   cancelDelete() { S.confirmDelete = false; render(); },
@@ -2159,7 +2258,6 @@ async function boot() {
     document.getElementById('app').innerHTML = `<div class="card"><p>${esc(friendly(err))}</p></div>`;
     return;
   }
-  await loadMarketing();
   await loadCoachWhatsapp();
   S.day = clientToday(S.cur);
   await loadDay();

@@ -132,7 +132,7 @@ test.before(async () => {
   db = new PGlite();
   const shim = /const SHIM = `([\s\S]*?)`;/.exec(read('tests/coaching-portal-rls.test.js'))[1].replace('email_confirmed_at timestamptz', 'email_confirmed_at timestamptz, raw_user_meta_data jsonb');
   await db.exec(shim);
-  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'email-campaigns', 'free-month']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
+  for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2', 'email-campaigns', 'free-month', 'free-month-2']) await db.exec(f === 'email-campaigns' ? read('supabase/' + f + '.sql').split(/^.*storage\.buckets/m)[0] : read('supabase/' + f + '.sql'));
   for (const [n, name] of [[1, 'Sam Lee'], [2, 'Bo Chan'], [3, 'Kim Ray'], [4, 'Ana Diaz']]) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), name.split(' ')[0].toLowerCase() + '@example.com', { full_name: name }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
   await db.query('insert into public.coaching_admins (user_id) values ($1)', [COACH]);
@@ -177,8 +177,10 @@ async function look(page, name) {   // fits the phone, and a picture if asked fo
   assert.deepEqual(wide, [], name + ': nothing is wider than the phone');
   if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true });
 }
+const pop = async (p, name) => { await p.waitForTimeout(900); if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, name + '.png') }); };
 const text = p => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
 const see = (p, t) => p.waitForFunction(x => document.body.innerText.toLowerCase().includes(x.toLowerCase()), t, { timeout: 15000 });
+const done = async (p, t) => { await p.waitForFunction(x => document.getElementById('sheetRoot').textContent.includes(x), t, { timeout: 15000 }); await p.click('#doneBtn'); };
 const act = (p, a, extra) => p.click(`[data-act="${a}"]${extra || ''}`);
 const shift = (n, h) => root(`update public.coaching_clients set created_at = created_at - interval '${h} hours', last_log_at = last_log_at - interval '${h} hours' where user_id = $1`, [uid(n)]);
 
@@ -230,20 +232,41 @@ test('claim, all the questions, the plan is built, and every promised thing work
   assert.equal(Object.keys(plan.meals).length, 7); assert.doesNotMatch(JSON.stringify(plan), /peanut/i); assert.equal(plan.training.split('\n\n').length, 6);
   // swap, I ate this
   const first = await p.locator('.plan-meal h3').first().innerText(); await act(p, 'swapMeal', '[data-i="0"]'); await see(p, 'Swapped.'); assert.notEqual(await p.locator('.plan-meal h3').first().innerText(), first);
-  await act(p, 'ateMeal', '[data-i="0"]'); await see(p, 'Logged to today.');
+  // two quick taps on a slow connection log it once
+  await p.evaluate(() => { const b = document.querySelector('[data-act="ateMeal"][data-i="0"]'); b.click(); b.click(); b.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  await p.waitForSelector('#doneBtn'); await pop(p, 'logged'); await done(p, 'Meal logged');
+  assert.equal((await root('select count(*)::int n from public.coaching_meal_logs'))[0].n, 1, 'logged once');
+  await act(p, 'ateMeal', '[data-i="1"]'); await p.waitForSelector('[data-act="undoLog"]'); await act(p, 'undoLog'); await see(p, 'Undone');
+  assert.equal((await root('select count(*)::int n from public.coaching_meal_logs'))[0].n, 1, 'undo takes it off again');
+  await see(p, '2 of 3 builds left'); await act(p, 'buildPlan'); await see(p, 'You have 2 builds left'); await pop(p, 'rebuild'); await p.click('#askNo');
   // how to do it
   await p.locator('[data-act="howTo"]').first().click(); await p.waitForSelector('.sheet'); await look(p, 'howto'); await p.click('.sheet button[data-act="closeSheet"]');
   // today: text, photo, typed
-  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="photo"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await see(p, 'So far: 2 meals');
+  await act(p, 'tab', '[data-tab="today"]'); await look(p, 'today-top'); await act(p, 'goLog', '[data-to="addMealCard"]'); await look(p, 'log'); await act(p, 'addMode', '[data-m="photo"]'); assert.equal(await p.getAttribute('#mealPhotoCam', 'capture'), 'environment', 'opens the camera'); assert.equal(await p.getAttribute('#mealPhoto', 'capture'), null, 'and a file can be chosen'); await act(p, 'addMode', '[data-m="describe"]'); await p.fill('#describe', 'two eggs on toast'); await act(p, 'calculate'); await see(p, 'Standard slices.'); await look(p, 'today-describe'); await act(p, 'saveDescribe'); await done(p, 'Two eggs on toast'); await see(p, 'So far: 2 meals');
   await act(p, 'addMode', '[data-m="photo"]'); await p.setInputFiles('#mealPhoto', { name: 'm.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
-  await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await see(p, 'So far: 3 meals');
+  await p.waitForSelector('.photo-has img'); await look(p, 'log-photo'); await act(p, 'calculate'); await p.waitForSelector('#r-name'); assert.equal(await p.inputValue('#r-name'), 'Steak and salad'); await act(p, 'saveDescribe'); await done(p, 'Steak and salad'); await see(p, 'So far: 3 meals');
   // the test client trains 6 days, so Sunday is a rest day: no dead button, just the boxes
   if (await p.locator('[data-act="woMode"][data-m="other"]').count()) await act(p, 'woMode', '[data-m="other"]'); else await see(p, 'Nothing in your plan for this day');
-  await p.fill('#wo-what', 'Walk'); await p.fill('#wo-min', '30'); await act(p, 'saveWorkout'); await see(p, 'About 150 kcal burnt');   // 3.5 x 84 kg x half an hour
+  assert.match(await p.getAttribute('#wo-what', 'placeholder'), /30 minutes full body exercise/);
+  await p.fill('#wo-what', 'Walk'); await act(p, 'saveWorkout'); await see(p, 'how many minutes');
+  await p.fill('#wo-what', '30 minute walk'); await act(p, 'saveWorkout'); await done(p, 'About 110 kcal burnt');   // (3.5 - 1) x 84 kg x half an hour, minutes read from the words
+  assert.equal((await root('select minutes from public.coaching_workout_logs'))[0].minutes, 30);
+  await p.fill('#st-val', '8000'); await act(p, 'saveSteps'); await done(p, '1,000 to go');
+  await p.fill('#wi-val', '83.6'); await act(p, 'saveWeigh'); await done(p, '83.6 kg');
+  assert.deepEqual(await p.evaluate(() => ['1 hour', '1h 20', '1.5 hours run', 'an hour and a half', 'half an hour', '45min hiit', '5km run', '3 x 10 squats'].map(minutesIn)), [60, 80, 90, 90, 30, 45, 0, 0]);
+  await see(p, 'Change them in My plan');
   await act(p, 'addMode', '[data-m="builder"]'); assert.match(await p.getAttribute('#have', 'placeholder'), /List all the ingredients/); assert.equal(await p.locator('#fridgeCam').count(), 1); await look(p, 'log-builder');
   await p.fill('#have', 'chicken, rice');
-  await act(p, 'tab', '[data-tab="today"]'); await see(p, 'About 150 kcal burnt'); await see(p, 'Steak and salad'); await p.fill('#st-val', '8000'); await act(p, 'saveSteps'); await see(p, '8,000 of'); await look(p, 'today');
-  await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings');
+  await act(p, 'tab', '[data-tab="today"]'); await see(p, 'About 100 kcal burnt'); await see(p, 'Steak and salad'); await see(p, '8,000 of');   // from the new weight, 83.6 kg
+  const en = await p.evaluate(() => { const e = energy(S.day), [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Australia/Melbourne', hour: '2-digit', minute: '2-digit' }).split(':').map(Number); return Object.assign(e, { part: (h % 24 * 60 + m) / 1440 }); });
+  const bmr = 10 * 83.6 + 6.25 * 182 - 5 * 34 + 5;
+  assert.ok(Math.abs(en.body - bmr * 1.15 * en.part) < 3, 'the body burns through the day'); assert.equal(en.train, 100);
+  assert.ok(Math.abs(en.steps - (8000 * 83.6 * 0.00057 - 100)) < 1, 'the logged walk is not counted twice'); assert.equal(en.eaten, 1425);
+  assert.ok(Math.abs(en.gap - (en.body + en.steps + en.train - en.eaten)) < 0.01); await see(p, 'How this works'); await look(p, 'today');
+  await p.evaluate(() => window.scrollTo(0, 900)); await act(p, 'tab', '[data-tab="log"]'); assert.equal(await p.evaluate(() => scrollY), 0, 'a new tab starts at the top'); await look(p, 'log-full'); await act(p, 'tab', '[data-tab="today"]');
+  await p.locator('[data-act="deleteWorkout"]').click(); await see(p, 'Delete this workout?'); await pop(p, 'delete'); await p.click('#askNo'); assert.equal((await root('select count(*)::int n from public.coaching_workout_logs'))[0].n, 1, 'nothing goes without a yes');
+  await p.locator('[data-act="deleteMeal"]').nth(1).click(); await see(p, 'Two eggs on toast'); await act(p, 'confirmYes'); await see(p, 'Meal deleted.'); assert.equal((await root('select count(*)::int n from public.coaching_meal_logs'))[0].n, 2);
+  await act(p, 'tab', '[data-tab="progress"]'); await p.waitForTimeout(400); await look(p, 'progress'); await act(p, 'tab', '[data-tab="settings"]'); await look(p, 'settings'); assert.doesNotMatch(await text(p), /marketing/i);
   await p.reload(); await see(p, 'Your free month');
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.tabs')).position), 'fixed', 'the tabs sit at the bottom on a phone');
   if (process.env.SHOTS) {
@@ -252,7 +275,7 @@ test('claim, all the questions, the plan is built, and every promised thing work
   }
   await p.done();
   const n = (await root('select (select count(*) from public.coaching_meal_logs)::int m, (select count(*) from public.coaching_step_logs)::int s, (select count(*) from public.coaching_workout_logs)::int w'))[0];
-  assert.deepEqual(n, { m: 3, s: 1, w: 1 });
+  assert.deepEqual(n, { m: 2, s: 1, w: 1 });
 });
 
 test('Beast AI down: told plainly, nothing is lost, and it can be built later', SKIP, async () => {

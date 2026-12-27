@@ -589,7 +589,7 @@ begin
 
   if p_kind in ('mealplan', 'training') then
     select count(*) into v_n from public.coach_ai_calls a
-     where a.client_id = p_client_id and a.kind = p_kind and a.created_at > now() - interval '28 days'
+     where a.client_id = p_client_id and a.kind = p_kind and a.created_at > now() - interval '30 days'
        -- A build that Beast AI never answered cost nothing, so it is not counted (after 2 minutes, when it cannot still be running).
        and (a.micro_usd > 0 or a.created_at > now() - interval '2 minutes');
     if v_n >= 3 then return jsonb_build_object('allowed', false, 'reason', 'plan'); end if;

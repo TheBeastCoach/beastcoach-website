@@ -1,6 +1,6 @@
 // Browser tests for the client side of My Coach (my-coach.html), on a stubbed Supabase.
 // The page talks to Supabase through the real REST and RPC shapes. Those are answered here by a small in-memory
-// backend that applies the same rules as the database (the logging window, one weigh-in a week, the row a client
+// backend that applies the same rules as the database (the logging window, one weight a day, the row a client
 // may see). The database rules themselves are tested in tests/coaching-portal-rls.test.js and in the verify script.
 // Beast AI (/api/coach-ai) is answered by a stub too, so no Anthropic call is made.
 //
@@ -166,10 +166,7 @@ function handleRest(db, method, url, bodyText) {
         if (!c || !canLog(db, c, day)) return { status: 403, body: { code: '42501', message: 'new row violates row-level security policy for table "' + table + '"' } };
       }
       if (table === 'coaching_weigh_ins') {
-        const wk = weekStart(item.weigh_date);
-        if (db.weighIns.some(w => w.client_id === item.client_id && weekStart(w.weigh_date) === wk)) return { status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint' } };
-        const c = db.clients.find(x => x.id === item.client_id);
-        if (WEEKDAY(item.weigh_date) !== c.onboarding.weighInDay) return { status: 403, body: { code: '42501', message: 'new row violates row-level security policy for table "coaching_weigh_ins"' } };
+        if (db.weighIns.some(w => w.client_id === item.client_id && w.weigh_date === item.weigh_date)) return { status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint' } };
       }
       if (table === 'coaching_step_logs') {
         const existing = db.steps.find(s => s.client_id === item.client_id && s.log_date === item.log_date);
@@ -339,7 +336,8 @@ test('From my plan: logging a planned meal saves it as a plan meal for today', S
   await waitForApp(page);
   await page.click('button[data-act="tab"][data-tab="log"]');
   await page.locator('button[data-act="logPlan"]').first().click();
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Logged from your plan'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Meal logged'));
+  await page.click('#doneBtn');
   const saved = backend.meals.find(m => m.source === 'plan');
   assert.ok(saved, 'a plan meal was saved');
   assert.equal(saved.log_date, backend.today);
@@ -361,7 +359,8 @@ test('Describe it: Calculate now asks Beast AI through the server, with the user
   assert.equal(backend.ai[0].auth, 'Bearer token-user-1', 'the signed-in user\'s token is sent to the server');
   assert.equal(backend.ai[0].body.mode, 'log');
   await page.click('button[data-act="saveDescribe"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Meal saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Meal logged'));
+  await page.click('#doneBtn');
   const meal = backend.meals.find(m => m.source === 'ai');
   assert.ok(meal && meal.calories === 380 && meal.ai && meal.ai.calories === 380, 'saved with the estimate');
   await ctx.close();
@@ -379,7 +378,8 @@ test('Meal Builder: a fridge photo, then meal ideas, then logging one', SKIP, as
   assert.equal(backend.ai[0].body.mode, 'create');
   assert.deepEqual(backend.ai[0].body.targets && Object.keys(backend.ai[0].body.targets).sort(), ['calories', 'protein']);
   await page.click('button[data-act="logBuilt"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Meal logged'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Meal logged'));
+  await page.click('#doneBtn');
   assert.ok(backend.meals.some(m => m.source === 'builder' && m.name === 'Chicken and rice'));
   await ctx.close();
 });
@@ -393,7 +393,8 @@ test('workouts: a plan session with sets and reps, and Other activity needs minu
   await page.locator('[data-wo-kg]').first().fill('62.5');
   await page.locator('[data-wo-reps]').first().fill('8');
   await page.click('button[data-act="saveWorkout"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Workout saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Workout logged'));
+  await page.click('#doneBtn');
   const plan = backend.workouts.find(w => w.kind === 'plan');
   assert.ok(plan, 'a plan workout saved');
   assert.equal(plan.session.exercises[0].sets[0].kg, 62.5);
@@ -404,7 +405,8 @@ test('workouts: a plan session with sets and reps, and Other activity needs minu
   await page.waitForFunction(() => document.getElementById('toast').textContent.includes('how many minutes'));
   await page.fill('#wo-min', '60');
   await page.click('button[data-act="saveWorkout"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Workout saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Workout logged'));
+  await page.click('#doneBtn');
   const other = backend.workouts.find(w => w.what === 'Yoga');
   assert.equal(other.kind, 'other');
   assert.equal(other.minutes, 60);
@@ -429,14 +431,16 @@ test('progress: a saved step count and a weigh-in show on Progress straight away
   await waitForApp(page);
   await page.fill('#st-val', '8100');
   await page.click('button[data-act="saveSteps"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Steps saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Steps logged'));
+  await page.click('#doneBtn');
   await page.click('button[data-act="tab"][data-tab="progress"]');
   await page.waitForFunction(() => document.getElementById('app').textContent.includes('8,100'));
   await page.click('button[data-act="tab"][data-tab="today"]');
   await page.waitForSelector('#wi-val');
   await page.fill('#wi-val', '84.6');
   await page.click('button[data-act="saveWeigh"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Weigh-in saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Weight logged'));
+  await page.click('#doneBtn');
   await page.click('button[data-act="tab"][data-tab="progress"]');
   await page.waitForFunction(() => document.getElementById('app').textContent.includes('84.6 kg'));
   assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
@@ -477,31 +481,35 @@ test('steps: saving a day\'s count is one row per day, and saving again replaces
   await waitForApp(page);
   await page.fill('#st-val', '7400');
   await page.click('button[data-act="saveSteps"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Steps saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Steps logged'));
+  await page.click('#doneBtn');
   await page.fill('#st-val', '8100');
   await page.click('button[data-act="saveSteps"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Steps saved'));
+  await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Steps logged'));
+  await page.click('#doneBtn');
   const days = backend.steps.filter(s => s.log_date === backend.today);
   assert.equal(days.length, 1);
   assert.equal(days[0].steps, 8100);
   await ctx.close();
 });
 
-test('weigh-in: the card appears only on the chosen weigh-in day, and one saves per week', SKIP, async () => {
-  const backend = newBackend();
+test('weight: can be logged on any day, and saving again the same day replaces it', SKIP, async () => {
+  const off = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].find(d => d !== WEEKDAY(TODAY()));
+  const backend = newBackend({ row: { onboarding: { weighInDay: off, weighInTime: '07:00' } } });
   const { ctx, page } = await open(backend);
   await waitForApp(page);
-  await page.fill('#wi-val', '84.6');
-  await page.click('button[data-act="saveWeigh"]');
-  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Weigh-in saved'));
+  for (const kg of ['84.6', '84.2']) {
+    await page.fill('#wi-val', kg);
+    await page.click('button[data-act="saveWeigh"]');
+    await page.waitForFunction(() => document.getElementById('sheetRoot').textContent.includes('Weight logged'));
+    await page.click('#doneBtn');
+  }
   assert.equal(backend.weighIns.length, 1);
+  assert.equal(Number(backend.weighIns[0].kg), 84.2);
+  await page.fill('#wi-val', '842');
+  await page.click('button[data-act="saveWeigh"]');
+  await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Check that number'));
   await ctx.close();
-  // A different weigh-in day: no card today
-  const other = newBackend({ row: { onboarding: { weighInDay: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].find(d => d !== WEEKDAY(TODAY())), weighInTime: '07:00' } } });
-  const second = await open(other);
-  await waitForApp(second.page);
-  assert.equal(await second.page.locator('#wi-val').count(), 0, 'no weigh-in box on another day');
-  await second.ctx.close();
 });
 
 test('past days: Previous stops at 3 days back, and an older day is read-only', SKIP, async () => {
@@ -612,20 +620,11 @@ test('past days (client): Progress shows each past day as a card, yesterday labe
   await ctx.close();
 });
 
-test('settings: marketing emails on and off, through the consent function', SKIP, async () => {
-  const backend = newBackend();
-  const { ctx, page } = await open(backend);
+test('settings: no marketing email card (every email has its own unsubscribe link)', SKIP, async () => {
+  const { ctx, page } = await open(newBackend());
   await waitForApp(page);
   await page.click('button[data-act="tab"][data-tab="settings"]');
-  // One toggle. The setting starts Off (the database says false), so the first press turns it On.
-  await page.waitForFunction(() => document.getElementById('app').textContent.includes('Marketing emails: Off'));
-  assert.equal(await page.locator('button[data-act="toggleMarketing"]').count(), 1, 'one toggle button');
-  await page.click('button[data-act="toggleMarketing"]');
-  await page.waitForFunction(() => document.getElementById('app').textContent.includes('Marketing emails: On'));
-  await page.click('button[data-act="toggleMarketing"]');
-  await page.waitForFunction(() => document.getElementById('app').textContent.includes('Marketing emails: Off'));
-  assert.deepEqual(backend.rpc.filter(r => r.name === 'set_marketing_consent').map(r => r.args.p_on), [true, false]);
-  assert.ok(backend.rpc.some(r => r.name === 'get_my_marketing_consent'), 'the setting is read with get_my_marketing_consent');
+  assert.doesNotMatch(await txt(page, '#app'), /Marketing/i);
   await ctx.close();
 });
 

@@ -39,6 +39,8 @@ test.before(async () => {
   for (const f of ['coaching', 'coaching-portal', 'coaching-portal-4b', 'coaching-portal-4b2', 'coaching-portal-4c', 'coaching-portal-4c2', 'coaching-portal-4d', 'coaching-portal-4d2']) await db.exec(read('supabase/' + f + '.sql'));
   await db.exec(read('supabase/free-month.sql'));
   await db.exec(read('supabase/free-month.sql'));   // safe to run twice
+  await db.exec(read('supabase/free-month-2.sql'));
+  await db.exec(read('supabase/free-month-2.sql'));
   for (let n = 1; n <= 40; n++) await db.query('insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ($1, $2, now(), $3)', [uid(n), `Person${n}@Example.com`, { full_name: 'Person ' + n }]);
   await db.query('insert into auth.users (id, email, email_confirmed_at) values ($1, $2, now())', [COACH, 'coach@example.com']);
   await db.query('insert into public.coaching_admins (user_id) values ($1)', [COACH]);
@@ -206,6 +208,33 @@ test('Beast AI limits: free places have their own, never use the shared 300, and
   assert.equal((await gate('create')).allowed, true, 'it comes back once the spending is more than 30 days old');
   for (const f of ["coach_ai_gate(1, 'log')", 'coach_ai_cost(1, 1)', "basic_save_plan(1, '{}')", 'coaching_finish_due()', `free_offer_for('${uid(1)}')`]) await assert.rejects(as(uid(1), 'select public.' + f), /permission denied/, f);
   for (const t of ['coaching_free_claims', 'coaching_free_waitlist', 'coaching_free_settings', 'coach_ai_calls']) await assert.rejects(as(uid(1), 'select * from public.' + t), /permission denied/, t);
+});
+
+test('weight: any day in the logging window, one a day, own rows only', async () => {
+  const c = (await row(1)).id;
+  await root("update public.coaching_clients set start_date = start_date - 5, activated_at = activated_at - interval '5 days' where id = $1", [c]);
+  const add = (n, back, kg) => as(uid(n), "insert into public.coaching_weigh_ins (client_id, weigh_date, kg) values ($1, (now() at time zone 'Australia/Melbourne')::date - $2::integer, $3)", [c, back, kg]);
+  await add(1, 0, 84.1); await add(1, 1, 84.4); await add(1, 2, 84.6);
+  await assert.rejects(add(1, 0, 84), /duplicate key/);
+  await assert.rejects(add(1, 9, 85), /row-level security/, 'not outside the logging window');
+  await assert.rejects(add(2, 3, 70), /row-level security/, 'not for someone else');
+  assert.equal((await as(uid(1), 'select * from public.coaching_weigh_ins')).length, 3);
+});
+
+test('plan builds: 3 in 30 days, the page can show how many are left, and each person sees only their own', async () => {
+  const c = (await row(4)).id; await onboard(4);
+  const mine = n => one(as(uid(n), 'select public.my_plan_builds()'));
+  assert.equal((await mine(4)).mealplan.left, 3);
+  const gate = () => one(svc("select public.coach_ai_gate($1, 'mealplan')", [c]));
+  for (let i = 0; i < 3; i++) { const g = await gate(); assert.equal(g.allowed, true); await svc('select public.coach_ai_cost($1, 5000)', [g.call_id]); }
+  assert.equal((await gate()).allowed, false);
+  const b = await mine(4);
+  assert.equal(b.mealplan.left, 0); assert.ok(new Date(b.mealplan.next_at) > new Date(Date.now() + 29 * 864e5)); assert.equal(b.training.left, 3);
+  await root("update public.coach_ai_calls set created_at = now() - interval '29 days' where client_id = $1", [c]);
+  assert.equal((await gate()).allowed, false, 'day 29 still counts');
+  await root("update public.coach_ai_calls set created_at = now() - interval '31 days' where client_id = $1", [c]);
+  assert.equal((await mine(4)).mealplan.left, 3); assert.equal((await gate()).allowed, true);
+  await assert.rejects(as(null, 'select public.my_plan_builds()'), /permission denied/);
 });
 
 test('health answers: the coach sees only those, only until cleared, and can clear them', async () => {
