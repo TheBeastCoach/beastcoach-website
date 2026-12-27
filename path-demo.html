@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Discipline Path, new version (preview)</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/brand.css">
+<style>
+*{box-sizing:border-box}
+body{min-height:100dvh;padding:0 0 84px!important}
+main{max-width:560px;margin:0 auto;padding:0 20px 40px}
+header{max-width:560px;margin:0 auto;padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+h1,h2{outline:none;text-wrap:balance}
+h1{font:800 clamp(46px,14.5vw,68px)/.9 var(--display);text-transform:uppercase;color:var(--ink);margin:0}
+h2{font:800 34px/.98 var(--display);text-transform:uppercase;color:var(--ink);margin:0}
+h3{font:700 18px/1.3 var(--body);color:var(--ink);margin:0}
+p{margin:0;font-size:17px;line-height:1.5;color:var(--ink-soft);text-wrap:pretty}
+button{font-family:var(--body);cursor:pointer}
+.brand{font:900 21px/1 var(--display);text-transform:uppercase;color:var(--ink)}
+.link{background:none;border:0;color:var(--ink);font-size:16px;font-weight:600;min-height:44px;padding:0 2px;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:5px;text-align:left}
+.link:hover{text-decoration-color:var(--lime)}
+.big{width:100%;min-height:58px;font-size:18px!important}
+/* thirty days, one mark each */
+.days{display:flex;gap:3px;margin:14px 0 30px}
+.days i{flex:1;height:14px;border-radius:2px;background:var(--line)}
+.days i.gap{margin-left:7px}
+.days i.on{background:var(--lime)}
+.days i.now{background:var(--ink)}
+.where{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:16px;color:var(--ink-soft)}
+.where b{color:var(--ink)}
+.lead{margin-top:16px;font-size:18px}
+.stack{display:grid;gap:12px;margin-top:26px}
+/* the one job */
+.pick{width:100%;text-align:left;background:var(--surface);border:2px solid var(--line-strong);border-radius:20px;padding:18px;color:var(--ink);font-size:18px;font-weight:600;line-height:1.35;min-height:64px;display:block}
+.pick small{display:block;font-size:16px;font-weight:400;color:var(--ink-soft);margin-top:5px}
+.pick:hover{border-color:var(--muted)}
+.pick.top{background:var(--lime);border-color:var(--lime);color:var(--on-accent);font:800 32px/1 var(--display);text-transform:uppercase;padding:22px 20px}
+.pick.top small{font:500 16px/1.4 var(--body);text-transform:none;color:var(--on-accent);margin-top:9px}
+.pick[aria-pressed=true]{border-color:var(--lime)}
+.pick[aria-pressed=true]::after{content:"Staying";float:right;font-size:15px;font-weight:700;color:var(--lime);margin-left:12px}
+.or{font-size:16px;color:var(--ink-soft);margin-top:6px}
+.own{display:flex;gap:10px}
+input[type=text]{flex:1;min-width:0;min-height:54px;font:500 17px var(--body);background:var(--surface-raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:14px;padding:0 16px}
+input::placeholder{color:var(--muted);opacity:1}
+input:focus{outline:2px solid var(--lime);outline-offset:1px}
+.promise{background:var(--lime);border-radius:20px;padding:24px 20px;margin-top:26px}
+.promise p{color:var(--on-accent)}
+.promise h2{color:var(--on-accent);font-size:40px;margin-top:6px}
+.promise .btn-primary{background:var(--ground);color:var(--ink);margin-top:20px}
+.promise .btn-primary:hover{background:#22241c}
+.promise .link{color:var(--on-accent);text-decoration-color:var(--on-accent);margin-top:6px}
+.sec{margin-top:38px}
+.sec>h3{margin-bottom:12px}
+.tick{width:100%;display:flex;align-items:center;gap:14px;min-height:58px;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);font-size:17px;font-weight:500;text-align:left;padding:8px 0;line-height:1.3}
+.sec .tick:last-child{border-bottom:1px solid var(--line)}
+.tick .bx{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center}
+.tick[aria-checked=true] .bx{background:var(--lime);border-color:var(--lime)}
+.tick svg{width:16px;height:16px;stroke:var(--on-accent);fill:none;stroke-width:3.4;opacity:0}
+.tick[aria-checked=true] svg{opacity:1}
+.row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;text-align:left;color:var(--ink)}
+.row p{font-size:16px;margin-top:3px}
+.row:hover{border-color:var(--line-strong)}
+.note{border-left:3px solid var(--lime);padding:2px 0 2px 16px;margin-top:30px}
+.note b{color:var(--ink)}
+.house{display:block;width:100%;height:auto;margin:22px 0 4px}
+.house rect.r{fill:var(--surface);stroke:var(--line-strong);stroke-width:2;transition:fill .5s}
+.house .lit rect.r{fill:var(--lime)}
+.house .now rect.r{stroke:var(--lime);stroke-width:4}
+.house text{font:700 19px var(--body);fill:var(--ink-soft)}
+.house .now text{fill:var(--ink)}
+.house .lit text{fill:var(--on-accent)}
+.house .roof{fill:none;stroke:var(--line-strong);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.house.full .roof{stroke:var(--lime)}
+.count{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:16px;color:var(--ink-soft)}
+.bar{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime)}
+.job h1{font-size:clamp(38px,11.5vw,54px);margin-top:34px}
+.say{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:18px}
+.say p+p{margin-top:8px}
+.ch{border-top:1px solid var(--line);padding:22px 0}
+.ch p{margin-top:8px}.ch .d{font-size:16px;color:var(--ink-soft)}
+.ch.on h2{color:var(--lime)}
+.eg{display:inline-block;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--amber);border-radius:8px;padding:4px 10px;margin-bottom:12px}
+.food{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.food button{min-height:46px;padding:0 16px;border-radius:999px;border:2px solid var(--line-strong);background:none;color:var(--ink);font-size:16px;font-weight:600}
+.food button[aria-pressed=true]{border-color:var(--lime);background:var(--lime);color:var(--on-accent)}
+.nums{display:flex;gap:26px;margin:14px 0}.nums b{display:block;font:800 34px/1 var(--display);color:var(--ink)}.nums span{font-size:15px}
+ol{margin:12px 0 0;padding-left:20px;font-size:17px;line-height:1.5}
+.test{position:fixed;inset:auto 0 0;background:var(--amber);color:var(--on-accent);z-index:9}
+.test div{max-width:560px;margin:0 auto;padding:8px 20px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600}
+.test button{min-height:44px;border-radius:999px;border:2px solid var(--on-accent);background:none;color:var(--on-accent);font-size:15px;font-weight:700;padding:0 14px;white-space:nowrap}
+.test button.f{background:var(--on-accent);color:var(--ink)}
+@media(max-width:350px){.pick.top{font-size:28px}.test{font-size:14px}.test button{padding:0 11px}.own{flex-direction:column}.own input{flex:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<div class="test"><div><span>Testing only</span><span><button id="t-reset">Start again</button> <button class="f" id="t-next">Skip to next day</button></span></div></div>
+<script>
+/* A playable preview of the redesigned Discipline Path. Nothing here is saved to an account and no AI is called. */
+const THEMES = [
+  { say: 'I keep my word', to: 1, intro: "Three days of small promises. They're so small you can't lose. Keep them and you start believing yourself again.",
+    why: "I didn't trust myself after 23 years of starting and stopping. Keeping one tiny promise a day is how I got that back.",
+    days: [
+      [['Make your bed', "Do it now if you haven't. It takes two minutes."], ['Clear the kitchen bench before bed', ''], ['Drink a glass of water before coffee', '']],
+      [['Lay out tomorrow\'s clothes tonight', 'One less decision in the morning.'], ['Get up on the first alarm', ''], ['Reply to one message you\'ve been putting off', '']],
+      [['Finish one thing you started', 'Something small that\'s been sitting there.'], ['Tidy your car or your bag', ''], ['Do the boring job first', '']]] },
+  { say: 'I look after my body', to: 4, intro: "Three days on food and moving. No diet, no gym. You're just someone who looks after themselves now.",
+    why: "I started with whole foods. Nothing tracked, nothing banned. It was enough to get going.",
+    days: [
+      [['Walk 10 minutes after your biggest meal', 'Around the block counts.'], ['Drink a glass of water before each meal', ''], ['Take the stairs all day', '']],
+      [['Have protein at breakfast', 'Eggs, Greek yoghurt, or last night\'s chicken.'], ['Swap one sugary drink for a zero one', ''], ['Eat one meal at the table, no screen', '']],
+      [['Cook extra protein for tomorrow', 'Tomorrow\'s lunch is sorted before you\'re hungry.'], ['Walk while you\'re on a phone call', ''], ['Put a protein snack in your bag', '']]] },
+  { say: 'I own my evenings', to: 7, intro: "Three nights. Most bad choices happen when you're tired, so we fix the part of the day where it falls over.",
+    tip: "Tired and hungry at 10 pm is a hard fight to win. A closed kitchen and an early night mean you don't have to have it.",
+    days: [
+      [['Charge your phone outside the bedroom', 'Pick the spot now, before tonight.'], ['Screens off 45 minutes before bed', ''], ['Read five pages before sleep', '']],
+      [['Close the kitchen after dinner', 'Lights off, bench wiped, done for the night.'], ['Finish dinner two hours before bed', ''], ['No caffeine after 2 pm', '']],
+      [['Pick your bedtime and be in bed for it', 'A time you can keep on a normal week.'], ['Dim the lights after 8 pm', ''], ['Write tomorrow\'s top three jobs', '']]] },
+  { say: 'I back myself', to: 10, intro: "Three days on how you talk to yourself. You'd never speak to a mate the way you speak to you.",
+    why: "Don't say I can't do it. Say I have not done it yet.",
+    days: [
+      [['Say "I haven\'t yet" instead of "I can\'t"', 'Catch yourself once today. That\'s all.'], ['Write down one thing you did well', ''], ['Say "I choose to" instead of "I have to"', '']],
+      [['Unfollow one account that makes you feel worse', 'Thirty seconds. Do it now.'], ['Say no to one thing you\'d normally agree to', ''], ['Tell someone what you\'re working on', '']],
+      [['Ask "what would the person I\'m becoming do?"', 'Once, before one real decision today.'], ['Do one thing tomorrow-you will thank you for', ''], ['Say out loud one thing you\'re proud of', '']]] }
+];
+// Rooms: one instruction at a time. "clear" gives the same three answers, "set" gives a real choice.
+const clear = (h, d, mine) => ({ t: 'clear', h, d, mine }), set = (h, d, o) => ({ t: 'set', h, d, o });
+const ROOMS = [
+  { k: 'kitchen', n: 'Kitchen', mins: 20, bring: 'a bin bag and an empty box', steps: [
+    clear('Open the freezer. Ice cream and frozen treats out.', 'Bin bag. Not "finish it first".'),
+    clear('Now the fridge. Soft drinks, desserts, anything you pick at.', 'If you eat it standing up with the door open, it goes.'),
+    clear('Takeaway menus off the fridge.', 'Straight in the bin.', 1),
+    clear('Pick up your phone. Delete the delivery apps.', 'You can still order. It just takes long enough to change your mind.', 1),
+    set('Fill the eye level shelf.', "What you see first is what you eat. What's going there?", ['Washed fruit', 'Cooked protein, ready to eat', 'Tonight\'s dinner leftovers']),
+    set('Keep one treat on purpose.', 'Front of the fridge, in plain sight, for 12 months. It reminds you of the promise you made today.', ['A chocolate bar', 'A can of soft drink', 'No thanks, not for me'])] },
+  { k: 'pantry', n: 'Pantry', mins: 20, bring: 'the same bin bag and box', steps: [
+    { t: 'ai', h: 'Take a photo of your shelves.', d: 'Beast AI tells you what stays and what goes.' },
+    clear('Chips, biscuits and crackers out.', 'Open packets first.'),
+    clear('Lollies and chocolate out.', 'Check the back of the top shelf. You know the spot.'),
+    clear('Alcohol out of sight.', 'Give it away, or box it up somewhere annoying to get to.'),
+    set('Pour your normal bowl of cereal. Weigh it.', 'Then check it against the serving on the box.', ['Close to one serve', 'About double', 'More than double', 'Skip, weighing food isn\'t for me']),
+    set('Put the good stuff at the front.', 'What do you want to see when you open the door?', ['Oats and rice', 'Tuna, beans and lentils', 'Nuts, in a small jar'])] },
+  { k: 'bedroom', n: 'Bedroom', mins: 10, bring: 'nothing, just you', steps: [
+    clear('Clear your bedside table.', 'A lamp, a book and water. Everything else leaves the room.', 1),
+    set('Move your phone charger.', 'If it\'s in reach, you\'ll use it. Where is it going?', ['The kitchen', 'The hallway', 'The other side of the room']),
+    set('Get tomorrow ready.', 'Put it where you\'ll nearly trip on it.', ['Walking shoes', 'Gym clothes', 'Work clothes'])] },
+  { k: 'bathroom', n: 'Bathroom', mins: 10, bring: 'a cloth', steps: [
+    clear('Clear the bench and wipe the mirror.', 'You start and end every day here.', 1),
+    set('Decide on the scale.', 'It\'s a tool. If it ruins your morning, it\'s the wrong tool.', ['Keep it, once a week', 'Put it away', 'I don\'t have one']),
+    set('Put up a photo that drives you.', 'Your kids, a place, a day you felt strong. Never one that makes you feel bad.', ['On the mirror', 'Inside the cabinet', 'On my lock screen instead'])] },
+  { k: 'out', n: 'Desk and car', mins: 15, bring: 'a bag for rubbish', steps: [
+    clear('Empty the snack drawer at your desk.', 'Not at work today? Set a reminder for the minute you sit down.', 1),
+    clear('Clean out the car. Glovebox too.', 'Wrappers, snacks, the emergency lollies.'),
+    set('Pack one good backup.', 'For the day everything runs late.', ['Protein bar', 'Nuts, one handful', 'Tin of tuna and crackers'])] },
+  { k: 'move', n: 'Your space', mins: 15, bring: 'whatever you train with, if you have it', steps: [
+    set('Pick your two by two metres.', 'One spot that\'s for moving. Which room?', ['Lounge', 'Bedroom', 'Garage or outside']),
+    clear('Clear the floor.', 'Move the chair. Move the washing.', 1),
+    set('Leave one thing out.', 'Out, not packed away. You should see it when you walk past.', ['Shoes', 'A mat', 'Dumbbells or bands']),
+    { t: 'set', h: 'Use it once. Right now.', d: 'So it counts.', o: ['Five push-ups', 'Ten squats', 'A two minute stretch'] }] }
+];
+const CH = [
+  { d: '1 to 12', h: 'Who you are', p: 'Four themes, three days each. One small promise a day. You keep the ones that stick.' },
+  { d: '13 to 18', h: 'Your home', p: 'One room a day. I tell you what to do, you do it, the room lights up.' },
+  { d: '19 to 21', h: 'Other people', p: 'Friends, family, work. One situation a day. You pick your words, then say them out loud before you need them.' },
+  { d: '22 to 24', h: 'Your week', p: 'Day one, sleep and walks. Day two, Beast AI builds your meals. Day three, it builds your training.' },
+  { d: '25 to 26', h: 'Your bad day', p: 'You write your rule for when it goes wrong, and get your first meal back on track ready in the freezer.' },
+  { d: '27 to 30', h: 'Run it', p: 'Four days living the whole thing. On day 30 you get your system on one page.' }
+];
+const NOTES = { 3: ['If sugar is calling you today', "That's normal in the first week. It gets quieter. Eat a proper meal first, then decide."], 8: ['Food might taste flat this week', "It's your taste catching up. Salt gets easier first, usually after a few weeks. Try lemon, garlic or chilli instead of sauce."], 15: ['Have a piece of fruit today', "Eat it slowly. When you've had less sugar for a while, some foods taste sweeter. If you don't notice it yet, that's fine."] };
+
+const KEY = 'bc_path_demo', FRESH = { day: 0, name: '', picks: {}, done: {}, keep: {}, ticks: {}, share: null, rooms: {}, ans: {}, at: 0, v: 'today', food: ['Chicken', 'Rice'] };
+let S = Object.assign({}, FRESH);
+try { S = Object.assign({}, FRESH, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const theme = d => Math.floor((d - 1) / 3), inTheme = d => (d - 1) % 3;
+const kept = () => [0, 1, 2, 3].flatMap(t => S.keep[t] || []);
+const $ = s => document.querySelector(s);
+const TICK = '<span class="bx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+
+const strip = () => '<div class="where"><b>Day ' + S.day + ' of 30</b><span>' + (S.day <= 12 ? 'Theme ' + (theme(S.day) + 1) + ' of 4' : 'Room ' + (S.day - 12) + ' of 6') + '</span></div><div class="days" aria-hidden="true">' +
+  Array.from({ length: 30 }, (_, i) => { const d = i + 1; return '<i class="' + (d < S.day || S.done[d] ? 'on' : d === S.day ? 'now' : '') + ([4, 7, 10, 13, 19, 22, 25, 27].includes(d) ? ' gap' : '') + '"></i>'; }).join('') + '</div>';
+
+function house() {
+  const R = [['bedroom', 20, 92, 150, 84], ['bathroom', 170, 92, 130, 84], ['move', 300, 92, 160, 84], ['kitchen', 20, 176, 170, 96], ['pantry', 190, 176, 116, 96], ['out', 306, 176, 154, 96]];
+  const nowK = S.day >= 13 && S.day <= 18 ? ROOMS[S.day - 13].k : '', all = ROOMS.every(r => S.rooms[r.k]);
+  const lit = ROOMS.filter(r => S.rooms[r.k]).map(r => r.n);
+  return '<svg class="house' + (all ? ' full' : '') + '" viewBox="0 0 480 280" role="img" aria-label="Your home. ' + (lit.length ? 'Reset so far: ' + lit.join(', ') : 'No rooms reset yet') + '"><path class="roof" d="M8 92 L240 10 L472 92"/>' +
+    R.map(([k, x, y, w, h]) => '<g class="' + (S.rooms[k] ? 'lit' : k === nowK ? 'now' : '') + '"><rect class="r" x="' + (x + 3) + '" y="' + (y + 3) + '" width="' + (w - 6) + '" height="' + (h - 6) + '" rx="6"/><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 6) + '" text-anchor="middle">' + ROOMS.find(r => r.k === k).n + '</text></g>').join('') + '</svg>';
+}
+const still = () => { const k = kept(); if (!k.length) return ''; const t = S.ticks[S.day] || [];
+  return '<section class="sec"><h3>' + (k.length === 1 ? 'The one you kept' : 'The ones you kept') + '</h3>' + k.map(x => '<button class="tick" role="checkbox" aria-checked="' + t.includes(x) + '" data-a="tick" data-v="' + esc(x) + '">' + TICK + '<span>' + esc(x) + '</span></button>').join('') + '</section>'; };
+const dinner = () => '<section class="sec"><button class="row" data-a="go" data-v="dinner"><span><h3>What\'s for dinner?</h3><p>Tell Beast AI what\'s in the fridge.</p></span></button></section>';
+const note = () => NOTES[S.day] ? '<div class="note"><p><b>' + NOTES[S.day][0] + '.</b> ' + NOTES[S.day][1] + '</p></div>' : '';
+
+const V = {
+  welcome: () => '<h1 style="margin-top:44px">Thirty days. One thing a day.</h1><p class="lead">I\'ll tell you what to do each day. You do it and tick it off. No lists to build, nothing to plan.</p><p class="lead">Miss a day and you carry on from where you were.</p><div class="stack"><label for="nm"><h3>What do I call you?</h3></label><input type="text" id="nm" maxlength="30" autocomplete="given-name" placeholder="First name"><button class="btn-primary big" data-a="start">Start day 1</button></div>',
+  today() {
+    if (S.day > 18) return V.end();
+    if (S.day > 12) return V.roomHome();
+    const t = THEMES[theme(S.day)], i = inTheme(S.day), pick = S.picks[S.day], done = S.done[S.day], opts = t.days[i];
+    let h = strip() + '<h1 tabindex="-1">' + t.say + '</h1>';
+    if (done && i === 2 && !S.keep[theme(S.day)]) return h + V.keep(t);
+    if (done) h += '<p class="lead">' + (S.name ? esc(S.name) + ', you' : 'You') + ' said you\'d do it, and you did. ' + (i < 2 ? 'Come back tomorrow for the next one.' : theme(S.day) < 3 ? 'Tomorrow the theme changes: "' + THEMES[theme(S.day) + 1].say + '".' : 'Tomorrow we start on your home, with the kitchen.') + '</p><div class="note"><p><b>Done today.</b> ' + esc(pick) + '</p></div>';
+    else if (pick) h += '<div class="promise"><p>Today\'s promise</p><h2>' + esc(pick) + '</h2><button class="btn-primary big" data-a="done">Done it</button><button class="link" data-a="unpick">Pick something else</button></div>' + '<div class="note"><p>' + (t.tip || '<b>Stefan.</b> ' + t.why) + '</p></div>';
+    else h += '<p class="lead">' + (i === 0 ? t.intro : i === 1 ? 'Day two of three on this one. Here\'s today\'s.' : 'Last day on this theme. Tomorrow we change it up.') + '</p><div class="stack"><button class="pick top" data-a="pick" data-v="' + esc(opts[0][0]) + '">' + esc(opts[0][0]) + '<small>' + opts[0][1] + '</small></button><p class="or">That\'s my pick. Doesn\'t fit your day? Take one of these.</p>' + opts.slice(1).map(o => '<button class="pick" data-a="pick" data-v="' + esc(o[0]) + '">' + esc(o[0]) + '</button>').join('') + '<div class="own"><input type="text" id="own" maxlength="70" aria-label="Your own idea" placeholder="Or your own idea"><button class="btn-outline" data-a="own">Use it</button></div></div>';
+    return h + note() + still() + dinner();
+  },
+  keep(t) {
+    const k = theme(S.day), mine = [0, 1, 2].map(i => S.picks[k * 3 + 1 + i]).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i), sel = S.sel || [];
+    return '<p class="lead">Three days, done. You don\'t have to keep all of them. Which one do you want to keep doing?</p><div class="stack">' + mine.map(x => '<button class="pick" data-a="sel" data-v="' + esc(x) + '" aria-pressed="' + sel.includes(x) + '">' + esc(x) + '</button>').join('') + '<button class="btn-primary big" data-a="keep"' + (sel.length ? '' : ' disabled') + '>' + (sel.length > 1 ? 'Keep these ' + sel.length : 'Keep this one') + '</button></div>';
+  },
+  roomHome() {
+    const r = ROOMS[S.day - 13], lit = S.rooms[r.k];
+    let h = strip() + '<h1 tabindex="-1">' + (lit ? r.n + (r.k === 'out' ? ' reset' : ' reset') : r.k === 'out' ? 'Today, your desk and car' : r.k === 'move' ? 'Today, your space to move' : 'Today, the ' + r.n.toLowerCase()) + '</h1>' + house();
+    if (lit) h += '<p class="lead">' + (S.day < 18 ? 'Leave it alone now. Tomorrow we do ' + ({ out: 'your desk and car', move: 'your space to move' }[ROOMS[S.day - 12].k] || 'the ' + ROOMS[S.day - 12].n.toLowerCase()) + '.' : 'Every light is on. Your home does half the work for you now.') + '</p>';
+    else if (S.share === null) h += '<p class="lead">First, one question. It changes what I ask you to do.</p><div class="stack"><button class="pick" data-a="share" data-v="0">I live alone<small>You decide what stays. We clear the lot.</small></button><button class="pick" data-a="share" data-v="1">I share my home<small>Their food gets its own shelf. We clear yours.</small></button></div>';
+    else h += '<p class="lead">' + r.mins + ' minutes. Grab ' + r.bring + '. Put some music on and treat it like a send-off.</p><div class="stack"><button class="btn-primary big" data-a="room">' + (S.at ? 'Carry on' : 'I\'m in the ' + ({ out: 'right spot', move: 'right spot' }[r.k] || r.n.toLowerCase()) + ', go') + '</button></div>';
+    return h + note() + still() + dinner();
+  },
+  room() {
+    const r = ROOMS[S.day - 13], s = r.steps[S.at], n = r.steps.length;
+    let h = '<div class="count"><button class="link" data-a="back">' + (S.at ? 'Back a step' : 'Leave the room') + '</button><span>' + (S.at + 1) + ' of ' + n + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + (S.at / n * 100) + '%"></i></div><div class="job"><h1 tabindex="-1">' + esc(s.h) + '</h1><p class="lead">' + esc(s.d) + '</p>';
+    if (S.shelf) return h + '<div class="say"><p><b style="color:var(--ink)">Then it goes in the box, on their shelf.</b> One shelf, theirs, not at your eye level.</p><p>Say this: "I\'m cutting a few things out for 30 days. Can we keep yours up here, out of my way?"</p></div><div class="stack"><button class="btn-primary big" data-a="step" data-v="On their shelf">It\'s on their shelf</button></div></div>';
+    if (s.t === 'clear') h += '<div class="stack"><button class="btn-primary big" data-a="step" data-v="Done">Done</button>' + (S.share && !s.mine ? '<button class="btn-outline big" data-a="shelf">It belongs to someone else</button>' : '') + '<button class="btn-outline big" data-a="step" data-v="None here">Nothing here to clear</button></div>';
+    else if (s.t === 'ai') h += S.photo ? '<div class="say"><span class="eg">Example answer</span><h3>These go</h3><p>Choc chip biscuits, salt and vinegar chips, hazelnut spread.</p><h3 style="margin-top:14px">These stay</h3><p>Rolled oats, basmati rice, tinned tuna, chickpeas.</p><h3 style="margin-top:14px">Move it to the back</h3><p>Peanut butter. It\'s good food, just easy to overdo.</p></div><div class="stack"><button class="btn-primary big" data-a="step" data-v="Photo checked">Right, let\'s clear it</button></div>' : '<div class="stack"><button class="btn-primary big" data-a="photo">See an example</button><button class="btn-outline big" data-a="step" data-v="Skipped">I\'ll do it myself</button></div><p class="or" style="margin-top:14px">The camera isn\'t switched on in this preview.</p>';
+    else h += '<div class="stack">' + s.o.map(o => '<button class="pick" data-a="step" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+    return h + '</div>';
+  },
+  dinner() {
+    const F = ['Chicken', 'Eggs', 'Mince', 'Tuna', 'Rice', 'Potatoes', 'Broccoli', 'Spinach'];
+    return '<h1 style="margin-top:26px" tabindex="-1">What\'s for dinner?</h1><p class="lead">Tap what you\'ve got.</p><div class="food">' + F.map(f => '<button data-a="food" data-v="' + f + '" aria-pressed="' + S.food.includes(f) + '">' + f + '</button>').join('') + '</div><div class="stack"><button class="btn-primary big" data-a="cook">Give me a dinner</button></div>' + (S.meal ? '<div class="say"><span class="eg">Example answer</span><h2>Garlic chicken and rice</h2><div class="nums"><div><b>520</b><span>calories</span></div><div><b>48 g</b><span>protein</span></div></div><ol><li>Fry the chicken with garlic and pepper, 6 minutes a side.</li><li>Cook the rice while it rests.</li><li>Slice, serve, done in 20 minutes.</li></ol></div>' : '') + '<p style="margin-top:22px"><button class="link" data-a="go" data-v="today">Back to today</button></p>';
+  },
+  path() {
+    const on = S.day <= 12 ? 0 : S.day <= 18 ? 1 : 2;
+    return '<h1 style="margin-top:26px" tabindex="-1">The 30 days</h1><div style="margin-top:22px">' + CH.map((c, i) => '<section class="ch' + (i === on ? ' on' : '') + '"><span class="d">Days ' + c.d + (i === on && S.day <= 18 ? ', you are here' : '') + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p>' + (i === 0 ? '<ol>' + THEMES.map(t => '<li>' + t.say + '</li>').join('') + '</ol>' : i === 1 ? house() : '') + '</section>').join('') + '</div><button class="btn-primary big" data-a="go" data-v="today">Back to today</button>';
+  },
+  end: () => '<h1 style="margin-top:34px" tabindex="-1">That\'s as far as this preview goes</h1>' + house() + '<p class="lead">Days 1 to 18 are ready to try. This is what the last 12 days do.</p><div style="margin-top:22px">' + CH.slice(2).map(c => '<section class="ch"><span class="d">Days ' + c.d + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p></section>').join('') + '</div>'
+};
+function draw(moved) {
+  save();
+  const v = S.day === 0 ? 'welcome' : S.v;
+  $('#top').innerHTML = '<span class="brand">The Discipline Path</span>' + (v === 'today' && S.day <= 18 ? '<button class="link" data-a="go" data-v="path">See all 30 days</button>' : '');
+  $('#app').innerHTML = V[v]();
+  $('#t-next').hidden = S.day > 18;
+  if (moved) { window.scrollTo(0, 0); const h = $('#app h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+}
+const A = {
+  start() { S.name = $('#nm').value.trim(); S.day = 1; S.v = 'today'; },
+  pick(v) { S.picks[S.day] = v; }, own() { const v = $('#own').value.trim(); if (!v) { $('#own').focus(); return false; } S.picks[S.day] = v; },
+  unpick() { delete S.picks[S.day]; }, done() { S.done[S.day] = 1; S.sel = []; },
+  sel(v) { const s = S.sel || []; S.sel = s.includes(v) ? s.filter(x => x !== v) : s.concat(v); return 'stay'; },
+  keep() { S.keep[theme(S.day)] = S.sel; },
+  tick(v) { const t = S.ticks[S.day] || []; S.ticks[S.day] = t.includes(v) ? t.filter(x => x !== v) : t.concat(v); return 'stay'; },
+  go(v) { S.v = v; S.meal = 0; }, share(v) { S.share = +v; }, room() { S.v = 'room'; }, shelf() { S.shelf = 1; }, photo() { S.photo = 1; },
+  back() { if (S.shelf) S.shelf = 0; else if (S.at) S.at--; else S.v = 'today'; },
+  step(v) { const r = ROOMS[S.day - 13]; (S.ans[r.k] = S.ans[r.k] || {})[S.at] = v; S.shelf = 0; if (++S.at >= r.steps.length) { S.rooms[r.k] = 1; S.done[S.day] = 1; S.at = 0; S.v = 'today'; } },
+  food(v) { S.food = S.food.includes(v) ? S.food.filter(x => x !== v) : S.food.concat(v); S.meal = 0; return 'stay'; }, cook() { S.meal = 1; return 'stay'; }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v, r = A[a](v); if (r === false) return;
+  draw(r !== 'stay');
+  if (r === 'stay') { const n = [...document.querySelectorAll('[data-a="' + a + '"]')].find(x => x.dataset.v === v); if (n) n.focus({ preventScroll: true }); }
+});
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nm: '[data-a=start]', own: '[data-a=own]' }[e.target.id]; if (b) $(b).click(); });
+$('#t-reset').onclick = () => { S = JSON.parse(JSON.stringify(FRESH)); draw(true); };
+$('#t-next').onclick = () => {   // skipping counts the day as done, so the later days look like they would for a real person
+  if (S.day === 0) { S.day = 1; return draw(true); }
+  if (S.day <= 12) { const t = theme(S.day); S.picks[S.day] = S.picks[S.day] || THEMES[t].days[inTheme(S.day)][0][0]; if (inTheme(S.day) === 2 && !S.keep[t]) S.keep[t] = [S.picks[S.day - 2] || S.picks[S.day]]; }
+  else if (S.day <= 18) { S.rooms[ROOMS[S.day - 13].k] = 1; if (S.share === null) S.share = 0; }
+  S.done[S.day] = 1; S.day++; S.at = 0; S.shelf = 0; S.sel = []; S.v = 'today'; draw(true);
+};
+draw();
+</script>
+</body>
+</html>
