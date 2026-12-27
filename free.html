@@ -112,7 +112,7 @@ function waitHtml() {
       ${leaving ? '' : "<p class=\"small\">First to claim it gets it. I'll only email you about this.</p>"}</form></div>`;
 }
 function fullHtml() {
-  const wait = '<div><p style="margin-bottom:8px">Don\'t want to wait? Basic Beast is $60 AUD for every 12 weeks. That\'s only $5 a week.</p><a href="/basic-beast#start" style="min-height:44px;display:inline-flex;align-items:center;font-weight:700">See what\'s in Basic Beast</a></div>';
+  const wait = '<div><p style="margin-bottom:8px">Don\'t want to wait? Basic Beast is $60 AUD for every 12 weeks. That\'s only $5 a week.</p><a href="/basic-beast#buy" style="min-height:44px;display:inline-flex;align-items:center;font-weight:700">See what\'s in Basic Beast</a></div>';
   return `<h1>All ${places.limit}<br>are gone</h1>${dots()}<p class="lead">Come back another time, or put your email down and I'll let you know as soon as a spot's available.</p>${waitHtml()}${wait}`;
 }
 function closedHtml() {

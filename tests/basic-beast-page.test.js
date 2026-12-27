@@ -20,9 +20,9 @@ test('basic beast page: the five sections, accountable first, no half price offe
   assert.match(src, /very small taster of what's coming in the Beast Coach app\.<\/p><a href="\/">/);
   assert.doesNotMatch(src, /\$30|half price/i, 'the half price offer is only for people already on a free month');
   assert.doesNotMatch(src, /[\u2013\u2014]/);
-  assert.match(src, /\$60 AUD, billed every 12 weeks/);
+  assert.match(src, /\$60 AUD now, then every 12 weeks until you cancel/);
   assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /beastcoach\.fit\/basic-beast</);
-  assert.match(fs.readFileSync(path.join(ROOT, 'free.html'), 'utf8'), /href="\/basic-beast#start"/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'free.html'), 'utf8'), /href="\/basic-beast#buy"/);
 });
 
 test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
@@ -54,11 +54,16 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
       assert.equal(await page.locator('.what [data-cta]').textContent(), 'Claim my free month');
       assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '/free');
-      assert.ok(await page.locator('.press').isVisible(), 'Press me shows until they do');
+      assert.ok(await page.locator('.drive .press').isVisible(), 'Press me shows until they do');
       if (shots) { await page.locator('.eats').scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(shots, 'bb-top.png') }); }
       assert.match(await page.locator('.hero [data-spots]').textContent(), /68 of 100 free spots left/);
       for (const b of await page.locator('.eat').all()) await b.click();
-      assert.ok(!(await page.locator('.press').isVisible()));
+      assert.ok(!(await page.locator('.drive .press').isVisible()));
+      for (const [box, hit] of [['#tryForm', '#tryEg'], ['#planDemo', '[data-swap="0"]'], ['#trainDemo', '[data-ex="0"]'], ['#defDemo', '.tog [data-w]']]) {
+        await page.locator(box).scrollIntoViewIfNeeded(); assert.ok(await page.locator(box + ' .press').isVisible(), box + ' says press me');
+        if (shots) await page.locator(box).screenshot({ path: path.join(shots, 'tag-' + box.slice(1) + '.png') });
+        await page.click(hit); assert.equal(await page.locator(box + ' .press:visible').count(), 0, box + ' stops once pressed');
+      }
       assert.equal(await page.locator('#dEat').textContent(), '1,801'); assert.equal(await page.locator('#dLeft').textContent(), '323 kcal left');
       assert.equal(await page.locator('#d1').textContent(), '142g');
       await page.locator('.eat').first().click(); assert.equal(await page.locator('#dEat').textContent(), '1,389');
@@ -97,6 +102,7 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       if (shots) await page.locator('#trainDemo').screenshot({ path: path.join(shots, 'bb-train.png') });
       await page.click('[data-where="gym"]'); assert.match(await page.locator('#trainOut').textContent(), /Lat pulldown/);
       await page.click('[data-done]'); assert.match(await page.locator('[data-done]').textContent(), /240 kcal burnt/);
+      assert.equal(await page.locator('#eGap').textContent(), '990'); await page.locator('.tog [data-k="610"]').click();
       // 1717.5 x 1.15 = 1975 a day. At 3pm: 1234 body + 274 steps - 1130 food = 378.
       assert.equal(await page.locator('#eGap').textContent(), '380'); assert.match(await page.locator('#eSay').textContent(), /under.*3pm/);
       await page.locator('.tog [data-w]').click(); assert.equal(await page.locator('#eGap').textContent(), '620');
@@ -104,28 +110,36 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       await page.locator('#sTime').fill('24'); assert.match(await page.locator('#eSay').textContent(), /midnight/);
       await flat(page, 390); assert.deepEqual(page.errors, []);
     });
-    await t.test('all taken: leads with starting now, waiting list still there', async () => {
+    await t.test('the end: free first, no card stands out, paying is folded away', async () => {
+      const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
+      const say = await page.locator('#start').innerText();
+      assert.match(say, /no card needed/i); assert.match(say, /68 of 100 free spots left/);
+      assert.equal(await page.locator('#bName').isVisible(), false);
+      assert.match(await page.locator('#buy summary').textContent(), /Spots all full\? Get 12 weeks for \$60 AUD \(just \$5 a week\)/);
+      if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-end.png') });
+      assert.match(await (await open({ open: true, limit: 10, taken: 3, left: 7 })).locator('#freeWay [data-spots]').textContent(), /^7 free spots left right now$/);
+    });
+    await t.test('all taken: waiting list first, buying still folded', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
-      assert.equal(await page.locator('.what [data-cta]').textContent(), 'Start today');
-      assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
-      assert.equal(await page.locator('.ways .way').first().getAttribute('id'), 'payWay');
-      if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-full.png') });
+      assert.equal(await page.locator('.what [data-cta]').textContent(), 'Join the waiting list'); assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
+      assert.equal(await page.locator('#bName').isVisible(), false);
+      const direct = await open({ open: true, limit: 100, taken: 100, left: 0 }, 390, '#buy'); assert.ok(await direct.locator('#bName').isVisible(), 'the link from the full page opens it');
     });
     await t.test('closed, or the count cannot load: still makes sense', async () => {
       assert.match(await (await open({ open: false, limit: 10, taken: 0, left: 10 })).locator('.hero [data-spots]').textContent(), /closed right now/);
-      const page = await open(null); assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '#start'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
+      const page = await open(null); assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '/free'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
     });
     await t.test('buying: checks every box, then goes to payment', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
-      await page.click('#buyOpen'); await page.click('#bGo'); assert.equal(await page.locator('#bErr').textContent(), 'Enter your name.');
+      await page.click('#buy summary'); await page.click('#bGo'); assert.equal(await page.locator('#bErr').textContent(), 'Enter your name.');
       await page.fill('#bName', 'Alex Smith'); await page.fill('#bEmail', 'alex@example.com');
       await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /agree to the terms/);
       await page.check('#bTerms'); await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /health information/);
       await page.check('#bHealth'); assert.equal(page.bought.length, 0);
-      await flat(page, 390); if (shots) await page.locator('#payWay').screenshot({ path: path.join(shots, 'bb-buy.png') });
+      await flat(page, 390); if (shots) await page.locator('#buy').screenshot({ path: path.join(shots, 'bb-buy.png') });
       await page.click('#bGo'); await page.waitForURL('**/coaching-terms');
       assert.deepEqual(page.bought, [{ plan: 'basic', from: 'basic-beast', name: 'Alex Smith', email: 'alex@example.com', agreeTerms: true, agreeHealth: true, news: false }]);
-      const back = await open({ open: true, limit: 100, taken: 100, left: 0 }, 390, '?checkout=cancelled#start');
+      const back = await open({ open: true, limit: 100, taken: 100, left: 0 }, 390, '?checkout=cancelled#buy');
       assert.match(await back.locator('#bErr').textContent(), /Nothing has been charged/);
     });
     await t.test('a missing recording falls back to the picture; small phones and desktop fit', async () => {
