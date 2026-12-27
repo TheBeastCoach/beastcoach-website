@@ -22,7 +22,6 @@
 <style>
 /* Basic Beast sales page. Tokens and the header and footer come from /brand.css. Icons and nutrition colours: docs/BRAND.md. */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
 h1,h2,h3{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;color:var(--ink);margin:0;text-wrap:balance}
 h1{font-weight:900;font-size:clamp(68px,11vw,136px);line-height:.84}
 h2{font-size:clamp(42px,5.6vw,68px)}
@@ -87,6 +86,7 @@ section.alt{background:var(--ground-alt)}
 .tryit label{display:block;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-transform:uppercase;color:var(--ink)}
 .tryit .mini{margin:10px 0 14px}
 .tryit textarea{display:block;width:100%;padding:14px 16px;border:1.5px solid var(--line-strong);border-radius:16px;background:var(--surface-raised);color:var(--ink);font:400 17px/1.5 var(--body);resize:vertical}
+.tryit:focus-within .press{animation:none}
 .tryit .btn{width:100%}
 .eg{display:block;min-height:44px;padding:8px 0;margin-bottom:6px;border:0;background:none;color:var(--lime);font:700 16px var(--body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .tryit .err{margin:12px 0 0}
@@ -231,7 +231,7 @@ section.alt{background:var(--ground-alt)}
   .me img{width:150px;height:150px}
   .cta .btn{flex:1 1 100%}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ring .arc,.ring .dotw,.bar i{transition:none}.press,.drive.new .eat:nth-of-type(1){animation:none}}
+@media(prefers-reduced-motion:reduce){.ring .arc,.ring .dotw,.bar i{transition:none}.press,.drive.new .eat:nth-of-type(1){animation:none}}
 </style>
 <script type="application/ld+json" id="seo-jsonld">
 {
@@ -568,6 +568,10 @@ section.alt{background:var(--ground-alt)}
   togs.forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); deficit(); }); });
   deficit();
 
+  /* Smooth scrolling only when a menu link is pressed. Set on the whole page, it fights the phone's own scroll when the keyboard opens. */
+  document.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function (e) {
+    e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); history.replaceState(null, '', a.hash);
+  }); });
   /* The menu lights up the screen you are reading about. */
   var links = [].slice.call(document.querySelectorAll('.menu a'));
   if ('IntersectionObserver' in window) {

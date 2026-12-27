@@ -119,6 +119,18 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-end.png') });
       assert.match(await (await open({ open: true, limit: 10, taken: 3, left: 7 })).locator('#freeWay [data-spots]').textContent(), /^7 free spots left right now$/);
     });
+    await t.test('typing a meal: nothing on the page moves when the box is tapped or typed in', async () => {
+      const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
+      assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto', 'smooth scrolling fights the phone keyboard');
+      await page.locator('#tryText').scrollIntoViewIfNeeded();
+      const spot = () => page.evaluate(() => [window.scrollY, document.getElementById('tryText').getBoundingClientRect().top, document.documentElement.scrollHeight]);
+      const before = await spot(); await page.click('#tryText'); assert.deepEqual(await spot(), before);
+      await page.setViewportSize({ width: 390, height: 500 }); await page.waitForTimeout(200); const small = await spot();
+      await page.keyboard.type('two eggs on toast'); await page.waitForTimeout(200); assert.deepEqual(await spot(), small);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.menu a').nth(3).click(); await page.waitForTimeout(300);
+      const top = await page.evaluate(() => document.getElementById('tab-deficit').getBoundingClientRect().top); assert.ok(Math.abs(top - 136) < 3, 'menu links still land, at ' + top);
+    });
     await t.test('all taken: waiting list first, buying still folded', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
       assert.equal(await page.locator('.what [data-cta]').textContent(), 'Join the waiting list'); assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
