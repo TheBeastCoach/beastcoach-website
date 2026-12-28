@@ -139,8 +139,3 @@ test('dashboard: a signed-in visitor who came from /my-coach is sent straight ba
   assert.ok(page.url().endsWith('/my-coach'));
   await ctx.close();
 });
-
-  await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
-  assert.equal(await page.evaluate(() => { const t = document.getElementById('appBetaTile'); return !!t && t.getAttribute('href') === '/#early-access' && !/\d/.test(t.textContent); }), true, 'the App Beta tile is on the page, links to the sign-up and shows no number');
-  await ctx.close();
-});
