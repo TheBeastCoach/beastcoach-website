@@ -141,6 +141,8 @@ main{padding-bottom:96px!important}
 .fold2 svg{width:22px;height:22px;flex:none;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.fold2[aria-expanded=true] svg{transform:rotate(180deg)}
 .recap p{margin-top:12px}.recap b{color:var(--ink)}
 @media print{#fab,#visit{display:none!important}}
+.ownl{display:block;margin-top:14px;font-size:17px;font-weight:600;color:var(--ink)}.stack .ownl{margin-top:4px;margin-bottom:-4px}
+.plain1{margin-top:16px;padding:14px 16px;background:var(--surface);border-radius:14px;font-size:17px}.plain1 b{color:var(--ink)}.addbox input{width:100%;margin-top:8px;flex:none}.addbox p{margin-top:6px}.why b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -345,9 +347,9 @@ const CH = [
   { a: 45, z: 54, h: 'Social playbook', p: 'Friends, family and work. You decide what to say before you need to say it.',
     why: ["You've changed, and so has your home. The people around you haven't had the same 44 days.", "They'll still offer you a drink, a second helping or a doughnut, because that's what they've always done. Most of them mean well.", "It's hard to think of the right words while someone is holding out a plate. So we work them out now."],
     how: ['We go through six situations that catch most people. Skip any that aren\'t you.', "You choose what you'll say, then practise saying it.", 'Then I ask you how it went.'] },
-  { a: 55, z: 64, h: 'Taste reset', p: 'Small food experiments, so simple food starts to taste good again.',
-    why: ["Food I used to love started to taste too sweet, and simple food started to taste better. It didn't happen overnight.", "What you like is mostly what you're used to. That means it can change.", "Everybody's different, so think of these ten days as experiments. You're finding out what works for you."],
-    how: ['You get five small experiments, two days each.', 'On the first day you try something. On the second we look at what you noticed.', 'Nothing gets banned.'] },
+  { a: 55, z: 64, h: 'Taste reset', p: 'You learn to taste food again, instead of the salt and sauce on top of it.',
+    why: ["Healthy food has a name for being boring. It doesn't have to be.", "It isn't the food. If you eat salty, sweet and saucy food every day, that's what normal tastes like, and everything else tastes flat.", "You can change that. I did, and this section is how I did it. It isn't always fun, but it's only one meal a day."],
+    how: ['You choose one plain meal and eat it once a day for five days.', 'Then you change one thing in it and see what you notice.', "It doesn't happen overnight, and it's different for everyone. These ten days are the start of it."] },
   { a: 65, z: 76, h: 'Your week', p: 'We turn your day plan into a full week, then add your meals and your training.',
     why: ["Up to now you've been changing things one at a time. This is where they become a normal week.", "When dinner's already decided, you don't have to be strong at six o'clock. That's what changed my week.", "We add training last on purpose. It's much easier to keep when your sleep and your food are already sorted."],
     how: ['First we plan your week, and you live it for a couple of days.', 'Then we build your meals to fit it.', 'Then we build your training.'] },
@@ -360,7 +362,7 @@ const CH = [
 ];
 // What each day holds after the first month. No empty days: every one has something to do and a reason for it.
 const JOB = { 45: ['talk', 'friend'], 46: ['ask', 'said', 'friend'], 47: ['talk', 'best'], 48: ['ask', 'said', 'best'], 49: ['talk', 'family'], 50: ['ask', 'said', 'family'], 51: ['talk', 'partner'], 52: ['ask', 'said', 'partner'], 53: ['talk', 'doughnuts'], 54: ['talk', 'conference'],
-  55: ['flow', 'fruit'], 56: ['ask', 'fruit2'], 57: ['flow', 'sauce'], 58: ['ask', 'sauce2'], 59: ['flow', 'drink'], 60: ['ask', 'drink2'], 61: ['flow', 'takeaway'], 62: ['ask', 'takeaway2'], 63: ['flow', 'cooking'], 64: ['ask', 'cooking2'],
+  55: ['ask', 'taste1'], 56: ['ask', 'taste2'], 57: ['ask', 'taste3'], 58: ['ask', 'taste4'], 59: ['ask', 'taste5'], 60: ['ask', 'taste6'], 61: ['ask', 'taste7'], 62: ['ask', 'taste8'], 63: ['ask', 'taste10'], 64: ['ask', 'taste9'],
   43: ['ask', 'door'], 44: ['ask', 'homeend'], 65: ['flow', 'week'], 68: ['flow', 'meals'], 71: ['flow', 'training'], 77: ['ask', 'sets'], 78: ['flow', 'rule'], 79: ['flow', 'comeback'], 80: ['ask', 'morning'], 81: ['ask', 'rehearse'], 82: ['ask', 'keepit'], 90: ['system'] };
 const job = d => JOB[d] || (d <= 30 ? ['promise'] : d <= 42 ? ['room', Math.floor((d - 31) / 2), (d - 31) % 2] : ['run']);
 const chOf = d => CH.findIndex(c => d >= c.a && d <= c.z);
@@ -384,31 +386,66 @@ const ASKS = {
       ['Yes, and it was awkward', "Awkward is normal", "They're getting used to the new you as well. You don't need them to understand it today. You needed to say it, and you did."],
       ["Not yet", 'Send it as a message', "You don't have to say it face to face. Type it out, send it, put the phone down. It's done in a minute, and the hard part is over.", DID, () => 'Tell ' + ({ friend: 'your friend', best: 'your best friend', family: 'your family', partner: 'your partner' }[job(S.day)[2]])],
       ["I don't think I need to", "That's your call", "Some people will never push you. Keep the words ready in case it changes."])]],
-  fruit2: ['What did you notice?', "Yesterday you had some fruit and paid attention to it. Today, have it again.", [
-    q(() => 'How did the ' + lc(S.a.fruit || 'fruit') + ' taste?', "There's no right answer here.",
-      ['Sweeter than I expected', "It was always that sweet", "It's just hard to taste next to chocolate. The less added sugar you have, the more you'll notice it."],
-      ['Pretty ordinary', "That's normal this early", "If you're used to very sweet things, fruit can taste a bit flat. Have it again tomorrow. It can take a few weeks, and it's different for everyone."],
-      ['I forgot', 'Put it where you can see it', "On the bench, not in the drawer. Have one now while you're thinking about it."])]],
-  sauce2: ['One meal without it', "Yesterday you picked a new flavour. Today we see how it's going.", [
-    q(() => 'How was it without the ' + lc((S.a.sauce || 'sauce')) + '?', 'Be honest.',
-      ["I didn't mind it", 'You just found out it was a habit', "You weren't tasting it any more. You were just used to it. Now you can have it because you want it, and not because it's there."],
-      ['I missed it', 'Then have half', "Put it on the side and dip, instead of pouring it over. You get the taste with a lot less of it."],
-      ["I haven't tried yet", 'Try it on eggs', "Eggs, or potatoes, or chicken. Those three take on flavour easily, so it's a fair test."])]],
-  drink2: ['Half the sweet drink', "Yesterday you turned it down by half. This is how that starts to stick.", [
-    q('How did it go?', 'With half.',
-      ["Fine, I didn't really notice", 'Stay on half for the week', "Then halve it again if you want to. Slow changes are the ones that are still there next year."],
-      ['I really missed it', "Work out what you're missing", "If it's the bubbles, try soda water with lime. If it's the lift, have a coffee or a walk. If it's the break, take the break."],
-      ["I don't have one", "Then you're ahead", "Use today for something else: have a big glass of water before each meal."])]],
-  takeaway2: ['Your takeaway at home', "Making it yourself once is all it takes to find out if it works for you.", [
-    q(() => 'Did you make the ' + lc(S.a.fav || 'meal') + '?', "It's okay if you haven't yet.",
-      ['Yes, and I liked it', 'Put it on repeat', "Make it on the same night you'd usually order. You're keeping the treat and changing how you get it."],
-      ["Yes, but it wasn't the same", "It won't be exactly the same", "Work out what was missing. Usually it's salt, crunch or sauce. Add a little of that next time. It's still a long way from the bag at the door."],
-      ['Not yet', 'Choose the night now', "Pick the night you'd normally order in, and buy the ingredients before then. If they're already in the fridge, you'll use them.", DID, 'Buy the ingredients for your takeaway at home'])]],
-  cooking2: ['Try the old favourite', "This one's optional. Have a small bit of something you used to have all the time.", [
-    q('What was it like?', "You're only finding out if anything has changed.",
-      ['Too sweet, salty or rich', 'Your taste has moved', "The food is the same as it was. You're the one who changed. A few weeks ago you'd have finished it without thinking."],
-      ['Still great', 'Good, enjoy it', "You're allowed to love it. You had some, you noticed it, and you got on with your day. That's what being in charge of it looks like."],
-      ["I didn't want to try it", "That says something too", "There was a time you wouldn't have thought twice. You don't need to test yourself to prove anything."])]],
+  taste1: ['How I changed my taste buds', "Today I'll show you the plan, and you choose the meal we'll use. You start eating it tomorrow.", [
+    story("You're not tasting the food. You're tasting what's on it.", ["Salt, sauce and sugar are loud. When everything you eat has them, plain food tastes like nothing.", "So I turned it all off. I ate really plain food, with hardly any salt and no sauce. It was hard, and some days it felt like a punishment. But I was hungry, so I kept going.", "After a while I started to taste the food itself, and not what was on it."], "What's the plan?"),
+    story('The plan has four parts', ["<b>1. Come to the table hungry.</b> When you're properly hungry, simple food tastes good. A walk or some training before you eat helps a lot.", "<b>2. Keep it plain.</b> Grilled, boiled or steamed. No sauce, and as little added salt as you can.", "<b>3. Eat the same meal every day.</b> It gives your mouth something to compare with. Just one meal a day. The rest of your meals stay normal.", "<b>4. Then change one thing.</b> After five days you swap in a different food, and that's when you notice how much you can taste."], 'Okay, choose my meal'),
+    { t: 'q', k: 'plain', h: 'What will your plain meal be?', d: "Something simple that you can make five days in a row. It doesn't have to be exciting. That's the point.",
+      own: { ph: 'your own plain meal', r: ["That'll work", "As long as it's simple and you leave the sauce off, it does the job. Try for some protein and something filling, like rice or potato, so it's a proper meal.", 'Okay, next'] },
+      o: [['Chicken and rice', "That's the one I'd start with", "It's cheap, it's easy, and there's nothing in it to hide behind. Grill or boil the chicken, steam the rice, and leave it there."],
+        ['Eggs and potatoes', 'Simple and filling', "Boil both. It takes twenty minutes and you probably have them already. Potatoes taste of a lot more than people think."],
+        ['Fish and vegetables', 'Good choice', "Go for a mild white fish and steam the vegetables. Keep salmon for later, because it makes a great swap after the five days."],
+        ['Tofu and rice', 'Good choice', "Press the tofu, cook it in a dry pan and leave the soy sauce out. It feels strange for a day or two, and then you start noticing it."]] },
+    { t: 'q', k: 'plainAt', h: 'When will you have it?', d: 'Same time every day makes it easier.',
+      o: [['At lunch', 'Lunch it is', "Cook a few at once, so it's in the fridge waiting for you. Try not to snack in the couple of hours before, so you're hungry when you sit down."],
+        ['At dinner', 'Dinner it is', "Go for a walk before you eat. If you cook for other people, make theirs the normal way and take yours out before the sauce goes in."],
+        ['At breakfast', 'Breakfast it is', "You're already hungry when you wake up, so half the work is done. Get it ready the night before."]] },
+    story("One thing before you start", ["Hungry means ready for a meal. It doesn't mean starving yourself. Don't skip meals for this, and have a proper sized plate.", "If a doctor has told you what to eat or how much salt to have, stick with what they said."], "I'll start tomorrow")]],
+  taste2: () => ['Your first plain meal', '', [q('How was it?', "Your honest first thought.",
+      ['Boring', "It's supposed to be", "Right now your mouth is waiting for the salt and the sauce. Nothing's wrong with the food. Give it a few days."],
+      ['Hard to finish', 'Get hungrier first', "You probably weren't hungry enough. Tomorrow, go for a walk before you eat and leave out the snack beforehand. It's a different meal when you're ready for it."],
+      ['Better than I expected', 'You were hungry', "That's how powerful it is. Remember this the next time plain food looks boring. It's rarely the food."])], ["No sauce, and as little added salt as you can. Eat it at the table and pay attention to it.", "It might be a bit of a letdown today. That's fine, and it's how mine started too."], "I've had it"],
+  taste3: () => ['Get hungry first', '', [q('How hungry were you when you sat down?', "",
+      ['Really hungry', 'And how did it taste?', "Same meal as yesterday, but I'd bet it was better. The food didn't change. You did. That's why a walk before dinner is worth more than any sauce."],
+      ['A little bit', 'Look at what you had before it', "A snack, a milky coffee or a juice an hour before takes the edge off. Move it, and see what tomorrow's like."],
+      ['Not hungry at all', 'Have it later tomorrow', "Push it back an hour, or get a longer walk in first. You don't need to force food down. You need to be ready for it."])], ["Same meal as yesterday. This time, go for a 20 minute walk or do some training before you eat.", "Training and walking make you hungry, and when you're hungry, almost anything tastes good."], "I've had it"],
+  taste4: () => ['Slow down and look for the taste', '', [q('What could you taste?', "Even something small counts.",
+      ['It got a bit sweet', "That was always there", "Rice, potato and bread turn sweet when you chew them for long enough. You've eaten them your whole life and probably never noticed, because there was something on top."],
+      ['I could taste the food itself', "That's what we're looking for", "Chicken tastes like chicken. It sounds silly, but a week ago you'd have been tasting the sauce."],
+      ['Not much', "It's still early", "It took me a while too. Everybody's different, and nobody can tell you what day it'll happen. Keep going, and keep it plain."])], ["Same meal. Today, chew the first few mouthfuls for much longer than you normally would, before you swallow.", "You're looking for whatever's underneath: something sweet, something nutty, anything at all."], "I've had it"],
+  taste5: () => ['This is the hard bit', '', [q('What do you miss the most?', "By day four you'll know.",
+      ['Salt', 'Your mouth is still adjusting', "You got used to a certain amount, and now it's missing. When people cut back on salt, their taste usually catches up after a few weeks. It feels like the food got better, but it's you."],
+      ['Sauce', "That's what you were really eating", "Now you know how much of the meal was the sauce. You can have it back one day, and you'll need a lot less of it."],
+      ['Something sweet', "Have some fruit after", "After a few plain days it'll taste sweeter than you remember. That's a quick way to see that something's changing."],
+      ['Just something different', "Two more days", "Being bored of it is part of the plan. The more you know this meal, the more you'll notice when we change it."])], ["Same meal again. You're probably sick of it by now. This part was hard for me as well.", "Remember why you're doing it. You're not on a diet. You're teaching your mouth to notice food again."], "I've had it"],
+  taste6: () => ['Last day of the same meal', '', [
+    q('Is it different to the first day?', "Think back to that first plate.",
+      ['Yes, I can taste more', "It's working", "You've changed something most people think they're stuck with. Tomorrow you'll really notice it."],
+      ["A bit, or I'm not sure", "Tomorrow will tell you", "It's hard to notice a slow change while you're in it. That's why we swap the food tomorrow."],
+      ["No, it's still plain", "That's okay too", "It took me a while too. Tomorrow's swap still works, and you can keep the plain meal going after that if you want to."]),
+    { t: 'q', k: 'swapFood', h: 'What will you swap in tomorrow?', d: "Keep the meal the same and change one food. Choose something with a flavour of its own.",
+      own: { ph: 'your own swap', r: ['Good, cook it plain', "Same rules as before. No sauce, and as little added salt as you can. You want to taste that one food and nothing else.", 'Okay'] },
+      o: [['Salmon', "That's what I did", "After days of the same plain meal, I noticed the salmon straight away. Grill it or bake it with nothing on it."],
+        ['Steak or lamb', "You'll notice this one", "Cook it in a dry pan and let it rest. No sauce and no gravy. It has more than enough taste by itself."],
+        ['Prawns', 'Sweeter than you think', "Steam or grill them plain. Most people only know them with garlic butter or cocktail sauce."],
+        ['Sweet potato or pumpkin', 'Great if you don\'t eat meat', "Roast it with nothing on it. After a week of plain food, it can taste almost like dessert."]] }], ["One more time, exactly the same as before. Tomorrow we change one thing."], "I've had it"],
+  taste7: () => ['Swap day', '', [q(() => 'What did you notice about the ' + lc(S.a.swapFood || 'new food') + '?', "Compared to how you remember it.",
+      ['It had so much flavour', "That's your taste buds, not the food", "It's the same food you've always been able to buy. You just turned everything else down for long enough to hear it."],
+      ['A bit more than usual', "That's the start of it", "It keeps building. The longer you keep most of your food simple, the more you get out of the rest."],
+      ['Pretty much the same', "Then give it longer", "It doesn't happen overnight, and it's different for everyone. Keep one plain meal a day going and try this swap again in two weeks."])], () => ['Make your plain meal, but swap in the ' + lc(S.a.swapFood || 'new food you chose') + '. Keep everything else exactly the same.', "Come hungry, sit down, and pay attention to the very first mouthful. That's the one that tells you."], "I've had it"],
+  taste8: () => ['Try something you used to love', '', [q('What was it like?', "You're finding out if anything has changed.",
+      ['Too salty, too sweet or too rich', 'Your taste has moved', "The food is the same as it was. You're the one who changed. A couple of weeks ago you'd have finished it without thinking."],
+      ['Still great', 'Good, enjoy it', "You're allowed to love it. You had some, you noticed it, and you got on with your day."],
+      ["I didn't want to try it", "That says something too", "There was a time you wouldn't have thought twice. You don't have to test yourself to prove anything."])], ["Have a small bit of something you used to eat all the time. Chips, a sauce, a chocolate, whatever it was for you.", "If you'd rather not, that's fine. Skip it and tell me."], "I'm ready to answer"],
+  taste9: ['Keep it going', "Nine days is a start. Your taste keeps changing for as long as you keep most of your food simple.", [
+    { t: 'q', k: 'keepPlain', h: 'What do you want to do from here?', d: "There's no wrong answer. Choose what you'll really stick to.",
+      o: [['Keep one plain meal a day', "That's how it lasts", "I'll put it in your day plan. By day 90 you'll have done it for more than a month, and that's when you'll really taste the difference."],
+        ['Add a little flavour back', 'Start with the small stuff', "Lemon, pepper, garlic, herbs. Add one at a time, so you can taste what each one does. Leave the bottled sauces until last."],
+        ["I'm glad that's over", 'Fair enough', "Keep one thing from it: come to dinner hungry. A walk before you eat does more for a meal than anything in a bottle."]] }]],
+  taste10: () => ['Look at what you usually put on', '', [q('What would you miss if it was gone?', 'Pick the one you reach for most.',
+      ['A sauce or dressing', 'Put it on the side', "Dip into it instead of pouring it over. You get the taste and use far less of it, and you can still taste what's underneath."],
+      ['Salt', 'Taste first, then decide', "Always have one mouthful before you pick up the salt. Most of us add it before we know if it needs any."],
+      ['Sugar or something sweet', 'Take a little out each week', "Two sugars to one and a half. Then one. Go slowly and you'll hardly notice, and one day the old way will taste like syrup."],
+      ["Nothing really", "Then you're most of the way there", "Keep your food simple and spend your money on better ingredients instead of more bottles."])], ["Open the fridge door and have a look at the bottles and jars in there. Then look at the ones in the pantry.", "You don't have to get rid of any of them. Just think about which ones you use without tasting the food first."], "I've had a look"],
   sets: ['What sets it off?', "A bad day usually starts hours before the food does. If you know what starts it, you can see it coming.", [
     q('What usually comes just before a bad day?', 'Think about the last one.',
       ['A stressful day', "It isn't really about food", "You want the day to stop. So give yourself a real stop first: ten minutes, a shower, a walk around the block. Then decide about dinner."],
@@ -458,45 +495,39 @@ const FLOWS = {
   minimum: [{ t: 'write', k: 'min', h: 'On my worst day, I still...', d: 'Keep it to one or two things you could do sick, tired or sad.', ph: 'drink some water and go for a five minute walk', btn: 'That\'s my minimum' }],
   body: [{ t: 'write', k: 'body', h: 'I want my body to let me...', d: 'Think of a real moment, not a number.', ph: 'run around the park with my kids', btn: 'Keep it' }],
   hungry: [{ t: 'set', k: 'hun', h: 'When you eat between meals, what is it usually?', d: 'Have a think about yesterday.', o: ["I'm bored", "I'm stressed or tired", "I'm really hungry", "It's just there"] }, { t: 'answer', k: 'hun', h: () => 'Next time it\'s "' + lc(S.a.hun) + '", try this' }],
-  hour: [{ t: 'set', k: 'hour', h: 'When does your evening usually go wrong?', d: 'Most people know the answer straight away.', o: ['Straight after work', 'After the kids are in bed', 'In front of the TV', 'Late at night'] }, { t: 'set', k: 'inst', h: 'What could you do at that time instead?', d: 'Pick something you\'d really do.', o: ['A walk or a shower', 'A cup of tea and ten quiet minutes', 'Call someone', 'Go to bed early'] }],
-  reward: [{ t: 'set', k: 'rew', h: 'What feels like a treat to you?', d: 'Have it tonight. You\'ve earned it.', o: ['A long shower or a bath', 'An episode, no guilt', 'Time on my hobby', 'An early night', 'New music and a walk'] }],
+  hour: [{ t: 'set', k: 'hour', h: 'When does your evening usually go wrong?', d: 'Most people know the answer straight away.', o: ['Straight after work', 'After the kids are in bed', 'In front of the TV', 'Late at night'] }, { t: 'set', own: 'your own idea', k: 'inst', h: 'What could you do at that time instead?', d: 'Pick something you\'d really do.', o: ['A walk or a shower', 'A cup of tea and ten quiet minutes', 'Call someone', 'Go to bed early'] }],
+  reward: [{ t: 'set', own: 'your own treat', k: 'rew', h: 'What feels like a treat to you?', d: 'Have it tonight. You\'ve earned it.', o: ['A long shower or a bath', 'An episode, no guilt', 'Time on my hobby', 'An early night', 'New music and a walk'] }],
   dump: [{ t: 'write', k: 'dump', h: 'What\'s on your mind?', d: "Don't tidy it up. It'll be here in the morning.", ph: 'the car, that email, mum\'s birthday', btn: 'Put it down for the night' }],
   friendly: [{ t: 'write', k: 'frd', h: 'A friend slips up. What do you tell them?', d: "They had one bad day and they think they've ruined everything.", ph: "it was one day, you're doing really well", btn: 'Now say it to me' }],
   letgo: [{ t: 'write', k: 'old', h: 'What are you still carrying?', d: 'One time it didn\'t work out.', ph: 'putting it all back on after the wedding', btn: 'Next' }, { t: 'write', k: 'taught', h: 'What did it teach you?', d: "That's the only part you're keeping.", ph: "that I can't do it on a strict diet", btn: 'Let the rest go' }],
   hard: [{ t: 'write', k: 'hard', h: 'When you want to give up, remember...', d: "Write it like you're talking to a friend. We'll show it to you when you say you're having a bad day.", ph: "you've felt like this before and you kept going", btn: 'Save it for a hard day' }],
   proof: [{ t: 'write', k: 'proof', h: 'Five things the old you wouldn\'t have done.', d: 'Small ones count. Look back at your days if you need to.', ph: 'went for a walk in the rain', btn: 'That\'s my evidence' }],
-  plan: [{ t: 'times', h: 'What does a normal day look like?', d: 'Give me three times and I\'ll build the rest. Go with what\'s real, not what\'s perfect.' }, { t: 'plan', h: 'Here\'s your tomorrow.', d: 'Change any time. Take out what doesn\'t fit.', btn: 'Save my day' }],
+  plan: [{ t: 'times', h: 'What does a normal day look like?', d: 'Give me three times and I\'ll build the rest. Go with what\'s real, not what\'s perfect.' }, { t: 'plan', h: 'Here\'s your tomorrow', d: 'I\'ve filled in the basics. Make it fit your life.', btn: 'Save my day' }],
   timer20: [{ t: 'timer', m: 20, h: () => S.picks[S.day], d: 'Twenty minutes. Start the timer, put your phone in your pocket or face down, and come back when it hits zero.' }],
   timer5: [{ t: 'timer', m: 5, h: () => S.picks[S.day], d: 'Five minutes. Start the timer, put your phone in your pocket or face down, and come back when it hits zero.' }],
   timer15: [{ t: 'timer', m: 15, h: () => S.picks[S.day], d: 'Fifteen minutes. Start the timer, put your phone in your pocket or face down, and come back when it hits zero.' }],
   timer10: [{ t: 'timer', m: 10, h: () => S.picks[S.day], d: 'Ten minutes. Start the timer, put your phone in your pocket or face down, and come back when it hits zero.' }],
   breakfast: [{ t: 'set', k: 'bk', h: 'How long have you got in the morning?', d: 'We\'ll suggest something that fits.', o: ['Five minutes', 'No time at all', 'I like to cook'] }, { t: 'eg', k: 'bk', h: 'Try this one.' }],
-  batch: [{ t: 'set', k: 'batch', h: 'What are you cooking extra of?', d: 'Double it. Half for tonight, half for tomorrow.', o: ['Chicken', 'Mince', 'Eggs, boiled', 'Fish', 'Tofu or beans'] }, { t: 'say', h: 'In the fridge, at eye level.', d: 'Cool it, lid on, in the fridge within two hours. Lunch tomorrow is already decided.', btn: 'Got it' }],
+  batch: [{ t: 'set', own: 'your own', k: 'batch', h: 'What are you cooking extra of?', d: 'Double it. Half for tonight, half for tomorrow.', o: ['Chicken', 'Mince', 'Eggs, boiled', 'Fish', 'Tofu or beans'] }, { t: 'say', h: 'In the fridge, at eye level.', d: 'Cool it, lid on, in the fridge within two hours. Lunch tomorrow is already decided.', btn: 'Got it' }],
   charge: [{ t: 'set', k: 'charge', add: 'phone', h: 'Where does the phone sleep?', d: "Go and plug the charger in there now. I'll add it to your day.", o: ['The kitchen', 'The hallway', 'The lounge', 'The other side of the bedroom'] }],
   close: [{ t: 'set', k: 'close', add: 'close', h: 'When does the kitchen close?', d: 'Lights off, bench wiped, done for the night.', o: ['An hour after dinner', 'Straight after dinner', '8:30 pm', '9:00 pm'] }],
   sleep: [{ t: 'wake', h: 'When do you need to be up?', d: 'On a normal work day.' }, { t: 'set', k: 'bed', add: 'bed', h: 'How much sleep do you want?', d: 'Most adults do best on seven hours or more.', o: ['8 hours', '7 and a half hours', '7 hours', '9 hours'] }],
   swap: [{ t: 'swap', h: 'What do you keep saying you can\'t do?', d: 'Type it the way you say it to yourself.' }],
   future: [{ t: 'write', k: 'future', h: 'I\'m becoming someone who...', d: 'Finish the line.', ph: 'keeps going when it gets boring', btn: 'Keep it for day 90' }],
-  fruit: [{ t: 'set', k: 'fruit', h: 'Pick a fruit you like.', d: 'Have it every day for the next ten days.', o: ['Strawberries', 'Mango', 'Apple', 'Watermelon', 'Blueberries'] }, { t: 'say', h: 'Eat one now. Slowly.', d: 'No phone. Notice how sweet it is today, so you can tell if it changes.', btn: 'Done' }],
-  sauce: [{ t: 'set', k: 'sauce', h: 'Which sauce do you put on everything?', d: 'The one you reach for without thinking.', o: ['Tomato or barbecue sauce', 'Mayo or aioli', 'Sweet chilli', 'Soy sauce'] }, { t: 'set', k: 'flav', h: 'Which flavour will you try instead?', d: 'Use it on one meal a day. The rest of your meals stay as they are.', o: ['Lemon and pepper', 'Garlic and chilli', 'Smoked paprika', 'Yoghurt and herbs'] }],
-  drink: [{ t: 'set', k: 'drink', h: 'What\'s your sweet drink?', d: 'Most people have one.', o: ['Soft drink', 'Sweet coffee', 'Juice', 'Energy drink', 'I don\'t have one'] }, { t: 'say', h: 'Turn it down by half.', d: 'Half the sugar, half the glass, or every second one. We\'re not cutting it out overnight.', btn: 'I can do that' }],
-  takeaway: [{ t: 'set', k: 'fav', h: 'What\'s your takeaway?', d: 'We\'ll give you a version you can make at home.', o: ['Burger', 'Pizza', 'Curry', 'Fried chicken'] }, { t: 'fav', h: 'Make this one this week.' }],
-  cooking: [{ t: 'set', k: 'how', h: 'Cook one thing differently.', d: 'Same food you always have, new way.', o: ['Roast it', 'Grill it', 'Air fry it', 'Slow cook it'] }, { t: 'say', h: 'Tonight or tomorrow.', d: 'Pick a vegetable you think you don\'t like. It might just be how it was cooked.', btn: 'I\'ll try it' }],
-  week: [{ t: 'plan', h: 'This is your normal day.', d: 'Still right? Fix anything that\'s changed.', btn: 'That\'s my day' }, { t: 'days', h: 'Which days do you train?', d: 'Two or three is plenty to start.' }, { t: 'set', k: 'shop', h: 'When do you shop and prep?', d: 'One day that makes the other six easier.', o: ['Sunday', 'Saturday', 'Wednesday', 'It changes every week'] }, { t: 'week', h: 'That\'s your week.', d: 'Your day stays the same. This is what changes through the week.', btn: 'Save my week' }],
+  week: [{ t: 'story', h: 'First we get your day right', p: ["Your week is made of days, so we start with one normal day.", "We write down what happens and when: getting up, meals, a walk, bed. Once it's written down, you don't have to decide it again every morning. You just do the next thing on the list."], btn: 'Okay, let\'s do my day' }, { t: 'times', h: 'What does a normal day look like?', d: 'Give me three times and I\'ll fill in the rest. Go with what\'s real, not what\'s perfect.' }, { t: 'plan', h: 'This is your day', d: 'Read it from top to bottom. Is this how you want a normal day to go?', btn: 'Yes, that\'s my day' }, { t: 'days', h: 'Which days would suit you for training?', d: 'Tap the days. Two or three is plenty. We\'ll choose what you do on them later in this section.' }, { t: 'set', k: 'shop', h: 'Which day will you buy your food?', d: 'One shop for the whole week, and get a few meals ready while you\'re at it. It makes the other six days easier.', o: ['Sunday', 'Saturday', 'Wednesday', 'It changes every week'] }, { t: 'week', h: 'That\'s your week', d: 'Your day stays the same all week. This is what changes from one day to the next.', btn: 'Save my week' }],
   meals: [{ t: 'set', k: 'goal', h: 'What\'s your goal right now?', d: 'It decides how much goes on your plate.', o: ['Losing fat', 'Building muscle', 'Staying where I am'] }, { t: 'set', k: 'cook', h: 'How often will you really cook?', d: 'Be honest. The plan has to survive a bad week.', o: ['Twice, then leftovers', 'Most nights', 'As little as possible'] }, { t: 'write', k: 'avoid', opt: 1, h: 'Anything you can\'t or won\'t eat?', d: 'Dislikes and allergies. Always check the labels yourself too.', ph: 'nuts, mushrooms', btn: 'Build my meals' }, { t: 'meals', h: 'Your dinners, sorted.', d: '', btn: 'Save my meals' }],
-  training: [{ t: 'set', k: 'where', h: 'Where will you train?', d: 'The place you\'ll actually go.', o: ['At home', 'At the gym'] }, { t: 'set', k: 'mins', h: 'How long have you got?', d: 'Including getting ready.', o: ['30 minutes', '45 minutes', '60 minutes', '20 minutes'] }, { t: 'set', k: 'lvl', h: 'How long since you last trained?', d: 'We start from where you are.', o: ['A while, or never', 'I train now', 'A few months'] }, { t: 'train', h: 'Your training, sorted.', d: '', btn: 'Save my training' }],
+  training: [{ t: 'days', h: 'Which days will you train?', d: 'If you\'ve already chosen your days, check they still suit you. Two or three is plenty.' }, { t: 'set', k: 'where', h: 'Where will you train?', d: 'The place you\'ll actually go.', o: ['At home', 'At the gym'] }, { t: 'set', k: 'mins', h: 'How long have you got?', d: 'Including getting ready.', o: ['30 minutes', '45 minutes', '60 minutes', '20 minutes'] }, { t: 'set', k: 'lvl', h: 'How long since you last trained?', d: 'We start from where you are.', o: ['A while, or never', 'I train now', 'A few months'] }, { t: 'train', h: 'Your training, sorted.', d: '', btn: 'Save my training' }],
   rule: [{ t: 'many', k: 'when', h: 'What does your bad day look like?', d: 'Tick any that sound like you.', o: ['One off-plan meal', 'Eating when I\'m stressed or tired', 'A whole day off the rails', 'A big night out with drinks', 'A missed training session'] }, { t: 'set', k: 'fix', h: 'What do you do at the very next meal?', d: 'Not tomorrow. The next one.', o: ['Eat the next meal as planned', 'Walk 10 minutes, then eat as planned', 'Log it honestly and move on', 'If it\'s late, bed. Breakfast is the restart'] }, { t: 'set', k: 'not', h: 'What will you stop doing afterwards?', d: 'Pick the one you usually do. It feels like it helps, but it\'s what turns one bad meal into a bad week.', o: ['Skip meals to make up for it', 'Wait until tomorrow to restart', 'Add extra cardio to burn it off', 'Tell myself the week is ruined'] }, { t: 'write', k: 'line', h: 'Leave yourself a note.', d: 'You\'ll read it on the day you need it.', ph: "It was one meal. You've got this.", btn: 'Save my plan' }],
-  comeback: [{ t: 'set', k: 'back', h: 'Pick your comeback meal.', d: 'Boring, quick, something you always like.', o: ['Eggs on toast', 'Chicken and rice', 'Yoghurt, oats and fruit', 'Tuna and crackers'] }, { t: 'say', h: 'Get it into the house today.', d: 'In the fridge, freezer or pantry, ready to go. On a bad day you won\'t feel like shopping.', btn: 'It\'s here' }]
+  comeback: [{ t: 'set', own: 'your own comeback meal', k: 'back', h: 'Pick your comeback meal.', d: 'Boring, quick, something you always like.', o: ['Eggs on toast', 'Chicken and rice', 'Yoghurt, oats and fruit', 'Tuna and crackers'] }, { t: 'say', h: 'Get it into the house today.', d: 'In the fridge, freezer or pantry, ready to go. On a bad day you won\'t feel like shopping.', btn: 'It\'s here' }]
 };
 const HOME = {
   friend: ['A friend who pushes drinks', "The food on the table was never the problem. I just hadn't decided anything before I got there."], best: ['Your best friend', 'They\'ll probably get it. Let them help.'], family: ['A family meal', 'Food is love here, and saying no can feel like turning them down.'], partner: ['Your partner at home', "Probably the hardest one, because you share food every day. Make it a good, honest one."], doughnuts: ['Doughnuts at work', "There's always something sweet on the bench."], conference: ['Trips and work dinners', 'Long days, buffets, and no kitchen of your own.'],
-  fruit: ['Start with fruit', 'You\'ll need a piece of fruit for this one. If there\'s none in the house, get some today and come back.'], sauce: ['One meal without the sauce', 'Sauces are where a lot of the sugar, salt and fat hides. We\'re going to swap it in one meal a day and see if you miss it.'], drink: ['Your sweet drink', "You don't have to give it up. We turn it down."], takeaway: ['Your takeaway, at home', 'Healthy doesn\'t have to mean plain chicken and broccoli every day.'], cooking: ['Cook it another way', 'Sometimes it isn\'t the food you don\'t like, it\'s how it was cooked.'],
-  week: ['Build your week', 'You\'ve got a plan for a normal day. Today we turn it into a week.'], meals: ['Your meals', 'Answer three questions and we\'ll plan your dinners for the week.'], training: ['Your training', 'Your week is holding, so now we add training on the days you picked.'],
+  week: ['Build your week', 'Today we write down one normal day, then turn it into a full week.'], meals: ['Your meals', 'Answer three questions and we\'ll plan your dinners for the week.'], training: ['Your training', 'Your week is holding, so now we add training on the days you picked.'],
   rule: ['Write your rule', "I don't wait for tomorrow to fix a bad meal. I fix it at the next one. Write yours now."], comeback: ['Your comeback meal', 'This is the meal you have straight after a bad one. If it\'s already in the house, you don\'t have to think.']
 };
 
 
-const KEY = 'bc_path_demo5', FRESH = { day: 0, intro: 0, name: '', met: { 0: 1 }, picks: {}, tool: {}, used: {}, done: {}, keep: {}, ticks: {}, share: null, rooms: {}, ans: {}, at: 0, v: 'today', food: ['Chicken', 'Rice'], a: {}, t: { up: '06:30', dinner: '18:30', bed: '22:00' }, plan: [], days: [], say: {}, chat: [], order: [], rd: {}, env: {}, later: [], f: {}, real: 0 };
+const KEY = 'bc_path_demo6', FRESH = { day: 0, intro: 0, name: '', met: { 0: 1 }, picks: {}, tool: {}, used: {}, done: {}, keep: {}, ticks: {}, share: null, rooms: {}, ans: {}, at: 0, v: 'today', food: ['Chicken', 'Rice'], a: {}, t: { up: '06:30', dinner: '18:30', bed: '22:00' }, plan: [], days: [], say: {}, chat: [], order: [], rd: {}, env: {}, later: [], f: {}, real: 0 };
 const copy = x => JSON.parse(JSON.stringify(x));
 let S = copy(FRESH);
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -542,7 +573,7 @@ const left = l => l.filter(x => !(S.ticks[S.day] || []).includes(x[0]));
 const tickList = l => { const u = left(l), n = l.length - u.length; return u.map(x => tickRow(x[0], x[1])).join('') + (n ? '<p class="gone"><span>' + (u.length ? n + ' done today' : 'All ' + l.length + ' done today') + '</span>' + btn('link', 'undo', 'Undo') + '</p>' : ''); };
 const habits = () => { const real = S.real || S.day, t = real <= 30 ? theme(real) : -1; return kept().concat(t >= 0 && !S.keep[t] ? picksOf(t).filter(x => x !== S.picks[real]) : []).filter((x, i, a) => a.indexOf(x) === i).map(x => [x, esc(x)]); };
 const countDone = c => { let n = 0; for (let d = c.a; d <= c.z; d++) if (S.done[d]) n++; return n; };
-const dayName = d => { const [j, x, y] = job(d); if (j === 'promise') return S.picks[d] || 'Tap to do this day'; if (j === 'room') { const r = roomOf(d); return r ? r.n + ': ' + lc(y ? r.two : r.one) : 'Choose a room'; } if (j === 'talk' || j === 'flow') return HOME[x][0]; if (j === 'run') return 'Live your plan'; if (j === 'system') return 'Your system'; const a = ASKS[x]; return typeof a === 'function' ? 'Telling ' + WHO[y] : a[0]; };
+const dayName = d => { const [j, x, y] = job(d); if (j === 'promise') return S.picks[d] || 'Tap to do this day'; if (j === 'room') { const r = roomOf(d); return r ? r.n + ': ' + lc(y ? r.two : r.one) : 'Choose a room'; } if (j === 'talk' || j === 'flow') return HOME[x][0]; if (j === 'run') return 'Live your plan'; if (j === 'system') return 'Your system'; const a = ASKS[x]; return x === 'said' ? 'Telling ' + WHO[y] : typeof a === 'function' ? a()[0] : a[0]; };
 const WROTE = { hard: 'hard', tiny: 'tiny', who: 'who', minimum: 'min', body: 'body', letgo: 'taught', proof: 'proof', future: 'future', swap: 'swap', quit: 'ready' };
 const dayRow = (d, ok) => { const w = ok && d <= 30 && S.a[WROTE[S.tool[d]]]; return '<button class="dayrow' + (ok ? ' ok' : '') + '" data-a="visit" data-v="' + d + '"><i>' + d + '</i><span><b>' + esc(dayName(d)) + '</b>' + (w ? '<small>"' + esc(w) + '"</small>' : '') + '</span></button>'; };
 const fold = (k, t, s) => '<button class="fold2" id="f-' + k + '" data-a="foldx" data-v="' + k + '" aria-expanded="' + !!S.f[k] + '"><span><b>' + t + '</b> ' + s + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
@@ -552,13 +583,14 @@ const again = () => '<p style="margin-top:22px">' + btn('link', 'redo', 'Do this
 const recap = k => (S.env[k] || []).filter(Boolean).length ? '<section class="sec recap"><h3>What you told me</h3>' + S.env[k].filter(Boolean).map(x => '<p><b>' + esc(x[1]) + '</b><br>' + esc(x[0]) + '</p>').join('') + '</section>' : '';
 const val = x => typeof x === 'function' ? x() : x;
 // Two choices, then a small link for the rest.
-const two = (items, f, own) => { const n = S.more ? items.length : 2; return items.slice(0, n).map(f).join('') + (!S.more && (items.length > 2 || own) ? btn('link more', 'more', 'See more options') : '') + (S.more && own ? own : ''); };
+const two = (items, f, own) => { const n = S.more ? items.length : 2; return items.slice(0, n).map(f).join('') + (!S.more && (items.length > 2 || own) ? btn('link more', 'more', own ? 'See more, or add your own' : 'See more options') : '') + (S.more && own ? own : ''); };
 
 const V = {
   welcome() {
     if (S.intro === 0) return '<h1 style="margin-top:44px">I\'m going to take you through a path</h1><p class="lead">Day by day, step by step, for 90 days. It takes time to build a habit, so we\'re not going to rush it. You don\'t have to work out where to start. That\'s my job.</p><div class="stack"><label for="nm"><h3>What do I call you?</h3></label><input type="text" id="nm" maxlength="30" autocomplete="given-name" placeholder="First name" value="' + esc(S.name) + '">' + btn('btn-primary big', 'intro', 'Show me the path', 1) + '</div>';
     if (S.intro === 1) return '<h1 style="margin-top:28px">' + (S.name ? esc(S.name) + ', here\'s the path' : 'Here\'s the path') + '</h1><ol class="stops">' + CH.map((c, i) => '<li' + (i === 6 ? ' class="last"' : '') + '><span class="d" style="font-size:16px">Section ' + (i + 1) + ', days ' + c.a + ' to ' + c.z + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p></li>').join('') + '</ol>' + btn('btn-primary big', 'intro', 'What does a day look like?', 2) + '<p style="margin-top:8px">' + btn('link', 'intro', 'Back', 0) + '</p>';
-    return '<h1 style="margin-top:28px">A day takes a few minutes</h1><ul class="three"><li><h3>You get one job</h3><p>I give you two options. Pick one, or use your own. Do it, tick it off, done.</p></li><li><h3>If a tool helps, it\'s right there</h3><p>A day planner, a timer, ideas for dinner. Only when you need it.</p></li><li><h3>You can always look back</h3><p>Everything you do is saved under My progress. If you miss a day, it waits for you there. You never start again.</p></li></ul><div class="promise"><p>Section 1 is your identity reset, and it takes 30 days. The first theme is</p><h2>' + THEMES[0].say + '</h2>' + btn('btn-primary big', 'start', 'Okay, I\'m ready to start') + '</div><p style="margin-top:14px">' + btn('link', 'intro', 'Back', 1) + '</p>';
+    if (S.intro === 3) return '<h1 style="margin-top:34px">This isn\'t a race</h1><div class="why"><p>I know it\'s tempting to skip ahead and do everything today. Please don\'t.</p><p>These are the steps I followed. I changed who I was first, then I worked through the rest, one step at a time. It took time, and that\'s why it lasted.</p><p>If you rush through it, you\'ll end up in the same place you started.</p><p>So take your time. Do today\'s step, then come back tomorrow for the next one.</p></div><div class="stack">' + btn('btn-primary big', 'start', 'Okay, I\'m ready to start') + '</div><p style="margin-top:14px">' + btn('link', 'intro', 'Back', 2) + '</p>';
+    return '<h1 style="margin-top:28px">A day takes a few minutes</h1><ul class="three"><li><h3>You get one job</h3><p>I give you two options. Pick one, or use your own. Do it, tick it off, done.</p></li><li><h3>If a tool helps, it\'s right there</h3><p>A day planner, a timer, ideas for dinner. Only when you need it.</p></li><li><h3>You can always look back</h3><p>Everything you do is saved under My progress. If you miss a day, it waits for you there. You never start again.</p></li></ul><div class="promise"><p>Section 1 is your identity reset, and it takes 30 days. The first theme is</p><h2>' + THEMES[0].say + '</h2>' + '</div><div class="stack">' + btn('btn-primary big', 'intro', 'One last thing', 3) + '</div><p style="margin-top:14px">' + btn('link', 'intro', 'Back', 1) + '</p>';
   },
   chapter() {   // the end of one section, then a proper start to the next
     const i = chOf(S.day), c = CH[i], p = CH[i - 1];
@@ -598,6 +630,7 @@ const V = {
   askDay() {
     const a = askOf(S.day), d = S.done[S.day];
     if (d) return strip() + '<h1>Done for today</h1><p class="lead">' + V.after2() + '</p>' + recap('d' + S.day) + again();
+    if (a[4]) { const j = job(S.day)[1], pm = /^taste[2-6]$/.test(j) ? '<div class="note"><p><b>Your plain meal</b><br>' + esc(S.a.plain || 'Chicken and rice') + (S.a.plainAt ? ', ' + lc(S.a.plainAt) : '') + '</p></div>' : ''; return strip() + '<h1>' + a[0] + '</h1><div class="why">' + val(a[3]).map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' + pm + '<div class="stack">' + btn('btn-primary big', 'flow', a[4]) + '</div>' + (pm && !S.a.plain ? '<p style="margin-top:12px;font-size:16px">You haven\'t chosen your own meal yet, so I\'ve started you with this one. To change it, open day 55 under My progress.</p>' : ''); }
     if (a[2].length === 1) { const s = a[2][0]; return strip() + '<p class="lead" style="margin:0 0 16px">' + a[1] + '</p><h1 class="ask1">' + esc(val(s.h)) + '</h1><p class="lead">' + esc(s.d) + '</p>' + STEP.q(s); }
     return strip() + '<h1>' + esc(a[0]) + '</h1><p class="lead">' + a[1] + '</p><div class="stack">' + btn('btn-primary big', 'flow', S.at ? 'Carry on where I was' : 'Let\'s do it') + '</div>';
   },
@@ -606,10 +639,10 @@ const V = {
   made() {   // what today built, shown back to them
     const [t, f] = job(S.day), n = x => '<div class="say"><p style="color:var(--ink)">' + x + '</p></div>';
     if (t === 'talk') { const w = S.say[f]; return w && w.back ? '<div class="say"><p style="color:var(--ink)">"' + esc(w.words) + '"</p><p>On the day: ' + esc(w.back) + '</p></div>' : ''; }
-    return { week, meals: dinners, training: sessions, rule: bad, comeback: bad, fruit: () => n(esc(S.a.fruit) + ', once a day.'), sauce: () => n(esc(S.a.flav) + ' instead of ' + esc(S.a.sauce.toLowerCase()) + ', once a day.'), drink: () => S.a.drink === "I don't have one" ? n('Already sorted.') : n(esc(S.a.drink) + ', turned down by half.'), takeaway: () => n('A homemade ' + esc(S.a.fav.toLowerCase()) + ', this week.'), cooking: () => n(esc(S.a.how) + ', once this week.') }[f]();
+    return { week, meals: dinners, training: sessions, rule: bad, comeback: bad }[f]();
   },
   run() {
-    if (!S.plan.length) makePlan();
+    if (!S.plan.length) return strip() + '<h1>You need a day plan first</h1><p class="lead">In this part of the path you follow your own plan for the day. You haven\'t made one yet, but it only takes a minute.</p><div class="stack">' + btn('btn-primary big', 'go', 'Make my day plan', 'plan') + '</div>';
     const d = S.done[S.day], first = S.day === 66 || S.day === 83;
     if (d) return strip() + '<h1>Done for today</h1><p class="lead">' + V.after2() + '</p>' + recap('d' + S.day) + again();
     return strip() + '<h1>Live your plan</h1><p class="lead">' + (first ? 'This is the day you planned. Follow it, and tick things off as you go. Come back tonight and tell me how it went.' : 'Same plan as yesterday. Tick things off as you go, then tell me how it went tonight.') + '</p><section class="sec" style="margin-top:22px">' + tickList(S.plan.map(p => [p.id, '<b style="color:var(--ink)">' + nice(p.t) + '</b>&ensp;' + esc(p.n)])) + '</section><div class="stack">' + btn('btn-primary big', 'flow', 'My day is finished') + (S.a.fix ? btn('link more', 'go', 'I\'m having a bad day', 'badday') : '') + '</div>';
@@ -635,12 +668,12 @@ const V = {
   },
   badday: () => '<h1 style="margin-top:26px">Okay. Next meal.</h1><p class="lead">You got ready for this on a good day, so trust it.</p>' + (S.a.hard ? '<div class="promise"><p>You wrote this for today</p><h2>' + esc(S.a.hard) + '</h2></div>' : '') + bad() + '<div class="stack">' + btn('btn-primary big', 'home', 'Back to today') + '</div>',
 
-  plan: () => '<h1 style="margin-top:26px">Your day</h1><p class="lead">Change any time you like. The later sections add to this day as you go.</p>' + editor() + '<div class="stack">' + btn('btn-primary big', 'go', 'Back to today', 'today') + '</div>',
+  plan: () => '<h1 style="margin-top:26px">Your day</h1><p class="lead">Here\'s what your normal day looks like. Change it whenever your life changes.</p>' + editor() + '<div class="stack">' + btn('btn-primary big', 'go', 'Back to today', 'today') + '</div>',
   flow() {
     const f = flow(), s = f[S.at], n = f.length;
     const top = '<div class="count">' + btn('link', 'back', S.at || S.act ? 'Back a step' : 'Save and close') + '<span>' + (n > 1 ? (S.at + 1) + ' of ' + n : '') + '</span></div>' + (n > 1 ? '<div class="bar" aria-hidden="true"><i style="width:' + (S.at / n * 100) + '%"></i></div>' : '');
     if (s.t === 'q' && S.act) {   // every answer gets a reply
-      const o = s.o.find(x => x[0] === S.act);
+      const o = curOpt(s);
       return top + '<div class="job"><p class="yousaid">You said: ' + esc(o[0]) + '</p><h1>' + val(o[1]) + '</h1><p class="lead reply">' + val(o[2]) + '</p><div class="stack">' + btn('btn-primary big', 'reply', o[3] || 'Okay, next', 'done') + (o[4] ? btn('link more', 'reply', 'I\'ll do this later', 'later') : '') + '</div></div>';
     }
     return top + '<div class="job"><h1>' + esc(val(s.h)) + '</h1>' + (s.d ? '<p class="lead">' + esc(s.d) + '</p>' : '') + STEP[s.t](s) + '</div>';
@@ -651,7 +684,11 @@ const V = {
   },
   path() { const on = chOf(S.day); return '<h1 style="margin-top:26px">The path</h1><div style="margin-top:22px">' + CH.map((c, i) => '<section class="ch' + (i === on ? ' on' : '') + '"><span class="d">Days ' + c.a + ' to ' + c.z + (i === on ? ', you are here' : i < on ? ', done' : '') + '</span><h2>' + c.h + '</h2><p>' + c.p + '</p>' + (i === 0 ? '<ol>' + THEMES.map(t => '<li>' + t.say + '</li>').join('') + '</ol>' : i === 1 ? house() : '') + '</section>').join('') + '</div>' + btn('btn-primary big', 'go', 'Back to today', 'today'); }
 };
-const editor = () => '<div style="margin-top:22px">' + S.plan.map(p => '<div class="line"><input type="time" data-p="' + p.id + '" value="' + p.t + '" aria-label="Time for ' + esc(p.n) + '"><b>' + esc(p.n) + '</b><button data-a="cut" data-v="' + p.id + '" aria-label="Take out ' + esc(p.n) + '">&times;</button></div>').join('') + '</div><div class="own" style="margin-top:16px"><input type="text" id="addp" maxlength="40" aria-label="Add something to your day" placeholder="Add something">' + btn('btn-outline', 'addp', 'Add') + '</div>';
+const editor = () => {
+  if (!S.plan.length) makePlan();
+  return '<p class="plain1">This is your day, from morning to night. <b>Tap a time</b> to change it. <b>Tap the cross</b> to take something out.</p><div style="margin-top:16px">' + S.plan.map(p => '<div class="line' + (p.id === S.newId ? ' new' : '') + '"><input type="time" data-p="' + p.id + '" value="' + p.t + '" aria-label="Time for ' + esc(p.n) + '"><b>' + esc(p.n) + '</b><button data-a="cut" data-v="' + p.id + '" aria-label="Take out ' + esc(p.n) + '">&times;</button></div>').join('') + '</div>' +
+    (S.adding ? '<div class="say addbox"><h3>Add something to your day</h3><p>Anything you do most days that isn\'t on the list, like picking up the kids or going to the gym.</p><label class="ownl" for="addp">What is it?</label><input type="text" id="addp" maxlength="40" placeholder="Pick up the kids"><label class="ownl" for="addt">What time?</label><input type="time" id="addt" value="15:30"><div class="stack" style="margin-top:16px">' + btn('btn-primary big', 'addp', 'Add it to my day') + btn('link more', 'adding', 'Never mind', '') + '</div></div>'
+      : '<div style="margin-top:14px">' + btn('btn-outline big', 'adding', 'Add something to my day', 1) + '</div>') + (S.newId ? '<p role="status" style="margin-top:10px">Added. It\'s in your list above.</p>' : ''); };
 const week = () => '<div style="margin-top:16px">' + WD.map(d => '<div class="wk"><b>' + d + '</b><span>' + ([S.days.includes(d) ? 'Train' : '', (S.a.shop || '').slice(0, 3) === d ? 'Shop and prep' : ''].filter(Boolean).join(', ') || 'Walk and rest') + '</span></div>').join('') + '</div>';
 const dinners = () => { const M = S.a.cook === 'Most nights' ? ['Garlic chicken, rice, broccoli', 'Beef mince bolognese', 'Salmon, potatoes, green beans', 'Chicken stir-fry', 'Homemade burgers, salad', 'Prawn and tomato pasta', 'Roast chicken, veg'] : ['Roast chicken, veg', 'Chicken and rice bowl, leftovers', 'Chicken wraps, leftovers', 'Big pot of chilli', 'Chilli on a baked potato', 'Chilli and rice, leftovers', 'Eggs on toast']; return '<div class="say" style="padding-bottom:6px"><span class="eg">Example answer</span>' + WD.map((d, i) => '<div class="wk"><b>' + d + '</b><span>' + M[i] + '</span></div>').join('') + '</div>' + (S.a.avoid ? '<p style="margin-top:12px">The real one leaves out ' + esc(S.a.avoid) + '.</p>' : ''); };
 const sessions = () => { const gym = S.a.where === 'At the gym', m = MOVES[gym ? 'gym' : 'home'], n = { '20 minutes': 3, '30 minutes': 4 }[S.a.mins] || 5, sets = S.a.lvl === 'I train now' ? '3 sets of 8 to 12' : '2 sets of 10'; return '<div class="say"><span class="eg">Example answer</span><h3>' + (S.days.length ? S.days.join(', ') : 'Your training days') + ', ' + (S.a.mins || '30 minutes') + '</h3><p>' + sets + ' of each.</p><ol>' + m.slice(0, n).map(x => '<li>' + x + '</li>').join('') + '</ol></div>'; };
@@ -663,16 +700,16 @@ const envKey = () => job(S.day)[0] === 'room' ? S.order[job(S.day)[1]] + stage()
 const who = () => job(S.day)[1];
 const go = l => '<div class="stack">' + btn('btn-primary big', 'step', l || 'Next', 'Done') + '</div>';
 const opt = o => '<button class="pick" data-a="step" data-v="' + esc(o) + '">' + esc(o) + '</button>';
+const ownBox = (ph, a) => '<label class="ownl" for="ownt">Or type your own</label><div class="own"><input type="text" id="ownt" maxlength="60" placeholder="' + esc(ph) + '">' + btn('btn-outline', a, 'Use this') + '</div>';
 const STEP = {
-  q: s => '<div class="stack">' + two(s.o, x => '<button class="pick" data-a="act" data-v="' + esc(x[0]) + '">' + esc(x[0]) + '</button>') + '</div>',
+  q: s => '<div class="stack">' + two(s.o, x => '<button class="pick" data-a="act" data-v="' + esc(x[0]) + '">' + esc(x[0]) + '</button>', s.own && ownBox(s.own.ph, 'ownq')) + '</div>',
   story: s => '<div class="why">' + s.p.map(x => '<p>' + val(x) + '</p>').join('') + '</div>' + go(s.btn),
   answer: s => '<div class="promise"><h2>' + { "I'm too tired": "I'll do two minutes, then I can stop.", "I'll start tomorrow": 'What\'s the smallest bit I can do today?', 'I deserve it': 'I do. And I deserve to feel good tomorrow too.', "I've already blown it": 'One meal isn\'t a day. Next one\'s back on.', "I don't have time": 'I\'ve got five minutes. I\'ll use five.', "I'm bored": 'Change rooms, or go outside for five minutes.', "I'm stressed or tired": 'Sit down and breathe for a minute first.', "I'm really hungry": 'Then eat, and make it a proper meal.', "It's just there": 'Put it away, then see if you still want it.' }[S.a[s.k]] + '</h2></div>' + go('I\'ll try it'),
-  set: s => '<div class="stack">' + two(s.o, opt) + '</div>',
+  set: s => '<div class="stack">' + two(s.o, opt, s.own && ownBox(s.own, 'ownset')) + '</div>',
   many(s) { const v = S.a[s.k] || []; return '<div class="stack">' + two(s.o, o => '<button class="pick many" data-a="many" data-v="' + esc(o) + '" aria-pressed="' + v.includes(o) + '">' + esc(o) + '</button>') + '<button class="btn-primary big" data-a="step" data-v="Done"' + (v.length ? '' : ' disabled') + '>Next</button></div>'; },
   photo: () => S.photo ? '<div class="say"><span class="eg">Example feedback</span><h3>These are helping you</h3><p>Rolled oats, basmati rice, tinned tuna, chickpeas. Bring them to the front.</p><h3 style="margin-top:14px">These might be holding you back</h3><p>Choc chip biscuits, salt and vinegar chips, hazelnut spread. They\'re all at eye level, so they\'re the first thing you see.</p><h3 style="margin-top:14px">Worth moving</h3><p>Peanut butter. It\'s good food, just easy to overdo. Put it on a higher shelf.</p></div>' + go('That\'s helpful, next') : '<div class="stack">' + btn('btn-primary big', 'photo', 'See an example') + btn('link more', 'step', 'Skip the photo', 'Skipped') + '</div><p style="margin-top:14px;font-size:16px">The camera isn\'t switched on in this preview.</p>',
   say: s => go(s.btn),
   eg() { const m = { 'Five minutes': ['Scrambled eggs on toast', 350, '24 g', 'Three eggs, one slice of toast. Done before the kettle boils twice.'], 'No time at all': ['Yoghurt, berries and oats', 330, '25 g', 'Make it in a jar tonight. Grab it on the way out.'], 'I like to cook': ['Spinach and feta omelette', 410, '31 g', 'Three eggs, a handful of spinach, a bit of feta.'] }[S.a.bk]; return '<div class="say"><span class="eg">Example answer</span><h2>' + m[0] + '</h2><div class="nums"><div><b>' + m[1] + '</b><span>calories</span></div><div><b>' + m[2] + '</b><span>protein</span></div></div><p>' + m[3] + '</p></div>' + go('That\'ll do'); },
-  fav() { const m = { Burger: ['Homemade beef burger', 540, '42 g', 'Lean mince, a real bun, plenty of salad, potato wedges in the oven.'], Pizza: ['Pita bread pizza', 460, '34 g', 'Pita, tomato paste, chicken, a handful of cheese. Ten minutes in the oven.'], Curry: ['Chicken and yoghurt curry', 510, '45 g', 'Curry powder, onion, tinned tomatoes, yoghurt instead of cream.'], 'Fried chicken': ['Oven crumbed chicken', 480, '46 g', 'Egg, breadcrumbs, smoked paprika. Oven or air fryer until cooked through.'] }[S.a.fav]; return '<div class="say"><span class="eg">Example answer</span><h2>' + m[0] + '</h2><div class="nums"><div><b>' + m[1] + '</b><span>calories</span></div><div><b>' + m[2] + '</b><span>protein</span></div></div><p>' + m[3] + '</p></div>' + go('I\'ll make it'); },
   times: () => '<div style="margin-top:22px">' + [['up', 'Get up'], ['dinner', 'Dinner'], ['bed', 'Bed']].map(([k, l]) => '<label class="ask">' + l + '<input type="time" data-t="' + k + '" value="' + S.t[k] + '"></label>').join('') + '</div>' + go('Build my day'),
   wake: () => '<div style="margin-top:22px"><label class="ask">Get up<input type="time" data-t="up" value="' + S.t.up + '"></label></div>' + go(),
   plan: s => editor() + go(s.btn),
@@ -697,6 +734,8 @@ function draw(moved) {
   if (moved) { window.scrollTo(0, 0); const h = $('#app h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 const flip = (l, v) => l.includes(v) ? l.filter(x => x !== v) : l.concat(v);
+const OWN = '*own*', curOpt = s => S.act === OWN ? [S.own].concat(s.own.r) : s.o.find(x => x[0] === S.act);
+const plainInPlan = on => { if (!S.plan.length) makePlan(); const id = { 'At dinner': 'dinner', 'At breakfast': 'bfast' }[S.a.plainAt] || 'lunch', x = S.plan.find(y => y.id === id), nm = { dinner: 'Dinner', bfast: 'Breakfast', lunch: 'Lunch' }[id]; if (x) x.n = on ? nm + ', plain: ' + lc(S.a.plain || 'chicken and rice') : nm; else if (on) put(id, { dinner: S.t.dinner, bfast: '07:30', lunch: '12:30' }[id], nm + ', plain: ' + lc(S.a.plain || 'chicken and rice')); };
 const note2 = (s, v) => { const k = envKey(); (S.env[k] = S.env[k] || [])[S.at] = [v, val(s.h)]; };
 const A = {
   intro(v) { if ($('#nm')) S.name = $('#nm').value.trim(); S.intro = +v; }, start() { S.day = 1; S.v = 'today'; }, met() { S.met[chOf(S.day)] = 1; },
@@ -711,15 +750,16 @@ const A = {
   redo() { const d = S.day, [J, k, part] = job(d); delete S.done[d]; S.at = 0; delete S.env['d' + d]; if (J === 'promise') { delete S.picks[d]; delete S.used[d]; } if (J === 'room') { const r = S.order[k]; delete S.rd[r + part]; delete S.env[r + part]; delete S.rooms[r]; } },
   metin() { S.met[chOf(S.day)] = 'in'; }, room(v) { S.order[job(S.day)[1]] = v; }, unroom() { delete S.order[job(S.day)[1]]; S.at = 0; },
   todo(v) { S.later.forEach(x => { if (x.t === v) x.d = 1; }); return 'list'; }, foldx(v) { S.f[v] = !S.f[v]; return 'foldx'; },
+  ownq() { const v = $('#ownt').value.trim(); if (!v) { $('#ownt').focus(); return false; } S.own = v; S.act = OWN; S.v = 'flow'; }, ownset() { const v = $('#ownt').value.trim(); if (!v) { $('#ownt').focus(); return false; } A.step(v); },
   reply(v) {
-    const s = flow()[S.at], o = s.o.find(x => x[0] === S.act), t = o[4] && val(o[4]);
-    note2(s, S.act); if (t) { S.later = S.later.filter(x => x.t !== t); if (v === 'later') S.later.push({ t }); } S.act = 0; A.step(v);
+    const s = flow()[S.at], o = curOpt(s), t = o[4] && val(o[4]);
+    note2(s, o[0]); if (s.k) S.a[s.k] = o[0]; if (s.k === 'keepPlain') plainInPlan(/^Keep/.test(o[0])); if (t) { S.later = S.later.filter(x => x.t !== t); if (v === 'later') S.later.push({ t }); } S.act = 0; A.step(v);
   }, act(v) { S.act = v; S.v = 'flow'; }, photo() { S.photo = 1; }, print() { window.print(); return false; },
-  back() { S.end = 0; S.sw = 0; if (S.act) { S.act = 0; if (job(S.day)[0] === 'ask' && flow().length === 1) S.v = 'today'; } else if (S.at) { S.at--; S.chat = []; } else S.v = 'today'; },
+  back() { S.end = 0; S.sw = 0; if (S.act) { S.act = 0; if (job(S.day)[0] === 'ask' && flow().length === 1 && !askOf(S.day)[4]) S.v = 'today'; } else if (S.at) { S.at--; S.chat = []; } else S.v = 'today'; },
   step(v) {
     const f = flow(), s = f[S.at];
     if (s.k && s.t === 'set') { S.a[s.k] = v; if (s.add) added(s.add, v); }
-    if (s.t === 'times') makePlan();
+    if (s.t === 'times') { if (!S.plan.length) makePlan(); else [['up', 'Get up'], ['dinner', 'Dinner'], ['bed', 'Bed']].forEach(([k, n]) => { const x = S.plan.find(y => y.id === k); put(k, S.t[k], x ? x.n : n); }); }
     S.shelf = 0; S.act = 0; S.end = 0; S.sw = 0;
     if (++S.at < f.length) return;
     S.at = 0; S.v = 'today'; S.chat = [];
@@ -731,16 +771,18 @@ const A = {
   skip() { S.done[S.day] = 1; S.v = 'today'; S.at = 0; },
   words(v) { S.chat = []; const w = S.say[who()] = {}, o = sc(who())[3].find(x => x[0] === v); w.key = v; w.words = v === 'none' ? "I'm good, thanks." : o[2]; A.step(v); }, backup(v) { S.say[who()].back = v; A.step(v); },
   chat(v) { S.chat.push(v); return 'end'; }, wd(v) { S.days = flip(S.days, v).sort((a, b) => WD.indexOf(a) - WD.indexOf(b)); return 'stay'; },
-  cut(v) { S.plan = S.plan.filter(x => x.id !== v); return 'keep'; }, addp() { const v = $('#addp').value.trim(); if (!v) { $('#addp').focus(); return false; } put('x' + Date.now(), '12:00', v); return 'keep'; },
+  cut(v) { S.plan = S.plan.filter(x => x.id !== v); return 'keep'; }, addp() { const v = $('#addp').value.trim(); if (!v) { $('#addp').focus(); return false; } const id = 'x' + Date.now(); put(id, $('#addt').value || '12:00', v); S.adding = 0; S.newId = id; return 'added'; }, adding(v) { S.adding = +v; S.newId = 0; return v ? 'addopen' : 'keep'; },
   food(v) { S.food = flip(S.food, v); S.meal = 0; return 'stay'; }, cook() { S.meal = 1; return 'stay'; }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a, v = b.dataset.v, r = A[a](v); if (r === false) return;
-  if (!r) S.more = 0;
+  if (!r) { S.more = 0; S.adding = 0; S.newId = 0; }
   draw(!r);
   if (r === 'stay') { const n = [...document.querySelectorAll('[data-a="' + a + '"]')].find(x => x.dataset.v === v); if (n) n.focus({ preventScroll: true }); }
   if (r === 'more') { const n = document.querySelectorAll('.stack .pick')[2] || $('#own'); if (n) n.focus({ preventScroll: true }); }
+  if (r === 'addopen') { const n = $('.addbox'); n.scrollIntoView({ block: 'center' }); $('#addp').focus({ preventScroll: true }); }
+  if (r === 'added') { const n = $('.line.new'); if (n) n.scrollIntoView({ block: 'center' }); }
   if (r === 'foldx') $('#f-' + v).focus({ preventScroll: true });
   if (r === 'list') { const n = $('.tick') || $('main h1'); if (n) n.focus({ preventScroll: true }); }
   if (r === 'end') { const n = $('.stack'); if (n) n.scrollIntoView({ block: 'end' }); }
@@ -750,7 +792,7 @@ document.addEventListener('change', e => {
   if (d.t) { S.t[d.t] = e.target.value; save(); }
   if (d.p) { const p = S.plan.find(x => x.id === d.p); p.t = e.target.value; if (S.t[d.p]) S.t[d.p] = p.t; sortPlan(); draw(); const n = $('[data-p="' + d.p + '"]'); if (n) n.focus({ preventScroll: true }); }
 });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nm: '[data-a=intro]', own: '[data-a=own]', addp: '[data-a=addp]' }[e.target.id]; if (b) $(b).click(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { nm: '[data-a=intro]', own: '[data-a=own]', ownt: '[data-a=ownq],[data-a=ownset]', addp: '[data-a=addp]' }[e.target.id]; if (b) $(b).click(); });
 $('#t-reset').onclick = () => { S = copy(FRESH); draw(true); };
 function skipDay() {   // fills the day in, so later days look like they would for a real person
   if (S.day === 0) { S.day = 1; S.v = 'today'; return; }
@@ -760,7 +802,7 @@ function skipDay() {   // fills the day in, so later days look like they would f
   if (J === 'room') { if (!S.order[x]) S.order[x] = ROOMS.find(q => !S.order.includes(q.k)).k; const k = S.order[x]; for (let i = 0; i <= part; i++) if (!S.rd[k + i]) { S.rd[k + i] = 1; S.env[k + i] = room(k).steps[i].filter(q => q.t === 'q').map(q => [q.o[0][0], q.h]); } if (part) S.rooms[k] = 1; f('promise', 'choose the person I want to be'); }
   if (J === 'ask' || J === 'run') { S.env['d' + d] = askOf(d)[2].filter(q => q.t === 'q').map(q => [q.o[0][0], val(q.h)]); if (x === 'homeend') f('home', 'my bed facing the window'); }
   if (J === 'talk' && !(S.say[x] && S.say[x].back)) { const c = sc(x)[3][0]; S.say[x] = { key: c[0], words: c[2], back: c[3][0] }; }
-  ({ fruit() { f('fruit', 'Strawberries'); }, sauce() { f('sauce', 'Mayo or aioli'); f('flav', 'Lemon and pepper'); }, drink() { f('drink', 'Soft drink'); }, takeaway() { f('fav', 'Burger'); }, cooking() { f('how', 'Roast it'); }, week() { if (!S.days.length) S.days = ['Mon', 'Wed', 'Fri']; f('shop', 'Sunday'); }, training() { f('where', 'At home'); f('mins', '30 minutes'); }, rule() { f('when', ['One off-plan meal']); f('fix', 'Eat the next meal as planned'); f('not', 'Wait until tomorrow to restart'); f('line', "It was one meal. You've got this."); }, comeback() { f('back', 'Eggs on toast'); } }[x] || (() => 0))();
+  ({ taste1() { f('plain', 'Chicken and rice'); f('plainAt', 'At lunch'); }, taste6() { f('swapFood', 'Salmon'); }, week() { if (!S.days.length) S.days = ['Mon', 'Wed', 'Fri']; f('shop', 'Sunday'); }, training() { f('where', 'At home'); f('mins', '30 minutes'); }, rule() { f('when', ['One off-plan meal']); f('fix', 'Eat the next meal as planned'); f('not', 'Wait until tomorrow to restart'); f('line', "It was one meal. You've got this."); }, comeback() { f('back', 'Eggs on toast'); } }[x] || (() => 0))();
   if (!S.plan.length && d >= 30) makePlan();
   S.done[d] = 1; S.met[chOf(d)] = 1; S.day++; S.at = 0; S.shelf = 0; S.act = 0; S.end = 0; S.more = 0; S.photo = 0; S.sel = []; S.chat = []; S.act = 0; S.v = 'today';
 }
