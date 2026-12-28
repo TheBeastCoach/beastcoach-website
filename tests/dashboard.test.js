@@ -52,6 +52,13 @@ test('the calendar, the steps and the calorie bar answer a tap', SKIP, async () 
   await p.click('#guest-path [data-page="-1"]'); await p.click('#guest-path [data-page="-1"]'); assert.equal(await bar(), 'Days 1 to 30'); assert.match(await foot(), /Identity reset/);
   assert.match(await p.innerText('#guest-basic'), /1,240\s*of 2,124 kcal\s*884 left/); await p.click('[data-meal="3"]'); assert.match(await p.innerText('#guest-basic'), /1,880[\s\S]*244 left/); await p.done();
 });
+test('the whole card opens the program; the small buttons inside do not', SKIP, async () => {
+  const me = { path: { day: 3, last: day(0), done: upto(2) }, plan: { linked: true, tier: 'basic', status: 'active', client_id: 9 }, client: { id: 9, status: 'active', targets: { calories: 2000 } } };
+  for (const [o, id, to] of [[{ out: 1 }, '#guest-path', '/discipline-path'], [{ out: 1 }, '#guest-basic', '/basic-beast'], [me, '#disciplineTile', '/program'], [me, '#myCoachTile', '/my-coach'], [{ extra: 'ready' }, '#pathBasicTile', '/basic-start']]) for (const spot of ['h3', id === '#guest-path' || id === '#disciplineTile' ? '.dc-days li:nth-child(25)' : '.dc-track']) {
+    const p = await open(o); await p.click(id + ' ' + spot); await p.waitForURL('**' + to); await p.done(); }
+  let p = await open({ out: 1 }); for (const b of ['#guest-path [data-step="3"]', '#guest-path [data-page="-1"]', '#guest-basic [data-meal="3"]']) await p.click(b); await p.waitForTimeout(200); assert.equal(new URL(p.url()).pathname, '/dashboard'); await p.done();
+  p = await open({ extra: 'other_plan' }); await p.click('#pathBasicTile h3'); await p.waitForTimeout(200); assert.equal(new URL(p.url()).pathname, '/dashboard', 'nothing to open yet'); await p.done();
+});
 test('a free account: greeted by first name, no Free dots or sign-up, and Read more on both programs', SKIP, async () => {
   const p = await open({}); const t = await order(p, '#view-dashboard');
   assert.match(t, /^(MORNING|AFTERNOON|EVENING), SAM /); before(t, 'YOUR FREE TOOLS', 'RECIPE HUB', 'CHECK OUT MY PRODUCTS', 'THE DISCIPLINE PATH', 'READ MORE', 'BASIC BEAST', 'READ MORE', 'GOT AN IDEA', 'HELP KEEP THE LIGHTS ON', 'JOIN THE BETA');

@@ -24,6 +24,8 @@
 .dc-foot p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
 .dc-foot p b { font-size: 16px; color: var(--ink); }
 .dc-foot .btn-primary { flex: none; padding: 0 24px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+section.dc-card { cursor: pointer; } section.dc-card.still { cursor: default; }
+@media (hover: hover) { section.dc-card:not(.still):hover { border-color: var(--lime); } }
 /* the calendar */
 .dc-cal { border-radius: 16px; background: var(--ground); padding: 2px 10px 12px; }
 .dc-calbar { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; font-size: 15px; font-weight: 700; color: var(--ink); }

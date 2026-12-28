@@ -25,6 +25,12 @@
       '<a class="dc-tool" href="' + (guest ? '/walking-study' : '#study') + '"' + (guest ? '' : ' data-go="study"') + '><span class="pic">' + PICS.walk + '</span><b>Walking study</b>' + dot + '</a>';
   }
 
+  /* The whole card opens the program, the same as its button. The small buttons inside it still do their own thing. */
+  function opens(el, e) {
+    var link = el.querySelector('.dc-foot a');
+    if (link && !e.target.closest('a, button') && !String(window.getSelection && window.getSelection())) link.click();
+  }
+
   /* ---- The Discipline Path. me: null for the example, or { day, done(d) } for someone who bought it ---- */
   function path(el, me) {
     var x = me || EXAMPLE, day = Math.max(1, x.day), now = stepOf(day), s = now, page = Math.floor((day - 1) / 30);
@@ -48,7 +54,7 @@
       el.querySelector('.dc-foot p').innerHTML = '<b>' + t[2] + '</b><br>Days ' + t[0] + ' to ' + t[1];
     }
     el.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return;
+      var b = e.target.closest('button'); if (!b) return opens(el, e);
       if (b.dataset.step) { s = +b.dataset.step; page = Math.floor((STEPS[s][0] - 1) / 30); if (s === now) page = Math.floor((day - 1) / 30); }
       else { page = Math.max(0, Math.min(2, page + Number(b.dataset.page))); if (STEPS[s][1] < page * 30 + 1 || STEPS[s][0] > page * 30 + 30) s = stepOf(page * 30 + 1); }
       draw();
@@ -70,8 +76,9 @@
       : o.target ? '<div class="dc-bar">' + bar(o.eaten || 0, o.target) + '</div>' : '';
     el.innerHTML = '<h3>' + esc(o.title || 'Basic Beast') + '</h3><p class="sub">' + esc(o.sub || '12 weeks of meals, training, logging and more.') + '</p>' + body +
       '<div class="dc-foot"><p>' + esc(o.note || (demo ? 'Tap a meal to add it' : '')) + '</p>' + (o.cta === '' ? '' : '<a class="btn-primary" href="' + (o.href || '/basic-beast') + '"' + (o.cta ? '' : ' aria-label="Read more about Basic Beast"') + '>' + esc(o.cta || 'Read more') + '</a>') + '</div>';
-    el.onclick = !demo ? null : function (e) {
-      var b = e.target.closest('[data-meal]'); if (!b) return;
+    el.classList.toggle('still', o.cta === '');
+    el.onclick = function (e) {
+      var b = e.target.closest('[data-meal]'); if (!b) return opens(el, e);
       var i = +b.dataset.meal; on[i] = on[i] ? 0 : 1; b.setAttribute('aria-pressed', !!on[i]);
       var n = eaten(), w = el.querySelector('.dc-track i');
       el.querySelector('.dc-kcal span b').textContent = num(n); el.querySelector('.dc-kcal > b').textContent = num(2124 - n) + ' left'; w.style.width = Math.round(n / 2124 * 100) + '%';
