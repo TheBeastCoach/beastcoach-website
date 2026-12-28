@@ -50,15 +50,8 @@ test('it does not give the method away', () => {
   for (const x of [/same plain meal/i, /plain (food|meal)/i, /chicken and rice/i, /7 days of/i, /promise in the fridge/i]) assert.doesNotMatch(html, x);
 });
 
-test('the two examples open, name a real section, and close again without moving the page', SKIP, async () => {
-  const page = await open(390); assert.equal(await page.locator('#when [data-w]').count(), 2); assert.equal(await page.locator('#wa a').count(), 0, 'nothing in the answer jumps away');
-  for (const i of [0, 1]) {
-    const b = page.locator('#when [data-w="' + i + '"]'); await b.click(); assert.ok(await page.isVisible('#wa')); assert.equal(await b.getAttribute('aria-expanded'), 'true');
-    const name = (await page.textContent('#wa-s')).split(',')[0], id = await page.evaluate(n => [...document.querySelectorAll('.st[data-a]')].find(s => s.querySelector('.nm').textContent === n).id, name);
-    assert.match(await page.textContent('#wa-s'), new RegExp((await page.textContent('#' + id + ' .dy')).toLowerCase()));
-    for (const how of ['same', 'close']) { if (how === 'close') await b.click(); const y = await page.evaluate(() => scrollY); await (how === 'same' ? b : page.locator('#wa-x')).click(); await page.waitForTimeout(700); assert.equal(await page.isVisible('#wa'), false, how); assert.equal(await b.getAttribute('aria-expanded'), 'false'); assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 420, 'stays put: ' + how); }
-  }
-  await page.click('#when [data-w="0"]'); await page.click('#when [data-w="1"]'); assert.equal(await page.locator('#when [aria-expanded="true"]').count(), 1); assert.deepEqual(page.errors, []);
+test('no years on the page, and no quiz at the top', () => {
+  assert.doesNotMatch(html.split('<main>')[1].split('</main>')[0], /\b2[0-9] years|many years|over years|id="when"/); assert.match(html, /My own result\. Yours will be different/); assert.match(html, /exactly what this plan is for/);
 });
 
 test('logging a lunch adds up and teaches something each time', SKIP, async () => {
@@ -78,17 +71,18 @@ test('every room and every answer at dinner says something', SKIP, async () => {
   assert.deepEqual(page.errors, []);
 });
 
-test('the day marker counts from 1 to 90 and never goes backwards', SKIP, async () => {
-  for (const w of [390, 1280]) {
-    const page = await open(w);
-    const days = await page.evaluate(async () => {
-      document.documentElement.style.scrollBehavior = 'auto';
-      const l = document.getElementById('line'), t = l.getBoundingClientRect().top + scrollY, out = [];
-      for (let y = t - 600; y < t + l.offsetHeight; y += 120) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); out.push(+document.getElementById('bead-n').textContent); }
+test('the marker starts under the photo, says what they are reading, then counts from day 1 to 90', SKIP, async () => {
+  for (const [w, h] of [[320, 600], [390, 760], [390, 900], [1280, 760]]) {
+    const page = await open(w); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(100);
+    const at = await page.evaluate(() => [document.getElementById('bead').getBoundingClientRect().top, document.querySelector('.dh-ph').getBoundingClientRect().bottom]); assert.ok(at[0] >= at[1], 'below the photo');
+    const seen = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto'; const out = [], way = document.getElementById('way'), b = document.getElementById('bead');
+      for (let y = 0; y < way.offsetHeight + 100; y += 60) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); out.push(b.innerText.replace(/\s+/g, ' ').toLowerCase()); }
       return out;
     });
-    assert.equal(days[0], 1); assert.equal(days.at(-1), 90);
-    days.forEach((d, i) => assert.ok(!i || d >= days[i - 1], days.join(' ')));
+    const steps = seen.filter((x, i) => x !== seen[i - 1]), days = steps.filter(x => x.startsWith('day ')).map(x => +x.slice(4));
+    assert.deepEqual(steps.slice(0, 5), ['start here', 'bad days', 'my story', 'the plan', 'day 1'], w + 'x' + h); assert.equal(steps.length, 4 + days.length, 'days never go back to words'); assert.equal(days.at(-1), 90); days.forEach((d, i) => assert.ok(!i || d > days[i - 1], days.join(' ')));
+    const over = await page.evaluate(() => { const b = document.getElementById('bead'); return b.scrollWidth > b.clientWidth; }); assert.equal(over, false); assert.deepEqual(page.errors, []);
   }
 });
 
@@ -103,7 +97,7 @@ test('checkout opens, and says so when it does not', SKIP, async () => {
 
 for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots keep their shape at ' + w, SKIP, async () => {
   const page = await open(w);
-  await page.click('#when [data-w="0"]'); await page.locator('#chat-o button').last().click();
+  await page.locator('#chat-o button').last().click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const shots = await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight));
   assert.equal(shots.length, 5); shots.forEach((r, i) => assert.ok(Math.abs(r - (i < 3 ? 375 / 760 : 590 / 1276)) < 0.03, String(r)));
@@ -111,8 +105,8 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots 
 
 test('an arrow points at everything they can try, and goes once they have', SKIP, async () => {
   const page = await open(390), left = () => page.locator('.nud:not(.gone)').count();
-  assert.equal(await left(), 4);
-  await page.click('#when [data-w="1"]'); await page.locator('.house g').nth(1).click(); await page.locator('#chat-o button').first().click();
+  assert.equal(await left(), 3);
+  await page.locator('.house g').nth(1).click(); await page.locator('#chat-o button').first().click();
   await page.locator('#logs button').first().click();
   assert.equal(await left(), 0); assert.deepEqual(page.errors, []);
 });
