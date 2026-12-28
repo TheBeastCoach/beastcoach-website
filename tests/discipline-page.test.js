@@ -41,6 +41,11 @@ test('the seven sections run from day 1 to day 90 with no gaps', () => {
   s.forEach(([a, z, x, y], i) => { assert.deepEqual([a, z], [x, y]); if (i) assert.equal(a, s[i - 1][1] + 1); });
 });
 
+test('Basic Beast is described the way it really works, and matches its own price and the terms', () => {
+  assert.match(html, /12 weeks of Basic Beast/); assert.match(html, /\$60 AUD for 12 weeks/); assert.match(html, /ends by itself/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'basic-beast.html'), 'utf8'), /12 weeks for \$60 AUD/); assert.match(fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8'), /includes 12 weeks of Basic Beast/);
+});
+
 test('it does not give the method away', () => {
   for (const x of [/same plain meal/i, /plain (food|meal)/i, /chicken and rice/i, /7 days of/i, /promise in the fridge/i]) assert.doesNotMatch(html, x);
 });
@@ -102,7 +107,7 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots 
   await page.click('#when [data-w="0"]'); await page.locator('#chat-o button').last().click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const shots = await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight));
-  assert.equal(shots.length, 3); for (const r of shots) assert.ok(Math.abs(r - 375 / 760) < 0.03, String(r));
+  assert.equal(shots.length, 5); shots.forEach((r, i) => assert.ok(Math.abs(r - (i < 3 ? 375 / 760 : 590 / 1276)) < 0.03, String(r)));
 });
 
 test('an arrow points at everything they can try, and goes once they have', SKIP, async () => {

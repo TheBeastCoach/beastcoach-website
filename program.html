@@ -991,7 +991,7 @@ function draw(moved) {
   setTop(); $('#visit').innerHTML = S.real && v !== 'flow' ? '<div><span>Looking back at day&nbsp;' + S.day + '</span>' + btn('', 'home', 'Back to day ' + S.real) + '</div>' : '';
   const tab = { foodlog: 'foodlog', progress: 'progress', tools: 'tools', dinner: 'tools', plan: 'tools', path: 'tools', health: 'tools', badday: 'tools' }[v] || (S.real ? 'progress' : 'today');
   $('#tabs').hidden = v === 'flow' || S.day < 1; document.querySelectorAll('#tabs button').forEach(b => b.dataset.v === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#app').innerHTML = V[v](); save();   // some pages mark the day done as they open
+  $('#app').innerHTML = (V[v] || V.today)(); save();   // some pages mark the day done as they open
   $('#t-jump').value = '';
   if (S.end && $('#clock')) clockT = setInterval(() => { const l = Math.max(0, Math.ceil((S.end - Date.now()) / 1000)); $('#clock').textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); if (!l) { clearInterval(clockT); draw(); } }, 500);
   if (moved) { window.scrollTo(0, 0); const h = $('#app h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }

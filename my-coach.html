@@ -453,8 +453,8 @@ const BASIC_STEPS = ['About you', 'Your goal and your day', 'Food you like', 'Fo
 const ALLERGIES = ['Dairy', 'Eggs', 'Gluten', 'Tree nuts', 'Peanuts', 'Fish', 'Shellfish', 'Soy', 'Sesame'];
 const HOME_EQUIPMENT = ['Dumbbells','Barbell','Kettlebells','Resistance bands','Pull-up bar','Bench','None'];
 const FREE_DAYS = 30;
-// is_free and auto_end come with supabase/free-month.sql (run it before this page goes live).
-const CLIENT_COLUMNS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,paused_at,pause_days_used,is_free,auto_end,health_flag,health_cleared_at';
+// is_free and auto_end come with supabase/free-month.sql, from_path with supabase/path-basic.sql (run them before this page goes live).
+const CLIENT_COLUMNS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,paused_at,pause_days_used,is_free,auto_end,from_path,health_flag,health_cleared_at';
 
 /* Exercise library for "How to do it" (the demo's library, unchanged). */
 const EXERCISES = [
@@ -778,7 +778,11 @@ async function startCheckout(plan, offer) {
   window.location.href = d.url;
 }
 async function loadAll() {
-  const { data: rowsData, error } = await sb.from('coaching_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false });
+  // If the database hasn't had supabase/path-basic.sql yet, the plan still opens, just without from_path.
+  const plans = cols => sb.from('coaching_clients').select(cols).order('created_at', { ascending: false });
+  let mine = await plans(CLIENT_COLUMNS);
+  if (mine.error && /from_path/.test(mine.error.message || '')) mine = await plans(CLIENT_COLUMNS.replace(',from_path', ''));
+  const { data: rowsData, error } = mine;
   if (error) throw error;
   S.rows = rowsData || [];
   const open = S.rows.filter(r => r.status !== 'finished' && r.status !== 'cancelled');
@@ -969,7 +973,7 @@ function statusHeader() {
   const free = r.is_free && week && r.status === 'active';
   return `<section class="hero slim"><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div style="min-width:0"><div class="eyebrow">${esc(PLAN_NAMES[r.tier] || 'Coaching')} plan</div>
       <h1>${first ? 'Hi ' + esc(first) : 'Hi'}</h1></div>${free ? `<div class="left-count"><b>${left}</b>day${left === 1 ? '' : 's'} left</div>` : r.status === 'active' ? '' : `<span class="pill">${esc(STATUS_LABEL[r.status] || r.status)}</span>`}</div>
-      ${free ? `<p class="muted" style="margin:10px 0 0">Your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">${r.auto_end ? '' : `Week ${week} of 12.`}${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
+      ${free ? `<p class="muted" style="margin:10px 0 0">Your free month. Weigh-in day: ${esc(weighDay)}.</p>` : week && !r.is_free ? `<p class="muted" style="margin:10px 0 0">${r.auto_end && !r.from_path ? '' : `Week ${week} of 12.`}${r.end_date ? ' Ends ' + esc(fmtDate(r.end_date)) + '.' : ''} Weigh-in day: ${esc(weighDay)}.</p>` : ''}
       ${showWa ? `<div style="margin-top:12px"><a class="btn btn-primary" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">Message Stefan on WhatsApp</a></div>` : ''}
     </section>`;
 }
@@ -1198,7 +1202,7 @@ function basicFormHtml() {
     : fld(d, 'heightCm', 'Height (cm)', 'number', 'e.g. 175', 'min="100" max="250" inputmode="numeric"');
   const h = d.health || {};
   const q = (k, text) => `<div class="field"><label>${text}</label><div class="chips">${['yes', 'no'].map(v => `<label class="chip"><input type="radio" name="h-${k}" value="${v}" data-health="${k}" ${h[k] === v ? 'checked' : ''}>${v === 'yes' ? 'Yes' : 'No'}</label>`).join('')}</div></div>`;
-  const pay = S.cur.is_free ? 'This is a free month. It ends after 30 days and I will not be charged.' : 'My payment is the one I agreed to when I joined.';
+  const pay = S.cur.from_path ? 'These 12 weeks came with my Discipline Path. They end by themselves and I will not be charged.' : S.cur.is_free ? 'This is a free month. It ends after 30 days and I will not be charged.' : 'My payment is the one I agreed to when I joined.';
   const comma = 'Separate each one with a comma, e.g. mushrooms, tuna';
   const bodies = [
     () => `<div class="card">${fld(d, 'age', 'Age', 'number', 'e.g. 32', 'min="18" max="100" inputmode="numeric"')}
@@ -1859,6 +1863,7 @@ function settingsHtml() {
   const r = S.cur;
   const basic = r && r.tier === 'basic';
   const bill = r.is_free ? `<div class="card">${ih('calendar', 'Your free month')}<p style="margin:0">${r.status === 'active' ? 'It ends on ' + esc(fmtDate(r.end_date)) + '. ' : ''}You have no card on file, so nothing can be charged. Log at least every 48 hours to keep your spot.</p></div>`
+    : r.from_path ? `<div class="card">${ih('calendar', 'Your Basic Beast plan')}<p style="margin:0">These 12 weeks came with your Discipline Path${r.end_date ? ', and they run to ' + esc(fmtDate(r.end_date)) : ''}. They end by themselves, and you won't be charged.</p></div>`
     : r.auto_end ? `<div class="card">${ih('calendar', 'Your Basic Beast plan')}<p style="margin:0">Paid once${r.end_date ? ', and it runs to ' + esc(fmtDate(r.end_date)) : ''}. It does not renew.</p></div>`
     : '<div class="card">' + ih('calendar', 'Your Basic Beast plan') + '<p class="mini" style="margin-top:0">Update your card, see your receipts, or cancel. Cancelling keeps your plan until the paid period ends.</p><button data-act="manageBasic">Manage or cancel Basic Beast</button></div>';
   const keep = r.is_free && r.status === 'active' ? `<div class="card add-card" id="offerCard">${ih('calendar', 'Keep your spot')}

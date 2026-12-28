@@ -7,6 +7,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: Googlebot
@@ -18,6 +19,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: Bingbot
@@ -29,6 +31,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: OAI-SearchBot
@@ -40,6 +43,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: ChatGPT-User
@@ -51,6 +55,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: GPTBot
@@ -62,6 +67,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: ClaudeBot
@@ -73,6 +79,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: Claude-Web
@@ -84,6 +91,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: PerplexityBot
@@ -95,6 +103,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 User-agent: Google-Extended
@@ -106,6 +115,7 @@ Disallow: /dashboard
 Disallow: /coaching-demo
 Disallow: /api/
 Disallow: /program
+Disallow: /basic-start
 Disallow: /program-classic
 
 Sitemap: https://www.beastcoach.fit/sitemap.xml

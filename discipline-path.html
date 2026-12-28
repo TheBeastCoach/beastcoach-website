@@ -134,9 +134,10 @@ html{scroll-behavior:smooth}
 .try .q{margin:22px 0 0;font-size:18px;font-weight:700;color:var(--ink)}#chat .wq{margin-top:12px}
 .say{position:relative;z-index:2;margin:30px 0 0}.say blockquote{margin:0;font:800 clamp(32px,8.6vw,46px)/1.04 var(--display);color:var(--ink);text-wrap:balance}.say figcaption{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:17px;font-weight:700;color:var(--ink)}.say img{width:44px;height:44px;border-radius:50%}
 .phs{margin-top:28px}.shot{max-width:264px;aspect-ratio:375/760}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px;max-width:460px}.duo .shot{aspect-ratio:590/1276;border-width:4px;border-radius:22px;max-width:none;margin:0}.inc .tk{margin-top:24px}
 .wa-s{text-decoration:none}.wa-s::after{content:"";margin-left:auto;flex:none;width:11px;height:11px;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px}
 @media(max-width:350px){.line{padding-left:58px}.try{margin-left:-58px}}
-@media(min-width:900px){.pw{max-width:1080px}.ph{max-width:720px}.line{padding-left:96px;margin-top:64px}.st{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:120px}.try{margin:0;padding:28px}.phs,.say{margin-top:0}.shot{max-width:290px;margin:0 auto}.rail i,.rail::before{left:28px}.bead{width:60px;height:70px}.bead b{font-size:36px}}
+@media(min-width:900px){.inc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.duo{margin:0}.pw{max-width:1080px}.ph{max-width:720px}.line{padding-left:96px;margin-top:64px}.st{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:120px}.try{margin:0;padding:28px}.phs,.say{margin-top:0}.shot{max-width:290px;margin:0 auto}.rail i,.rail::before{left:28px}.bead{width:60px;height:70px}.bead b{font-size:36px}}
 .tk{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
 .tk li{position:relative;padding-left:32px;font-size:17px;line-height:1.5;color:var(--ink-soft)}
 .tk li::before{content:"";position:absolute;left:2px;top:4px;width:9px;height:15px;box-sizing:border-box;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(42deg)}
@@ -211,7 +212,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <h1 class="disp">You already know what to eat.<span class="text-gradient">So why is it still so hard?</span></h1>
 <p class="lead">I asked myself that for 23 years. <b>I've lost 70kg now, and the answer was never another diet.</b> So I turned what I did into 90 days that you can follow, one step at a time.</p>
 <a class="cta" href="#path">Show me how it works</a>
-<p class="small">The Discipline Path. $37 AUD once, no subscription.</p>
+<p class="small">The Discipline Path. $37 AUD once, no subscription. Includes 12 weeks of Basic Beast.</p>
 </div>
 </section>
 
@@ -338,8 +339,23 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 </div>
 </div></section>
 
+<!-- what comes with it -->
+<section class="ds" id="included"><div class="pw inc">
+<div><h2 class="disp">You also get 12 weeks of Basic Beast</h2>
+<p class="lead">It's a separate web app that plans your meals and your training for you. It's normally <b style="color:var(--ink)">$60 AUD for 12 weeks</b>. Buy the Discipline Path and it's included.</p>
+<ul class="tk">
+<li>Seven days of meals, built around the food you like</li>
+<li>Training for home or the gym, on the days you can train</li>
+<li>Log a meal by typing it or taking a photo</li>
+<li>Your meals, steps, workouts and weight in one place, so you can see it add up</li>
+</ul>
+<p class="lead">The Discipline Path works on why it never lasted. Basic Beast takes care of what to eat and how to train while you do it.</p>
+<p class="small">Start it from your Dashboard whenever you're ready. It ends by itself after 12 weeks, so there's nothing to cancel and nothing more to pay.</p></div>
+<div class="duo"><img class="shot" src="/app-img/web-log.jpg" alt="Logging two eggs on toast in Basic Beast, with calories and macros" width="590" height="1276" loading="lazy"><img class="shot" src="/app-img/web-progress.jpg" alt="The progress screen in Basic Beast, with weight and steps over time" width="590" height="1276" loading="lazy"></div>
+</div></section>
+
 <!-- fit -->
-<section class="ds"><div class="dw">
+<section class="ds alt"><div class="dw">
 <h2 class="disp">Is this you?</h2>
 <ul class="tk">
 <li>You've lost weight before and gained it back, more than once</li>
@@ -356,15 +372,15 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 </div></section>
 
 <!-- price -->
-<section class="ds alt" id="buy"><div class="dw"><div class="buy">
+<section class="ds" id="buy"><div class="dw"><div class="buy">
 <h2 class="disp">The Discipline Path</h2>
 <div class="disp pr">$37<small> AUD</small></div>
 <p class="small" style="margin:0">Once. No subscription.</p>
 <ul class="tk">
 <li>90 days, with one thing to do each day and the reason it helps</li>
+<li><b style="color:var(--ink)">12 weeks of Basic Beast, normally $60 AUD</b></li>
 <li>All seven sections, in the order I did them</li>
 <li>A taste reset plan set up around you</li>
-<li>Your day, your dinners and your workouts, planned around your week</li>
 <li>A food log that works from what you type or a photo, included for 90 days</li>
 <li>Miss a day? Go back and do it whenever you like</li>
 </ul>
@@ -374,11 +390,13 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <p class="small">Your answers are private and save to your account. Have a discount code? Enter it at checkout.</p>
 </div></div></section>
 
-<section class="ds"><div class="dw">
+<section class="ds alt"><div class="dw">
 <h2 class="disp" style="margin-bottom:24px">Questions</h2>
 <details class="fq"><summary>How much time does it take each day?</summary><p>Most days take a few minutes. Some take longer, like the days you sort out a room or cook something. You do one thing, and then you're finished until tomorrow.</p></details>
-<details class="fq"><summary>Do I have to count calories?</summary><p>No. There are a few days where you log your food so you can see what's in it, and you can choose something else on those days. Nothing is banned, and I never give you a calorie limit.</p></details>
-<details class="fq"><summary>Is this a meal plan or a workout program?</summary><p>No. You do get dinners and workouts planned around your week, but not until you've changed the things that made you give up last time.</p></details>
+<details class="fq"><summary>Do I have to count calories?</summary><p>No. There are a few days where you log your food so you can see what's in it, and you can choose something else on those days. Nothing is banned. Basic Beast does give you calorie targets, but you don't have to use it.</p></details>
+<details class="fq"><summary>Is this a meal plan or a workout program?</summary><p>The Discipline Path isn't. It works on the things that made you give up last time. If you want your meals and training planned as well, that's what the 12 weeks of Basic Beast are for.</p></details>
+<details class="fq"><summary>When do my 12 weeks of Basic Beast start?</summary><p>When you choose to start them. It has its own tile on your Dashboard, next to the Discipline Path. Your 12 weeks begin once you've answered a few questions about your body, the food you like and when you can train.</p></details>
+<details class="fq"><summary>Will I be charged when the 12 weeks finish?</summary><p>No. It ends by itself. If you want to keep Basic Beast after that, you can, but it's up to you.</p></details>
 <details class="fq"><summary>What if I miss a day?</summary><p>You just carry on. The days you missed are saved, and you can go back and do them whenever you like.</p></details>
 <details class="fq"><summary>Can I do it all at once?</summary><p>Please don't. The days open one at a time, because going slowly is what made it last for me.</p></details>
 <details class="fq"><summary>Do I need any equipment?</summary><p>No. You can do the workouts at home or at the gym. A kitchen scale helps on one of the days.</p></details>
@@ -388,7 +406,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <details class="fq"><summary>Is this medical or dietary advice?</summary><p>No. I'm not a doctor or a dietitian, and this is general information based on what worked for me. Please check with a doctor before you change how you eat or exercise, especially if you have a medical condition, take medication or are pregnant.</p></details>
 </div></section>
 
-<section class="ds alt"><div class="dw" style="text-align:center">
+<section class="ds"><div class="dw" style="text-align:center">
 <h2 class="disp">90 days from now, you could still be looking for the next diet.</h2>
 <p class="lead">Or you could be the person who doesn't need one.</p>
 <a class="cta" href="#buy" style="margin-top:24px">Start The Discipline Path, $37</a>
@@ -413,7 +431,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 </footer>
 
 <!-- mobile buy bar -->
-<div class="bar away"><div>$37 AUD<span>once</span></div><a class="cta" href="#buy">Start now</a></div>
+<div class="bar away"><div>$37 AUD<span>with Basic Beast</span></div><a class="cta" href="#buy">Start now</a></div>
 </div>
 
 <script>
