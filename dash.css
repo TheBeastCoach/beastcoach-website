@@ -1,0 +1,99 @@
+/* The Dashboard cards: free tools, the two programs, the ideas card and the $5 card. Used by dashboard.html with dash-cards.js. */
+.dc-h1 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 46px; line-height: .94; color: var(--ink); margin: 0 0 22px; overflow-wrap: anywhere; }
+.dc-h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 28px; line-height: .96; color: var(--ink); margin: 0 0 14px; }
+.dc-h2.big { font-size: 36px; margin: 46px 0 18px; }
+.dc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dc-top .signout { flex: none; }
+.dc-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+.dc-tool { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 154px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; cursor: pointer; }
+.dc-tool:hover { border-color: var(--line-strong); color: var(--ink); }
+.dc-tool b { padding: 0 14px 13px; font-size: 16px; line-height: 1.2; }
+.dc-tool .pic { display: flex; justify-content: center; padding-top: 6px; height: 108px; overflow: hidden; border-radius: 19px 19px 0 0; }
+.dc-tool .pic svg { width: 166px; height: 101px; display: block; }
+.dc-tool.photo { border: 0; background: none; }
+.dc-tool.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+.dc-tool.photo b { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 44px; border-radius: 0 0 20px 20px; background: linear-gradient(180deg, rgba(11,12,10,0), rgba(11,12,10,.94)); }
+.dc-free { position: absolute; right: -8px; top: -12px; z-index: 1; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; border: 3px solid var(--ground); background: linear-gradient(90deg, #C6F432 0%, #FFC21F 60%, #FF8A2A 100%); color: var(--on-accent); font: 900 18px/1 var(--display); text-transform: uppercase; }
+.dc-join { display: flex; gap: 10px; margin-top: 20px; }
+.dc-join .btn-primary { flex: 1; }
+.dc-card { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 24px; padding: 20px 18px 18px; }
+.dc-card h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 34px; line-height: .96; color: var(--ink); margin: 0 2px 4px; }
+.dc-card .sub { margin: 0 2px 14px; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+.dc-pair { display: grid; gap: 14px; }
+.dc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 0 2px; }
+.dc-foot p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+.dc-foot p b { font-size: 16px; color: var(--ink); }
+.dc-foot .btn-primary { flex: none; padding: 0 24px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+section.dc-card { cursor: pointer; } section.dc-card.still { cursor: default; }
+@media (hover: hover) { section.dc-card:not(.still):hover { border-color: var(--lime); } }
+/* the calendar */
+.dc-cal { border-radius: 16px; background: var(--ground); padding: 2px 10px 12px; }
+.dc-calbar { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.dc-calbar button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.dc-calbar button:disabled { opacity: .25; cursor: default; }
+.dc-calbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dc-days { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dc-days li { display: grid; place-items: center; height: 32px; border-radius: 7px; border: 2px solid transparent; background: #17180F; color: var(--muted); font: 900 16px/1 var(--display); }
+.dc-days .in { background: var(--line-strong); color: var(--ink); }
+.dc-days .done { background: #5D7220; color: var(--ink); }
+.dc-days .done.in { background: var(--lime); color: var(--on-accent); }
+.dc-days .miss { background: none; border-color: #6B6F5C; color: var(--ink); }
+.dc-days .now { background: var(--ground); border-color: var(--ink); color: var(--ink); }
+.dc-days .now.done { background: var(--lime); color: var(--on-accent); }
+/* the seven steps */
+.dc-steps { position: relative; margin-top: 14px; }
+.dc-steps i { position: absolute; left: 7.14%; top: 21px; height: 3px; background: var(--line-strong); }
+.dc-steps i.on { background: var(--lime); }
+.dc-steps div { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.dc-steps button { display: grid; place-items: center; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dc-steps span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 900 17px/1 var(--display); }
+.dc-steps .past span { background: var(--lime); border-color: var(--lime); color: var(--on-accent); }
+.dc-steps .cur span { border-color: var(--lime); }
+.dc-steps [aria-pressed="true"] span { width: 38px; height: 38px; border-color: var(--ink); }
+/* the calorie bar */
+.dc-bar { border-radius: 16px; background: var(--ground); padding: 16px 14px 14px; }
+.dc-kcal { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--ink-soft); }
+.dc-kcal b { color: var(--ink); white-space: nowrap; }
+.dc-kcal span b { font: 900 48px/.9 var(--display); margin-right: 6px; }
+.dc-track { height: 26px; margin-top: 14px; border-radius: 99px; background: #2C2F24; overflow: hidden; }
+.dc-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #C6F432 0%, #FFC21F 60%, #FF8A2A 100%); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+.dc-meals { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.dc-meals button { height: 44px; padding: 0; border-radius: 12px; border: 2px solid var(--line-strong); background: none; color: var(--ink-soft); font: 600 14px var(--body); cursor: pointer; }
+.dc-meals [aria-pressed="true"] { border-color: var(--lime); background: #26300D; color: var(--ink); }
+/* ideas, the $5 and the beta app */
+.dc-idea, .dc-lights { margin-top: 26px; }
+.dc-idea h3 { font-size: 32px; }
+.dc-kind { display: flex; gap: 10px; }
+.dc-kind button { flex: 1; min-height: 46px; border-radius: 999px; border: 2px solid var(--line-strong); background: none; color: var(--ink); font: 700 16px var(--body); cursor: pointer; }
+.dc-kind [aria-pressed="true"] { border-color: var(--lime); background: #26300D; }
+.dc-idea label { display: block; margin: 16px 0 8px; font-weight: 600; font-size: 15px; color: var(--ink); }
+.dc-idea textarea { display: block; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--ground); color: var(--ink); font: 400 16px/1.4 var(--body); resize: vertical; }
+.dc-idea textarea::placeholder { color: var(--muted); }
+.dc-idea .btn-primary { width: 100%; margin-top: 12px; }
+.dc-idea .form-msg { margin-bottom: 0; }
+.dc-lights { border-color: var(--line); padding: 18px; }
+.dc-lights .row { display: flex; align-items: center; gap: 14px; }
+.dc-lights .row svg { width: 34px; height: 34px; flex: none; }
+.dc-lights h3 { font-size: 26px; margin: 0 0 4px; }
+.dc-lights p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
+.dc-lights button { width: 100%; margin-top: 14px; }
+.dc-lights .donate-confirm { margin-top: 14px; }
+.dc-lights .donate-cancel { width: auto; display: block; margin: 6px auto 0; min-height: 44px; }
+.dc-beta { display: flex; align-items: center; gap: 14px; min-height: 66px; margin-top: 26px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.dc-beta > svg { width: 26px; height: 26px; flex: none; }
+.dc-beta span { flex: 1; } .dc-beta b { display: block; font-size: 16px; } .dc-beta small { font-size: 14px; color: var(--muted); }
+.dc-why { width: calc(100% - 40px); max-width: 400px; padding: 24px 22px 22px; border-radius: 24px; border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); margin: auto; }
+.dc-why::backdrop { background: rgba(11,12,10,.82); }
+.dc-why h2 { font: 900 34px/1 var(--display); text-transform: uppercase; margin: 0 0 10px; }
+.dc-why p { font-size: 17px; line-height: 1.5; margin: 0 0 20px; }
+.dc-why .btn-primary { width: 100%; }
+#dash-own:not(:empty) { margin-bottom: 34px; }
+#dash-free:empty { display: none; }
+.dc-wait { color: var(--muted); }
+.dc-login { display: none; }
+body.guest .dc-login { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px var(--body); cursor: pointer; }
+body.guest[data-view="guest"] .nav-back, body.guest:not([data-view="guest"]) .dc-login { display: none; }
+main.container:has(#view-guest.visible), main.container:has(#view-dashboard.visible) { padding-top: 26px; padding-left: 20px; padding-right: 20px; }
+@media (min-width: 720px) { .dc-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dc-pair.two { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 350px) { .dc-card h3 { font-size: 30px; } .dc-foot .btn-primary { padding: 0 16px; } .dc-meals button { font-size: 13px; } .dc-kcal span b { font-size: 40px; } .dc-lights h3 { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .dc-track i { transition: none; } }

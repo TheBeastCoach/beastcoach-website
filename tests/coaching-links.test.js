@@ -20,12 +20,10 @@ for (const f of ['index.html', 'beast-challenge.html']) {
   });
 }
 
-test('dashboard.html: the App Beta tile is back, and the hire tile links to /coaching with the agreed copy', () => {
+test('dashboard.html: the App Beta link is there, and coaching is in the menu, not on the Dashboard', () => {
   const html = read('dashboard.html');
   assert.match(html, /id="appBetaTile" href="\/#early-access"/);
-  assert.match(html, /id="hireCoachTile" href="\/work-with-me"/);
-  assert.match(html, /Hire me as your personal coach/);
-  assert.match(html, /4 options available/);
+  assert.doesNotMatch(html, /hireCoachTile|Hire me as your personal coach/);
 });
 
 test('the changed pages have no em or en dashes', () => {
@@ -34,8 +32,6 @@ test('the changed pages have no em or en dashes', () => {
     const menuAndTile = html.slice(html.indexOf('Work With Me') - 100, html.indexOf('Work With Me') + 100);
     assert.doesNotMatch(menuAndTile, /[—–]/, f + ' menu');
   }
-  const hire = read('dashboard.html').match(/<a class="tile coach-tile" id="hireCoachTile"[\s\S]*?<\/a>/)[0];
-  assert.doesNotMatch(hire, /[—–]/, 'the hire tile copy');
 });
 
 // ---------------------------------------------------------------------------

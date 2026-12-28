@@ -54,7 +54,7 @@ test('calculator in the dashboard: same numbers, and a missing answer is explain
   await p.fill('#calc-height', '178'); await p.click('#calc-btn'); await p.waitForTimeout(200);
   assert.deepEqual([await n(p, 'res-bmi'), await n(p, 'res-calories'), await n(p, 'res-protein'), await n(p, 'res-carbs'), await n(p, 'res-fat'), await n(p, 'res-fibre')], ['25.2', '2224', '176g', '241g', '62g', '31g']);
   await look(p, 't-dash-calc-done'); await look(p, 'm-dash-calc-done'); await p.done();
-  const g = await open('/dashboard'); await g.locator('#view-guest [data-nav="calculator"]').first().click(); await g.waitForTimeout(150); await look(g, 'm-guest-calc'); await g.mouse.click(200, 560); await g.waitForTimeout(250); assert.ok(await g.locator('.gate-scrim.open').count(), 'visitors are still asked to sign up'); await g.done();
+  const g = await open('/dashboard'); await g.locator('#view-guest [data-go="calculator"]').first().click(); await g.waitForTimeout(150); await look(g, 'm-guest-calc'); await g.mouse.click(200, 560); await g.waitForTimeout(250); assert.ok(await g.locator('.gate-scrim.open').count(), 'visitors are still asked to sign up'); await g.done();
 });
 test('walking formula: public page and the working one', SKIP, async () => {
   let p = await open('/walking-study'); await look(p, 't-walk'); assert.equal(await p.locator('a[href="/dashboard#study"]').count(), 1); await p.done();

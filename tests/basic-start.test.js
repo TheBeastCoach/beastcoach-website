@@ -23,13 +23,12 @@ async function open(p, o, w = 390) {
 }
 test('the Discipline Path never mentions Basic Beast', () => assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8'), /Basic Beast|path_basic/));
 
-test('the dashboard shows two separate tiles until it is started, and nothing to anyone else', SKIP, async () => {
-  let p = await open('/dashboard', { bought: true, state: 'ready' }); const tile = p.locator('#pathBasicTile');
-  assert.ok(await tile.isVisible()); assert.ok(await p.locator('#disciplineTile').isVisible()); assert.equal(await p.getAttribute('#disciplineTile', 'href'), '/program'); assert.equal(await tile.getAttribute('href'), '/basic-start');
-  if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/bs1.png' });
-  p = await open('/dashboard', { bought: true, state: 'open', plan: 'basic' }); assert.equal(await p.locator('#pathBasicTile').isVisible(), false); assert.match(await p.innerText('#myCoachTile'), /basic beast/i);
-  for (const o of [{ state: 'none' }, { fail: 1 }]) { p = await open('/dashboard', o); assert.equal(await p.locator('#pathBasicTile').isVisible(), false); }
-  p = await open('/dashboard', { bought: true, state: 'other_plan', plan: 'core' }); assert.match(await p.innerText('#pathBasicTile'), /when your current plan finishes/);
+test('the dashboard shows two separate cards until it is started, and nothing about it to anyone else', SKIP, async () => {
+  let p = await open('/dashboard', { bought: true, state: 'ready' });
+  assert.equal(await p.getAttribute('#disciplineTile a', 'href'), '/program'); assert.equal(await p.getAttribute('#pathBasicTile a', 'href'), '/basic-start');
+  p = await open('/dashboard', { bought: true, state: 'open', plan: 'basic' }); assert.equal(await p.locator('#pathBasicTile').count(), 0); assert.match(await p.innerText('#myCoachTile'), /basic beast/i);
+  for (const o of [{ state: 'none' }, { fail: 1 }]) { p = await open('/dashboard', o); assert.equal(await p.locator('#pathBasicTile').count(), 0); }
+  p = await open('/dashboard', { bought: true, state: 'other_plan', plan: 'core' }); assert.match(await p.innerText('#pathBasicTile'), /when your current plan finishes/); assert.equal(await p.locator('#pathBasicTile a').count(), 0);
 });
 
 test('starting it: needs the tick, says what went wrong, then opens Basic Beast', SKIP, async () => {
