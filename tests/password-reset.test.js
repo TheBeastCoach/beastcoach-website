@@ -87,7 +87,7 @@ test('they can see what they typed', SKIP, async () => {
 });
 
 test('a signed-out buyer who opens the program logs in and lands back in the program', SKIP, async () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8'), /lock\('\/dashboard\?next=program'\)/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'program.html'), 'utf8'), /location.replace\('\/dashboard\?next=program'\)/);
   const page = await open('/dashboard?next=program');
   assert.ok(await page.locator('#signin-form').isVisible(), 'the log in form is already open');
   await page.fill('#signin-email', 'sam@example.com');

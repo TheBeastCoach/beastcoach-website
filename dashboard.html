@@ -401,7 +401,7 @@
       </a>
       <a class="tile tile--img" href="/discipline-path">
         <img class="tile-shot" src="/dash-img/tile-discipline.webp" width="780" height="520" alt="Stefan, the founder of Beast Coach" loading="lazy">
-        <div class="tile-body"><h3>8-Step Discipline Program ($37)</h3><p>How I transformed my body at 48.</p></div>
+        <div class="tile-body"><h3>The Discipline Path ($37)</h3><p>How I transformed my body at 48.</p></div>
       </a>
       <a class="tile tile--img" href="/#early-access" style="border-color:var(--line-strong)">
         <span class="tile-badge">Beta app coming soon</span>
@@ -495,7 +495,7 @@
       <a class="tile coach-tile" id="myCoachTile" href="/my-coach" style="display:none"><span class="coach-label tile-label">Your plan</span><h3>My Coach</h3><p>Log your day, and see your meals and training.</p></a>
       <a class="tile coach-tile free-tile" href="/free" style="display:none"></a>
       <a class="tile" href="/beast-challenge" style="border-color:var(--line-strong)"><h3>Beast Challenge</h3><p>New &middot; Free 30 days: log your steps and walk a real city-to-city journey.</p></a>
-      <a class="tile" id="disciplineTile" href="/discipline-path"><h3>8-Step Discipline Program</h3><p>View the program and get started.</p></a>
+      <a class="tile" id="disciplineTile" href="/discipline-path"><h3>The Discipline Path</h3><p>90 days, one thing to do each day.</p></a>
       <a class="tile" id="advTile" data-nav="advent" style="border-color:var(--line-strong)"><h3>25 Day Advent Health Calendar</h3><p>New &middot; A new door opens each day, 1 to 25 December. Try the demo door now.</p></a>
       <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
       <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
@@ -597,9 +597,7 @@
     <div class="dp-promo">
       <h3>Ready to go deeper than a daily habit?</h3>
       <p>
-        Your numbers are step one. The Discipline Path is the full 8-step system behind them:
-        the exact framework from a real 70kg transformation, built to make discipline stick long
-        after you've got the macros figured out.
+        Your numbers are step one. The Discipline Path is what comes next: 90 days, one thing to do each day, built from what I did to lose 70kg.
       </p>
       <a class="btn-primary" href="/discipline-path">Start The Discipline Path</a>
     </div>
@@ -1780,7 +1778,7 @@ async function checkDisciplinePurchase(user) {
     if (error) { console.error("Purchase check failed:", error); return; }
     if (data && data.length > 0) {
       tile.href = "/program";
-      tile.querySelector("h3").textContent = "8-Step Discipline Program";
+      tile.querySelector("h3").textContent = "The Discipline Path";
       tile.querySelector("p").textContent = "Unlocked. Open your program.";
       tile.style.borderColor = "var(--lime)";
     }
