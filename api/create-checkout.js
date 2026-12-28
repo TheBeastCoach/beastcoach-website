@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
   params.append('payment_method_types[0]', 'card');
   params.append('line_items[0][price_data][currency]', 'aud');
   params.append('line_items[0][price_data][product_data][name]', 'The Discipline Path');
-  params.append('line_items[0][price_data][product_data][description]', 'A 7-step interactive discipline-building system, one-time purchase.');
+  params.append('line_items[0][price_data][product_data][description]', '90 days, one thing to do each day. One-off purchase, no subscription.');
   params.append('line_items[0][price_data][unit_amount]', String(amountCents));
   params.append('line_items[0][quantity]', '1');
   params.append('allow_promotion_codes', 'true');
