@@ -81,8 +81,8 @@ const FILTERS = [
   ['week', 'This week', r => isWeek(r)],
   ['account', 'Accounts', r => has(r, 'Account')],
   ['challenge', 'Challenge', r => has(r, 'Challenge')],
-  // Gave us their email for the beta app, and never made an account.
-  ['beta', 'Signed up for the beta app', r => has(r, 'Beta app') && !has(r, 'Account')],
+  // Everyone who gave us their email for the beta app, with or without an account.
+  ['beta', 'Signed up for the beta app', r => has(r, 'Beta app')],
   // Made an account, but their email was never confirmed, so they couldn't get in.
   ['stuck', 'Account never confirmed', r => has(r, 'Account') && !r.confirmed],
   ['paid', 'Paid', r => has(r, 'Bought') || has(r, 'Customer') || has(r, 'Coaching client')],

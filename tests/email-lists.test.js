@@ -1,4 +1,4 @@
-// The Emails page lists: beta app sign-ups with no account, and accounts that never got confirmed.
+// The Emails page lists: everyone who signed up for the beta app, and accounts that never got confirmed.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -22,7 +22,7 @@ test('each person lands in the right list, once', async () => {
   await db.exec(read('supabase/email-lists.sql')); await db.exec(read('supabase/email-lists.sql'));   // safe to run twice
   const call = async (role, id) => { await db.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: id, aal: 'aal2' })]); await db.exec('set role ' + role); try { return (await db.query('select * from public.admin_email_list()')).rows; } finally { await db.exec('reset role'); } };
   const rows = await call('authenticated', COACH), list = k => rows.filter(pick(k)[2]).map(r => r.email);
-  assert.deepEqual(list('beta'), ['beta@only.com']); assert.deepEqual(list('stuck'), ['stuck@x.com']); assert.equal(rows.length, 4, 'nobody twice, no blanks');
+  assert.deepEqual(list('beta').sort(), ['beta@only.com', 'both@x.com']); assert.deepEqual(list('stuck'), ['stuck@x.com']); assert.equal(rows.length, 4, 'nobody twice, no blanks');
   assert.ok(rows.find(r => r.email === 'both@x.com').sources.includes('Beta app sign-up'));
   await assert.rejects(call('authenticated', '00000000-0000-4000-8000-000000000001'), /not allowed/); await assert.rejects(call('anon', COACH), /permission denied/);
   await db.close();
