@@ -7,16 +7,17 @@ const SUPABASE_URL = 'https://jgbcgbdbmqtsozwlllfj.supabase.co';
 // Public, as on the site (the same key the portal pages use).
 const PUBLISHABLE_KEY = 'sb_publishable_3AdpZhYhif9JeP3rvmY2-Q_MuhFMGiw';
 const SITE_URL_DEFAULT = 'https://www.beastcoach.fit';
-const TERMS_VERSION = '2026-12-27';
+const TERMS_VERSION = '2026-12-28';
 const HEALTH_VERSION = '2026-11-25';
 const RENEWAL_PERCENT = 20;
 // Someone who used a free month to its end can buy their next 12 weeks of Basic at half price. Paid once, never repeats.
 const FREE_OFFER_CENTS = 3000;
 
 // Each plan: name, price in cents, and how Stripe takes it.
-// Basic is a subscription, one charge every 12 weeks ($60 from 2027; people who joined at $30 stay on $30 in Stripe). The others are paid once, up front, for 12 weeks.
+// Every plan is paid once, up front, for 12 weeks, and nothing renews. Basic used to be a subscription: anyone who joined then
+// keeps it in Stripe at their own price until they cancel, and api/coaching-webhook.js still looks after those.
 const PLANS = {
-  basic:    { name: 'Basic Beast',     cents: 6000,  mode: 'subscription', interval: 'week', intervalCount: 12, discipline: false, capacity: false },
+  basic:    { name: 'Basic Beast',     cents: 6000,  mode: 'payment',     discipline: false, capacity: false },
   essential: { name: 'Essential', cents: 11000, mode: 'payment',     discipline: false, capacity: true },
   core:     { name: 'Core',      cents: 29900, mode: 'payment',      discipline: true,  capacity: true },
   beast:    { name: 'The Beast', cents: 69900, mode: 'payment',      discipline: true,  capacity: true }

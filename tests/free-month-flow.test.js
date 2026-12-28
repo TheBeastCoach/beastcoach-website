@@ -267,7 +267,7 @@ test('claim, all the questions, the plan is built, and every promised thing work
   const en = await p.evaluate(() => { const e = energy(S.day), [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Australia/Melbourne', hour: '2-digit', minute: '2-digit' }).split(':').map(Number); return Object.assign(e, { part: (h % 24 * 60 + m) / 1440 }); });
   const bmr = 10 * 83.6 + 6.25 * 182 - 5 * 34 + 5;
   assert.ok(Math.abs(en.body - bmr * 1.15 * en.part) < 3, 'the body burns through the day'); assert.equal(en.train, 100);
-  assert.ok(Math.abs(en.steps - (8000 * 83.6 * 0.00057 - 100)) < 1, 'the logged walk is not counted twice'); assert.equal(en.eaten, 1425);
+  assert.ok(Math.abs(en.steps - (8000 * 83.6 * 0.00057 - 100)) < 1, 'the logged walk is not counted twice'); const ate = await p.evaluate(() => S.meals.map(m => Number(m.calories))); assert.ok(ate.includes(520) && ate.includes(380)); assert.equal(en.eaten, ate.reduce((t, k) => t + k, 0), 'the planned meal is different each day of the week');
   assert.ok(Math.abs(en.gap - (en.body + en.steps + en.train - en.eaten)) < 0.01); await see(p, 'How this works'); await look(p, 'today');
   await p.evaluate(() => { document.getElementById('scroller').scrollTop = 900; });
   // the page scrolls inside itself, so the menu never moves and Safari's toolbar stays put; one tap is enough even mid scroll

@@ -94,7 +94,7 @@ function dots() {
 }
 function openHtml() {
   return `<div class="stack"><img class="art" src="/app-img/art-path.svg" alt="" width="148" height="148"><p class="count">${places.left} of ${places.limit} spots left</p><h1>30 days.<br><span class="g">No card.</span></h1>
-      <p class="lead">Basic Beast is normally $60 AUD every 12 weeks. I'm giving ${places.limit} people a full month free.</p></div>
+      <p class="lead">Basic Beast is normally $60 AUD for 12 weeks. I'm giving ${places.limit} people a full month free.</p></div>
     <div><h2>What you get</h2><ul class="gets">${GETS.map(g => `<li><span class="tile-ic" style="--t:${g[3]}"><svg viewBox="0 0 24 24" aria-hidden="true">${GET_ICONS[g[2]]}</svg></span><div><strong>${g[0]}</strong>${g[1]}</div></li>`).join('')}</ul></div>
     <div class="box stack" style="gap:10px"><h2 style="color:var(--amber)">Use it or lose it</h2>
       <p style="color:var(--ink)">Go 48 hours without logging and your spot will be allocated to someone on the waiting list.</p>
@@ -111,12 +111,12 @@ function waitHtml() {
       <button class="btn">${leaving ? 'Take me off the list' : 'Email me when a spot opens'}</button><p class="msg" id="msg" role="alert"></p>
       ${leaving ? '' : "<p class=\"small\">First to claim it gets it. I'll only email you about this.</p>"}</form></div>`;
 }
+const wait = '<div><p style="margin-bottom:8px">Don\'t want to wait? Basic Beast is $60 AUD for 12 weeks. It\'s one payment, and it ends by itself.</p><a href="/basic-beast#buy" style="min-height:44px;display:inline-flex;align-items:center;font-weight:700">See what\'s in Basic Beast</a></div>';
 function fullHtml() {
-  const wait = '<div><p style="margin-bottom:8px">Don\'t want to wait? Basic Beast is $60 AUD for every 12 weeks. That\'s only $5 a week.</p><a href="/basic-beast#buy" style="min-height:44px;display:inline-flex;align-items:center;font-weight:700">See what\'s in Basic Beast</a></div>';
   return `<h1>All ${places.limit}<br>are gone</h1>${dots()}<p class="lead">Come back another time, or put your email down and I'll let you know as soon as a spot's available.</p>${waitHtml()}${wait}`;
 }
 function closedHtml() {
-  return `<h1>Not open<br>right now</h1><p class="lead">Free spots are closed at the moment. Put your email down and I'll let you know when one opens.</p>${waitHtml()}`;
+  return `<h1>Not open<br>right now</h1><p class="lead">Free spots are closed at the moment. Put your email down and I'll let you know when one opens.</p>${waitHtml()}${wait}`;
 }
 function render() {
   if (leaving) app.innerHTML = '<h1>Waiting list</h1>' + waitHtml();

@@ -107,7 +107,7 @@ test('the homepage menu: Work With Me, The App, Discipline Path, Recipes, Dashbo
   const mobile = html.match(/<div class="site-nav-mobile" id="siteMenu">([\s\S]*?)<\/div>/)[1];
   for (const menu of [desktop, mobile]) {
     const labels = [...menu.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(m => m[1]);
-    assert.deepEqual(labels, ['Work With Me', 'The App', 'Discipline Path', 'Recipes', 'Dashboard', 'See plans']);
+    assert.deepEqual(labels, ['Work With Me', 'The App', 'Discipline Path', 'Basic Beast', 'Recipes', 'Dashboard', 'See plans']);
     assert.doesNotMatch(menu, /Features|Our Story|Privacy|Get Early Access/);
   }
   assert.match(desktop, /<a href="#plans" class="site-nav-cta">See plans<\/a>/);

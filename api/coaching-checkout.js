@@ -7,6 +7,7 @@ const {
   PLANS, TERMS_VERSION, HEALTH_VERSION, RENEWAL_PERCENT, FREE_OFFER_CENTS, siteUrl, money, renewalCents, isEmail, clientIp,
   stripeCall, svc, anonRpc, userFromToken, userRead, underLimit
 } = require('./_coaching.js');
+const { createSession } = require('./_products.js');
 
 const LIMIT_PER_HOUR = 20;
 
@@ -78,8 +79,7 @@ module.exports = async function handler(req, res) {
     'line_items[0][price_data][currency]': 'aud',
     'line_items[0][price_data][unit_amount]': String(cents),
     'line_items[0][price_data][product_data][name]': 'Beast Coach ' + P.name + (offer ? ' (half price, 12 weeks)' : discount ? ' (renewal)' : ''),
-    'line_items[0][price_data][product_data][description]': offer ? 'One payment for 12 weeks. It does not renew.' : plan === 'basic'
-      ? 'Basic Beast: $60 AUD every 12 weeks, billed automatically'
+    'line_items[0][price_data][product_data][description]': plan === 'basic' ? 'One payment for 12 weeks. It does not renew.'
       : '12 weeks of coaching, paid up front',
     customer_email: email,
     success_url: site + '/my-coach?paid=1&session_id={CHECKOUT_SESSION_ID}',
@@ -100,10 +100,15 @@ module.exports = async function handler(req, res) {
     params['subscription_data[metadata][plan]'] = plan;
     params['subscription_data[metadata][email]'] = email;
   }
-  // Discipline Path codes from the Stripe dashboard work at checkout only for the Discipline Path, not coaching.
+  // Discount codes made in the Stripe Dashboard work on Basic Beast at its normal price. Not on the $30 offer, and not on coaching.
+  const codes = plan === 'basic' && !offer;
+  if (codes) {
+    params.allow_promotion_codes = 'true';
+    delete params['line_items[0][price_data][product_data][name]']; delete params['line_items[0][price_data][product_data][description]'];
+  }
 
   try {
-    const session = await stripeCall('POST', 'checkout/sessions', params);
+    const session = codes ? await createSession(stripeCall, params, 'basic') : await stripeCall('POST', 'checkout/sessions', params);
     return send(res, 200, { url: session.url, amount: money(cents), discount: discount ? RENEWAL_PERCENT : 0 });
   } catch (e) {
     console.error('coaching checkout failed:', e.message);

@@ -1006,13 +1006,13 @@ function freeDoneHtml(r) {
 function finishedNoticeHtml(r) {
   if (r.is_free) return freeDoneHtml(r);
   if (r.tier === 'basic') return `<div class="card" id="finishedCard"><h3>Your 12 weeks are finished</h3>
-    <p style="margin:8px 0 12px">Want to keep going? Basic Beast is $60 AUD every 12 weeks, which is $5 a week. Your history stays below.</p>
+    <p style="margin:8px 0 12px">Want to keep going? Another 12 weeks of Basic Beast is $60 AUD, which is $5 a week. It's one payment, and it ends by itself. Your history stays below.</p>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" id="renewAgree"><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
-    <button data-act="dropBasic">Keep Basic Beast for $60</button></div>`;
+    <button data-act="dropBasic">Get 12 more weeks for $60</button></div>`;
   const tier = r.tier;
   const renew = RENEW_CENTS[tier] ? `<button data-act="renewPlan">Renew ${esc(PLAN_NAMES[tier])} with ${RENEW_PERCENT}% off: ${esc(renewText(tier))}</button>` : '';
   return `<div class="card" id="finishedCard"><h3>Your 12 weeks are finished</h3>
-    <p style="margin:8px 0 12px">Keep your place with ${RENEW_PERCENT}% off, or drop to Basic Beast at $60 AUD every 12 weeks. Your history stays below.</p>
+    <p style="margin:8px 0 12px">Keep your place with ${RENEW_PERCENT}% off, or drop to 12 weeks of Basic Beast for $60 AUD. Your history stays below.</p>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" id="renewAgree"><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a> and have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
     <div class="row" style="justify-content:flex-start">${renew}<button class="btn-ghost" data-act="dropBasic">Drop to Basic Beast</button></div>
     <p class="mini" style="margin:10px 0 0">Your payment goes through Stripe. You will see the exact amount before you pay.</p></div>`;
