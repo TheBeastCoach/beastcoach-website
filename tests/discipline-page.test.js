@@ -43,7 +43,7 @@ test('the seven sections run from day 1 to day 90 with no gaps', () => {
 
 test('Basic Beast is described the way it really works, and matches its own price and the terms', () => {
   assert.match(html, /12 weeks of Basic Beast/); assert.match(html, /\$60 AUD for 12 weeks/); assert.match(html, /ends by itself/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'basic-beast.html'), 'utf8'), /12 weeks for \$60 AUD/); assert.match(fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8'), /includes 12 weeks of Basic Beast/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'basic-beast.html'), 'utf8'), /One payment, 12 weeks/); assert.match(fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8'), /includes 12 weeks of Basic Beast/);
 });
 
 test('it does not give the method away', () => {

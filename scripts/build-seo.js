@@ -32,7 +32,7 @@ const personNode = { '@type': 'Person', '@id': SITE + '/#stefan', name: 'Stefan 
   address: { '@type': 'PostalAddress', addressLocality: 'Melbourne', addressCountry: 'AU' }, worksFor: { '@id': ORG_ID } };
 const serviceNode = { '@type': 'Service', name: 'Online 1:1 coaching', serviceType: 'Online coaching', provider: { '@id': ORG_ID }, url: SITE + '/work-with-me',
   areaServed: 'Online', offers: [
-    { '@type': 'Offer', name: 'Basic Beast', price: '60', priceCurrency: 'AUD', description: '$5 AUD a week, billed as $60 AUD every 12 weeks. Self-guided.' },
+    { '@type': 'Offer', name: 'Basic Beast', price: '60', priceCurrency: 'AUD', description: '$60 AUD for 12 weeks, paid once. Self-guided.' },
     { '@type': 'Offer', name: 'Essential', price: '110', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },
     { '@type': 'Offer', name: 'Core', price: '299', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },
     { '@type': 'Offer', name: 'The Beast', price: '699', priceCurrency: 'AUD', description: '12 weeks of online coaching.' },

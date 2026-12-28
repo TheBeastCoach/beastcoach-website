@@ -81,7 +81,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .site-nav-mobile { display: none; flex-direction: column; padding: 8px 24px 16px; border-top: 1px solid var(--line); background: var(--ground); }
 .site-nav-mobile.active { display: flex; }
 .site-nav-mobile a { color: var(--ink-soft); text-decoration: none; padding: 12px 0; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--line); min-height: 44px; box-sizing: border-box; }
-@media (max-width: 900px) { .site-nav-links { display: none; } .site-nav-toggle { display: block; } }
+@media (max-width: 1000px) { .site-nav-links { display: none; } .site-nav-toggle { display: block; } }
 
 /* Page layout: every public page sits below the fixed header */
 body { padding-top: 64px; }

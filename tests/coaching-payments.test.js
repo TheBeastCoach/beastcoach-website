@@ -33,6 +33,7 @@ function mock(routes) {
       : opts && typeof opts.body === 'string' ? JSON.parse(opts.body) : undefined;
     calls.push({ url: u, method: (opts && opts.method) || 'GET', body, auth: opts && opts.headers && (opts.headers.Authorization || opts.headers.authorization) });
     if (u.includes('api.stripe.com/v1/checkout/sessions')) return r.session ? r.session(body) : json(200, { id: 'cs_new', url: 'https://checkout.stripe.com/c/pay/cs_new' });
+    if (u.includes('api.stripe.com/v1/products')) return json(200, { id: 'p' });
     if (u.includes('api.stripe.com/v1/refunds')) return json(200, { id: 're_1' });
     if (u.includes('api.stripe.com/v1/invoices/')) return r.invoice ? r.invoice(u) : json(200, { id: 'in_1', subscription: 'sub_basic_1' });
     if (u.includes('api.stripe.com/v1/subscriptions/') && opts && opts.method === 'DELETE') return r.cancelSub ? r.cancelSub(u) : json(200, { id: 'sub_basic_1', status: 'canceled' });
@@ -134,21 +135,51 @@ test('Core checkout: one payment in AUD at the server price, the consents and ve
   assert.match(body, /price_data%5D%5Bcurrency%5D=aud/);
   assert.match(body, /metadata%5Bplan%5D=core/);
   assert.match(body, /metadata%5Bnews%5D=yes/);
-  assert.match(body, /metadata%5Bterms_version%5D=2026-12-27/);
+  assert.match(body, /metadata%5Bterms_version%5D=2026-12-28/);
   assert.match(body, /metadata%5Bhealth_version%5D=2026-11-25/);
   assert.match(body, /customer_email=sam%40example\.com/);
   assert.match(body, /success_url=https%3A%2F%2Fpreview\.example\.test%2Fmy-coach/);
   assert.equal(res.body.amount, '$299 AUD');
 });
 
-test('Basic checkout is a subscription: $60 AUD every 12 weeks (interval week, count 12)', async () => {
+test('Basic checkout: $60 AUD once, never a subscription, takes discount codes, and uses its own saved product', async () => {
   env(); const calls = mock({});
-  await checkoutCall(baseBody({ plan: 'basic' }));
-  const body = called(calls, 'checkout/sessions')[0].body;
-  assert.match(body, /mode=subscription/);
-  assert.match(body, /unit_amount%5D=6000/);
-  assert.match(body, /%5Brecurring%5D%5Binterval%5D=week/);
-  assert.match(body, /%5Brecurring%5D%5Binterval_count%5D=12/);
+  const res = await checkoutCall(baseBody({ plan: 'basic', from: 'basic-beast' })); assert.equal(res.statusCode, 200);
+  const all = called(calls, 'checkout/sessions'); assert.equal(all.length, 1);
+  const body = decodeURIComponent(all[0].body);
+  assert.match(body, /mode=payment/); assert.match(body, /unit_amount\]=6000/); assert.doesNotMatch(body, /recurring|subscription|product_data/);
+  assert.match(body, /allow_promotion_codes=true/); assert.match(body, /\[product\]=basic_beast_12_weeks/); assert.match(body, /cancel_url=[^&]*basic-beast\?checkout=cancelled#buy/);
+});
+
+test('the saved product: made on the first checkout, and checkout still works if Stripe will not save it', async () => {
+  const { createSession } = require(path.join(ROOT, 'api', '_products.js'));
+  const run = async (saveOk) => { const log = []; let saved = false;
+    const s = await createSession(async (m, p, b) => { log.push(p); if (p === 'products') { if (!saveOk) throw new Error('not allowed'); saved = true; return {}; } if (b['line_items[0][price_data][product]'] && !saved) throw new Error('No such product'); return { url: 'ok', b }; }, { x: '1' }, 'basic'); return { log, s }; };
+  const a = await run(true); assert.deepEqual(a.log, ['checkout/sessions', 'products', 'checkout/sessions']); assert.equal(a.s.b['line_items[0][price_data][product]'], 'basic_beast_12_weeks');
+  const b = await run(false); assert.deepEqual(b.log, ['checkout/sessions', 'products', 'checkout/sessions']); assert.equal(b.s.b['line_items[0][price_data][product_data][name]'], 'Basic Beast: 12 weeks'); assert.equal(b.s.b['line_items[0][price_data][product]'], undefined);
+  await assert.rejects(createSession(async () => { throw new Error('Stripe is down'); }, {}, 'basic'), /down/);
+});
+
+test('discount codes are not offered on coaching or on the half price offer', async () => {
+  env(); let calls = mock({}); await checkoutCall(baseBody({ plan: 'core' })); assert.doesNotMatch(called(calls, 'checkout/sessions')[0].body, /promotion/);
+  calls = mock({ user: () => json(200, { id: 'u1', email: 'a@example.com' }), offer: true }); await checkoutCall(baseBody({ plan: 'basic', offer: true }), { authorization: 'Bearer ' + TOKEN }); assert.doesNotMatch(called(calls, 'checkout/sessions')[0].body, /promotion/);
+});
+
+test('The Discipline Path checkout: $37 once, codes on, its own saved product, and an error it can show', async () => {
+  env(); const dp = require(path.join(ROOT, 'api', 'create-checkout.js')); let calls = mock({}), res = fakeRes(); await dp({ method: 'POST', body: {} }, res);
+  assert.deepEqual(res.body, { url: 'https://checkout.stripe.com/c/pay/cs_new' }); const body = decodeURIComponent(called(calls, 'checkout/sessions')[0].body);
+  assert.match(body, /unit_amount\]=3700/); assert.match(body, /allow_promotion_codes=true/); assert.match(body, /\[product\]=discipline_path_90_days/); assert.match(body, /metadata\[product\]=discipline-path/);
+  mock({ session: () => json(500, { error: { message: 'x' } }) }); res = fakeRes(); await dp({ method: 'POST', body: {} }, res); assert.equal(res.statusCode, 502);
+});
+
+test('buying Basic Beast: the plan ends by itself, with a welcome and a receipt that says one payment, even with a 100% code', async () => {
+  for (const [cents, pi] of [[6000, 'pi_b'], [3000, 'pi_c'], [0, null]]) {
+    env(); const calls = mock({});
+    const r = await hook({ id: 'evt_b' + cents, type: 'checkout.session.completed', data: { object: { id: 'cs_b' + cents, mode: 'payment', payment_intent: pi, customer: null, subscription: null, amount_total: cents, currency: 'aud', metadata: { plan: 'basic', name: 'Bo', email: 'bo@example.com', news: 'no' } } } });
+    assert.equal(r.statusCode, 200); assert.deepEqual(called(calls, 'coaching_continue_basic')[0].body, { p_session_id: 'cs_b' + cents, p_one_off: true });
+    assert.equal(called(calls, 'coaching_create_from_purchase')[0].body.p_amount_cents, cents); assert.equal(called(calls, 'coaching_create_from_purchase')[0].body.p_subscription_id, null);
+    const mine = calls.filter(c => c.url.includes('api.resend.com') && c.body.to[0] === 'bo@example.com'); assert.equal(mine.length, 2); assert.match(mine[1].body.text, /One payment, for 12 weeks/);
+  }
 });
 
 test('the half price 12 weeks: signed in only, only after a finished free month, $30 once, and never a subscription', async () => {
@@ -203,12 +234,12 @@ test('renewal 20% off: only for the signed-in finished client, at the server pri
   assert.equal(res.body.discount, 20);
 });
 
-test('drop to Basic for a finished client: the Basic subscription, with no discount', async () => {
+test('drop to Basic for a finished client: 12 weeks of Basic, paid once, with no renewal discount', async () => {
   env();
   const calls = mock({ user: () => json(200, { id: 'u1', email: 'sam@example.com' }), clients: () => json(200, [{ id: 3, status: 'finished', tier: 'core' }]) });
   await checkoutCall(baseBody({ plan: 'basic', renew: true }), { authorization: 'Bearer ' + TOKEN });
   const body = called(calls, 'checkout/sessions')[0].body;
-  assert.match(body, /mode=subscription/);
+  assert.match(body, /mode=payment/);
   assert.match(body, /unit_amount%5D=6000/);
   assert.doesNotMatch(body, /discount_percent%5D=20/);
 });

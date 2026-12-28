@@ -20,7 +20,7 @@ test('basic beast page: the five sections, accountable first, no half price offe
   assert.match(src, /very small taster of what's coming in the Beast Coach app\.<\/p><a href="\/">/);
   assert.doesNotMatch(src, /\$30|half price/i, 'the half price offer is only for people already on a free month');
   assert.doesNotMatch(src, /[\u2013\u2014]/);
-  assert.match(src, /\$60 AUD now, then every 12 weeks until you cancel/);
+  assert.match(src, /One payment, 12 weeks/); assert.match(src, /You won't be charged again/); assert.doesNotMatch(src, /every 12 weeks|until you cancel/); assert.match(src, /class="deal" href="\/discipline-path"/);
   assert.match(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), /beastcoach\.fit\/basic-beast</);
   assert.match(fs.readFileSync(path.join(ROOT, 'free.html'), 'utf8'), /href="\/basic-beast#buy"/);
 });
@@ -110,13 +110,10 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       await page.locator('#sTime').fill('24'); assert.match(await page.locator('#eSay').textContent(), /midnight/);
       await flat(page, 390); assert.deepEqual(page.errors, []);
     });
-    await t.test('the end: free first, no card stands out, paying is folded away', async () => {
+    await t.test('the end: when free months are open they come first, and buying is still right there', async () => {
       const page = await open({ open: true, limit: 100, taken: 32, left: 68 });
-      const say = await page.locator('#start').innerText();
-      assert.match(say, /no card needed/i); assert.match(say, /68 of 100 free spots left/);
-      assert.equal(await page.locator('#bName').isVisible(), false);
-      assert.match(await page.locator('#buy summary').textContent(), /Spots all full\? Get 12 weeks for \$60 AUD \(just \$5 a week\)/);
-      if (shots) await page.locator('#start').screenshot({ path: path.join(shots, 'bb-end.png') });
+      const say = await page.locator('#start').innerText(); assert.match(say, /no card needed/i); assert.match(say, /68 of 100 free spots left/); assert.ok(say.indexOf('$0') < say.indexOf('$60'));
+      assert.ok(await page.locator('#bName').isVisible()); assert.equal(await page.locator('#buyTitle').textContent(), 'Or start right now'); assert.ok(await page.locator('.faq [data-free]').first().isVisible());
       assert.match(await (await open({ open: true, limit: 10, taken: 3, left: 7 })).locator('#freeWay [data-spots]').textContent(), /^7 free spots left right now$/);
     });
     await t.test('typing a meal: nothing on the page moves when the box is tapped or typed in', async () => {
@@ -131,19 +128,17 @@ test('basic beast page in the browser', { timeout: 120000 }, async (t) => {
       await page.locator('.menu a').nth(3).click(); await page.waitForTimeout(300);
       const top = await page.evaluate(() => document.getElementById('tab-deficit').getBoundingClientRect().top); assert.ok(Math.abs(top - 136) < 3, 'menu links still land, at ' + top);
     });
-    await t.test('all taken: waiting list first, buying still folded', async () => {
-      const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
-      assert.equal(await page.locator('.what [data-cta]').textContent(), 'Join the waiting list'); assert.equal(await page.locator('#freeBtn').textContent(), 'Join the waiting list');
-      assert.equal(await page.locator('#bName').isVisible(), false);
-      const direct = await open({ open: true, limit: 100, taken: 100, left: 0 }, 390, '#buy'); assert.ok(await direct.locator('#bName').isVisible(), 'the link from the full page opens it');
-    });
-    await t.test('closed, or the count cannot load: still makes sense', async () => {
-      assert.match(await (await open({ open: false, limit: 10, taken: 0, left: 10 })).locator('.hero [data-spots]').textContent(), /closed right now/);
-      const page = await open(null); assert.equal(await page.locator('.what [data-cta]').getAttribute('href'), '/free'); assert.equal(await page.locator('#freeBtn').getAttribute('href'), '/free');
+    await t.test('closed, all taken, or the count cannot load: the page sells it, and says nothing about free', async () => {
+      for (const p of [{ open: false, limit: 10, taken: 1, left: 9 }, { open: true, limit: 100, taken: 100, left: 0 }, null]) {
+        const page = await open(p); for (const b of await page.locator('[data-cta]').all()) { assert.equal(await b.textContent(), 'Get 12 weeks for $60'); assert.equal(await b.getAttribute('href'), '#buy'); }
+        assert.doesNotMatch(await page.locator('main').innerText(), /free month|waiting list|free spot|48 hour/i); assert.ok(await page.locator('#bName').isVisible()); assert.match(await page.locator('#start').innerText(), /\$60 AUD/);
+        await page.locator('.what [data-cta]').click(); await page.waitForTimeout(200); const top = await page.evaluate(() => document.getElementById('buy').getBoundingClientRect().top); assert.ok(top > 0 && top < 300, 'lands on the price, at ' + top);
+        if (shots && p && !p.open) await snap(page, 'bb-sale'); assert.deepEqual(page.errors, []);
+      }
     });
     await t.test('buying: checks every box, then goes to payment', async () => {
       const page = await open({ open: true, limit: 100, taken: 100, left: 0 });
-      await page.click('#buy summary'); await page.click('#bGo'); assert.equal(await page.locator('#bErr').textContent(), 'Enter your name.');
+      await page.click('#bGo'); assert.equal(await page.locator('#bErr').textContent(), 'Enter your name.');
       await page.fill('#bName', 'Alex Smith'); await page.fill('#bEmail', 'alex@example.com');
       await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /agree to the terms/);
       await page.check('#bTerms'); await page.click('#bGo'); assert.match(await page.locator('#bErr').textContent(), /health information/);
