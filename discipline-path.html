@@ -71,22 +71,14 @@ html{scroll-behavior:smooth}
 .dh h1{font-size:clamp(46px,12.6vw,84px);line-height:.92}.dh h1 span{display:block;margin-top:.12em}
 .dh .lead{margin:18px 0 24px;font-size:20px;line-height:1.5;color:var(--ink-soft)}.dh .lead b{color:var(--ink)}
 @media(min-width:900px){.dh{display:grid;grid-template-columns:1.15fr .85fr;max-width:1160px;margin:0 auto;align-items:center;padding:48px 20px}.dh-ph{order:2;height:600px;border-radius:26px}.dh-ph::after{display:none}.dh .dw{margin:0;padding:0 40px 0 0}}
-/* when does it come undone */
+/* answers to tap (dinner at mum's) */
 .wq{display:grid;gap:10px;margin-top:24px}
 .wq button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;padding:14px 18px;box-sizing:border-box;border-radius:20px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 17px/1.35 var(--body);cursor:pointer}
 .wq button::before{content:"";flex:none;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--line-strong)}
 .wq button[aria-pressed="true"]{border-color:var(--lime);background:var(--surface-raised)}
 .wq button[aria-pressed="true"]::before{border:7px solid var(--lime)}
-.wa{margin-top:14px;padding:22px 20px;border-radius:22px;border:2px solid var(--lime);background:var(--surface)}
-.wa-w{display:flex;gap:14px}.wa-w img{width:52px;height:52px;border-radius:50%;flex:none}
-.wa-w p{margin:0;font-size:19px;line-height:1.5;color:var(--ink)}
-.wa-s{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink-soft)}
-.wa-s b{display:block;color:var(--ink)}
-/* 70kg */
-.kg{display:grid;gap:10px;margin:28px 0}
-.kg div{position:relative;border-radius:18px;padding:16px 18px;border:1px solid var(--line);background:var(--surface)}
-.kg .disp{font-size:46px}.kg span{display:block;margin-top:6px;font-size:16px;line-height:1.45;color:var(--ink-soft)}
-.kg .now{border-color:var(--lime)}.kg .now .disp{color:var(--lime)}
+.wl{max-width:1080px;margin:0 auto;padding:0 20px 0 84px;box-sizing:border-box}.wl>*{max-width:640px}.way h2{font-size:clamp(39px,10.4vw,64px)}.way .lead b{color:var(--ink)}
+.order{margin:26px 0 28px;font-size:clamp(34px,9vw,52px);line-height:1;color:var(--lime)}
 .story p{margin:0 0 16px;font-size:19px;line-height:1.6;color:var(--ink-soft)}.story p b{color:var(--ink)}
 [hidden]{display:none!important}
 .shot{display:block;width:100%;height:auto;max-width:240px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--line-strong);border-radius:28px;box-sizing:border-box}
@@ -94,18 +86,19 @@ html{scroll-behavior:smooth}
 .nud{display:flex!important;align-items:center;gap:10px;height:34px;margin:16px 0 0 22px!important;font-size:17px!important;font-weight:700;color:var(--amber)!important;transition:opacity .25s;pointer-events:none}
 .nud svg{width:24px;height:30px;flex:none;fill:none;stroke:var(--amber);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.1s ease-in-out infinite alternate}
 .nud.up svg{rotate:180deg}.nud.gone{opacity:0}.nud.gone svg{animation:none}
-.nud+.wq{margin-top:10px!important}#n-oil{margin:6px 0 0 calc((100% - 38px)*.1333 + 7px)!important}#n-oil{gap:20px}#n-oil svg{animation-name:slide}#n-oil~input{margin-top:0!important}#n-home{margin:8px 0 0 calc(51.6% - 12px)!important;white-space:nowrap}#n-home+.ans{margin-top:10px}#n-chat{margin-top:10px!important}
-@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}@keyframes slide{from{transform:translateX(-3px)}to{transform:translateX(12px)}}
+.nud+.wq{margin-top:10px!important}#n-home{margin:8px 0 0 calc(51.6% - 12px)!important;white-space:nowrap}#n-home+.ans{margin-top:10px}#n-chat{margin-top:10px!important}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.nud svg{animation:none}}
 /* the path: one line from day 1 to day 90, and a marker that counts the days as you scroll */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pw{max-width:720px;margin:0 auto;padding:0 20px;box-sizing:border-box}
-.line{position:relative;margin-top:44px;padding-left:64px}
-.rail{position:absolute;left:0;top:0;bottom:0;width:48px}
+.line{position:relative;margin-top:44px;padding-left:64px}.ph{padding-left:64px}
+@media(max-width:899px){.dh .lead,.dh .cta,.dh .small{margin-left:64px}.dh .cta{width:calc(100% - 64px)}}
+.way{position:relative}.rail{position:absolute;z-index:1;left:20px;top:60vh;bottom:64px;width:48px}
 .rail::before,.rail i{content:"";position:absolute;left:22px;top:0;width:4px;border-radius:4px;background:var(--line-strong)}
 .rail::before{bottom:0}.rail i{background:var(--lime);height:0}
 .bead{position:sticky;top:44vh;width:48px;height:58px;border-radius:16px;background:var(--lime);color:var(--on-accent);display:grid;place-content:center;justify-items:center}
-.bead span{font:700 12px/1 var(--body)}.bead b{font:800 29px/1 var(--display);margin-top:3px}
+.bead span{font:700 12px/1 var(--body)}.bead b{font:800 29px/1 var(--display);margin-top:3px}.bead.word b{font-size:19px;line-height:1.1;text-transform:uppercase}
 .st{position:relative;padding-bottom:76px;scroll-margin-top:84px}.st:last-child{padding-bottom:0}
 .st .dy{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--ink)}
 .st .tx h3{font-size:clamp(40px,10.6vw,58px)}
@@ -114,14 +107,14 @@ html{scroll-behavior:smooth}
 .try .tag{margin:0 0 14px;font-size:16px;font-weight:700;color:var(--amber)}
 .try h4,.ans h4{margin:0;font:700 23px/1.25 var(--body);color:var(--ink)}
 .try h4+p,.ans p{margin:8px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}
-.pan{display:block;width:100%;max-width:330px;margin:20px auto 0;height:auto}
-.try input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;min-height:0;margin:12px 0 0;padding:0!important;border:0!important;background:none!important;cursor:pointer;touch-action:pan-y}
-.try input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--line-strong)}
-.try input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line-strong)}
-.try input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-15px;border-radius:50%;background:var(--lime);border:5px solid var(--surface)}
-.try input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--lime);border:5px solid var(--surface)}
-.try input[type=range]:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:24px}
-.nums{display:flex;gap:34px;align-items:flex-end;margin-top:12px}.nums b{display:block;font:800 40px/1 var(--display);color:var(--ink)}.nums .big{font-size:72px;color:var(--lime);min-width:2.1ch}.nums span{display:block;margin-top:4px;font-size:16px;color:var(--ink-soft)}
+.logs{display:grid;gap:8px;margin-top:10px}
+.logs button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:9px 10px 9px 16px;box-sizing:border-box;border-radius:16px;border:2px solid var(--line-strong);background:var(--ground);color:var(--ink);font:700 17px/1.25 var(--body);text-align:left;cursor:pointer}
+.logs small{display:block;margin-top:2px;font:500 15px/1.3 var(--body);color:var(--muted)}
+.logs em{flex:none;min-width:74px;padding:11px 0;border-radius:99px;background:var(--lime);color:var(--on-accent);font:700 15px/1 var(--body);text-align:center}
+.logs [aria-pressed=true]{border-color:var(--lime);background:#26300D}.logs [aria-pressed=true] em{background:none;color:var(--ink);font:800 28px/.8 var(--display)}
+.tot{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px;font-size:17px;color:var(--ink-soft)}.tot b{font-size:17px;color:var(--ink)}.tot i{font:800 56px/1 var(--display);color:var(--lime);margin-right:2px}
+.learn{min-height:150px;margin-top:8px;padding:16px 18px;box-sizing:border-box;border-radius:16px;background:var(--line)}.learn p{margin:0;font-size:18px;line-height:1.45;color:var(--ink)}
+.learn button{width:100%;min-height:50px;margin-top:14px;border-radius:99px;border:2px solid var(--lime);background:none;color:var(--ink);font:700 16px var(--body);cursor:pointer}
 .res{margin:16px 0 0;font-size:19px;line-height:1.5;color:var(--ink)}
 .after{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:17px;line-height:1.5;color:var(--ink-soft)}
 .house{display:block;width:100%;height:auto}.house .roof{fill:none;stroke:var(--line-strong);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
@@ -135,9 +128,9 @@ html{scroll-behavior:smooth}
 .say{position:relative;z-index:2;margin:30px 0 0}.say blockquote{margin:0;font:800 clamp(32px,8.6vw,46px)/1.04 var(--display);color:var(--ink);text-wrap:balance}.say figcaption{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:17px;font-weight:700;color:var(--ink)}.say img{width:44px;height:44px;border-radius:50%}
 .phs{margin-top:28px}.shot{max-width:264px;aspect-ratio:375/760}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px;max-width:460px}.duo .shot{aspect-ratio:590/1276;border-width:4px;border-radius:22px;max-width:none;margin:0}.inc .tk{margin-top:24px}
-.wa-s{text-decoration:none}.wa-s::after{content:"";margin-left:auto;flex:none;width:11px;height:11px;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px}
-@media(max-width:350px){.line{padding-left:58px}.try{margin-left:-58px}}
-@media(min-width:900px){.inc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.duo{margin:0}.pw{max-width:1080px}.ph{max-width:720px}.line{padding-left:96px;margin-top:64px}.st{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:120px}.try{margin:0;padding:28px}.phs,.say{margin-top:0}.shot{max-width:290px;margin:0 auto}.rail i,.rail::before{left:28px}.bead{width:60px;height:70px}.bead b{font-size:36px}}
+.try button{-webkit-tap-highlight-color:transparent}
+@media(max-width:350px){.line,.ph{padding-left:58px}.wl{padding-left:78px}.try{margin-left:-58px}}
+@media(min-width:900px){.inc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.duo{margin:0}.pw{max-width:1080px}.ph{max-width:816px;padding-left:96px}.wl{padding-left:116px}.rail{left:calc(max(0px,50% - 540px) + 20px)}.bead.word b{font-size:24px}.line{padding-left:96px;margin-top:64px}.st{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:120px}.try{margin:0;padding:28px}.phs,.say{margin-top:0}.shot{max-width:290px;margin:0 auto}.rail i,.rail::before{left:28px}.bead{width:60px;height:70px}.bead b{font-size:36px}}
 .tk{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
 .tk li{position:relative;padding-left:32px;font-size:17px;line-height:1.5;color:var(--ink-soft)}
 .tk li::before{content:"";position:absolute;left:2px;top:4px;width:9px;height:15px;box-sizing:border-box;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(42deg)}
@@ -205,75 +198,61 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 
 <main>
+<!-- One line runs from under the headline to day 90. The marker says what they are reading, then counts the days. -->
+<div class="way" id="way">
+<div class="rail" id="rail" aria-hidden="true"><i id="fill"></i><div class="bead word" id="bead"><span id="bead-t">Start</span><b id="bead-n">here</b></div></div>
 <!-- opening -->
 <section class="dh">
 <div class="dh-ph"><img src="/dp-img/sales-founder-outdoors.jpg" alt="Stefan, founder of Beast Coach, crouching in a park" width="1000" height="1333" fetchpriority="high"></div>
 <div class="dw">
 <h1 class="disp">You already know what to eat.<span class="text-gradient">So why is it still so hard?</span></h1>
-<p class="lead">I asked myself that for 23 years. <b>I've lost 70kg now, and the answer was never another diet.</b> So I turned what I did into 90 days that you can follow, one step at a time.</p>
+<p class="lead" id="w1" data-t="Start" data-n="here"><b>I've lost 70kg, and the answer was never another diet.</b> So I turned what I did into 90 days that you can follow, one step at a time.</p>
 <a class="cta" href="#path">Show me how it works</a>
 <p class="small">The Discipline Path. $37 AUD once, no subscription. Includes 12 weeks of Basic Beast.</p>
 </div>
 </section>
 
-<!-- their moment, his answer -->
-<section class="ds alt" id="when"><div class="dw">
-<h2 class="disp">When does it usually fall apart for you?</h2>
-<p class="lead">Tap the one that feels closest.</p>
-<p class="nud" id="n-when" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap one</p>
-<div class="wq" role="group" aria-label="When does it usually fall apart for you?">
-<button type="button" data-w="0" aria-pressed="false">One bad meal, and the rest of the week goes with it</button>
-<button type="button" data-w="1" aria-pressed="false">I'm fine until there's a birthday or a dinner out</button>
-<button type="button" data-w="2" aria-pressed="false">I get home tired and eat whatever is there</button>
-<button type="button" data-w="3" aria-pressed="false">Life gets busy and I'm the first thing to go</button>
-<button type="button" data-w="4" aria-pressed="false">Honestly, I've stopped believing I'll stick to it</button>
-</div>
-<div class="wa" id="wa" role="status" hidden>
-<div class="wa-w"><img src="/recipe-img/t/stefan.webp" alt="Stefan" width="52" height="52"><p id="wa-t"></p></div>
-<a class="wa-s" id="wa-l" href="#s1"><span><b id="wa-s"></b><span id="wa-d"></span></span></a>
-</div>
+<!-- what it is for -->
+<section class="ds alt" id="fall"><div class="wl" id="w2" data-t="Bad" data-n="days">
+<h2 class="disp">Everybody falls apart sometimes</h2>
+<p class="lead">It's one bad meal, and the rest of the week goes with it. Or you get home tired and eat whatever is there.</p>
+<p class="lead"><b>That's exactly what this plan is for.</b> It helps you stop those days before they happen. And when you do have one, you know what to do next.</p>
 </div></section>
 
 <!-- his story -->
-<section class="ds"><div class="dw">
+<section class="ds"><div class="wl" id="w3" data-t="My" data-n="story">
 <h2 class="disp">70kg down. The diet came last.</h2>
-<div class="kg">
-<div><p class="disp">The first 50kg</p><span>23 years. Lose some, put it back on, go again.</span></div>
-<div class="now"><p class="disp">The last 20kg</p><span>I changed the order. My head first, then my home, then my week.</span></div>
-</div>
+<p class="order disp">My head first.<br>Then my home.<br>Then my week.</p>
 <div class="story">
 <p>I stopped trying to become a different person overnight. <b>I made one small promise to myself, kept it, then made another.</b></p>
 <p>I changed what was in my house. I worked out how I'd handle family dinners and nights out before I got to them. I didn't stop everything. I just stopped being caught out by it.</p>
 <p>Building those habits took me about 12 weeks. The weight came off over time. Today I live a very normal life.</p>
-<p>I've spent 25 years as a product manager and software engineer, so I turned what I did into something you can use, in the order I did it.</p>
+<p>I'm a product manager and software engineer by trade, so I turned what I did into something you can use, in the order I did it.</p>
 </div>
-<p class="small">This is my own result, over many years. Yours will be different.</p>
+<p class="small">My own result. Yours will be different.</p>
 </div></section>
 
 <!-- the path -->
 <section class="ds alt" id="path">
 <div class="pw">
-<div class="ph"><h2 class="disp">90 days. One thing to do each day.</h2>
+<div class="ph" id="w4" data-t="The" data-n="plan"><h2 class="disp">90 days. One thing to do each day.</h2>
 <p class="lead">You open it, you see what today is about, you do it, and you're finished until tomorrow. Here's where it takes you. You can try some of it on the way down.</p></div>
 <div class="line" id="line">
-<div class="rail" aria-hidden="true"><i id="fill"></i><div class="bead" id="bead"><span>Day</span><b id="bead-n">1</b></div></div>
 
 <article class="st" id="s1" data-a="1" data-z="30">
 <div class="tx"><p class="dy">Days 1 to 30</p><h3 class="disp nm">Identity reset</h3>
 <p>Most diets change your food and leave you exactly the same. So when it gets hard, you give up the way you did last time.</p>
-<p>So the first month is about you. Every day you get two things to choose from, and you do one. Some days it's a promise you keep. Some days it's your evenings, or what you say to yourself when nobody's listening.</p>
-<p>And some days it's an eye opener, like this one.</p></div>
-<div class="try" id="oil">
-<p class="tag">Try it: a day from the first month</p>
-<h4>How much oil goes in your pan?</h4>
-<p>Slide it to what you think you use.</p>
-<svg viewBox="0 0 300 190" aria-hidden="true" class="pan"><defs><radialGradient id="oil-g" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFD766" stop-opacity=".55"/><stop offset=".75" stop-color="#FFC21F" stop-opacity=".8"/><stop offset="1" stop-color="#FFB000"/></radialGradient></defs><rect x="192" y="82" width="104" height="26" rx="13" fill="#4A4D3E"/><circle cx="115" cy="95" r="90" fill="#4A4D3E"/><circle cx="115" cy="95" r="79" fill="#24261D"/><circle cx="115" cy="95" r="66" fill="none" stroke="#2E3126" stroke-width="2"/><g id="oil-b"><path d="M2-98C48-104 72-70 92-38C112-4 96 30 84 58C70 92 30 90 0 98C-34 106-62 80-82 54C-102 28-104-8-90-40C-76-72-40-92 2-98Z" fill="url(#oil-g)"/><path d="M-58-22C-50-48-34-60-12-66" fill="none" stroke="#FFF6D6" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><circle cx="46" cy="44" r="9" fill="#FFF6D6" fill-opacity=".35"/><circle cx="26" cy="60" r="5" fill="#FFF6D6" fill-opacity=".35"/></g></svg>
-<p class="nud" id="n-oil" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Slide me</p>
-<label for="oil-r" class="sr">Oil in your pan, in ml</label>
-<input type="range" id="oil-r" min="5" max="80" step="5" value="15">
-<div class="nums"><div><b id="oil-m">15 ml</b><span>in the pan</span></div><div><b id="oil-k" class="big">122</b><span>calories</span></div></div>
-<p class="res" id="oil-t" role="status">Cook with that every day and it's <b>851 calories a week</b>.</p>
-<p class="after">That was a guess. On the real day you pour out what you normally use, measure it and see how close you were. It's one of a week of tests that show you what's really in your food.</p>
+<p>So the first month is about who you are. You practise being someone who keeps their word. Someone who knows what they're eating. Every day you get two things to choose from, and you do one.</p>
+<p>Here's a taste of what you learn along the way.</p></div>
+<div class="try" id="lunch">
+<p class="tag">Try it: be someone who knows what they're eating</p>
+<h4>You had a chicken salad for lunch. What was in it?</h4>
+<p>You're not on a diet and nothing is banned. You're only looking.</p>
+<p class="nud" id="n-lunch" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap each one to log it</p>
+<div class="logs" id="logs"></div>
+<div class="tot"><span>Your lunch</span><b><i id="lunch-n">0</i> calories</b></div>
+<div class="learn" id="learn" role="status"><p>Log the first thing on your plate.</p></div>
+<p class="after">That's what the first month does. You log for a few days to learn something, not to count forever. Then you make the choice, because you know.</p>
 </div>
 </article>
 
@@ -338,6 +317,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 </article>
 </div>
 </div></section>
+</div>
 
 <!-- what comes with it -->
 <section class="ds" id="included"><div class="pw inc">
@@ -461,32 +441,34 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, num = function (n) { return Math.round(n).toLocaleString('en-AU'); };
-  // Their moment, Stefan's answer, and the section that deals with it.
-  var A = [
-    ["I don't wait for tomorrow to fix a bad meal. I fix it at the next one. That one rule saved me more progress than anything else.", 6, 'Your bad day plan', 'You make your own, before the bad day comes.'],
-    ["Same. So I started working out how I'd handle it before I got there. I didn't stop going. I just stopped deciding at the table.", 3, 'Social playbook', 'You plan for the real ones: family, friends, drinks and work.'],
-    ["When you're that tired, you eat what's in reach. So I stopped relying on willpower at night and changed what was in reach.", 2, 'Environment reset', 'You go through your home, room by room.'],
-    ["I used to wonder how I'd cook, walk and train when I barely had time to survive. My week changed once dinner stopped being a decision.", 5, 'Your week', "You get a week that works on the days you don't feel like it."],
-    ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity reset', 'You keep one small promise a day for 30 days.']
-  ];
   function used(id) { $('n-' + id).classList.add('gone'); }
-  var q = [].slice.call(document.querySelectorAll('#when .wq button'));
-  q.forEach(function (b) {
-    b.addEventListener('click', function () {
-      used('when'); var a = A[+b.dataset.w], s = $('s' + a[1]).dataset;
-      q.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      $('wa-t').textContent = a[0]; $('wa-s').textContent = a[2] + ', days ' + s.a + ' to ' + s.z; $('wa-d').textContent = a[3]; $('wa-l').href = '#s' + a[1];
-      $('wa').hidden = false; b.after($('wa'));
-    });
-  });
 
-  // The oil test. 8.1 calories in every ml.
-  function oil() {
-    var v = +$('oil-r').value, k = v * 8.1;
-    $('oil-b').setAttribute('transform', 'translate(115 95) scale(' + (.12 + Math.sqrt(v / 80) * .62).toFixed(3) + ')'); $('oil-m').textContent = v + ' ml'; $('oil-k').textContent = num(k);
-    $('oil-t').innerHTML = v <= 5 ? 'That\'s one teaspoon. If that\'s really what you use, you\'re doing well. <b>Have you ever measured it?</b>' : 'Cook with that every day and it\'s <b>' + num(k * 7) + ' calories a week</b>.';
+  // Log a lunch. Each thing teaches something. Rough numbers: 150 g cooked chicken breast, 200 g salad vegetables,
+  // 75 g avocado, and a creamy dressing at 90 calories a tablespoon (20 ml).
+  var FOOD = [
+    ['Grilled chicken', 'About 150 g', 250, "<b>That's about 45 g of protein.</b> Protein keeps you full for longer, so you're less likely to go looking for a snack at three o'clock."],
+    ['Lettuce, tomato, cucumber', 'A big bowl', 35, "<b>A whole bowl, and hardly any calories.</b> When you want a bigger plate of food, this is where you get it."],
+    ['Avocado', 'Half', 120, "<b>It's good for you, and it still counts.</b> Healthy and low in calories aren't the same thing. You don't cut it out. You just know."],
+    ['Creamy dressing', '3 spoons', 270, "<b>The dressing has more calories than the chicken.</b> It's also the easiest thing to forget about."]
+  ], logged = [], swap = false;
+  function lunch(i) {
+    var all = logged.length === FOOD.length, n = logged.reduce(function (t, k) { return t + FOOD[k][2]; }, 0) - (swap ? 180 : 0);
+    $('lunch-n').textContent = num(n);
+    [].forEach.call($('logs').children, function (b, k) {
+      var on = logged.indexOf(k) > -1; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? (k === 3 && swap ? 90 : FOOD[k][2]) : 'Log it';
+      if (k === 3) b.querySelector('small').textContent = swap ? '1 spoon' : FOOD[3][1];
+    });
+    var h = i == null ? 'Log the first thing on your plate.' : FOOD[i][3];
+    $('learn').innerHTML = swap ? '<p><b>Same salad, 180 calories less.</b> Nobody told you off and nobody took your lunch away. You found out something about your own food, and you decided.</p><button type="button" data-l="again">Start again</button>'
+      : '<p>' + h + '</p>' + (all ? '<button type="button" data-l="swap">Use 1 spoon instead of 3</button>' : '');
   }
-  $('oil-r').addEventListener('input', function () { used('oil'); oil(); }); oil();
+  FOOD.forEach(function (f, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span>' + f[0] + '<small>' + f[1] + '</small></span><em></em>';
+    b.addEventListener('click', function () { if (swap) return; used('lunch'); var at = logged.indexOf(i); if (at < 0) logged.push(i); else logged.splice(at, 1); lunch(at < 0 ? i : null); });
+    $('logs').appendChild(b);
+  });
+  $('learn').addEventListener('click', function (e) { var l = e.target.dataset.l; if (!l) return; swap = l === 'swap'; if (!swap) logged = []; lunch(null); });
+  lunch(null);
 
   // The house. Each room asks something, and says what you get, never how it's done.
   var ROOMS = [
@@ -524,20 +506,25 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     $('chat-o').appendChild(b);
   });
 
-  // The marker: how far down the line they are, as a day from 1 to 90.
-  var line = $('line'), bead = $('bead'), st = [].slice.call(document.querySelectorAll('.st[data-a]')), bar = document.querySelector('.bar'), hero = document.querySelector('.dh'), buy = $('buy');
+  // The marker. First it says what they're reading (data-t and data-n on the page), then it counts the days, 1 to 90.
+  var way = $('way'), rail = $('rail'), bead = $('bead'), words = [].slice.call(document.querySelectorAll('[data-t]')), st = [].slice.call(document.querySelectorAll('.st[data-a]')), bar = document.querySelector('.bar'), hero = document.querySelector('.dh'), buy = $('buy');
+  function start() {   // under the headline on a phone, under the photo on a big screen
+    var W = way.getBoundingClientRect(); rail.style.top = ((innerWidth < 900 ? words[0].getBoundingClientRect().top + 4 : hero.getBoundingClientRect().bottom + 12) - W.top) + 'px';
+  }
   function place() {
-    var L = line.getBoundingClientRect(), B = bead.getBoundingClientRect(), y = B.top + B.height / 2, day = 1;
+    var L = rail.getBoundingClientRect(), B = bead.getBoundingClientRect(), y = B.top + B.height / 2, day = 0, w = words[0];
     $('fill').style.height = Math.max(0, y - L.top) + 'px';
+    words.forEach(function (x) { if (y >= x.getBoundingClientRect().top - 1) w = x; });
     st.forEach(function (s, i) {
-      var top = i ? s.getBoundingClientRect().top : L.top + B.height / 2, end = st[i + 1] ? st[i + 1].getBoundingClientRect().top : L.bottom - B.height / 2, a = +s.dataset.a, z = +s.dataset.z;
+      var top = s.getBoundingClientRect().top, end = st[i + 1] ? st[i + 1].getBoundingClientRect().top : L.bottom - B.height / 2, a = +s.dataset.a, z = +s.dataset.z;
       if (y >= top - 1) day = Math.min(z, a + Math.floor((y - top + 1) / Math.max(1, end - top) * (z - a + 1)));
     });
-    $('bead-n').textContent = day;
+    bead.classList.toggle('word', !day); $('bead-t').textContent = day ? 'Day' : w.dataset.t; $('bead-n').textContent = day || w.dataset.n;
     // The buy bar shows once they are past the opening, and hides while the price is on screen.
     var r = buy.getBoundingClientRect(); bar.classList.toggle('away', hero.getBoundingClientRect().bottom > 80 || (r.top < innerHeight - 80 && r.bottom > 80));
   }
-  window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place); window.addEventListener('load', place); place();
+  function fit() { start(); place(); }
+  window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', fit); window.addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); fit();
 })();
 </script>
 </body>
