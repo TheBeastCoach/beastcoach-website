@@ -87,9 +87,6 @@ section.dc-card { cursor: pointer; } section.dc-card.still { cursor: default; }
 .dc-why h2 { font: 900 34px/1 var(--display); text-transform: uppercase; margin: 0 0 10px; }
 .dc-why p { font-size: 17px; line-height: 1.5; margin: 0 0 20px; }
 .dc-why .btn-primary { width: 100%; }
-#dash-own:not(:empty) { margin-bottom: 34px; }
-#dash-free:empty { display: none; }
-.dc-wait { color: var(--muted); }
 .dc-login { display: none; }
 body.guest .dc-login { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px var(--body); cursor: pointer; }
 body.guest[data-view="guest"] .nav-back, body.guest:not([data-view="guest"]) .dc-login { display: none; }
