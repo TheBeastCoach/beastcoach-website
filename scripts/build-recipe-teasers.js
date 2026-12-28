@@ -215,6 +215,12 @@ function teaserPage(r, site, list) {
 ${GENERATED_MARK}
 ${VERSION_SCRIPT}
 <title>${title}: Beast Coach</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.beastcoach.fit/recipes/${r.id}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="A healthy recipe from Beast Coach.">
+<meta property="og:image" content="https://www.beastcoach.fit/${r.image ? String(r.image).replace(/^\//, '') : 'og-recipes.jpg'}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="${escapeHtml(metaDesc)}">
 ${HEAD_LINKS}
 </head>
