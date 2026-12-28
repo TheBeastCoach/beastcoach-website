@@ -90,6 +90,13 @@ html{scroll-behavior:smooth}
 .story p{margin:0 0 16px;font-size:19px;line-height:1.6;color:var(--ink-soft)}.story p b{color:var(--ink)}
 [hidden]{display:none!important}
 .shot{display:block;width:100%;height:auto;max-width:240px;aspect-ratio:720/1063;object-fit:cover;object-position:top;border:5px solid var(--line-strong);border-radius:28px;box-sizing:border-box}
+/* floating arrows: they point at what can be pressed, and go once it has been */
+.nud{display:flex!important;align-items:center;gap:10px;height:34px;margin:16px 0 0 22px!important;font-size:17px!important;font-weight:700;color:var(--amber)!important;transition:opacity .25s;pointer-events:none}
+.nud svg{width:24px;height:30px;flex:none;fill:none;stroke:var(--amber);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.1s ease-in-out infinite alternate}
+.nud.up svg{rotate:180deg}.nud.gone{opacity:0}.nud.gone svg{animation:none}
+.nud+.wq{margin-top:10px!important}#n-oil{margin:6px 0 0 calc((100% - 38px)*.1333 + 7px)!important}#n-oil{gap:20px}#n-oil svg{animation-name:slide}#n-oil~input{margin-top:0!important}#n-home{margin:8px 0 0 calc(51.6% - 12px)!important;white-space:nowrap}#n-home+.ans{margin-top:10px}#n-chat{margin-top:10px!important}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}@keyframes slide{from{transform:translateX(-3px)}to{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.nud svg{animation:none}}
 /* the path: one line from day 1 to day 90, and a marker that counts the days as you scroll */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pw{max-width:720px;margin:0 auto;padding:0 20px;box-sizing:border-box}
@@ -212,6 +219,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <section class="ds alt" id="when"><div class="dw">
 <h2 class="disp">When does it usually fall apart for you?</h2>
 <p class="lead">Tap the one that feels closest.</p>
+<p class="nud" id="n-when" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap one</p>
 <div class="wq" role="group" aria-label="When does it usually fall apart for you?">
 <button type="button" data-w="0" aria-pressed="false">One bad meal, and the rest of the week goes with it</button>
 <button type="button" data-w="1" aria-pressed="false">I'm fine until there's a birthday or a dinner out</button>
@@ -259,6 +267,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <h4>How much oil goes in your pan?</h4>
 <p>Slide it to what you think you use.</p>
 <svg viewBox="0 0 300 190" aria-hidden="true" class="pan"><defs><radialGradient id="oil-g" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFD766" stop-opacity=".55"/><stop offset=".75" stop-color="#FFC21F" stop-opacity=".8"/><stop offset="1" stop-color="#FFB000"/></radialGradient></defs><rect x="192" y="82" width="104" height="26" rx="13" fill="#4A4D3E"/><circle cx="115" cy="95" r="90" fill="#4A4D3E"/><circle cx="115" cy="95" r="79" fill="#24261D"/><circle cx="115" cy="95" r="66" fill="none" stroke="#2E3126" stroke-width="2"/><g id="oil-b"><path d="M2-98C48-104 72-70 92-38C112-4 96 30 84 58C70 92 30 90 0 98C-34 106-62 80-82 54C-102 28-104-8-90-40C-76-72-40-92 2-98Z" fill="url(#oil-g)"/><path d="M-58-22C-50-48-34-60-12-66" fill="none" stroke="#FFF6D6" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><circle cx="46" cy="44" r="9" fill="#FFF6D6" fill-opacity=".35"/><circle cx="26" cy="60" r="5" fill="#FFF6D6" fill-opacity=".35"/></g></svg>
+<p class="nud" id="n-oil" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Slide me</p>
 <label for="oil-r" class="sr">Oil in your pan, in ml</label>
 <input type="range" id="oil-r" min="5" max="80" step="5" value="15">
 <div class="nums"><div><b id="oil-m">15 ml</b><span>in the pan</span></div><div><b id="oil-k" class="big">122</b><span>calories</span></div></div>
@@ -281,6 +290,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <div class="try" id="home">
 <p class="tag">Try it: tap a room</p>
 <svg class="house" viewBox="0 0 480 280" role="group" aria-label="Rooms of a house. Tap one."><path class="roof" d="M8 92 L240 10 L472 92"/></svg>
+<p class="nud up" id="n-home" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap a room</p>
 <div class="ans" role="status"><h4 id="home-q"></h4><p id="home-a"></p></div>
 </div>
 </article>
@@ -294,6 +304,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <p class="bub">"I made your favourite. Just have one piece, I made it for you."</p>
 <div id="chat-r" role="status"></div>
 <p class="q" id="chat-q">What do you usually say?</p>
+<p class="nud" id="n-chat" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap an answer</p>
 <div class="wq" id="chat-o"></div>
 </div>
 </article>
@@ -439,10 +450,11 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     ["I used to wonder how I'd cook, walk and train when I barely had time to survive. My week changed once dinner stopped being a decision.", 5, 'Your week', "You get a week that works on the days you don't feel like it."],
     ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity reset', 'You keep one small promise a day for 30 days.']
   ];
+  function used(id) { $('n-' + id).classList.add('gone'); }
   var q = [].slice.call(document.querySelectorAll('#when .wq button'));
   q.forEach(function (b) {
     b.addEventListener('click', function () {
-      var a = A[+b.dataset.w], s = $('s' + a[1]).dataset;
+      used('when'); var a = A[+b.dataset.w], s = $('s' + a[1]).dataset;
       q.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       $('wa-t').textContent = a[0]; $('wa-s').textContent = a[2] + ', days ' + s.a + ' to ' + s.z; $('wa-d').textContent = a[3]; $('wa-l').href = '#s' + a[1];
       $('wa').hidden = false; b.after($('wa'));
@@ -455,7 +467,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     $('oil-b').setAttribute('transform', 'translate(115 95) scale(' + (.12 + Math.sqrt(v / 80) * .62).toFixed(3) + ')'); $('oil-m').textContent = v + ' ml'; $('oil-k').textContent = num(k);
     $('oil-t').innerHTML = v <= 5 ? 'That\'s one teaspoon. If that\'s really what you use, you\'re doing well. <b>Have you ever measured it?</b>' : 'Cook with that every day and it\'s <b>' + num(k * 7) + ' calories a week</b>.';
   }
-  $('oil-r').addEventListener('input', oil); oil();
+  $('oil-r').addEventListener('input', function () { used('oil'); oil(); }); oil();
 
   // The house. Each room asks something, and says what you get, never how it's done.
   var ROOMS = [
@@ -472,8 +484,8 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
     var g = el('g', { role: 'button', tabindex: 0, 'aria-label': r[0], 'aria-pressed': 'false' }, house);
     el('rect', { x: r[1] + 3, y: r[2] + 3, width: r[3] - 6, height: r[4] - 6, rx: 7 }, g);
     el('text', { x: r[1] + r[3] / 2, y: r[2] + r[4] / 2 + 7, 'text-anchor': 'middle' }, g).textContent = r[0];
-    g.addEventListener('click', function () { room(i); });
-    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); room(i); } });
+    g.addEventListener('click', function () { used('home'); room(i); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); used('home'); room(i); } });
   });
   room(3);
 
@@ -486,7 +498,7 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
   SAY.forEach(function (s) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = s[0]; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function () {
-      [].forEach.call($('chat-o').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      used('chat'); [].forEach.call($('chat-o').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       $('chat-r').innerHTML = '<p class="bub me"></p><p class="res"></p><p class="after">In this section you find words that sound like you, and what to say when they ask again. Your mum still gets a hug.</p>';
       $('chat-r').children[0].textContent = s[0]; $('chat-r').children[1].textContent = s[1]; $('chat-q').textContent = 'Try another answer';
     });

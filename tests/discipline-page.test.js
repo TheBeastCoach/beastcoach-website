@@ -104,3 +104,11 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots 
   const shots = await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight));
   assert.equal(shots.length, 3); for (const r of shots) assert.ok(Math.abs(r - 375 / 760) < 0.03, String(r));
 });
+
+test('an arrow points at everything they can try, and goes once they have', SKIP, async () => {
+  const page = await open(390), left = () => page.locator('.nud:not(.gone)').count();
+  assert.equal(await left(), 4);
+  await page.click('#when [data-w="2"]'); await page.locator('.house g').nth(1).click(); await page.locator('#chat-o button').first().click();
+  await page.focus('#oil-r'); await page.keyboard.press('ArrowRight');
+  assert.equal(await left(), 0); assert.deepEqual(page.errors, []);
+});
