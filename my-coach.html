@@ -778,7 +778,11 @@ async function startCheckout(plan, offer) {
   window.location.href = d.url;
 }
 async function loadAll() {
-  const { data: rowsData, error } = await sb.from('coaching_clients').select(CLIENT_COLUMNS).order('created_at', { ascending: false });
+  // If the database hasn't had supabase/path-basic.sql yet, the plan still opens, just without from_path.
+  const plans = cols => sb.from('coaching_clients').select(cols).order('created_at', { ascending: false });
+  let mine = await plans(CLIENT_COLUMNS);
+  if (mine.error && /from_path/.test(mine.error.message || '')) mine = await plans(CLIENT_COLUMNS.replace(',from_path', ''));
+  const { data: rowsData, error } = mine;
   if (error) throw error;
   S.rows = rowsData || [];
   const open = S.rows.filter(r => r.status !== 'finished' && r.status !== 'cancelled');

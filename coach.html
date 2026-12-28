@@ -294,6 +294,12 @@ const WEIGH_TIMES = ['05:00','05:30','06:00','06:30','07:00','07:30','08:00','08
 const CHECKIN_TYPES = ['Kick-off call', 'Check-in', 'Video call'];
 const CHECKIN_SLOTS = (() => { const out = []; for (let h = 6; h <= 21; h++) out.push(pad(h) + ':00', pad(h) + ':30'); return out; })();
 const SOURCES = { ai: 'Beast AI', plan: 'From plan', builder: 'Meal Builder', typed: 'Typed in' };
+// If the database hasn't had supabase/path-basic.sql yet, the list still loads, just without from_path.
+async function clientRows() {
+  const get = cols => sb.from('coaching_clients').select(cols).order('created_at', { ascending: false });
+  const r = await get(CLIENT_COLS);
+  return q(r.error && /from_path/.test(r.error.message || '') ? get(CLIENT_COLS.replace(',from_path', '')) : Promise.resolve(r));
+}
 const CLIENT_COLS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,health_flag,health_cleared_at,health_cleared_by,paused_at,pause_days_used,is_free,auto_end,from_path';
 
 /* ---------------------------------------------------------------- small helpers */
@@ -470,7 +476,7 @@ async function enterApp() {
   render();
 }
 async function loadAll() {
-  C.clients = (await q(sb.from('coaching_clients').select(CLIENT_COLS).order('created_at', { ascending: false }))) || [];
+  C.clients = (await clientRows()) || [];
   C.capacity = (await q(sb.from('coaching_capacity').select('tier,place_limit'))) || [];
   C.customers = (await q(sb.from('coaching_customers').select('id,email,name,country,tier,purchased_at,amount_cents,marketing_consent,unsubscribed_at').order('purchased_at', { ascending: false }))) || [];
   const plans = (await q(sb.from('coaching_plans').select('client_id,version,is_current,plan,created_at').eq('is_current', true))) || [];
@@ -511,7 +517,7 @@ async function loadDetail(id) {
   }
 }
 async function refreshClient() {
-  C.clients = (await q(sb.from('coaching_clients').select(CLIENT_COLS).order('created_at', { ascending: false }))) || [];
+  C.clients = (await clientRows()) || [];
   if (C.clientId) await loadDetail(C.clientId);
 }
 
