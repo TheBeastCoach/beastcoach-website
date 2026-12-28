@@ -496,6 +496,7 @@
       <a class="tile coach-tile free-tile" href="/free" style="display:none"></a>
       <a class="tile" href="/beast-challenge" style="border-color:var(--line-strong)"><h3>Beast Challenge</h3><p>New &middot; Free 30 days: log your steps and walk a real city-to-city journey.</p></a>
       <a class="tile" id="disciplineTile" href="/discipline-path"><h3>The Discipline Path</h3><p>90 days, one thing to do each day.</p></a>
+      <a class="tile coach-tile" id="pathBasicTile" href="/basic-start" style="display:none"><span class="coach-label tile-label">Included for 12 weeks</span><h3>Basic Beast</h3><p>A separate web app that plans your meals and training. It came with your Discipline Path. Start it when you're ready.</p></a>
       <a class="tile" id="advTile" data-nav="advent" style="border-color:var(--line-strong)"><h3>25 Day Advent Health Calendar</h3><p>New &middot; A new door opens each day, 1 to 25 December. Try the demo door now.</p></a>
       <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
       <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
@@ -1530,6 +1531,7 @@ function enterPortal(user) {
   checkDisciplinePurchase(user);
   checkDonation(user);
   checkCoaching();
+  checkPathBasic();
 }
 
 /* ---------- Coaching tiles ----------
@@ -1752,6 +1754,21 @@ async function checkDonation(user) {
   } catch (err) {
     console.error("Donation check failed:", err);
   }
+}
+
+/* ---------- 12 weeks of Basic Beast, for people who bought the Discipline Path ----------
+   Its own tile, only until they start it. After that the Basic Beast plan tile (checkCoaching) opens it. The database decides
+   who gets it (supabase/path-basic.sql). If the check fails, nothing shows. */
+async function checkPathBasic() {
+  const tile = document.getElementById("pathBasicTile");
+  if (!tile || !sb) return;
+  tile.style.display = "none";
+  try {
+    const { data, error } = await sb.rpc("path_basic_status");
+    if (error || !data) return;
+    if (data.state === "other_plan") tile.querySelector("p").textContent = "It came with your Discipline Path. You can start it when your current plan finishes.";
+    if (data.state === "ready" || data.state === "other_plan") tile.style.display = "";
+  } catch (err) { /* leave it hidden */ }
 }
 
 /* ---------- Discipline Path purchase check ---------- */
