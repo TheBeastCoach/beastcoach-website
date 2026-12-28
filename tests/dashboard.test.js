@@ -62,16 +62,16 @@ test('the whole card opens the program; the small buttons inside do not', SKIP, 
 test('a free account: greeted by first name, no Free dots or sign-up, and Read more on both programs', SKIP, async () => {
   const p = await open({}); const t = await order(p, '#view-dashboard');
   assert.match(t, /^(MORNING|AFTERNOON|EVENING), SAM /); before(t, 'YOUR FREE TOOLS', 'RECIPE HUB', 'CHECK OUT MY PRODUCTS', 'THE DISCIPLINE PATH', 'READ MORE', 'BASIC BEAST', 'READ MORE', 'GOT AN IDEA', 'HELP KEEP THE LIGHTS ON', 'JOIN THE BETA');
-  assert.doesNotMatch(t, /CREATE AN ACCOUNT|LEE|EXAMPLE\.COM|HIRE ME/); assert.equal(await p.locator('#dash-tools .dc-free').count(), 0); await p.fits(); await p.look('d-account');
+  assert.doesNotMatch(t, /YOUR PROGRAMS|CREATE AN ACCOUNT|LEE|EXAMPLE\.COM|HIRE ME/); assert.equal(await p.locator('#dash-tools .dc-free').count(), 0); await p.fits(); await p.look('d-account');
   await p.click('#dash-tools [data-go="recipes"]'); assert.ok(await p.isVisible('#view-recipes')); await p.done();
 });
 test('no name, or an odd one, just says hello', SKIP, async () => {
   for (const name of [null, '', 'sam@example.com', 'x9912', 'Bartholomewthethirdofhisname']) { const p = await open({ name }); assert.match(await p.textContent('#dash-greeting'), /^(Morning|Afternoon|Evening)$/); await p.done(); }
   const p = await open({ name: '<img src=x onerror=alert(1)>' }); assert.equal(await p.locator('#dash-greeting img').count(), 0); await p.done();
 });
-test('both programs: at the top with their own day and their own calories', SKIP, async () => {
+test('both programs: under the free tools, with their own day and their own calories', SKIP, async () => {
   const p = await open({ path: { day: 38, last: day(0), done: upto(37, 33, 36) }, plan: { linked: true, tier: 'basic', status: 'active', client_id: 9 }, client: { id: 9, status: 'active', targets: { calories: 2000 }, time_zone: 'Australia/Melbourne' }, meals: [{ calories: 500 }, { calories: 300 }], extra: 'open' });
-  const t = await order(p, '#view-dashboard'); before(t, 'THE DISCIPLINE PATH', 'DO DAY 38', 'BASIC BEAST', '800 OF 2,000 KCAL', '1,200 LEFT', '2 MEALS LOGGED TODAY', 'LOG A MEAL', 'YOUR FREE TOOLS', 'GOT AN IDEA'); assert.doesNotMatch(t, /CHECK OUT MY PRODUCTS|READ MORE/);
+  const t = await order(p, '#view-dashboard'); before(t, 'YOUR FREE TOOLS', 'WALKING STUDY', 'YOUR PROGRAMS', 'THE DISCIPLINE PATH', 'DO DAY 38', 'BASIC BEAST', '800 OF 2,000 KCAL', '1,200 LEFT', '2 MEALS LOGGED TODAY', 'LOG A MEAL', 'GOT AN IDEA'); assert.doesNotMatch(t, /CHECK OUT MY PRODUCTS|READ MORE/);
   assert.equal(await p.getAttribute('#disciplineTile a', 'href'), '/program'); assert.equal(await p.getAttribute('#myCoachTile a', 'href'), '/my-coach');
   const cls = d => p.getAttribute(`#disciplineTile [aria-label^="Day ${d},"]`, 'class'); assert.match(await cls(37), /done/); assert.match(await cls(33), /miss/); assert.match(await cls(38), /now/); await p.fits(); await p.look('d-both'); await p.done();
 });
@@ -80,9 +80,9 @@ test('the day follows the program: a new date opens the next day, done days say 
   assert.equal(await cta({}), 'Start day 1'); assert.equal(await cta({ day: 0, done: {} }), 'Start day 1'); assert.equal(await cta({ day: 4, last: day(3), done: upto(4) }), 'Do day 5');
   assert.equal(await cta({ day: 4, last: day(0), done: upto(4) }), 'Open day 4'); assert.equal(await cta({ day: 2, real: 12, last: day(0), done: upto(11) }), 'Do day 12'); assert.equal(await cta({ day: 90, last: day(5), done: upto(90) }), 'Open day 90');
 });
-test('one program: theirs on top, the other still offered; the included 12 weeks can be started', SKIP, async () => {
-  let p = await open({ plan: { linked: true, tier: 'basic', status: 'awaiting_onboarding', client_id: 9 }, client: { id: 9, status: 'awaiting_onboarding' } }); before(await order(p, '#view-dashboard'), 'BASIC BEAST', 'SET IT UP', 'YOUR FREE TOOLS', 'CHECK OUT MY PRODUCTS', 'THE DISCIPLINE PATH', 'READ MORE'); assert.equal(await p.locator('#basicOffer').count(), 0); await p.done();
-  p = await open({ path: { day: 3, last: day(0), done: upto(2) }, extra: 'ready' }); before(await order(p, '#view-dashboard'), 'THE DISCIPLINE PATH', 'DO DAY 3', 'BASIC BEAST', 'IT CAME WITH YOUR DISCIPLINE PATH', 'START MY 12 WEEKS', 'YOUR FREE TOOLS'); assert.equal(await p.getAttribute('#pathBasicTile a', 'href'), '/basic-start'); assert.equal(await p.innerText('#dash-offers'), ''); await p.look('d-included'); await p.done();
+test('one program: free tools, then theirs, then the other one offered; the included 12 weeks can be started', SKIP, async () => {
+  let p = await open({ plan: { linked: true, tier: 'basic', status: 'awaiting_onboarding', client_id: 9 }, client: { id: 9, status: 'awaiting_onboarding' } }); before(await order(p, '#view-dashboard'), 'YOUR FREE TOOLS', 'YOUR PROGRAMS', 'BASIC BEAST', 'SET IT UP', 'CHECK OUT MY PRODUCTS', 'THE DISCIPLINE PATH', 'READ MORE'); assert.equal(await p.locator('#basicOffer').count(), 0); await p.done();
+  p = await open({ path: { day: 3, last: day(0), done: upto(2) }, extra: 'ready' }); before(await order(p, '#view-dashboard'), 'YOUR FREE TOOLS', 'YOUR PROGRAMS', 'THE DISCIPLINE PATH', 'DO DAY 3', 'BASIC BEAST', 'IT CAME WITH YOUR DISCIPLINE PATH', 'START MY 12 WEEKS'); assert.equal(await p.getAttribute('#pathBasicTile a', 'href'), '/basic-start'); assert.equal(await p.innerText('#dash-offers'), ''); await p.look('d-included'); await p.done();
   p = await open({ plan: { linked: true, tier: 'basic', status: 'finished', client_id: 9 } }); assert.match(await p.innerText('#myCoachTile'), /have finished/); await p.done();
 });
 test('if the checks fail, the page still works', SKIP, async () => { const p = await open({ down: 1 }); before(await order(p, '#view-dashboard'), 'YOUR FREE TOOLS', 'CHECK OUT MY PRODUCTS', 'READ MORE', 'READ MORE'); await p.done(); });

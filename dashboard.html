@@ -457,10 +457,11 @@
       <h1 class="dc-h1" id="dash-greeting">Welcome back</h1>
       <button class="signout" id="signout-btn">Sign out</button>
     </div>
-    <div class="dc-pair" id="dash-own"></div>
     <a class="tile coach-tile free-tile" href="/free" style="display:none;margin-bottom:26px"></a>
     <h2 class="dc-h2">Your free tools</h2>
     <div class="dc-tools" id="dash-tools"></div>
+    <h2 class="dc-h2 big" id="dash-own-h" hidden>Your programs</h2>
+    <div class="dc-pair" id="dash-own"></div>
     <div id="dash-offers"></div>
     <div class="dc-card dc-idea" id="tool-idea">
       <div id="ti-ask">
@@ -1481,8 +1482,8 @@ function enterPortal(user) {
 }
 
 /* ---------- Their programs ----------
-   Anything they have goes at the top with their own numbers. Anything they don't have goes under the free tools with
-   Read more. Each check stands alone: if one fails, that program shows as if they don't have it and the rest still works.
+   The free tools always come first (Stefan's call). Then anything they have, with their own numbers. Then anything they
+   don't have, with Read more. Each check stands alone: if one fails, that program shows as if they don't have it and the rest still works.
    claim_coaching() links a coaching plan to this person by their confirmed email. */
 async function loadPrograms(user) {
   const own = document.getElementById("dash-own"), offers = document.getElementById("dash-offers");
@@ -1506,6 +1507,7 @@ async function loadPrograms(user) {
   if (included) DashCards.basic(card(own, "pathBasicTile"), included === "ready"
     ? { example: true, sub: "It came with your Discipline Path: 12 weeks of meals, training, logging and more.", note: "Start it when you're ready", href: "/basic-start", cta: "Start my 12 weeks" }
     : { sub: "It came with your Discipline Path. You can start it when your current plan finishes.", cta: "" });
+  document.getElementById("dash-own-h").hidden = !own.children.length;
   const offerPath = !hasPath, offerBasic = !hasPlan && !included;
   if (offerPath || offerBasic) {
     offers.innerHTML = '<h2 class="dc-h2 big">Check out my products and become accountable</h2><div class="dc-pair' + (offerPath && offerBasic ? " two" : "") + '"></div>';
@@ -1536,7 +1538,7 @@ function boughtBanner() {
   if (new URLSearchParams(window.location.search).get("purchase") !== "success") return;
   const banner = document.createElement("p");
   banner.className = "form-msg visible"; banner.style.marginBottom = "16px";
-  banner.textContent = "Payment received! It can take a few seconds to confirm. Refresh if your program isn't at the top yet.";
+  banner.textContent = "Payment received! It can take a few seconds to confirm. Refresh if your program isn't under Your programs yet.";
   document.querySelector("#view-dashboard .dc-top").insertAdjacentElement("afterend", banner);
 }
 
