@@ -80,7 +80,7 @@ html{scroll-behavior:smooth}
 .wa{margin-top:14px;padding:22px 20px;border-radius:22px;border:2px solid var(--lime);background:var(--surface)}
 .wa-w{display:flex;gap:14px}.wa-w img{width:52px;height:52px;border-radius:50%;flex:none}
 .wa-w p{margin:0;font-size:19px;line-height:1.5;color:var(--ink)}
-.wa-s{display:flex;align-items:center;gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.wa-s{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--ink-soft)}
 .wa-s b{display:block;color:var(--ink)}
 /* 70kg */
 .kg{display:grid;gap:10px;margin:28px 0}
@@ -94,8 +94,8 @@ html{scroll-behavior:smooth}
 .nud{display:flex!important;align-items:center;gap:10px;height:34px;margin:16px 0 0 22px!important;font-size:17px!important;font-weight:700;color:var(--amber)!important;transition:opacity .25s;pointer-events:none}
 .nud svg{width:24px;height:30px;flex:none;fill:none;stroke:var(--amber);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.1s ease-in-out infinite alternate}
 .nud.up svg{rotate:180deg}.nud.gone{opacity:0}.nud.gone svg{animation:none}
-.nud+.wq{margin-top:10px!important}#n-oil{margin:6px 0 0 calc((100% - 38px)*.1333 + 7px)!important}#n-oil{gap:20px}#n-oil svg{animation-name:slide}#n-oil~input{margin-top:0!important}#n-home{margin:8px 0 0 calc(51.6% - 12px)!important;white-space:nowrap}#n-home+.ans{margin-top:10px}#n-chat{margin-top:10px!important}
-@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}@keyframes slide{from{transform:translateX(-3px)}to{transform:translateX(12px)}}
+.nud+.wq{margin-top:10px!important}#n-home{margin:8px 0 0 calc(51.6% - 12px)!important;white-space:nowrap}#n-home+.ans{margin-top:10px}#n-chat{margin-top:10px!important}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.nud svg{animation:none}}
 /* the path: one line from day 1 to day 90, and a marker that counts the days as you scroll */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -114,14 +114,14 @@ html{scroll-behavior:smooth}
 .try .tag{margin:0 0 14px;font-size:16px;font-weight:700;color:var(--amber)}
 .try h4,.ans h4{margin:0;font:700 23px/1.25 var(--body);color:var(--ink)}
 .try h4+p,.ans p{margin:8px 0 0;font-size:17px;line-height:1.5;color:var(--ink-soft)}
-.pan{display:block;width:100%;max-width:330px;margin:20px auto 0;height:auto}
-.try input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;min-height:0;margin:12px 0 0;padding:0!important;border:0!important;background:none!important;cursor:pointer;touch-action:pan-y}
-.try input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--line-strong)}
-.try input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--line-strong)}
-.try input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-15px;border-radius:50%;background:var(--lime);border:5px solid var(--surface)}
-.try input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--lime);border:5px solid var(--surface)}
-.try input[type=range]:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:24px}
-.nums{display:flex;gap:34px;align-items:flex-end;margin-top:12px}.nums b{display:block;font:800 40px/1 var(--display);color:var(--ink)}.nums .big{font-size:72px;color:var(--lime);min-width:2.1ch}.nums span{display:block;margin-top:4px;font-size:16px;color:var(--ink-soft)}
+.logs{display:grid;gap:8px;margin-top:10px}
+.logs button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:9px 10px 9px 16px;box-sizing:border-box;border-radius:16px;border:2px solid var(--line-strong);background:var(--ground);color:var(--ink);font:700 17px/1.25 var(--body);text-align:left;cursor:pointer}
+.logs small{display:block;margin-top:2px;font:500 15px/1.3 var(--body);color:var(--muted)}
+.logs em{flex:none;min-width:74px;padding:11px 0;border-radius:99px;background:var(--lime);color:var(--on-accent);font:700 15px/1 var(--body);text-align:center}
+.logs [aria-pressed=true]{border-color:var(--lime);background:#26300D}.logs [aria-pressed=true] em{background:none;color:var(--ink);font:800 28px/.8 var(--display)}
+.tot{display:flex;align-items:baseline;justify-content:space-between;margin-top:18px;font-size:17px;color:var(--ink-soft)}.tot b{font-size:17px;color:var(--ink)}.tot i{font:800 56px/1 var(--display);color:var(--lime);margin-right:2px}
+.learn{min-height:150px;margin-top:8px;padding:16px 18px;box-sizing:border-box;border-radius:16px;background:var(--line)}.learn p{margin:0;font-size:18px;line-height:1.45;color:var(--ink)}
+.learn button{width:100%;min-height:50px;margin-top:14px;border-radius:99px;border:2px solid var(--lime);background:none;color:var(--ink);font:700 16px var(--body);cursor:pointer}
 .res{margin:16px 0 0;font-size:19px;line-height:1.5;color:var(--ink)}
 .after{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:17px;line-height:1.5;color:var(--ink-soft)}
 .house{display:block;width:100%;height:auto}.house .roof{fill:none;stroke:var(--line-strong);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
@@ -135,7 +135,8 @@ html{scroll-behavior:smooth}
 .say{position:relative;z-index:2;margin:30px 0 0}.say blockquote{margin:0;font:800 clamp(32px,8.6vw,46px)/1.04 var(--display);color:var(--ink);text-wrap:balance}.say figcaption{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:17px;font-weight:700;color:var(--ink)}.say img{width:44px;height:44px;border-radius:50%}
 .phs{margin-top:28px}.shot{max-width:264px;aspect-ratio:375/760}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:32px;max-width:460px}.duo .shot{aspect-ratio:590/1276;border-width:4px;border-radius:22px;max-width:none;margin:0}.inc .tk{margin-top:24px}
-.wa-s{text-decoration:none}.wa-s::after{content:"";margin-left:auto;flex:none;width:11px;height:11px;border:solid var(--lime);border-width:0 3px 3px 0;transform:rotate(45deg);margin-right:6px}
+#when .wa-x{display:flex;justify-content:center;width:100%;min-height:50px;margin:16px 0 0;padding:0;border:2px solid var(--line-strong);border-radius:99px;background:none;color:var(--ink);font:700 16px var(--body);cursor:pointer}#when .wa-x::before{content:none}#when button,.try button{-webkit-tap-highlight-color:transparent}
+#when .wq button::before{border:solid var(--lime);border-width:0 3px 3px 0;border-radius:0;width:12px;height:12px;transform:translateY(-3px) rotate(45deg);margin:0 5px;transition:transform .2s}#when .wq [aria-expanded=true]{border-color:var(--lime);background:var(--surface-raised)}#when .wq [aria-expanded=true]::before{transform:translateY(3px) rotate(225deg)}
 @media(max-width:350px){.line{padding-left:58px}.try{margin-left:-58px}}
 @media(min-width:900px){.inc{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.duo{margin:0}.pw{max-width:1080px}.ph{max-width:720px}.line{padding-left:96px;margin-top:64px}.st{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:120px}.try{margin:0;padding:28px}.phs,.say{margin-top:0}.shot{max-width:290px;margin:0 auto}.rail i,.rail::before{left:28px}.bead{width:60px;height:70px}.bead b{font-size:36px}}
 .tk{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
@@ -219,18 +220,16 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <!-- their moment, his answer -->
 <section class="ds alt" id="when"><div class="dw">
 <h2 class="disp">When does it usually fall apart for you?</h2>
-<p class="lead">Tap the one that feels closest.</p>
+<p class="lead">Tap one to see what I do about it.</p>
 <p class="nud" id="n-when" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap one</p>
 <div class="wq" role="group" aria-label="When does it usually fall apart for you?">
-<button type="button" data-w="0" aria-pressed="false">One bad meal, and the rest of the week goes with it</button>
-<button type="button" data-w="1" aria-pressed="false">I'm fine until there's a birthday or a dinner out</button>
-<button type="button" data-w="2" aria-pressed="false">I get home tired and eat whatever is there</button>
-<button type="button" data-w="3" aria-pressed="false">Life gets busy and I'm the first thing to go</button>
-<button type="button" data-w="4" aria-pressed="false">Honestly, I've stopped believing I'll stick to it</button>
+<button type="button" data-w="0" aria-expanded="false">One bad meal, and the rest of the week goes with it</button>
+<button type="button" data-w="1" aria-expanded="false">I get home tired and eat whatever is there</button>
 </div>
 <div class="wa" id="wa" role="status" hidden>
 <div class="wa-w"><img src="/recipe-img/t/stefan.webp" alt="Stefan" width="52" height="52"><p id="wa-t"></p></div>
-<a class="wa-s" id="wa-l" href="#s1"><span><b id="wa-s"></b><span id="wa-d"></span></span></a>
+<p class="wa-s"><b id="wa-s"></b><span id="wa-d"></span></p>
+<button type="button" class="wa-x" id="wa-x">Close</button>
 </div>
 </div></section>
 
@@ -261,19 +260,17 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
 <article class="st" id="s1" data-a="1" data-z="30">
 <div class="tx"><p class="dy">Days 1 to 30</p><h3 class="disp nm">Identity reset</h3>
 <p>Most diets change your food and leave you exactly the same. So when it gets hard, you give up the way you did last time.</p>
-<p>So the first month is about you. Every day you get two things to choose from, and you do one. Some days it's a promise you keep. Some days it's your evenings, or what you say to yourself when nobody's listening.</p>
-<p>And some days it's an eye opener, like this one.</p></div>
-<div class="try" id="oil">
-<p class="tag">Try it: a day from the first month</p>
-<h4>How much oil goes in your pan?</h4>
-<p>Slide it to what you think you use.</p>
-<svg viewBox="0 0 300 190" aria-hidden="true" class="pan"><defs><radialGradient id="oil-g" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#FFD766" stop-opacity=".55"/><stop offset=".75" stop-color="#FFC21F" stop-opacity=".8"/><stop offset="1" stop-color="#FFB000"/></radialGradient></defs><rect x="192" y="82" width="104" height="26" rx="13" fill="#4A4D3E"/><circle cx="115" cy="95" r="90" fill="#4A4D3E"/><circle cx="115" cy="95" r="79" fill="#24261D"/><circle cx="115" cy="95" r="66" fill="none" stroke="#2E3126" stroke-width="2"/><g id="oil-b"><path d="M2-98C48-104 72-70 92-38C112-4 96 30 84 58C70 92 30 90 0 98C-34 106-62 80-82 54C-102 28-104-8-90-40C-76-72-40-92 2-98Z" fill="url(#oil-g)"/><path d="M-58-22C-50-48-34-60-12-66" fill="none" stroke="#FFF6D6" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><circle cx="46" cy="44" r="9" fill="#FFF6D6" fill-opacity=".35"/><circle cx="26" cy="60" r="5" fill="#FFF6D6" fill-opacity=".35"/></g></svg>
-<p class="nud" id="n-oil" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Slide me</p>
-<label for="oil-r" class="sr">Oil in your pan, in ml</label>
-<input type="range" id="oil-r" min="5" max="80" step="5" value="15">
-<div class="nums"><div><b id="oil-m">15 ml</b><span>in the pan</span></div><div><b id="oil-k" class="big">122</b><span>calories</span></div></div>
-<p class="res" id="oil-t" role="status">Cook with that every day and it's <b>851 calories a week</b>.</p>
-<p class="after">That was a guess. On the real day you pour out what you normally use, measure it and see how close you were. It's one of a week of tests that show you what's really in your food.</p>
+<p>So the first month is about who you are. You practise being someone who keeps their word. Someone who knows what they're eating. Every day you get two things to choose from, and you do one.</p>
+<p>Here's a taste of what you learn along the way.</p></div>
+<div class="try" id="lunch">
+<p class="tag">Try it: be someone who knows what they're eating</p>
+<h4>You had a chicken salad for lunch. What was in it?</h4>
+<p>You're not on a diet and nothing is banned. You're only looking.</p>
+<p class="nud" id="n-lunch" aria-hidden="true"><svg viewBox="0 0 24 30"><path d="M12 3v23M3 17l9 9 9-9"/></svg>Tap each one to log it</p>
+<div class="logs" id="logs"></div>
+<div class="tot"><span>Your lunch</span><b><i id="lunch-n">0</i> calories</b></div>
+<div class="learn" id="learn" role="status"><p>Log the first thing on your plate.</p></div>
+<p class="after">That's what the first month does. You log for a few days to learn something, not to count forever. Then you make the choice, because you know.</p>
 </div>
 </article>
 
@@ -464,29 +461,48 @@ summary:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline
   // Their moment, Stefan's answer, and the section that deals with it.
   var A = [
     ["I don't wait for tomorrow to fix a bad meal. I fix it at the next one. That one rule saved me more progress than anything else.", 6, 'Your bad day plan', 'You make your own, before the bad day comes.'],
-    ["Same. So I started working out how I'd handle it before I got there. I didn't stop going. I just stopped deciding at the table.", 3, 'Social playbook', 'You plan for the real ones: family, friends, drinks and work.'],
-    ["When you're that tired, you eat what's in reach. So I stopped relying on willpower at night and changed what was in reach.", 2, 'Environment reset', 'You go through your home, room by room.'],
-    ["I used to wonder how I'd cook, walk and train when I barely had time to survive. My week changed once dinner stopped being a decision.", 5, 'Your week', "You get a week that works on the days you don't feel like it."],
-    ["That makes sense if it hasn't lasted before. So don't start with believing. Start with something so small you can't miss it, and let that be the proof.", 1, 'Identity reset', 'You keep one small promise a day for 30 days.']
+    ["When you're that tired, you eat what's in reach. So I stopped relying on willpower at night and changed what was in reach.", 2, 'Environment reset', 'You go through your home, room by room.']
   ];
   function used(id) { $('n-' + id).classList.add('gone'); }
   var q = [].slice.call(document.querySelectorAll('#when .wq button'));
+  // Tap to open, tap again (or Close) to close. It never moves them down the page.
+  function shut() { $('wa').hidden = true; q.forEach(function (x) { x.setAttribute('aria-expanded', 'false'); }); }
   q.forEach(function (b) {
     b.addEventListener('click', function () {
-      used('when'); var a = A[+b.dataset.w], s = $('s' + a[1]).dataset;
-      q.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      $('wa-t').textContent = a[0]; $('wa-s').textContent = a[2] + ', days ' + s.a + ' to ' + s.z; $('wa-d').textContent = a[3]; $('wa-l').href = '#s' + a[1];
-      $('wa').hidden = false; b.after($('wa'));
+      used('when'); var was = b.getAttribute('aria-expanded') === 'true'; shut(); if (was) return;
+      var a = A[+b.dataset.w], s = $('s' + a[1]).dataset; b.setAttribute('aria-expanded', 'true');
+      $('wa-t').textContent = a[0]; $('wa-s').textContent = a[2] + ', days ' + s.a + ' to ' + s.z; $('wa-d').textContent = a[3];
+      b.after($('wa')); $('wa').hidden = false;
     });
   });
+  $('wa-x').addEventListener('click', function () { var b = $('wa').previousElementSibling; shut(); b.focus({ preventScroll: true }); if (b.getBoundingClientRect().top < 80) b.scrollIntoView({ block: 'center' }); });
 
-  // The oil test. 8.1 calories in every ml.
-  function oil() {
-    var v = +$('oil-r').value, k = v * 8.1;
-    $('oil-b').setAttribute('transform', 'translate(115 95) scale(' + (.12 + Math.sqrt(v / 80) * .62).toFixed(3) + ')'); $('oil-m').textContent = v + ' ml'; $('oil-k').textContent = num(k);
-    $('oil-t').innerHTML = v <= 5 ? 'That\'s one teaspoon. If that\'s really what you use, you\'re doing well. <b>Have you ever measured it?</b>' : 'Cook with that every day and it\'s <b>' + num(k * 7) + ' calories a week</b>.';
+  // Log a lunch. Each thing teaches something. Rough numbers: 150 g cooked chicken breast, 200 g salad vegetables,
+  // 75 g avocado, and a creamy dressing at 90 calories a tablespoon (20 ml).
+  var FOOD = [
+    ['Grilled chicken', 'About 150 g', 250, "<b>That's about 45 g of protein.</b> Protein keeps you full for longer, so you're less likely to go looking for a snack at three o'clock."],
+    ['Lettuce, tomato, cucumber', 'A big bowl', 35, "<b>A whole bowl, and hardly any calories.</b> When you want a bigger plate of food, this is where you get it."],
+    ['Avocado', 'Half', 120, "<b>It's good for you, and it still counts.</b> Healthy and low in calories aren't the same thing. You don't cut it out. You just know."],
+    ['Creamy dressing', '3 spoons', 270, "<b>The dressing has more calories than the chicken.</b> It's also the easiest thing to forget about."]
+  ], logged = [], swap = false;
+  function lunch(i) {
+    var all = logged.length === FOOD.length, n = logged.reduce(function (t, k) { return t + FOOD[k][2]; }, 0) - (swap ? 180 : 0);
+    $('lunch-n').textContent = num(n);
+    [].forEach.call($('logs').children, function (b, k) {
+      var on = logged.indexOf(k) > -1; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? (k === 3 && swap ? 90 : FOOD[k][2]) : 'Log it';
+      if (k === 3) b.querySelector('small').textContent = swap ? '1 spoon' : FOOD[3][1];
+    });
+    var h = i == null ? 'Log the first thing on your plate.' : FOOD[i][3];
+    $('learn').innerHTML = swap ? '<p><b>Same salad, 180 calories less.</b> Nobody told you off and nobody took your lunch away. You found out something about your own food, and you decided.</p><button type="button" data-l="again">Start again</button>'
+      : '<p>' + h + '</p>' + (all ? '<button type="button" data-l="swap">Use 1 spoon instead of 3</button>' : '');
   }
-  $('oil-r').addEventListener('input', function () { used('oil'); oil(); }); oil();
+  FOOD.forEach(function (f, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span>' + f[0] + '<small>' + f[1] + '</small></span><em></em>';
+    b.addEventListener('click', function () { if (swap) return; used('lunch'); var at = logged.indexOf(i); if (at < 0) logged.push(i); else logged.splice(at, 1); lunch(at < 0 ? i : null); });
+    $('logs').appendChild(b);
+  });
+  $('learn').addEventListener('click', function (e) { var l = e.target.dataset.l; if (!l) return; swap = l === 'swap'; if (!swap) logged = []; lunch(null); });
+  lunch(null);
 
   // The house. Each room asks something, and says what you get, never how it's done.
   var ROOMS = [

@@ -50,23 +50,22 @@ test('it does not give the method away', () => {
   for (const x of [/same plain meal/i, /plain (food|meal)/i, /chicken and rice/i, /7 days of/i, /promise in the fridge/i]) assert.doesNotMatch(html, x);
 });
 
-test('each answer names a section that is really on the page, and goes there', SKIP, async () => {
-  const page = await open(390);
-  for (let i = 0; i < 5; i++) {
-    await page.click('#when [data-w="' + i + '"]');
-    const id = await page.getAttribute('#wa-l', 'href');
-    assert.ok((await page.textContent('#wa-s')).startsWith(await page.textContent(id + ' .nm')));
-    assert.match(await page.textContent('#wa-s'), new RegExp((await page.textContent(id + ' .dy')).toLowerCase()));
+test('the two examples open, name a real section, and close again without moving the page', SKIP, async () => {
+  const page = await open(390); assert.equal(await page.locator('#when [data-w]').count(), 2); assert.equal(await page.locator('#wa a').count(), 0, 'nothing in the answer jumps away');
+  for (const i of [0, 1]) {
+    const b = page.locator('#when [data-w="' + i + '"]'); await b.click(); assert.ok(await page.isVisible('#wa')); assert.equal(await b.getAttribute('aria-expanded'), 'true');
+    const name = (await page.textContent('#wa-s')).split(',')[0], id = await page.evaluate(n => [...document.querySelectorAll('.st[data-a]')].find(s => s.querySelector('.nm').textContent === n).id, name);
+    assert.match(await page.textContent('#wa-s'), new RegExp((await page.textContent('#' + id + ' .dy')).toLowerCase()));
+    for (const how of ['same', 'close']) { if (how === 'close') await b.click(); const y = await page.evaluate(() => scrollY); await (how === 'same' ? b : page.locator('#wa-x')).click(); await page.waitForTimeout(700); assert.equal(await page.isVisible('#wa'), false, how); assert.equal(await b.getAttribute('aria-expanded'), 'false'); assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 420, 'stays put: ' + how); }
   }
-  assert.equal(await page.locator('#when [aria-pressed="true"]').count(), 1);
-  assert.deepEqual(page.errors, []);
+  await page.click('#when [data-w="0"]'); await page.click('#when [data-w="1"]'); assert.equal(await page.locator('#when [aria-expanded="true"]').count(), 1); assert.deepEqual(page.errors, []);
 });
 
-test('the oil slider adds up', SKIP, async () => {
-  const page = await open(390), set = v => page.evaluate(x => { const r = document.getElementById('oil-r'); r.value = x; r.dispatchEvent(new Event('input')); }, v);
-  await set(40); assert.equal(await page.textContent('#oil-k'), '324'); assert.match(await page.textContent('#oil-t'), /2,268 calories a week/);
-  await set(5); assert.match(await page.textContent('#oil-t'), /one teaspoon/);
-  await page.focus('#oil-r'); await page.keyboard.press('ArrowRight'); assert.equal(await page.textContent('#oil-m'), '10 ml', 'works from a keyboard');
+test('logging a lunch adds up and teaches something each time', SKIP, async () => {
+  const page = await open(390), n = () => page.textContent('#lunch-n'), row = i => page.locator('#logs button').nth(i), said = new Set();
+  const want = ['250', '285', '405', '675']; for (let i = 0; i < 4; i++) { await row(i).click(); assert.equal(await n(), want[i]); said.add(await page.textContent('#learn p')); } assert.equal(said.size, 4);
+  assert.match([...said][3], /more calories than the chicken/); await page.click('[data-l="swap"]'); assert.equal(await n(), '495'); assert.match(await page.textContent('#learn'), /180 calories less/); assert.match(await row(3).textContent(), /1 spoon/);
+  await page.click('[data-l="again"]'); assert.equal(await n(), '0'); await row(3).focus(); await page.keyboard.press('Enter'); assert.equal(await n(), '270', 'works from a keyboard, in any order'); await row(3).click(); assert.equal(await n(), '0', 'tap again to take it off');
   assert.deepEqual(page.errors, []);
 });
 
@@ -113,7 +112,7 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots 
 test('an arrow points at everything they can try, and goes once they have', SKIP, async () => {
   const page = await open(390), left = () => page.locator('.nud:not(.gone)').count();
   assert.equal(await left(), 4);
-  await page.click('#when [data-w="2"]'); await page.locator('.house g').nth(1).click(); await page.locator('#chat-o button').first().click();
-  await page.focus('#oil-r'); await page.keyboard.press('ArrowRight');
+  await page.click('#when [data-w="1"]'); await page.locator('.house g').nth(1).click(); await page.locator('#chat-o button').first().click();
+  await page.locator('#logs button').first().click();
   assert.equal(await left(), 0); assert.deepEqual(page.errors, []);
 });
