@@ -309,27 +309,11 @@
   body.booting .view { display: none !important; }
   .guest-only { display: none; }
   body.guest .guest-only { display: inline-flex; }
-  #view-guest .guest-news { margin-top: 28px; }
-  #view-guest .guest-news h2 { font-family: var(--display); text-transform: uppercase; font-size: 28px; line-height: 1.05; margin: 0 0 8px; color: var(--ink); }
-  #view-guest .guest-news p { margin: 0 0 16px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
-  #view-guest .guest-news .btn-primary { width: 100%; }
-  #view-guest .guest-news .news-ok { display: none; color: var(--lime); font-weight: 700; margin: 0; }
-  #view-guest .guest-news .news-err { display: none; color: var(--orange); font-size: 14px; margin: 8px 0 0; }
-  #view-guest .guest-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--lime); margin-bottom: 10px; }
-  #view-guest .page-title { line-height: 1.02; }
-  .tile--img { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-  .tile--img .tile-shot { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--ground-alt); border-bottom: 1px solid var(--line); }
-  .tile--img .tile-body { padding: 20px 22px 24px; }
-  .tile--img .tile-body h3 { margin-bottom: 8px; }
-  .tile--img { position: relative; }
-  .tile-badge { position: absolute; top: 14px; left: 14px; z-index: 2; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-accent); background: var(--lime); border-radius: 999px; padding: 6px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
-  .tile-free { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #0B0E11; background: #4ADE80; border-radius: 999px; padding: 3px 10px; margin: 0 6px 10px 0; }
-  .tile-new { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--on-accent); background: var(--lime); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
   #guest-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,12,10,.96); border-top: 1px solid var(--line-strong); }
   #guest-bar span { color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.3; }
   #guest-bar .btn-primary { min-height: 46px; padding: 10px 22px; white-space: nowrap; }
-  body.guest[data-view="guest"] #guest-bar, body.guest[data-view="calculator"] #guest-bar { display: flex; }
-  body.guest[data-view="guest"], body.guest[data-view="calculator"] { padding-bottom: 84px; }
+  body.guest[data-view="calculator"] #guest-bar { display: flex; }
+  body.guest[data-view="calculator"] { padding-bottom: 84px; }
   .guest-note { display: none; margin: 0 0 18px; padding: 12px 16px; border: 1px dashed var(--line-strong); border-radius: 14px; color: var(--ink); font-size: 15px; font-weight: 600; }
   body.guest .guest-note { display: block; }
   body.guest #view-calculator { position: relative; }
@@ -344,6 +328,8 @@
   .gate-sheet .btn-primary { width: 100%; }
   .gate-sheet .gate-alt { display: block; width: 100%; background: none; border: none; color: var(--ink-soft); font-size: 16px; min-height: 48px; cursor: pointer; font-family: var(--body); text-decoration: underline; }
 </style>
+<link rel="stylesheet" href="/dash.css">
+<script src="/dash-cards.js"></script>
 </head>
 <body class="booting">
 
@@ -351,6 +337,7 @@
   <div class="nav-inner site-nav-inner">
     <a class="nav-logo brand-mark" href="/" aria-label="Beast Coach home"><svg class="brand-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="logo-dash" gradientUnits="userSpaceOnUse" x1="12" y1="88" x2="88" y2="12"><stop offset="0" stop-color="#C6F432"/><stop offset="0.55" stop-color="#FFC21F"/><stop offset="1" stop-color="#FF8A2A"/></linearGradient></defs><path d="M83.83 37.69 A36 36 0 1 1 56.25 14.55" fill="none" stroke="url(#logo-dash)" stroke-width="14" stroke-linecap="round"/><circle cx="73.14" cy="22.42" r="7" fill="#FF8A2A"/></svg><span class="brand-word">BEAST <span class="text-gradient">COACH</span></span></a>
     <a class="nav-back" href="/">&larr; Back to site</a>
+    <button type="button" class="dc-login" data-gate-go="login">Log in</button>
   </div>
 </nav>
 
@@ -374,51 +361,33 @@
 
   <!-- ===================== GUEST DASHBOARD (not signed in) ===================== -->
   <section class="view" id="view-guest">
-    <div class="guest-eyebrow">Free recipes, challenges and more</div>
-    <h1 class="page-title">Dashboard</h1>
-    <p class="page-sub">Please look around and use my free tools, and give me any feedback.</p>
-    <div class="tile-grid">
-      <a class="tile coach-tile free-tile" href="/free" style="display:none"></a>
-      <a class="tile tile--img" href="/recipes">
-        <img class="tile-shot" src="/dash-img/tile-recipes.webp" width="780" height="520" alt="Healthy high protein versions of viral foods" fetchpriority="high">
-        <div class="tile-body"><span class="tile-free">Free</span><h3>Recipes</h3><p>Healthy, high protein versions of the foods that go viral.</p></div>
-      </a>
-      <a class="tile tile--img" href="/beast-challenge" style="border-color:var(--line-strong)">
-        <img class="tile-shot" src="/dash-img/tile-challenge.webp" width="780" height="520" alt="The Beast Challenge: walk 10,000 steps a day to a real destination">
-        <div class="tile-body"><span class="tile-free">Free</span><span class="tile-new">New</span><h3>Beast Challenge</h3><p>Join the biggest free community challenge. Log your steps, meals, workouts and protein, and become accountable now.</p></div>
-      </a>
-      <a class="tile tile--img" href="/advent" style="border-color:var(--line-strong)">
-        <img class="tile-shot" src="/dash-img/tile-advent.webp" width="780" height="520" alt="The 25 Day Advent Health Calendar with doors ticked off" loading="lazy">
-        <div class="tile-body"><span class="tile-free">Free</span><span class="tile-new">New</span><h3>25 Day Advent Health Calendar</h3><p>A new door opens each day until Christmas. Try the demo door.</p></div>
-      </a>
-      <a class="tile tile--img" data-nav="calculator">
-        <img class="tile-shot" src="/dash-img/tile-calculator.webp" width="780" height="520" alt="BMI and macro calculator results" loading="lazy">
-        <div class="tile-body"><span class="tile-free">Free</span><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros and BMI.</p></div>
-      </a>
-      <a class="tile tile--img" href="/walking-study">
-        <img class="tile-shot" src="/dash-img/tile-study.webp" width="780" height="520" alt="The walking calorie formula from the study" loading="lazy">
-        <div class="tile-body"><span class="tile-free">Free</span><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></div>
-      </a>
-      <a class="tile tile--img" href="/discipline-path">
-        <img class="tile-shot" src="/dash-img/tile-discipline.webp" width="780" height="520" alt="Stefan, the founder of Beast Coach" loading="lazy">
-        <div class="tile-body"><h3>The Discipline Path ($37)</h3><p>How I transformed my body at 48.</p></div>
-      </a>
-      <a class="tile tile--img" href="/#early-access" style="border-color:var(--line-strong)">
-        <span class="tile-badge">Beta app coming soon</span>
-        <img class="tile-shot" src="/dash-img/tile-beta.webp" width="780" height="520" alt="Inside the Beast Coach app: daily calories and macros" loading="lazy">
-        <div class="tile-body"><span class="tile-free">Free</span><h3>Beast Coach Beta App</h3><p>Join the beta with your email.</p></div>
-      </a>
+    <p class="form-msg" id="guest-thanks" role="status"></p>
+    <h1 class="dc-h1">Your free tools</h1>
+    <div class="dc-tools" id="guest-tools"></div>
+    <div class="dc-join">
+      <button type="button" class="btn-primary" data-gate-go="signup">Create an account</button>
+      <button type="button" class="btn-outline" id="why-btn" aria-haspopup="dialog">Why?</button>
     </div>
-    <div class="card guest-news" id="guest-news">
-      <h2>Stay informed</h2>
-      <p>Get an email when I add a new free product or something exciting. No spam.</p>
-      <form id="news-form" novalidate>
-        <input type="email" class="form-input" id="news-email" placeholder="you@email.com" autocomplete="email" required>
-        <button type="submit" class="btn-primary">Keep me posted</button>
-        <p class="news-err" id="news-err">Please check your email and try again.</p>
-      </form>
-      <p class="news-ok" id="news-ok">You're on the list. I'll be in touch.</p>
+    <dialog class="dc-why" id="why" aria-labelledby="why-h">
+      <h2 id="why-h">Why?</h2>
+      <p>These are my own tools and recipes, and they cost real money to make. All I ask for is your email.</p>
+      <form method="dialog"><button class="btn-primary">Got it</button></form>
+    </dialog>
+    <a class="tile coach-tile free-tile" href="/free" style="display:none;margin-top:26px"></a>
+    <h2 class="dc-h2 big">Check out my products and become accountable</h2>
+    <div class="dc-pair two"><section id="guest-path"></section><section id="guest-basic"></section></div>
+    <div class="dc-card dc-lights" data-donate>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC21F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5 C9 14.5 5.5 13.5 5.5 9.3 A6.5 6.5 0 0 1 18.5 9.3 C18.5 13.5 15 14.5 15 17.5 Z"/><path d="M10 21 H14"/><circle cx="12" cy="9.5" r="1.8" fill="#FFC21F" stroke="none"/></svg>
+        <div><h3>Help keep the lights on</h3><p data-donate-text>A one-off $5 helps me keep making free tools and recipes.</p></div></div>
+      <button type="button" class="btn-outline" data-donate-open>Donate $5</button>
+      <div class="donate-confirm" hidden>
+        <p>You'll go to Stripe's secure checkout for one $5 AUD payment. It never repeats, and the free tools stay free either way.</p>
+        <button type="button" class="btn-primary" data-donate-go>Continue to checkout</button>
+        <button type="button" class="donate-cancel" data-donate-cancel>Cancel</button>
+      </div>
+      <p class="form-msg form-msg--err" data-donate-msg></p>
     </div>
+    <a class="dc-beta" href="/#early-access"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC21F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18 H4 Z"/><path d="M10 21 A2.2 2.2 0 0 0 14 21"/><circle cx="18.5" cy="4.5" r="2.2" fill="#FFC21F" stroke="none"/></svg><span><b>Beast Coach app</b><small>Join the beta with your email</small></span><svg viewBox="0 0 24 24" fill="none" stroke="#A3A69A" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
   </section>
 
   <!-- ===================== AUTH ===================== -->
@@ -484,43 +453,39 @@
 
   <!-- ===================== DASHBOARD ===================== -->
   <section class="view" id="view-dashboard">
-    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
-      <div>
-        <h1 class="page-title" id="dash-greeting">Welcome back</h1>
-        <p class="page-sub" style="margin-bottom:0;">What do you want to do?</p>
-      </div>
+    <div class="dc-top">
+      <h1 class="dc-h1" id="dash-greeting">Welcome back</h1>
       <button class="signout" id="signout-btn">Sign out</button>
     </div>
-    <div class="tile-grid">
-      <a class="tile coach-tile" id="myCoachTile" href="/my-coach" style="display:none"><span class="coach-label tile-label">Your plan</span><h3>My Coach</h3><p>Log your day, and see your meals and training.</p></a>
-      <a class="tile coach-tile free-tile" href="/free" style="display:none"></a>
-      <a class="tile" href="/beast-challenge" style="border-color:var(--line-strong)"><h3>Beast Challenge</h3><p>New &middot; Free 30 days: log your steps and walk a real city-to-city journey.</p></a>
-      <a class="tile" id="disciplineTile" href="/discipline-path"><h3>The Discipline Path</h3><p>90 days, one thing to do each day.</p></a>
-      <a class="tile coach-tile" id="pathBasicTile" href="/basic-start" style="display:none"><span class="coach-label tile-label">Included for 12 weeks</span><h3>Basic Beast</h3><p>A separate web app that plans your meals and training. It came with your Discipline Path. Start it when you're ready.</p></a>
-      <a class="tile" id="advTile" data-nav="advent" style="border-color:var(--line-strong)"><h3>25 Day Advent Health Calendar</h3><p>New &middot; A new door opens each day, 1 to 25 December. Try the demo door now.</p></a>
-      <a class="tile" data-nav="calculator"><h3>BMI &amp; Macro Calculator</h3><p>Your calories, macros, and BMI.</p></a>
-      <a class="tile" data-nav="recipes"><h3>Recipes</h3><p>Healthy alternatives from social media.</p></a>
-      <a class="tile" data-nav="study"><h3>The Walking Formula</h3><p>The research behind my walking calorie estimate.</p></a>
-      <a class="tile tile--img" id="appBetaTile" href="/#early-access" style="border-color:var(--line-strong)">
-        <span class="tile-badge">Beta app coming soon</span>
-        <img class="tile-shot" src="/dash-img/tile-beta.webp" width="780" height="520" alt="Inside the Beast Coach app: daily calories and macros" loading="lazy">
-        <div class="tile-body"><h3>Beast Coach Beta App</h3><p>Join the beta with your email.</p></div>
-      </a>
-      <a class="tile" data-nav="shop"><h3>Shop</h3><p>Coming soon.</p></a>
-      <a class="tile coach-tile" id="hireCoachTile" href="/work-with-me" style="display:none"><h3>Hire me as your personal coach</h3><p>4 options available</p></a>
-    </div>
-    <div class="donate-card" id="donate-card">
-      <div class="donate-row">
-        <p id="donate-text"><strong>Shout me the ingredients?</strong> Everything here is free, and always will be. If it's helped you, you can chip in $5 towards testing the next recipe. No pressure at all.</p>
-        <button type="button" class="btn-primary" id="donate-btn">Chip in $5</button>
+    <div class="dc-pair" id="dash-own"></div>
+    <a class="tile coach-tile free-tile" href="/free" style="display:none;margin-bottom:26px"></a>
+    <h2 class="dc-h2">Your free tools</h2>
+    <div class="dc-tools" id="dash-tools"></div>
+    <div id="dash-offers"></div>
+    <div class="dc-card dc-idea" id="tool-idea">
+      <div id="ti-ask">
+        <h3>Got an idea for something free?</h3>
+        <p class="sub">Tell me and I might make it next.</p>
+        <div class="dc-kind" role="group" aria-label="What is your idea"><button type="button" data-kind="Recipe" aria-pressed="true">A recipe</button><button type="button" data-kind="Tool" aria-pressed="false">A tool</button></div>
+        <label for="ti-text" id="ti-label">What should I make?</label>
+        <textarea id="ti-text" rows="2" maxlength="500" placeholder="A high protein pizza"></textarea>
+        <button type="button" class="btn-primary" id="ti-send">Send my idea</button>
+        <p class="form-msg" id="ti-msg" role="alert"></p>
       </div>
-      <div class="donate-confirm" id="donate-confirm" hidden>
-        <p>You'll go to Stripe's secure checkout for one $5 AUD payment. It never repeats, and everything here stays free either way.</p>
-        <button type="button" class="btn-primary" id="donate-go">Continue to checkout</button>
-        <button type="button" class="donate-cancel" id="donate-cancel">Cancel</button>
-      </div>
-      <p class="form-msg form-msg--err" id="donate-msg"></p>
+      <div id="ti-done" role="status" hidden><h3>Thanks, got it</h3><p class="sub">I read every one of these.</p><button type="button" class="btn-outline" id="ti-again">Send another</button></div>
     </div>
+    <div class="dc-card dc-lights" data-donate>
+      <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC21F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5 C9 14.5 5.5 13.5 5.5 9.3 A6.5 6.5 0 0 1 18.5 9.3 C18.5 13.5 15 14.5 15 17.5 Z"/><path d="M10 21 H14"/><circle cx="12" cy="9.5" r="1.8" fill="#FFC21F" stroke="none"/></svg>
+        <div><h3>Help keep the lights on</h3><p data-donate-text>A one-off $5 helps me keep making free tools and recipes.</p></div></div>
+      <button type="button" class="btn-outline" data-donate-open>Donate $5</button>
+      <div class="donate-confirm" hidden>
+        <p>You'll go to Stripe's secure checkout for one $5 AUD payment. It never repeats, and the free tools stay free either way.</p>
+        <button type="button" class="btn-primary" data-donate-go>Continue to checkout</button>
+        <button type="button" class="donate-cancel" data-donate-cancel>Cancel</button>
+      </div>
+      <p class="form-msg form-msg--err" data-donate-msg></p>
+    </div>
+    <a class="dc-beta" id="appBetaTile" href="/#early-access"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC21F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16 V11 A6 6 0 0 1 18 11 V16 L20 18 H4 Z"/><path d="M10 21 A2.2 2.2 0 0 0 14 21"/><circle cx="18.5" cy="4.5" r="2.2" fill="#FFC21F" stroke="none"/></svg><span><b>Beast Coach app</b><small>Join the beta with your email</small></span><svg viewBox="0 0 24 24" fill="none" stroke="#A3A69A" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
   </section>
 
   <!-- ===================== 25 DAY ADVENT HEALTH CALENDAR ===================== -->
@@ -1264,6 +1229,10 @@ document.querySelectorAll("[data-nav]").forEach(el => {
   });
 });
 
+// Tool cards that open inside the Dashboard (the rest are plain links).
+function bindGo(el) { el.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); showView(a.getAttribute("data-go")); })); }
+document.getElementById("why-btn").addEventListener("click", () => document.getElementById("why").showModal());
+
 /* ---------- Guest dashboard: look around, and the account prompt on the first real action ---------- */
 const gateEl = document.getElementById("gate");
 function openGate() { gateEl.classList.add("open"); gateEl.setAttribute("aria-hidden", "false"); }
@@ -1287,33 +1256,8 @@ document.getElementById("calc-cover").addEventListener("click", openGate);
 function wantsAccountForm() {
   if (window.location.hash.replace("#", "")) return true;
   const q = new URLSearchParams(window.location.search);
-  return ["purchase", "donation", "next", "code", "token_hash", "type", "error", "error_description", "session_id"].some(k => q.has(k));
+  return ["purchase", "next", "code", "token_hash", "type", "error", "error_description", "session_id"].some(k => q.has(k));
 }
-
-// Stay informed: an email-only sign-up for people who are not ready for an account.
-(function () {
-  const form = document.getElementById("news-form");
-  if (!form) return;
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const input = document.getElementById("news-email");
-    const err = document.getElementById("news-err");
-    const email = input.value.trim();
-    err.style.display = "none";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.style.display = "block"; return; }
-    const btn = form.querySelector("button");
-    btn.disabled = true;
-    let ok = false;
-    try {
-      const { error } = await sb.from("early_access").insert({ email });
-      // 23505 means the email is already on the list, which is fine.
-      ok = !error || error.code === "23505";
-    } catch (x) { ok = false; }
-    btn.disabled = false;
-    if (ok) { form.style.display = "none"; document.getElementById("news-ok").style.display = "block"; }
-    else { err.textContent = "Something went wrong. Please try again."; err.style.display = "block"; }
-  });
-})();
 
 function startGuest() {
   const h = window.location.hash.replace("#", "").toLowerCase();
@@ -1324,6 +1268,9 @@ function startGuest() {
   }
   document.body.classList.add("guest");
   document.body.classList.remove("booting");
+  DashCards.tools(document.getElementById("guest-tools"), true); bindGo(document.getElementById("guest-tools"));
+  DashCards.path(document.getElementById("guest-path")); DashCards.basic(document.getElementById("guest-basic"));
+  thankDonor(document.getElementById("guest-thanks"));
   showView("guest");
 }
 // If anything fails to load, never leave the page blank.
@@ -1510,8 +1457,9 @@ function enterPortal(user) {
   advUser = user;
   document.body.classList.remove("guest", "booting");
   if (!firstEntry) return;
-  const name = user.user_metadata && user.user_metadata.full_name ? user.user_metadata.full_name : user.email;
-  document.getElementById("dash-greeting").textContent = "Welcome back, " + name;
+  const name = user.user_metadata && user.user_metadata.full_name ? user.user_metadata.full_name : "";
+  document.getElementById("dash-greeting").textContent = DashCards.hello(name, new Date().getHours());
+  DashCards.tools(document.getElementById("dash-tools"), false); bindGo(document.getElementById("dash-tools"));
   advUser = user;
   showView("dashboard");
   let advIntent = false;
@@ -1528,33 +1476,91 @@ function enterPortal(user) {
     showView("advent");
     loadAdvent();
   }
-  checkDisciplinePurchase(user);
   checkDonation(user);
-  checkCoaching();
-  checkPathBasic();
+  loadPrograms(user);
 }
 
-/* ---------- Coaching tiles ----------
-   claim_coaching() links a coaching plan to this signed-in user by their confirmed email. A client with a plan sees
-   My Coach, and never the hire tile. Everyone else signed in sees the hire tile. If the check fails, the hire tile
-   shows, and the rest of the dashboard works as normal. */
-async function checkCoaching() {
-  const mine = document.getElementById("myCoachTile"), hire = document.getElementById("hireCoachTile");
-  if (!mine || !hire || !sb) return;
-  const showFor = (linked, tier) => {
-    // Named after the plan they are on. The coached plans keep My Coach.
-    if (tier === "basic") mine.querySelector("h3").textContent = "Basic Beast plan";
-    mine.style.display = linked ? "" : "none";
-    hire.style.display = linked ? "none" : "";
-  };
-  try {
-    const { data, error } = await sb.rpc("claim_coaching");
-    if (error) { showFor(false); return; }
-    showFor(!!(data && data.linked), data && data.tier);
-  } catch (err) {
-    showFor(false);
+/* ---------- Their programs ----------
+   Anything they have goes at the top with their own numbers. Anything they don't have goes under the free tools with
+   Read more. Each check stands alone: if one fails, that program shows as if they don't have it and the rest still works.
+   claim_coaching() links a coaching plan to this person by their confirmed email. */
+async function loadPrograms(user) {
+  const own = document.getElementById("dash-own"), offers = document.getElementById("dash-offers");
+  const ask = async (f, bad) => { try { const { data, error } = await f(); return error ? bad : data; } catch (e) { return bad; } };
+  const email = String(user.email || "").toLowerCase().trim();
+  boughtBanner();
+  const [bought, plan, extra] = await Promise.all([
+    email ? ask(() => sb.from("purchases").select("id").eq("email", email).eq("product", "discipline-path").limit(1), []) : [],
+    ask(() => sb.rpc("claim_coaching"), null),
+    ask(() => sb.rpc("path_basic_status"), null)
+  ]);
+  const hasPath = !!(bought && bought.length), hasPlan = !!(plan && plan.linked), included = extra && (extra.state === "ready" || extra.state === "other_plan") ? extra.state : "";
+  const [saved, client] = await Promise.all([
+    hasPath ? ask(() => sb.from("discipline_path_progress").select("data").eq("user_id", user.id).limit(1), []) : [],
+    hasPlan ? ask(() => planToday(plan), null) : null
+  ]);
+  const card = (where, id) => { const el = document.createElement("section"); if (id) el.id = id; where.appendChild(el); return el; };
+  own.innerHTML = ""; offers.innerHTML = "";
+  if (hasPath) DashCards.path(card(own, "disciplineTile"), DashCards.progress(saved && saved[0] && saved[0].data && saved[0].data.path90));
+  if (hasPlan) DashCards.basic(card(own, "myCoachTile"), planCard(plan, client));
+  if (included) DashCards.basic(card(own, "pathBasicTile"), included === "ready"
+    ? { example: true, sub: "It came with your Discipline Path: 12 weeks of meals, training, logging and more.", note: "Start it when you're ready", href: "/basic-start", cta: "Start my 12 weeks" }
+    : { sub: "It came with your Discipline Path. You can start it when your current plan finishes.", cta: "" });
+  const offerPath = !hasPath, offerBasic = !hasPlan && !included;
+  if (offerPath || offerBasic) {
+    offers.innerHTML = '<h2 class="dc-h2 big">Check out my products and become accountable</h2><div class="dc-pair' + (offerPath && offerBasic ? " two" : "") + '"></div>';
+    const pair = offers.lastElementChild;
+    if (offerPath) DashCards.path(card(pair, "pathOffer"));
+    if (offerBasic) DashCards.basic(card(pair, "basicOffer"));
   }
 }
+// Today's calories for the plan they're on: { data, error } like any other read.
+async function planToday(plan) {
+  const { data, error } = await sb.from("coaching_clients").select("id,status,targets,time_zone").eq("id", plan.client_id).limit(1);
+  const row = data && data[0]; if (error || !row) return { data: null, error };
+  let day; const o = { year: "numeric", month: "2-digit", day: "2-digit" };
+  try { day = new Intl.DateTimeFormat("en-CA", Object.assign({ timeZone: row.time_zone || "Australia/Melbourne" }, o)).format(new Date()); }
+  catch (e) { day = new Intl.DateTimeFormat("en-CA", Object.assign({ timeZone: "Australia/Melbourne" }, o)).format(new Date()); }
+  const m = await sb.from("coaching_meal_logs").select("calories").eq("client_id", row.id).eq("log_date", day);
+  const meals = m.error ? null : m.data || [];
+  return { data: { target: Number(row.targets && row.targets.calories) || 0, meals: meals && meals.length, eaten: meals && meals.reduce((a, x) => a + (Number(x.calories) || 0), 0) }, error: null };
+}
+function planCard(plan, c) {
+  const o = { title: plan.tier === "basic" ? "Basic Beast" : "My Coach", href: "/my-coach", sub: plan.tier === "basic" ? "" : "Log your day, and see your meals and training." };
+  if (plan.status === "finished" || plan.status === "cancelled") return Object.assign(o, { sub: "Your 12 weeks have finished. Everything you logged is still here.", cta: "Open it" });
+  if (plan.status !== "active") return Object.assign(o, { note: plan.status === "awaiting_onboarding" ? "A few questions, then your plan gets built" : "", cta: plan.status === "awaiting_onboarding" ? "Set it up" : "Open my plan" });
+  if (!c || !c.target || c.eaten == null) return Object.assign(o, { cta: "Open my plan" });
+  return Object.assign(o, { target: c.target, eaten: c.eaten, note: c.meals ? c.meals + (c.meals === 1 ? " meal" : " meals") + " logged today" : "Nothing logged yet today", cta: "Log a meal" });
+}
+function boughtBanner() {
+  if (new URLSearchParams(window.location.search).get("purchase") !== "success") return;
+  const banner = document.createElement("p");
+  banner.className = "form-msg visible"; banner.style.marginBottom = "16px";
+  banner.textContent = "Payment received! It can take a few seconds to confirm. Refresh if your program isn't at the top yet.";
+  document.querySelector("#view-dashboard .dc-top").insertAdjacentElement("afterend", banner);
+}
+
+/* ---------- Ideas for free recipes and tools: saved with the recipe requests, marked Recipe or Tool ---------- */
+(function () {
+  const $ = id => document.getElementById(id), kinds = document.querySelectorAll("#tool-idea [data-kind]"); let kind = "Recipe";
+  kinds.forEach(b => b.addEventListener("click", () => {
+    kind = b.dataset.kind; kinds.forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("ti-label").textContent = kind === "Tool" ? "What should the tool do?" : "What should I make?";
+    $("ti-text").placeholder = kind === "Tool" ? "Tell me how much protein is in my dinner" : "A high protein pizza";
+  }));
+  $("ti-send").addEventListener("click", async () => {
+    const text = $("ti-text").value.trim(), msg = $("ti-msg"), btn = $("ti-send");
+    if (!text) { showStatus(msg, "Type your idea first.", true); $("ti-text").focus(); return; }
+    btn.disabled = true; clearStatus(msg);
+    try {
+      const { error } = await sb.from("recipe_ideas").insert({ email: advUser.email.toLowerCase().trim(), idea: kind + ": " + text });
+      if (error) throw error;
+      $("ti-text").value = ""; $("ti-ask").hidden = true; $("ti-done").hidden = false;
+    } catch (err) { console.error("Idea failed:", err); showStatus(msg, "That didn't send. Please try again in a moment.", true); }
+    btn.disabled = false;
+  });
+  $("ti-again").addEventListener("click", () => { $("ti-done").hidden = true; $("ti-ask").hidden = false; $("ti-text").focus(); });
+})();
 
 /* ---------- 25 Day Advent Health Calendar ---------- */
 /* Arrived from the free month page (/free): say why they are being asked to sign up */
@@ -1578,8 +1584,6 @@ let advProg = { p: {}, d: {} };   // saved on the account (user_metadata.advent)
 let advDemo = { p: false, d: false };   // demo ticks are never saved or counted
 const advDate = (n) => ADV_WHEN[(n - 1) % 7] + " " + n + " Dec";
 const advMsg = document.getElementById("adv-msg");
-
-document.getElementById("advTile").addEventListener("click", () => { loadAdvent(); });
 
 async function loadAdvent() {
   const body = document.getElementById("adv-body");
@@ -1700,43 +1704,45 @@ document.getElementById("view-advent").addEventListener("change", (e) => {
 });
 
 /* ---------- Donation ---------- */
-const donateCard = document.getElementById("donate-card");
-const donateConfirm = document.getElementById("donate-confirm");
-const donateMsg = document.getElementById("donate-msg");
-document.getElementById("donate-btn").addEventListener("click", () => { donateConfirm.hidden = false; });
-document.getElementById("donate-cancel").addEventListener("click", () => { donateConfirm.hidden = true; });
-document.getElementById("donate-go").addEventListener("click", async (e) => {
-  const btn = e.currentTarget;
-  btn.disabled = true; btn.textContent = "Opening checkout…";
-  donateMsg.classList.remove("visible");
-  try {
-    const r = await fetch("/api/create-support-checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: currentUser ? currentUser.email : undefined, from: "dashboard" })
-    });
-    const j = await r.json();
-    if (!r.ok || !j.url) throw new Error(j.error || "Checkout failed");
-    window.location.href = j.url;
-  } catch (err) {
-    console.error(err);
-    btn.disabled = false; btn.textContent = "Continue to checkout";
-    showStatus(donateMsg, "Couldn't open checkout. Please try again in a moment.", true);
-  }
+document.querySelectorAll("[data-donate]").forEach(card => {
+  const q = a => card.querySelector("[data-donate-" + a + "]"), box = card.querySelector(".donate-confirm"), open = q("open"), go = q("go");
+  open.addEventListener("click", () => { box.hidden = false; open.hidden = true; go.focus(); });
+  q("cancel").addEventListener("click", () => { box.hidden = true; open.hidden = false; open.focus(); });
+  go.addEventListener("click", async () => {
+    go.disabled = true; go.textContent = "Opening checkout…"; clearStatus(q("msg"));
+    try {
+      const r = await fetch("/api/create-support-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: currentUser ? currentUser.email : undefined, from: "dashboard" })
+      });
+      const j = await r.json();
+      if (!r.ok || !j.url) throw new Error(j.error || "Checkout failed");
+      window.location.href = j.url;
+    } catch (err) {
+      console.error(err);
+      go.disabled = false; go.textContent = "Continue to checkout";
+      showStatus(q("msg"), "Couldn't open checkout. Please try again in a moment.", true);
+    }
+  });
 });
+// Back from a $5 donation: say thanks once, then tidy the address.
+function thankDonor(el) {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("donation") !== "thanks") return;
+  el.textContent = "Thank you, legend. Your $5 helps keep the lights on. Stripe will email you a receipt.";
+  el.classList.add("visible"); el.style.marginBottom = "16px";
+  params.delete("donation");
+  const q = params.toString();
+  window.history.replaceState({}, "", window.location.pathname + (q ? "?" + q : ""));
+}
 
 async function checkDonation(user) {
   currentUser = user;
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("donation") === "thanks") {
-    const banner = document.createElement("p");
-    banner.className = "form-msg visible";
-    banner.style.marginBottom = "16px";
-    banner.textContent = "Thank you, legend. Your $5 goes towards testing the next recipe. Stripe will email you a receipt.";
-    document.getElementById("dash-greeting").insertAdjacentElement("afterend", banner);
-    params.delete("donation");
-    const q = params.toString();
-    window.history.replaceState({}, "", window.location.pathname + (q ? "?" + q : ""));
+  if (/[?&]donation=thanks\b/.test(window.location.search)) {
+    const banner = document.createElement("p"); banner.className = "form-msg";
+    document.querySelector("#view-dashboard .dc-top").insertAdjacentElement("afterend", banner);
+    thankDonor(banner);
   }
   if (!user.email) return;
   try {
@@ -1748,59 +1754,10 @@ async function checkDonation(user) {
       .limit(1);
     if (error) { console.error("Donation check failed:", error); return; }
     if (data && data.length > 0) {
-      // Already donated: same card and button, thank-you wording
-      document.getElementById("donate-text").innerHTML = "<strong>You've already chipped in. Thank you, legend.</strong> If you'd like to do it again, $5 goes towards testing the next recipe.";
+      document.querySelectorAll("[data-donate-text]").forEach(p => { p.textContent = "You've already chipped in. Thank you, legend. You can do it again if you'd like to."; });
     }
   } catch (err) {
     console.error("Donation check failed:", err);
-  }
-}
-
-/* ---------- 12 weeks of Basic Beast, for people who bought the Discipline Path ----------
-   Its own tile, only until they start it. After that the Basic Beast plan tile (checkCoaching) opens it. The database decides
-   who gets it (supabase/path-basic.sql). If the check fails, nothing shows. */
-async function checkPathBasic() {
-  const tile = document.getElementById("pathBasicTile");
-  if (!tile || !sb) return;
-  tile.style.display = "none";
-  try {
-    const { data, error } = await sb.rpc("path_basic_status");
-    if (error || !data) return;
-    if (data.state === "other_plan") tile.querySelector("p").textContent = "It came with your Discipline Path. You can start it when your current plan finishes.";
-    if (data.state === "ready" || data.state === "other_plan") tile.style.display = "";
-  } catch (err) { /* leave it hidden */ }
-}
-
-/* ---------- Discipline Path purchase check ---------- */
-async function checkDisciplinePurchase(user) {
-  const tile = document.getElementById("disciplineTile");
-  if (!tile || !user.email) return;
-
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("purchase") === "success") {
-    const banner = document.createElement("p");
-    banner.className = "form-msg visible";
-    banner.style.marginBottom = "16px";
-    banner.textContent = "Payment received! It can take a few seconds to confirm, refresh if the program tile doesn't update right away.";
-    document.getElementById("dash-greeting").insertAdjacentElement("afterend", banner);
-  }
-
-  try {
-    const { data, error } = await sb
-      .from("purchases")
-      .select("id")
-      .eq("email", user.email.toLowerCase().trim())
-      .eq("product", "discipline-path")
-      .limit(1);
-    if (error) { console.error("Purchase check failed:", error); return; }
-    if (data && data.length > 0) {
-      tile.href = "/program";
-      tile.querySelector("h3").textContent = "The Discipline Path";
-      tile.querySelector("p").textContent = "Unlocked. Open your program.";
-      tile.style.borderColor = "var(--lime)";
-    }
-  } catch (err) {
-    console.error("Purchase check failed:", err);
   }
 }
 

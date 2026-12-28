@@ -111,37 +111,26 @@ test('the My Coach page carries no secret keys (only the public publishable key)
 // dashboard.html: the My Coach tile
 // ---------------------------------------------------------------------------
 
-test('dashboard: a signed-in client with a plan sees the My Coach tile, and it links to /my-coach', SKIP, async () => {
+// What the cards say is tested in tests/dashboard.test.js. Here: the plan card links on, and a failed check never breaks the page.
+test('dashboard: a client with a coaching plan sees My Coach, and it links to /my-coach', SKIP, async () => {
   const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: true, status: 'active', tier: 'core' } });
-  await page.waitForFunction(() => document.getElementById('myCoachTile').style.display !== 'none');
-  assert.equal(await page.getAttribute('#myCoachTile', 'href'), '/my-coach');
+  await page.waitForSelector('#myCoachTile a');
+  assert.equal(await page.getAttribute('#myCoachTile a', 'href'), '/my-coach');
   assert.match(await page.textContent('#myCoachTile'), /My Coach/);
+  assert.equal(await page.locator('#basicOffer').count(), 0, 'and is not offered Basic Beast');
   assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
   await ctx.close();
 });
 
-test('dashboard: someone on Basic Beast sees the tile under that name, first in the grid', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: true, status: 'active', tier: 'basic' } });
-  await page.waitForFunction(() => document.getElementById('myCoachTile').style.display !== 'none');
-  assert.equal(await page.textContent('#myCoachTile h3'), 'Basic Beast plan');
-  assert.equal(await page.evaluate(() => document.querySelector('#view-dashboard .tile-grid .tile').id), 'myCoachTile');
-  await ctx.close();
-});
-
-test('dashboard: a signed-in user with no plan does not see the tile', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false, reason: 'no_plan_for_this_email' } });
-  await page.waitForFunction(() => window.__calls && window.__calls.some(c => c.name === 'claim_coaching'));
-  assert.equal(await page.evaluate(() => document.getElementById('myCoachTile').style.display), 'none');
-  await ctx.close();
-});
-
-test('dashboard: if the claim call fails, the tile stays hidden and the dashboard still works', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claimError: { message: 'function not found' } });
-  await page.waitForFunction(() => window.__calls && window.__calls.some(c => c.name === 'claim_coaching'));
-  assert.equal(await page.evaluate(() => document.getElementById('myCoachTile').style.display), 'none', 'tile hidden');
-  await page.waitForFunction(() => /Welcome back/.test(document.getElementById('dash-greeting').textContent));
-  assert.equal(page.errors.length, 0, 'the dashboard raises no page errors: ' + page.errors.join('; '));
-  await ctx.close();
+test('dashboard: no plan, or a failed check, shows no plan card and the page still works', SKIP, async () => {
+  for (const stub of [{ claim: { linked: false, reason: 'no_plan_for_this_email' } }, { claimError: { message: 'function not found' } }]) {
+    const { ctx, page } = await openPage('/dashboard', Object.assign({ session: SIGNED_IN }, stub));
+    await page.waitForSelector('#basicOffer a');
+    assert.equal(await page.locator('#myCoachTile').count(), 0);
+    assert.match(await page.textContent('#dash-greeting'), /, Client$/);
+    assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
+    await ctx.close();
+  }
 });
 
 test('dashboard: a signed-in visitor who came from /my-coach is sent straight back there', SKIP, async () => {
@@ -151,45 +140,6 @@ test('dashboard: a signed-in visitor who came from /my-coach is sent straight ba
   await ctx.close();
 });
 
-// ---------------------------------------------------------------------------
-// The hire tile: shown to signed-in users without a coaching plan, never with a plan, and shown if the check fails.
-// ---------------------------------------------------------------------------
-
-test('dashboard: a signed-in user with no coaching plan sees the hire tile (dark green, the 4 options) and not My Coach', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false, reason: 'no_plan_for_this_email' } });
-  await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
-  assert.equal(await page.getAttribute('#hireCoachTile', 'href'), '/');
-  const hire = await page.textContent('#hireCoachTile');
-  assert.match(hire, /Hire me as your personal coach/);
-  assert.match(hire, /4 options available/);
-  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hireCoachTile')).backgroundColor), 'rgb(20, 21, 17)', 'the same surface as My Coach');
-  assert.equal(await page.evaluate(() => document.getElementById('myCoachTile').style.display), 'none');
-  // Set SHOT_DIR to save the tiles as a screenshot (to check the layout by eye).
-  if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'dashboard-hire-tile-' + (Number(process.env.PAGE_W) || 390) + '.png'), fullPage: true });
-  assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
-  await ctx.close();
-});
-
-test('dashboard: a client with a plan sees My Coach, and never the hire tile', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: true, status: 'active', tier: 'core' } });
-  await page.waitForFunction(() => document.getElementById('myCoachTile').style.display !== 'none');
-  assert.equal(await page.evaluate(() => document.getElementById('hireCoachTile').style.display), 'none');
-  if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'dashboard-my-coach-tile-' + (Number(process.env.PAGE_W) || 390) + '.png'), fullPage: true });
-  await ctx.close();
-});
-
-test('dashboard: if the coaching check fails, the hire tile shows and the dashboard still works', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claimError: { message: 'function not found' } });
-  await page.waitForFunction(() => window.__calls && window.__calls.some(c => c.name === 'claim_coaching'));
-  await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
-  assert.equal(await page.evaluate(() => document.getElementById('myCoachTile').style.display), 'none');
-  await page.waitForFunction(() => /Welcome back/.test(document.getElementById('dash-greeting').textContent));
-  assert.equal(page.errors.length, 0, 'no page errors: ' + page.errors.join('; '));
-  await ctx.close();
-});
-
-test('dashboard: the App Beta tile is back, with no number on it', SKIP, async () => {
-  const { ctx, page } = await openPage('/dashboard', { session: SIGNED_IN, claim: { linked: false } });
   await page.waitForFunction(() => document.getElementById('hireCoachTile').style.display !== 'none');
   assert.equal(await page.evaluate(() => { const t = document.getElementById('appBetaTile'); return !!t && t.getAttribute('href') === '/#early-access' && !/\d/.test(t.textContent); }), true, 'the App Beta tile is on the page, links to the sign-up and shows no number');
   await ctx.close();
