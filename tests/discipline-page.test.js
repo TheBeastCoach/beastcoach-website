@@ -1,4 +1,4 @@
-// The Discipline Path sales page: the two things people can press, the eight steps, and the checkout.
+// The Discipline Path sales page: the promises, the things people can press, the day marker, and the checkout.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -32,47 +32,60 @@ test('the promises that matter are on the page and match the terms', () => {
   assert.match(html, /\$37/); assert.match(html, /48 hours/); assert.match(html, /diagnosed eating disorder/);
   assert.match(html, /Yours will be different/); assert.match(html, /not medical advice/i);
   assert.match(fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8'), /within 48 hours of buying/);
-  assert.doesNotMatch(html, /every monday/i);
-  assert.equal((html.match(/class="ps"/g) || []).length, 8);
+  assert.doesNotMatch(html, /every monday|free for life|lifetime access/i);
 });
 
-test('each answer names a step that is really on the page', SKIP, async () => {
+test('the seven sections run from day 1 to day 90 with no gaps', () => {
+  const s = [...html.matchAll(/class="st[^"]*" id="s\d" data-a="(\d+)" data-z="(\d+)">\s*<div class="tx"><p class="dy">Days (\d+) to (\d+)</g)].map(m => m.slice(1).map(Number));
+  assert.equal(s.length, 7); assert.equal(s[0][0], 1); assert.equal(s[6][1], 90);
+  s.forEach(([a, z, x, y], i) => { assert.deepEqual([a, z], [x, y]); if (i) assert.equal(a, s[i - 1][1] + 1); });
+});
+
+test('it does not give the method away', () => {
+  for (const x of [/same plain meal/i, /plain (food|meal)/i, /chicken and rice/i, /7 days of/i, /promise in the fridge/i]) assert.doesNotMatch(html, x);
+});
+
+test('each answer names a section that is really on the page, and goes there', SKIP, async () => {
   const page = await open(390);
   for (let i = 0; i < 5; i++) {
-    await page.click('[data-w="' + i + '"]');
-    const n = await page.textContent('#wa-n'), name = (await page.textContent('#wa-s')).replace(/^Step \d: /, '');
-    assert.ok((await page.textContent('#step-' + n + ' .nm')).startsWith(name), name);
+    await page.click('#when [data-w="' + i + '"]');
+    const id = await page.getAttribute('#wa-l', 'href');
+    assert.ok((await page.textContent('#wa-s')).startsWith(await page.textContent(id + ' .nm')));
+    assert.match(await page.textContent('#wa-s'), new RegExp((await page.textContent(id + ' .dy')).toLowerCase()));
   }
-  assert.equal(await page.locator('.wq [aria-pressed="true"]').count(), 1);
+  assert.equal(await page.locator('#when [aria-pressed="true"]').count(), 1);
   assert.deepEqual(page.errors, []);
 });
 
-test('step one runs like the real one: a new habit each day, the old ones stay, then day 30', SKIP, async () => {
-  const page = await open(390);
-  const on = () => page.locator('.t1-d .on').count(), list = page.locator('#t1-l button'), pick = n => page.click('#t1-o button:nth-child(' + n + ')');
-  assert.equal(await page.locator('#t1-o > button').count(), 4);
-  await pick(2);
-  assert.equal(await page.locator('#t1-go').isVisible(), false, 'nothing to press until it is ticked');
-  await page.click('#t1-x'); await pick(1);
-  assert.match(await list.first().textContent(), /phone outside the bedroom/, 'they can change their mind');
-  await list.first().click(); assert.equal(await on(), 1);
-  await list.first().click(); assert.equal(await on(), 0, 'and untick it');
-  await list.first().click(); await page.click('#t1-go');
-  for (const d of [2, 3]) {
-    assert.equal(await page.textContent('#t1-day'), 'Day ' + d);
-    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d - 1, 'earlier days stay ticked');
-    await pick(d); assert.equal(await list.count(), d);
-    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d - 1, 'and still are after picking');
-    assert.equal(await page.locator('#t1-go').isVisible(), false);
-    await list.last().click(); // one tap, only the new one
-    assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), d);
-    assert.equal(await on(), d); await page.click('#t1-go');
-  }
-  await page.waitForFunction(() => document.querySelectorAll('.t1-d .on').length === 30);
-  assert.equal(await page.textContent('#t1-day'), 'Day 30');
-  await page.waitForTimeout(100); await page.click('#t1-x');
-  assert.equal(await page.textContent('#t1-day'), 'Day 1'); assert.equal(await on(), 0); assert.equal(await list.count(), 0);
+test('the oil slider adds up', SKIP, async () => {
+  const page = await open(390), set = v => page.evaluate(x => { const r = document.getElementById('oil-r'); r.value = x; r.dispatchEvent(new Event('input')); }, v);
+  await set(40); assert.equal(await page.textContent('#oil-k'), '324'); assert.match(await page.textContent('#oil-t'), /2,268 calories a week/);
+  await set(5); assert.match(await page.textContent('#oil-t'), /one teaspoon/);
+  await page.focus('#oil-r'); await page.keyboard.press('ArrowRight'); assert.equal(await page.textContent('#oil-m'), '10 ml', 'works from a keyboard');
   assert.deepEqual(page.errors, []);
+});
+
+test('every room and every answer at dinner says something', SKIP, async () => {
+  const page = await open(390), seen = new Set();
+  for (let i = 0; i < 6; i++) { await page.locator('.house g').nth(i).click(); seen.add(await page.textContent('#home-q')); assert.equal(await page.locator('.house [aria-pressed="true"]').count(), 1); assert.ok((await page.textContent('#home-a')).length > 40); }
+  assert.equal(seen.size, 6);
+  await page.locator('.house g').first().focus(); await page.keyboard.press('Enter'); assert.match(await page.textContent('#home-q'), /wake up/);
+  for (let i = 0; i < 3; i++) { const b = page.locator('#chat-o button').nth(i); await b.click(); assert.equal(await page.textContent('.bub.me'), await b.textContent()); }
+  assert.deepEqual(page.errors, []);
+});
+
+test('the day marker counts from 1 to 90 and never goes backwards', SKIP, async () => {
+  for (const w of [390, 1280]) {
+    const page = await open(w);
+    const days = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      const l = document.getElementById('line'), t = l.getBoundingClientRect().top + scrollY, out = [];
+      for (let y = t - 600; y < t + l.offsetHeight; y += 120) { scrollTo(0, y); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); out.push(+document.getElementById('bead-n').textContent); }
+      return out;
+    });
+    assert.equal(days[0], 1); assert.equal(days.at(-1), 90);
+    days.forEach((d, i) => assert.ok(!i || d >= days[i - 1], days.join(' ')));
+  }
 });
 
 test('checkout opens, and says so when it does not', SKIP, async () => {
@@ -86,19 +99,8 @@ test('checkout opens, and says so when it does not', SKIP, async () => {
 
 for (const w of [320, 390, 1280]) test('nothing slides sideways and screenshots keep their shape at ' + w, SKIP, async () => {
   const page = await open(w);
-  await page.evaluate(() => document.querySelectorAll('.ps').forEach(d => { d.open = true; }));
+  await page.click('#when [data-w="0"]'); await page.locator('#chat-o button').last().click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  for (const r of await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight))) assert.ok(Math.abs(r - 720 / 1063) < 0.03, String(r));
-});
-
-test('they can write their own habit, and nothing typed is ever run as code', SKIP, async () => {
-  const page = await open(390);
-  await page.click('.t1-own button'); assert.equal(await page.locator('#t1-l button').count(), 0, 'empty does nothing');
-  await page.fill('#t1-mine', '<img src=x onerror=boom()> Call my sister'); await page.click('.t1-own button');
-  assert.match(await page.textContent('#t1-l button'), /Call my sister/);
-  assert.equal(await page.locator('#t1-l img').count(), 0);
-  await page.click('#t1-l button'); await page.click('#t1-go');
-  assert.equal(await page.locator('#t1-l [aria-checked="true"]').count(), 1);
-  assert.ok(await page.locator('#t1-mine').isVisible(), 'and again on day 2');
-  assert.deepEqual(page.errors, []);
+  const shots = await page.evaluate(() => [...document.querySelectorAll('.shot')].map(i => i.offsetWidth / i.offsetHeight));
+  assert.equal(shots.length, 3); for (const r of shots) assert.ok(Math.abs(r - 375 / 760) < 0.03, String(r));
 });
