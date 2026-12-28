@@ -229,7 +229,27 @@ section.alt{background:var(--ground-alt)}
   .me img{width:150px;height:150px}
   .cta .btn{flex:1 1 100%}
 }
-@media(prefers-reduced-motion:reduce){.ring .arc,.ring .dotw,.bar i{transition:none}.press,.drive.new .eat:nth-of-type(1){animation:none}}
+/* The line down the page, and the marker that says what they are looking at. Cards sit on top of it. */
+.road{position:relative}
+.rail{position:absolute;z-index:1;left:20px;top:60vh;bottom:64px;width:48px;pointer-events:none}
+.rail::before,.rail i{content:"";position:absolute;left:22px;top:0;width:4px;border-radius:4px;background:var(--line-strong)}
+.rail::before{bottom:0}.rail i{background:var(--lime);height:0}
+.bead{position:sticky;top:44vh;width:48px;height:58px;border-radius:16px;background:var(--t);color:var(--on-accent);display:grid;place-content:center;justify-items:center;white-space:nowrap;transition:background .3s}
+.bead span{font:700 12px/1 var(--body)}.bead b{font:800 19px/1.1 var(--display);margin-top:3px;text-transform:uppercase}.bead b.long{font-size:16px;line-height:1.3}
+.drive,.card,.phone,.way,.deal{position:relative;z-index:2}
+@media(max-width:860px){
+  .hero .lead,.hero .play,.hero .spots,#road .two>:first-child,#road .what>div,#road .steps,#start h2,#start .body{margin-left:60px}
+  #start h2,#start .body{text-align:left}
+  #road .steps li{grid-template-columns:64px 1fr;gap:16px}#road .steps img{width:64px;height:64px}
+  #road .taste{padding-left:0;border-left:0}
+  #road .phone{margin:0 0 0 60px;width:min(300px,calc(100% - 60px))}
+}
+@media(min-width:861px){
+  .rail{left:max(24px,calc(50% - 560px))}
+  #road section>.in:not(.give){padding-left:92px}
+  .hero .in,.what,.two{gap:56px}
+}
+@media(prefers-reduced-motion:reduce){.bead{transition:none}.ring .arc,.ring .dotw,.bar i{transition:none}.press,.drive.new .eat:nth-of-type(1){animation:none}}
 </style>
 <script type="application/ld+json" id="seo-jsonld">
 {
@@ -275,7 +295,10 @@ section.alt{background:var(--ground-alt)}
 </nav>
 <script>function toggleSiteMenu(b){var m=document.getElementById("siteMenu");var o=m.classList.toggle("active");b.setAttribute("aria-expanded",o?"true":"false");}</script>
 <main>
-<section class="hero">
+<!-- One line runs from the opening to the price. The marker says what they are looking at (data-t and data-n), in that section's colour. -->
+<div class="road" id="road">
+<div class="rail" id="rail" aria-hidden="true"><i id="fill"></i><div class="bead t-lime" id="bead"><span id="bead-t">Start</span><b id="bead-n">here</b></div></div>
+<section class="hero" data-t="Start" data-n="here">
   <div class="in">
     <div>
       <p class="kind">Basic Beast <span>web app</span></p>
@@ -298,7 +321,7 @@ section.alt{background:var(--ground-alt)}
   </div>
 </section>
 
-<section class="alt" id="try">
+<section class="alt" id="try" data-t="Beast" data-n="AI">
   <div class="in two t-lime">
     <div>
       <h2>Now type what you ate</h2>
@@ -317,7 +340,7 @@ section.alt{background:var(--ground-alt)}
   </div>
 </section>
 
-<section>
+<section data-t="How it" data-n="works">
   <div class="in what">
     <div>
       <h2>So what is it?</h2>
@@ -336,7 +359,7 @@ section.alt{background:var(--ground-alt)}
 
 <div class="tour">
 <nav class="menu" aria-label="What it does"><div class="in"><a href="#tab-plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="2" stroke="currentColor"/><path d="M3 10 H21 M8 2.5 V6.5 M16 2.5 V6.5" stroke="currentColor"/><circle cx="12" cy="15.4" r="1.8" fill="currentColor" stroke="none"/></svg>Meals</a><a href="#tab-train"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Workouts</a><a href="#tab-log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 7.8 V16.2 M7.8 12 H16.2" stroke="currentColor"/></svg>Log</a><a href="#tab-deficit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg>Deficit</a><a href="#tab-progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg>Progress</a></div></nav>
-<section class="tab-sec t-amber" id="tab-plan">
+<section class="tab-sec t-amber" id="tab-plan" data-t="Your" data-n="meals">
   <div class="in two">
     <div>
       <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16.5" rx="2" stroke="currentColor"/><path d="M3 10 H21 M8 2.5 V6.5 M16 2.5 V6.5" stroke="currentColor"/><circle cx="12" cy="15.4" r="1.8" fill="currentColor" stroke="none"/></svg>Meals</p>
@@ -347,7 +370,7 @@ section.alt{background:var(--ground-alt)}
     <div class="card" id="planDemo"><p class="try-tag">Pick a day, open a meal, swap it</p><div class="seg" role="group" aria-label="Day of the week"><button type="button" data-day="0" aria-pressed="true">Mon</button><button type="button" data-day="1" aria-pressed="false">Tue</button><button type="button" data-day="2" aria-pressed="false">Wed</button><button type="button" data-day="3" aria-pressed="false">Thu</button><button type="button" data-day="4" aria-pressed="false">Fri</button><button type="button" data-day="5" aria-pressed="false">Sat</button><button type="button" data-day="6" aria-pressed="false">Sun</button></div><div id="planOut"></div><p class="mini">A sample week. Yours is built from your own answers.</p></div>
   </div>
 </section>
-<section class="tab-sec t-cyan alt" id="tab-train">
+<section class="tab-sec t-cyan alt" id="tab-train" data-t="Time to" data-n="train">
   <div class="in two flip">
     <div>
       <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><rect x="17" y="7" width="3.5" height="10" rx="1.75" stroke="currentColor"/><path d="M7 12 H17" stroke="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>Workouts</p>
@@ -358,7 +381,7 @@ section.alt{background:var(--ground-alt)}
     <div class="card" id="trainDemo"><p class="try-tag">Press an exercise to see how it's done</p><div class="seg two-up" role="group" aria-label="Where you train"><button type="button" data-where="home" aria-pressed="true">Home</button><button type="button" data-where="gym" aria-pressed="false">Gym</button></div><div id="trainOut"></div></div>
   </div>
 </section>
-<section class="tab-sec t-lime" id="tab-log">
+<section class="tab-sec t-lime" id="tab-log" data-t="Quick" data-n="log">
   <div class="in two">
     <div>
       <p class="tab-name"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" stroke="currentColor"/><path d="M12 7.8 V16.2 M7.8 12 H16.2" stroke="currentColor"/></svg>Log</p>
@@ -370,7 +393,7 @@ section.alt{background:var(--ground-alt)}
     <figure class="phone" data-tab="log"><img src="/app-img/web-log.jpg" width="590" height="1277" alt="The Log screen: two eggs on toast, 380 calories, with buttons to make the portion bigger or smaller" loading="lazy"></figure>
   </div>
 </section>
-<section class="tab-sec t-pink alt" id="tab-deficit">
+<section class="tab-sec t-pink alt" id="tab-deficit" data-t="Live" data-n="deficit">
   <div class="in two flip">
     <div>
       <p class="tab-name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21 C7.5 21 5 18 5 14.5 C5 11 7.5 9.5 8.5 6 C10.5 7 11.5 8.5 11.5 10 C13.5 8.5 14 6 13.5 3 C17 5 19 9.5 19 14 C19 18 16.5 21 12 21 Z" stroke="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></svg>Calorie deficit</p>
@@ -390,7 +413,7 @@ section.alt{background:var(--ground-alt)}
       <p class="mini" id="eNote"></p></div>
   </div>
 </section>
-<section class="tab-sec t-purple" id="tab-progress">
+<section class="tab-sec t-purple" id="tab-progress" data-t="The" data-n="trend">
   <div class="in two">
     <div>
       <p class="tab-name"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="13" width="5" height="8" rx="1" stroke="currentColor"/><rect x="9.5" y="9" width="5" height="12" rx="1" stroke="currentColor"/><rect x="15.5" y="15" width="5" height="6" rx="1" stroke="currentColor"/><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/></svg>Progress</p>
@@ -405,7 +428,7 @@ section.alt{background:var(--ground-alt)}
 
 </div>
 
-<section class="alt" id="start">
+<section class="alt" id="start" data-t="Your" data-n="turn">
   <div class="in give">
     <div id="free" hidden>
     <h2>This isn't a trial</h2>
@@ -437,6 +460,8 @@ section.alt{background:var(--ground-alt)}
     </div>
   </div>
 </section>
+
+</div>
 
 <section>
   <div class="in me">
@@ -572,6 +597,24 @@ section.alt{background:var(--ground-alt)}
   document.querySelectorAll('.menu a').forEach(function (a) { a.addEventListener('click', function (e) {
     e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); history.replaceState(null, '', a.hash);
   }); });
+  /* The marker on the line. It starts beside the first words and stops above the price. */
+  var road = $('road'), rail = $('rail'), bead = $('bead'), parts = [].slice.call(road.querySelectorAll('[data-t]')), now = null;
+  function mark() {
+    var B = bead.getBoundingClientRect(), y = B.top + B.height / 2, at = parts[0];
+    $('fill').style.height = Math.max(0, y - rail.getBoundingClientRect().top) + 'px';
+    parts.forEach(function (x) { if (y >= x.getBoundingClientRect().top) at = x; });
+    if (at === now) return; now = at;
+    $('bead-t').textContent = at.dataset.t; $('bead-n').textContent = at.dataset.n; $('bead-n').className = at.dataset.n.length > 4 ? 'long' : '';
+    bead.className = 'bead ' + ((at.className.match(/t-\w+/) || ['t-lime'])[0]);
+  }
+  function fitLine() {
+    var W = road.getBoundingClientRect(), end = $('free').hidden ? document.querySelector('.deal') : $('freeWay');
+    rail.style.top = (document.querySelector('.hero .lead').getBoundingClientRect().top + 4 - W.top) + 'px';
+    rail.style.bottom = (W.bottom - end.getBoundingClientRect().top + 14) + 'px'; mark();
+  }
+  window.addEventListener('scroll', mark, { passive: true }); window.addEventListener('load', fitLine); fitLine();
+  if ('ResizeObserver' in window) new ResizeObserver(fitLine).observe(road); else window.addEventListener('resize', fitLine);
+
   /* The menu lights up the screen you are reading about. */
   var links = [].slice.call(document.querySelectorAll('.menu a'));
   if ('IntersectionObserver' in window) {
