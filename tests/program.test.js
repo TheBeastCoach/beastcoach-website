@@ -11,19 +11,20 @@ const SKIP = { skip: !(pw && fs.existsSync(CHROME)) && 'no browser' };
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.jpg': 'image/jpeg' };
 // A pretend Supabase. The "account" lives in the test (window.__db), so it survives reloads and other phones.
 const FAKE = `(()=>{const q=(t)=>{let ins=null;const p={select:()=>p,eq:()=>p,limit:()=>p,maybeSingle:()=>p,upsert:v=>{ins=v;return p},then:(a,b)=>window.__db(t,ins?JSON.stringify(ins):null).then(x=>JSON.parse(x)).then(a,b)};return p};
-window.supabase={createClient:()=>({auth:{getSession:async()=>JSON.parse(await window.__db('session',null))},from:q})}})()`;
+window.supabase={createClient:()=>({auth:{getSession:async()=>JSON.parse(await window.__db('session',null))},from:q,rpc:(n,a)=>window.__db('rpc:'+n,a?JSON.stringify(a):null).then(x=>JSON.parse(x))})}})()`;
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 let browser;
 test.before(async () => { if (!SKIP.skip) browser = await pw.chromium.launch({ executablePath: CHROME, headless: true }); });
 test.after(async () => { if (browser) await browser.close(); });
 
-function account(o) { return Object.assign({ user: { id: 'u1', email: 'Sam@Example.com' }, bought: true, row: null, writes: 0, failRead: false, failWrite: false, ai: () => [500, {}], asked: [] }, o); }
+function account(o) { return Object.assign({ user: { id: 'u1', email: 'Sam@Example.com' }, bought: true, row: null, writes: 0, failRead: false, failWrite: false, ai: () => [500, {}], asked: [], rpcs: [], rpc: () => ({ data: null, error: { message: 'no such function' } }) }, o); }
 async function open(acc, { w = 390, host = 'www.beastcoach.fit', now, wait = 250 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 780 }, timezoneId: 'Australia/Melbourne' }), page = await ctx.newPage();
   page.setDefaultTimeout(4000); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
   if (now) await page.clock.install({ time: new Date(now) });
   await page.exposeFunction('__db', async (t, up) => {
     if (t === 'session') return JSON.stringify({ data: { session: acc.user ? { access_token: 'tok', user: acc.user } : null } });
+    if (t.startsWith('rpc:')) { acc.rpcs.push(t.slice(4)); return JSON.stringify(acc.rpc(t.slice(4))); }
     if (t === 'purchases') return JSON.stringify({ data: acc.bought ? [{ id: 1 }] : [], error: null });
     if (up) { if (acc.failWrite) return JSON.stringify({ error: { message: 'no' } }); acc.row = JSON.parse(up); acc.writes++; return JSON.stringify({ error: null }); }
     if (acc.failRead) return JSON.stringify({ error: { message: 'no' }, data: null });
@@ -157,6 +158,22 @@ test('tonight\'s dinner uses what they have, and practice conversations answer w
   await p.fill('#ownt', 'No, I am training tomorrow'); await p.keyboard.press('Enter'); await p.waitForFunction(() => /Fair point, mate/.test(document.body.innerText));
   assert.equal(acc.asked[1].turns.length, 2); await p.fill('#ownt', 'See you there though'); await p.c('[data-a=chatown]'); await p.waitForSelector('[data-a=step]'); assert.equal(acc.asked[2].turns.length, 4);
   assert.deepEqual(p.errors, []);
+});
+
+test('12 weeks of Basic Beast: they find it, tick, start it once, and land in Basic Beast', SKIP, async () => {
+  let state = { state: 'ready' }, claim = { data: { ok: false, error: 'Please try later.' }, error: null };
+  const acc = account({ rpc: n => n === 'path_basic_status' ? { data: state, error: null } : claim }), p = await open(acc, { w: 320 }); await begin(p);
+  await p.c('[data-a=tmet]'); await p.c('.pick'); assert.equal(await p.locator('main [data-v=basic]').count(), 0, 'not in the way of today');
+  await p.evaluate(() => { S.done[1] = 1; S.v = 'today'; draw(true); }); assert.equal(await p.locator('main [data-v=basic]').count(), 1);
+  await p.tab('tools'); await p.c('[data-v=basic]'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.c('[data-a=gift]'); assert.match(await p.innerText('.err'), /Tick the box/); assert.ok(!acc.rpcs.includes('claim_path_basic'), 'nothing starts without the tick');
+  await p.c('[data-a=gagree]'); await p.c('[data-a=gift]'); await p.waitForFunction(() => /Please try later/.test(document.body.innerText));
+  claim = { data: { ok: true }, error: null }; await p.c('[data-a=gift]'); await p.waitForURL('**/my-coach'); assert.deepEqual(p.errors, []);
+  state = { state: 'open', end_date: '2027-03-22' }; const q = await open(acc); await q.tab('tools'); await q.waitForSelector('main [data-v=basic]'); assert.match(await q.t(), /Yours until 22 March/);
+});
+
+test('without the 12 weeks, or if the check fails, nothing about it shows and the rest works', SKIP, async () => {
+  for (const rpc of [() => ({ data: { state: 'none' }, error: null }), () => ({ data: null, error: { message: 'x' } })]) { const p = await open(account({ rpc })); await begin(p); await p.tab('tools'); assert.equal(await p.locator('main [data-v=basic]').count(), 0); assert.deepEqual(p.errors, []); }
 });
 
 for (const w of [320, 390, 1280]) test('all 90 days can be played at ' + w, { ...SKIP, timeout: 240000 }, async () => {

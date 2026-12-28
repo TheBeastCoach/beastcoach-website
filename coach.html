@@ -294,7 +294,7 @@ const WEIGH_TIMES = ['05:00','05:30','06:00','06:30','07:00','07:30','08:00','08
 const CHECKIN_TYPES = ['Kick-off call', 'Check-in', 'Video call'];
 const CHECKIN_SLOTS = (() => { const out = []; for (let h = 6; h <= 21; h++) out.push(pad(h) + ':00', pad(h) + ':30'); return out; })();
 const SOURCES = { ai: 'Beast AI', plan: 'From plan', builder: 'Meal Builder', typed: 'Typed in' };
-const CLIENT_COLS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,health_flag,health_cleared_at,health_cleared_by,paused_at,pause_days_used,is_free,auto_end';
+const CLIENT_COLS = 'id,user_id,email,name,tier,status,start_date,activated_at,end_date,time_zone,whatsapp,onboarding,targets,created_at,health_flag,health_cleared_at,health_cleared_by,paused_at,pause_days_used,is_free,auto_end,from_path';
 
 /* ---------------------------------------------------------------- small helpers */
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -755,7 +755,7 @@ function basicViewHtml(c) {
   const paid = paidFor(c);
   return `<section class="hero"><div class="row"><div><h1>${esc(c.name || c.email)}</h1><div class="muted">${esc(c.email)} · Basic Beast</div></div><div>${statusPill(c.status)}</div></div></section>
     <div class="card"><h3>Plan</h3><dl class="dl">
-      <dt>Plan</dt><dd>${c.is_free ? 'Basic Beast: free month' : c.auto_end ? 'Basic Beast: paid once for 12 weeks' : 'Basic Beast: billed every 12 weeks'}</dd>
+      <dt>Plan</dt><dd>${c.is_free ? 'Basic Beast: free month' : c.from_path ? 'Basic Beast: 12 weeks, came with the Discipline Path' : c.auto_end ? 'Basic Beast: paid once for 12 weeks' : 'Basic Beast: billed every 12 weeks'}</dd>
       <dt>Status</dt><dd>${esc(STATUS[c.status] ? STATUS[c.status][0] : c.status)}</dd>
       <dt>Paid</dt><dd>${paid ? esc(fmtDate(ymdIn(new Date(paid.purchased_at), MELB)) + ', ' + money(paid.amount_cents)) : 'Not recorded'}</dd>
       <dt>Started</dt><dd>${esc(c.activated_at ? fmtDate(c.start_date) : 'Not started')}</dd>
