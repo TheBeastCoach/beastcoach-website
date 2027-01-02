@@ -767,6 +767,7 @@ body:has(.ob) .toast,body:has(.sheetfoot) .toast{bottom:calc(92px + env(safe-are
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/recipes-public.js"></script>
+<script src="/email-check.js"></script>
 <script src="challenge-routes.js"></script>
 <script>
 const SUPABASE_URL = "https://jgbcgbdbmqtsozwlllfj.supabase.co";
@@ -1532,7 +1533,7 @@ function onboarding(){
     ()=>`<div class="label">${lab(0)} · Account</div><h2>Start your 30 days</h2><p class="note">Use your beastcoach.fit account, or create a free one. It's the same login as the member dashboard.</p>
       ${seg("authMode",[["signup","Create account"],["signin","Log in"]])}
       ${d.authMode==="signup"?`<div class="field"><label for="ob-fullname">Your name</label><input id="ob-fullname" autocomplete="name" value="${esc(d.name)}"></div>`:""}
-      <div class="field"><label for="ob-email">Email</label><input id="ob-email" type="email" autocomplete="email" value="${esc(d.email||"")}"></div>
+      <div class="field"><label for="ob-email">Email</label><input id="ob-email" type="email" autocomplete="email" value="${esc(d.email||"")}">${d.authMode==="signup"?`<p class="email-hint" style="margin-top:8px">Please make sure your email is correct. It's how you log back in. Unreachable accounts won't have access.</p>`:""}</div>
       <div class="field"><label for="ob-pass">Password</label><input id="ob-pass" type="password" autocomplete="${d.authMode==="signup"?"new-password":"current-password"}" minlength="6"></div>
       ${d.authMode==="signin"?`<a class="note" href="/dashboard#login" style="color:var(--sign)">Forgot your password? Reset it from the dashboard.</a>`:""}
       <p class="msg" id="ob-msg" role="alert"></p>`,
@@ -1642,7 +1643,7 @@ function onboarding(){
     const so=g("ob-signout");if(so)so.onclick=async()=>{await sb.auth.signOut();user=null;S=null;layer.innerHTML="";document.getElementById("signout").hidden=true;onboarding()};
     g("ob-next").onclick=async e=>{
       const btn=e.currentTarget;save();
-      if(step===0){btn.disabled=true;const ok=await doAuth();btn.disabled=false;if(!ok){if(page!=="app")draw2();return}first=1;step=1;draw();return}
+      if(step===0){if(d.authMode==="signup"&&window.EmailCheck){if(!(await EmailCheck.ok(g("ob-email"),btn)))return;save()}btn.disabled=true;const ok=await doAuth();btn.disabled=false;if(!ok){if(page!=="app")draw2();return}first=1;step=1;draw();return}
       const err=valid();if(err){toast(err);return}
       if(step===2&&!d.tracked)d.tracked=presets(d.goal);
       if(step<N-1){step++;draw();layer.firstChild.scrollTop=0;return}

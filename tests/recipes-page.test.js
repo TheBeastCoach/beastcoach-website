@@ -112,7 +112,7 @@ for (const w of [320, 390, 1280]) test('nothing slides sideways at ' + w, SKIP, 
   }
 });
 
-const signUp = async page => { await page.fill('#join-name', 'Sam'); await page.fill('#join-email', 'sam@example.com'); await page.fill('#join-password', 'secret1'); await page.click('#join-up button'); await page.waitForTimeout(400); };
+const signUp = async page => { await page.fill('#join-name', 'Sam'); await page.fill('#join-email', 'sam@example.com'); await page.fill('#join-password', 'secret1'); await page.click('#join-up button'); await page.waitForTimeout(1100); };
 
 test('signing up on a locked recipe unlocks it right there', SKIP, async () => {
   const page = await open('/recipes/' + LOCKED);

@@ -66,6 +66,7 @@ input[type=email]{width:100%;box-sizing:border-box;min-height:52px;padding:12px 
 </header>
 <main id="app" aria-live="polite"><p>Loading...</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/email-check.js"></script>
 <script>
 'use strict';
 // Public values only. The count and the claim are database functions, so the page never decides who gets a spot.
@@ -147,14 +148,16 @@ async function claim() {
 }
 async function join(e) {
   e.preventDefault();
-  const b = e.target.querySelector('button'); b.disabled = true; say('');
+  const form = e.target, b = form.querySelector('button.btn');
+  if (!leaving && window.EmailCheck && !(await EmailCheck.ok(document.getElementById('wl'), b))) return;
+  b.disabled = true; say('');
   let ok = false, d = {};
   try {
     const r = await fetch('/api/instagram?action=free_waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('wl').value, leave: leaving }) });
     d = await r.json().catch(() => ({})); ok = r.ok;
   } catch (x) { ok = false; }
   if (!ok) { b.disabled = false; say(d.message || 'Something went wrong. Please try again.'); return; }
-  e.target.innerHTML = leaving ? '<h2 style="color:var(--lime)">Done</h2><p>You are off the list.</p>' : '<h2 style="color:var(--lime)">You\'re on the list</h2><p>Keep an eye on your inbox. These go quickly.</p>';
+  form.innerHTML = leaving ? '<h2 style="color:var(--lime)">Done</h2><p>You are off the list.</p>' : '<h2 style="color:var(--lime)">You\'re on the list</h2><p>Keep an eye on your inbox. These go quickly.</p>';
 }
 (async () => {
   const { data } = await sb.auth.getSession();

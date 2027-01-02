@@ -99,10 +99,11 @@
       try { await work(); } catch (e) { msg('Something went wrong. Check your connection and try again.', true); }
       b.disabled = false; b.textContent = was;
     };
-    $('#join-up').addEventListener('submit', e => {
+    $('#join-up').addEventListener('submit', async e => {
       e.preventDefault();
+      if (window.EmailCheck && !(await EmailCheck.ok($('#join-email'), $('button[type=submit]', $('#join-up'))))) return;
       const email = $('#join-email').value.trim(), password = $('#join-password').value, name = $('#join-name').value.trim();
-      run(e.target, async () => {
+      run($('#join-up'), async () => {
         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: 'https://www.beastcoach.fit/dashboard' } });
         const known = error ? /already/i.test(error.message || '') : !!(data && data.user && !data.session && data.user.identities && !data.user.identities.length);
         if (known) { mode(true); $('#login-email').value = email; $('#login-password').focus(); msg('You already have an account with that email. Put your password in to open the recipe.'); return; }

@@ -198,6 +198,7 @@
       <p>Enter your email to get your private login link.</p>
       <form class="signup" id="signup-form">
         <input type="email" class="form-input" id="signup-email" placeholder="you@email.com" required autocomplete="email">
+        <p class="email-hint">Please make sure your email is correct. It's how you log back in. Unreachable accounts won't have access.</p>
         <button type="submit" class="btn-primary">Start the challenge</button>
       </form>
       <p class="form-msg" id="signup-status"></p>
@@ -297,6 +298,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/email-check.js"></script>
 <script>
 /* ============================================================
    100 IDEAS DATA — rendered first, independent of Supabase,
@@ -560,6 +562,7 @@ function showStatus(el, msg, isError) {
 
 signupForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (window.EmailCheck && !(await EmailCheck.ok(document.getElementById("signup-email"), signupForm.querySelector("button")))) return;
   const email = document.getElementById("signup-email").value.trim();
   const btn = signupForm.querySelector("button");
   btn.disabled = true;

@@ -167,6 +167,7 @@ const HEAD_LINKS = `  <link rel="icon" type="image/x-icon" href="/favicon.ico">
 const SCRIPTS = `<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/recipe-ui.js"></script>
 <script src="/recipes-public.js"></script>
+<script src="/email-check.js"></script>
 <script src="/recipe-page.js"></script>`;
 
 // Why the recipes are locked, in Stefan's words. It sits right above the sign-up, so it is read first.
@@ -180,6 +181,7 @@ function joinPanel(title, button) {
     <form id="join-up">
       <label>First name<input type="text" id="join-name" required autocomplete="given-name"></label>
       <label>Email<input type="email" id="join-email" required autocomplete="email" inputmode="email"></label>
+      <p class="email-hint">Please make sure your email is correct. It's how you log back in. Unreachable accounts won't have access.</p>
       <label>Make a password<input type="password" id="join-password" required minlength="6" autocomplete="new-password"></label>
       <button type="submit" class="btn-primary">${button}</button>
     </form>

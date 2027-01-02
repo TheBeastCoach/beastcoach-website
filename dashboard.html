@@ -407,7 +407,7 @@
       <form class="auth-form" id="signup-form">
         <input type="text" class="form-input" id="signup-name" placeholder="Your name" required autocomplete="name">
         <input type="email" class="form-input" id="signup-email" placeholder="you@email.com" required autocomplete="email">
-        <p class="form-hint" style="margin:-4px 0 0;font-size:13px;line-height:1.5;color:var(--ink-soft);">Double check your email. You'll need it to reset your password.</p>
+        <p class="email-hint">Please make sure your email is correct. It's how you log back in. Unreachable accounts won't have access.</p>
         <input type="password" class="form-input" id="signup-password" placeholder="Create a password" required autocomplete="new-password" minlength="6">
         <button type="submit" class="btn-primary">Create Account</button>
       </form>
@@ -730,6 +730,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/email-check.js"></script>
 <script src="/recipe-ui.js"></script>
 <script src="/recipes-public.js"></script>
 <script>
@@ -1340,6 +1341,7 @@ tabSignin.addEventListener("click", () => {
 
 signupForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (window.EmailCheck && !(await EmailCheck.ok(document.getElementById("signup-email"), signupForm.querySelector("button[type=submit]")))) return;
   const name = document.getElementById("signup-name").value.trim();
   const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
