@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/api/check-email",
+      "destination": "/api/recipes?check=email"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     }

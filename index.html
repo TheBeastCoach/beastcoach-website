@@ -702,19 +702,15 @@
 </section>
 
 
+<script src="/email-check.js"></script>
 <script>
   const SUPABASE_URL = 'https://jgbcgbdbmqtsozwlllfj.supabase.co';
   const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpnYmNnYmRibXF0c296d2xsbGZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU2MTg3NDQsImV4cCI6MjA5MTE5NDc0NH0.-PRu40SKWrUDvfONjOCad9Ti2K8ViE2tz1uBCeaJvck';
   async function handleSignup() {
     const emailEl = document.getElementById('signup-email');
-    const email = emailEl.value.trim();
-    if (!email || !email.includes('@')) {
-      emailEl.style.borderColor = '#FF8A2A';
-      return;
-    }
-    emailEl.style.borderColor = '';
-
     const btn = document.querySelector('.signup-submit');
+    if (btn.disabled || !(await EmailCheck.ok(emailEl, btn))) return;
+    const email = emailEl.value.trim();
     btn.disabled = true;
     btn.textContent = 'Joining...';
 

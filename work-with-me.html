@@ -753,7 +753,7 @@ footer .brand-word{font-size:24px}
         <input type="text" id="buyName" name="name" autocomplete="name" maxlength="80" required>
         <label for="buyEmail">Email</label>
         <input type="email" id="buyEmail" name="email" autocomplete="email" maxlength="254" required>
-        <p class="mini">Use the email you will sign in with at beastcoach.fit/dashboard.</p>
+        <p class="email-hint">Please make sure your email is correct. It's how you log in after you pay.</p>
         <label class="tick"><input type="checkbox" id="buyTerms" required><span>I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a>.</span></label>
         <label class="tick"><input type="checkbox" id="buyHealth" required><span>I have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
         <label class="tick"><input type="checkbox" id="buyNews"><span>Send me news and offers by email. Optional. You can unsubscribe any time.</span></label>
@@ -774,6 +774,7 @@ footer .brand-word{font-size:24px}
     </div>
   </div>
 </div>
+<script src="/email-check.js"></script>
 <script>
 (function () {
   var PRICES = { basic: '$60 AUD for 12 weeks, paid once', essential: '$110 AUD for 12 weeks', core: '$299 AUD for 12 weeks', beast: '$699 AUD for 12 weeks' };
@@ -799,12 +800,16 @@ footer .brand-word{font-size:24px}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = document.getElementById('buyErr'), go = document.getElementById('buyGo');
-    var name = document.getElementById('buyName').value.trim(), email = document.getElementById('buyEmail').value.trim();
+    var name = document.getElementById('buyName').value.trim();
     if (name.length < 2) { err.textContent = 'Enter your name.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Enter a valid email.'; return; }
     if (!document.getElementById('buyTerms').checked) { err.textContent = 'Please agree to the terms to continue.'; return; }
     if (!document.getElementById('buyHealth').checked) { err.textContent = 'Please confirm you have read the health information.'; return; }
-    err.textContent = ''; go.disabled = true; go.textContent = 'Taking you to payment...';
+    err.textContent = '';
+    EmailCheck.ok(document.getElementById('buyEmail'), go).then(function (ok) { if (ok) pay(name, document.getElementById('buyEmail').value.trim()); });
+  });
+  function pay(name, email) {
+    var err = document.getElementById('buyErr'), go = document.getElementById('buyGo');
+    go.disabled = true; go.textContent = 'Taking you to payment...';
     fetch('/api/coaching-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ plan: plan, name: name, email: email, agreeTerms: true, agreeHealth: true, news: document.getElementById('buyNews').checked }) })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
@@ -819,7 +824,7 @@ footer .brand-word{font-size:24px}
         err.textContent = x.d.message || 'Something went wrong. Please try again.';
       })
       .catch(function () { go.disabled = false; go.textContent = 'Continue to payment'; err.textContent = 'Could not reach checkout. Please try again.'; });
-  });
+  }
   if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') {
     var note = document.createElement('p'); note.className = 'muted'; note.style.cssText = 'text-align:center;margin:12px 0';
     note.textContent = 'Checkout was cancelled. Nothing has been charged.'; document.getElementById('plans').before(note);

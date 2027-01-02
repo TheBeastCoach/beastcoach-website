@@ -450,6 +450,7 @@ section.alt{background:var(--ground-alt)}
       <form class="buy" id="buyForm" novalidate>
         <label for="bName">Your name</label><input type="text" id="bName" autocomplete="name" maxlength="80">
         <label for="bEmail">Your email</label><input type="email" id="bEmail" autocomplete="email" maxlength="254">
+        <p class="email-hint">Please make sure your email is correct. It's how you log in after you pay.</p>
         <label class="tick"><input type="checkbox" id="bTerms"><span>I'm 18 or over and I agree to the <a href="/coaching-terms" target="_blank" rel="noopener">terms</a>.</span></label>
         <label class="tick"><input type="checkbox" id="bHealth"><span>I have read the <a href="/coaching-health" target="_blank" rel="noopener">health information</a>.</span></label>
         <label class="tick"><input type="checkbox" id="bNews"><span>Send me news and offers by email. Optional. You can unsubscribe any time.</span></label>
@@ -477,6 +478,7 @@ section.alt{background:var(--ground-alt)}
 
 <section class="last"><div class="in"><h2>Take it for a spin</h2><div class="cta"><a class="btn" data-cta href="#buy">Get 12 weeks for $60</a></div><p class="spots" data-spots></p></div></section>
 </main>
+<script src="/email-check.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, fmt = function (n) { return n.toLocaleString('en-AU'); };
@@ -641,15 +643,18 @@ section.alt{background:var(--ground-alt)}
   var form = $('buyForm'), err = $('bErr'), go = $('bGo');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = $('bName').value.trim(), email = $('bEmail').value.trim();
-    var bad = name.length < 2 ? 'Enter your name.' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? 'Enter a valid email.' : !$('bTerms').checked ? 'Please agree to the terms to continue.' : !$('bHealth').checked ? 'Please confirm you have read the health information.' : '';
+    var name = $('bName').value.trim();
+    var bad = name.length < 2 ? 'Enter your name.' : !$('bTerms').checked ? 'Please agree to the terms to continue.' : !$('bHealth').checked ? 'Please confirm you have read the health information.' : '';
     err.textContent = bad; if (bad) return;
+    EmailCheck.ok($('bEmail'), go).then(function (ok) { if (ok) pay(name, $('bEmail').value.trim()); });
+  });
+  function pay(name, email) {
     go.disabled = true; go.textContent = 'Taking you to payment...';
     function stop(m) { go.disabled = false; go.textContent = 'Get my 12 weeks'; err.textContent = m; }
     fetch('/api/coaching-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: 'basic', from: 'basic-beast', name: name, email: email, agreeTerms: true, agreeHealth: true, news: $('bNews').checked }) })
       .then(function (r) { return r.json().then(function (d) { if (r.ok && d.url) window.location.href = d.url; else stop(d.message || 'Something went wrong. Please try again.'); }); })
       .catch(function () { stop('Could not reach checkout. Please try again.'); });
-  });
+  }
   if (new URLSearchParams(window.location.search).get('checkout') === 'cancelled') { err.textContent = 'Checkout was cancelled. Nothing has been charged.'; }
 })();
 </script>
