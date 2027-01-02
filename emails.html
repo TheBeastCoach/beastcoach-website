@@ -51,6 +51,9 @@ function srcLabel(s) {
   return s;
 }
 function isNew(r) { return E.seenAt ? new Date(r.first_seen) > new Date(E.seenAt) : false; }
+// Today in Melbourne, from midnight.
+function melDay(t) { return new Date(t).toLocaleDateString('en-CA', { timeZone: 'Australia/Melbourne' }); }
+function isToday(r) { return melDay(r.first_seen) === melDay(Date.now()); }
 function isWeek(r) { return Date.now() - new Date(r.first_seen).getTime() < WEEK; }
 function has(r, p) { return (r.sources || []).some(s => s.indexOf(p) === 0); }
 function fmt(t) {
@@ -78,6 +81,7 @@ const FILTERS = [
   ['all', 'All', () => true],
   ['free', 'Free month', r => isFree(r)],
   ['new', 'New', r => isNew(r)],
+  ['today', 'Today', r => isToday(r)],
   ['week', 'This week', r => isWeek(r)],
   ['account', 'Accounts', r => has(r, 'Account')],
   ['challenge', 'Challenge', r => has(r, 'Challenge')],
@@ -102,10 +106,20 @@ function api(action, body) {
   });
 }
 
+// Supabase hands over 1,000 rows at a time at most, so keep asking until everyone is here.
+async function everyone(sb) {
+  const rows = new Map();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.rpc('admin_email_list').order('first_seen', { ascending: false }).order('email').range(from, from + 999);
+    if (error) return { error };
+    (data || []).forEach(r => rows.set(r.email, r));
+    if (!data || data.length < 1000) return { data: [...rows.values()] };
+  }
+}
 async function load() {
   E.error = ''; render();
   const sb = AdminCommon.sb;
-  const [list, seen] = await Promise.all([sb.rpc('admin_email_list'), sb.rpc('admin_emails_seen')]);
+  const [list, seen] = await Promise.all([everyone(sb), sb.rpc('admin_emails_seen')]);
   if (list.error || seen.error) {
     const msg = (list.error || seen.error).message || '';
     E.error = /function|does not exist|schema cache/i.test(msg)
@@ -117,7 +131,8 @@ async function load() {
   if (E.rows.some(isNew)) E.filter = 'new';
   fromFreePlaces();
   render();
-  sb.rpc('admin_mark_emails_seen');   // next visit counts "new" from now
+  // Next visit counts "new" from now. It is only sent once something waits for the answer, hence the then.
+  sb.rpc('admin_mark_emails_seen').then(() => {}, () => {});
   loadCamps();
 }
 // Came from the Free places screen: tick those people and start from the right email. It has its own draft, so an email
@@ -147,13 +162,13 @@ function render() {
   if (!E.rows) { app.innerHTML = '<p class="muted">Loading...</p>'; return; }
   if (E.view === 'compose') return renderCompose();
   if (E.view === 'sent') return renderSent();
-  const all = E.rows, nNew = all.filter(isNew).length, nWeek = all.filter(isWeek).length;
+  const all = E.rows, nToday = all.filter(isToday).length, nWeek = all.filter(isWeek).length;
   const list = shown();
   app.innerHTML = `
     <div class="head-row"><h1>Emails</h1></div>
     <div class="stats">
-      <div class="stat"><b>${all.length}</b><span>Total</span></div>
-      <div class="stat ${nNew ? 'stat-hot' : ''}"><b>${nNew}</b><span>New since last look</span></div>
+      <div class="stat"><b>${all.length.toLocaleString('en-AU')}</b><span>Total</span></div>
+      <div class="stat ${nToday ? 'stat-hot' : ''}"><b>${nToday}</b><span>Today</span></div>
       <div class="stat"><b>${nWeek}</b><span>This week</span></div>
     </div>
     ${all.some(newFree) && E.filter !== 'free' ? `<div class="card free-new"><b>${all.filter(newFree).length} new for the free month</b><button class="btn-sm" data-act="freeNew">Show them</button></div>` : ''}

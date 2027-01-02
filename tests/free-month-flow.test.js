@@ -121,7 +121,7 @@ const FAKE = `(function () {
     return api;
   }
   const ok = d => Promise.resolve({ data: d, error: null });
-  window.supabase = { createClient: () => ({ from, rpc: (n, a) => send('POST', '/rest/v1/rpc/' + n, a || {}),
+  window.supabase = { createClient: () => ({ from, rpc: (n, a) => { const q = { order: () => q, range: () => q, then: (y, z) => send('POST', '/rest/v1/rpc/' + n, a || {}).then(y, z), catch: z => q.then(x => x, z) }; return q; },
     auth: { getSession: () => ok({ session: window.__s || null }), onAuthStateChange(cb) { setTimeout(() => cb('INITIAL_SESSION', window.__s || null), 0); return { data: { subscription: { unsubscribe() {} } } }; }, signOut: () => { window.__s = null; return ok({}); }, updateUser: () => ok({}),
       mfa: { getAuthenticatorAssuranceLevel: () => ok({ currentLevel: 'aal2', nextLevel: 'aal2' }), listFactors: () => ok({ totp: [{ id: 'f', status: 'verified' }], all: [] }) } } }) };
 })();`;
